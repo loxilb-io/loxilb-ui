@@ -55,6 +55,9 @@ jobs:
       - name: Public build configuration regression
         run: npm run test:build-tools
 
+      - name: Spec model and contract-gap record tests
+        run: npm run test:model-tools
+
       - name: Production build (release parity)
         # The exact path releases ship: build:prod with the tracked
         # .env.production, and the same REACT_APP_* values the release

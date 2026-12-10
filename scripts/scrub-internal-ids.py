@@ -14,6 +14,11 @@
 #     Go raw strings) and C/Go char literals are treated as OPAQUE (never
 #     scrubbed) so template literals / struct tags / URLs stay intact. All
 #     string/comment delimiters are preserved, so syntax cannot break.
+#   - JS/TS single-quoted strings (test titles included) are scrubbed for the
+#     plan-label families only (_PLAN_FAMILY); the older families are not
+#     applied to them yet.
+#   - A .json path is check-only: every string value is checked, the file is
+#     never rewritten, and a file that does not parse fails.
 #   - Conservative pattern set: only well-formed ID families. Ambiguous bare
 #     numeric forms (e.g. 44-04) are matched ONLY when prefixed by "Phase".
 #
@@ -23,11 +28,13 @@
 #     python3 scripts/scrub-internal-ids.py --check [PATHS...]
 
 import argparse
+import json
 import os
 import re
 import sys
 
-CODE_EXTS = (".ts", ".tsx", ".js", ".jsx", ".mjs", ".cjs", ".go", ".c", ".h", ".py")
+JS_EXTS = (".ts", ".tsx", ".js", ".jsx", ".mjs", ".cjs")
+CODE_EXTS = JS_EXTS + (".go", ".c", ".h", ".py")
 SKIP_DIRS = {".git", "vendor", "node_modules", "build", "dist", "coverage", "libbpf", ".codegraph"}
 
 # --- ID token families (well-formed only) -----------------------------------
@@ -48,9 +55,15 @@ _FAMILY = (
     r"Q-\d+(?:-[a-z]+)?|"                                 # internal open questions: "Q-N"
     r"Bug [A-Z]"                                          # bug labels
 )
+_PLAN_FAMILY = (
+    r"U\d+[a-z]?|"                                        # plan units: "UN", "UNx"
+    r"SD-\d+"                                             # spec-drift items: "SD-N"
+)
+_FAMILY = _FAMILY + "|" + _PLAN_FAMILY
 # A citation is one family, optionally chained to more via "/" or " / "
 # (mixed-family runs like "FR-NN / D-NN-NN / D-NN-NN" or "D-NN/D-NN/D-NN").
 ID_TOKEN = re.compile(r"\b(?:%s)(?:\s*/\s*(?:%s))*\b" % (_FAMILY, _FAMILY))
+PLAN_TOKEN = re.compile(r"\b(?:%s)(?:\s*/\s*(?:%s))*\b" % (_PLAN_FAMILY, _PLAN_FAMILY))
 
 _EMPTY_PARENS = re.compile(r"\(\s*(?:,\s*)*\)")
 _EMPTY_BRACKETS = re.compile(r"\[\s*\]")
@@ -68,11 +81,11 @@ _MULTISPACE = re.compile(r"[ \t]{2,}")
 _SPACE_BEFORE_PUNCT = re.compile(r"(?<=\S)\s+([:.,;)])")
 
 
-def _scrub_segment(seg):
+def _scrub_segment(seg, token=ID_TOKEN):
     """Remove ID tokens from one comment/string segment and tidy the debris."""
-    if not ID_TOKEN.search(seg):
+    if not token.search(seg):
         return seg
-    out = ID_TOKEN.sub("", seg)
+    out = token.sub("", seg)
     out = re.sub(r"\(\s*(?:,\s*)+", "(", out)    # "(, , RFC" / "(, RFC" -> "(RFC"
     out = re.sub(r",(?:\s*,)+", ",", out)        # "a, , b" -> "a, b"
     out = re.sub(r"(?:,\s*)+\)", ")", out)       # "a, , )" -> "a)"
@@ -108,7 +121,7 @@ def _scan_quote(line, i, quote):
     return -1  # unterminated on this line
 
 
-def _rewrite_line(line, state, lc):
+def _rewrite_line(line, state, lc, js=False):
     """Multi-state lexer. state carries across lines and is one of:
        None, '/*' (block comment), '`' (backtick string, opaque),
        '\"\"\"' or \"'''\" (python triple string).
@@ -178,6 +191,8 @@ def _rewrite_line(line, state, lc):
                 out.append(line[i:]); i = n; continue
             if lc == "#":                               # python single-quoted string: scrub body
                 out.append("'" + _scrub_segment(line[i + 1:j]) + "'")
+            elif js:                                    # js/ts single-quoted string: plan labels only
+                out.append("'" + _scrub_segment(line[i + 1:j], PLAN_TOKEN) + "'")
             else:                                       # go/c char literal: opaque
                 out.append(line[i:j + 1])
             i = j + 1
@@ -206,15 +221,37 @@ def process(path):
     except (OSError, UnicodeDecodeError):
         return None
     lc = "#" if path.endswith(".py") else "//"
+    js = path.endswith(JS_EXTS)
     state = None
     changed, new_lines = [], []
     for idx, line in enumerate(lines):
         nl = line.rstrip("\n")
-        rewritten, state = _rewrite_line(nl, state, lc)
+        rewritten, state = _rewrite_line(nl, state, lc, js)
         if rewritten != nl:
             changed.append((idx + 1, nl, rewritten))
         new_lines.append(rewritten + ("\n" if line.endswith("\n") else ""))
     return changed, "".join(new_lines)
+
+
+def json_findings(path):
+    """(key path, value) of every string value holding an ID token. Raises
+    OSError or ValueError when the file cannot be read or parsed."""
+    with open(path, encoding="utf-8") as fh:
+        data = json.load(fh)
+    found = []
+
+    def walk(node, where):
+        if isinstance(node, dict):
+            for key, value in node.items():
+                walk(value, f"{where}.{key}" if where else key)
+        elif isinstance(node, list):
+            for i, value in enumerate(node):
+                walk(value, f"{where}[{i}]")
+        elif isinstance(node, str) and ID_TOKEN.search(node):
+            found.append((where, node))
+
+    walk(data, "")
+    return found
 
 
 def main():
@@ -225,9 +262,22 @@ def main():
     ap.add_argument("--show", type=int, default=25)
     args = ap.parse_args()
 
-    total_files = total_changes = 0
+    total_files = total_changes = json_total = 0
+    json_failed = False
     samples = []
     for f in iter_files(args.paths or ["."]):
+        if f.endswith(".json"):                     # check-only, never rewritten
+            try:
+                found = json_findings(f)
+            except (OSError, ValueError) as err:
+                print(f"{f}: cannot parse JSON: {err}")
+                json_failed = True
+                continue
+            for where, value in found:
+                labels = ", ".join(m.group(0) for m in ID_TOKEN.finditer(value))
+                print(f"{f}:{where}: internal ID: {labels}: {value.strip()[:80]}")
+            json_total += len(found)
+            continue
         res = process(f)
         if not res:
             continue
@@ -248,8 +298,9 @@ def main():
                     fh.write(content)
 
     if args.check:
+        total_changes += json_total
         print(f"\nremaining internal IDs: {total_changes}")
-        return 1 if total_changes else 0
+        return 1 if total_changes or json_failed else 0
 
     print(f"--- sample changes ({len(samples)} shown) ---")
     for f, ln, old, new in samples:
@@ -257,7 +308,9 @@ def main():
     verb = "rewrote" if args.apply else "would rewrite"
     print(f"\nscrub-internal-ids: {verb} {total_changes} line(s) in {total_files} "
           f"file(s). {'APPLIED.' if args.apply else 'DRY-RUN (use --apply).'}")
-    return 0
+    if json_total:
+        print(f"JSON is never rewritten: edit the {json_total} value(s) listed above by hand.")
+    return 1 if json_failed else 0
 
 
 if __name__ == "__main__":
