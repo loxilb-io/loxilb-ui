@@ -314,7 +314,7 @@ docker exec <container> /usr/local/bin/ssl-setup.sh self-signed # Regenerate a d
 ## 💻 Development Setup
 
 ### Prerequisites
-- Node.js 22.x (matches CI; use `npm ci` for exact locked deps)
+- Node.js 26.x (the major in `.nvmrc`; matches CI; use `npm ci` for exact locked deps)
 - npm
 - Git
 

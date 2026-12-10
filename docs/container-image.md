@@ -281,7 +281,7 @@ docker build \
 # then run it with a matching PUBLIC_PATH=/console
 ```
 
-What the build does: stage 1 (`node:22-alpine`, the version CI uses) installs
+What the build does: stage 1 (`node:26-alpine`, pinned by digest; the major CI uses) installs
 dependencies from the lockfile in their own layer, then runs
 `npm run build:prod`. Stage 2 copies only `build/` onto `nginx:1.29-alpine`
 along with the config templates and entrypoint — no toolchain, no source.
