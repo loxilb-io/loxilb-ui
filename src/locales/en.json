@@ -1794,5 +1794,14 @@
 	"standard (default)": "standard (default)",
 	"{{configured}} (runs {{effective}})": "{{configured}} (runs {{effective}})",
 	"{{name}} is not listed any more. The list has been read again.": "{{name}} is not listed any more. The list has been read again.",
-	"{{pct}}% (units: {{units}})": "{{pct}}% (units: {{units}})"
+	"{{pct}}% (units: {{units}})": "{{pct}}% (units: {{units}})",
+	"Enter an integer from 0 to 86400.": "Enter an integer from 0 to 86400.",
+	"Enter a whole number of seconds.": "Enter a whole number of seconds.",
+	"Host must not contain a NUL character.": "Host must not contain a NUL character.",
+	"Host must fit in 255 UTF-8 bytes.": "Host must fit in 255 UTF-8 bytes.",
+	"Path Prefix must not contain a NUL character.": "Path Prefix must not contain a NUL character.",
+	"Path Prefix must fit in 255 UTF-8 bytes.": "Path Prefix must fit in 255 UTF-8 bytes.",
+	"A wildcard host is \"*.\" followed by one or more labels, such as *.example.com. \"*\" is allowed nowhere else.": "A wildcard host is \"*.\" followed by one or more labels, such as *.example.com. \"*\" is allowed nowhere else.",
+	"Host, Path Prefix and Model Name together must fit in 511 UTF-8 bytes, separators included.": "Host, Path Prefix and Model Name together must fit in 511 UTF-8 bytes, separators included.",
+	"Last port of a port range. 0 or empty uses the single port in Port Min.": "Last port of a port range. 0 or empty uses the single port in Port Min."
 }

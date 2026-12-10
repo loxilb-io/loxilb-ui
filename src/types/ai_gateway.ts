@@ -375,6 +375,11 @@ export function validateAIConfiguration(configuration: IServiceConfiguration): A
 		return issues;
 	}
 
+	// Both JWT modes need a configured profile; the gateway refuses the rule
+	// without one, and the serializer would still send the mode.
+	if (requiresJwtProfile(args.api_key_auth) && !args.jwt_auth_profile) {
+		issues.push({field: 'jwt_auth_profile', message: 'A JWT mode requires a profile. The rule is rejected without one.'});
+	}
 	if (exactMode === 2 || ![0, 1, 3].includes(exactMode)) {
 		issues.push({field: 'kvExactMode', message: 'KV exact mode must be 0, 1, or 3; mode 2 is reserved.'});
 	}

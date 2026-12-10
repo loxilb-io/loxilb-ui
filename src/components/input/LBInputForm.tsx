@@ -12,6 +12,7 @@ import {useGatewayCapabilities} from 'hooks/query/statusHook';
 import {t} from 'i18next';
 import {validateBackendTls} from 'types/backend_tls';
 import {validateListenerLimits} from 'types/listener_limits';
+import {validateInactiveTimeout, validateRoutingFields} from 'types/lb_limits';
 import {circuitBreakerEditSeed, isAIEngineChange, validateAIConfiguration, validateProfileSelection} from 'types/ai_gateway';
 import {lbSourceBudgetNotice, SourceBudgetNotice} from 'types/capability_status';
 import {IServiceConfiguration} from 'types/load_balancer';
@@ -142,6 +143,25 @@ export default function LBInputForm({ initialData, isEdit = false, onChange, onV
 		if (validateListenerLimits(sa).length > 0) e.listenerLimits = t('Enter an integer from 0 to 4294967295, or leave blank.');
 		if (backendTlsIssues.length > 0) e.backendTls = backendTlsIssues.map(issue => t(issue.message)).join(' ');
 
+		// Limits each instance's own spec states: both say an int32 integer for
+		// the inactive timeout; only the gateway's states 86400, the byte limits
+		// of host and path prefix, the routing key and the wildcard form. These
+		// are drawn beside the fields in AdvancedSettingsForm.
+		const gateway = caps.resolved && caps.flavor === 'inference-gateway';
+		const inactiveIssue = validateInactiveTimeout(sa?.inactiveTimeOut, gateway);
+		if (inactiveIssue) e.inactiveTimeOut = t(inactiveIssue);
+		if (gateway) {
+			// An edit judges only what the operator changed, so a rule the
+			// gateway holds stays editable; the key is one value, re-judged
+			// when any of its three parts changes.
+			const seed = isEdit ? originalServiceArguments : undefined;
+			const changed = (field: 'host' | 'path_prefix' | 'model_name') => !seed || (seed[field] ?? '') !== (sa[field] ?? '');
+			for (const issue of validateRoutingFields(sa)) {
+				const judged = issue.field === 'routingKey' ? changed('host') || changed('path_prefix') || changed('model_name') : changed(issue.field);
+				if (judged) e[issue.field] = t(issue.message);
+			}
+		}
+
 		const aiIssues = validateAIConfiguration(formData);
 		if (isEdit && isAIEngineChange(initialData?.serviceArguments?.kvEngineType, sa.kvEngineType)) {
 			aiIssues.unshift({field: 'kvEngineType', message: 'The AI engine is immutable; delete and recreate the rule to change it.'});
@@ -169,7 +189,7 @@ export default function LBInputForm({ initialData, isEdit = false, onChange, onV
 		}
 
 		return {errors: e, isValid: Object.keys(e).length === 0};
-	}, [blockSizeConfirmed, formData, initialData?.serviceArguments?.kvEngineType, isEdit, originalServiceArguments, publishedProfiles]);
+	}, [blockSizeConfirmed, caps.flavor, caps.resolved, formData, initialData?.serviceArguments?.kvEngineType, isEdit, originalServiceArguments, publishedProfiles]);
 
 	// Notify the parent via refs so callback identity does not drive the effect
 	// (another loop source). Runs only when the derived state actually changes.
@@ -203,6 +223,8 @@ export default function LBInputForm({ initialData, isEdit = false, onChange, onV
 	const handleAllowedSources = React.useCallback((value: any) => setFormData(prev => ({...prev, allowedSources: value})), []);
 	const handleEndpoints = React.useCallback((value: any) => setFormData(prev => ({...prev, endpoints: value})), []);
 
+	const advancedErrors = [...new Set([errors.inactiveTimeOut, errors.host, errors.path_prefix, errors.routingKey].filter(Boolean))].join(' ');
+
 	// Don't render until params are loaded to avoid issues
 	if (!params) {
 		return null;
@@ -226,8 +248,10 @@ export default function LBInputForm({ initialData, isEdit = false, onChange, onV
 					isEdit={isEdit}
 				/>
 				{errors.protocol && <Alert severity="warning">{errors.protocol}</Alert>}
-				<AdvancedSettingsForm value={formData?.serviceArguments ?? {}} onChange={handleServiceArguments} params={params?.serviceArguments} isEdit={isEdit} />
+				<AdvancedSettingsForm value={formData?.serviceArguments ?? {}} onChange={handleServiceArguments} params={params?.serviceArguments} isEdit={isEdit} fieldErrors={errors} />
 				{errors.backendTls && <Alert severity="error">{errors.backendTls}</Alert>}
+				{/* The same messages are beside the fields; this one says why submit is off while the section is folded. */}
+				{advancedErrors && <Alert severity="error">{advancedErrors}</Alert>}
 				<AIGatewaySettingsForm
 					value={formData?.serviceArguments ?? {}}
 					onChange={handleServiceArguments}

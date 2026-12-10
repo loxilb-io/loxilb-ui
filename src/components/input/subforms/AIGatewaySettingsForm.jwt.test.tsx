@@ -176,6 +176,18 @@ describe('profile options come from what is configured', () => {
 		expect(screen.getByText(/A JWT mode requires a profile/)).toBeTruthy();
 	});
 
+	// Both states block the form (the rule is refused without a profile), so
+	// the field says so as an error, not as a warning.
+	it.each([
+		['no profile is chosen', PROFILES, /A JWT mode requires a profile/],
+		['no profile is configured', [], /No JWT auth profiles are configured on this instance/],
+	])('shows an error at the field when %s', (_state, list, text) => {
+		profiles.current = list;
+		renderForm(args({api_key_auth: 'jwt'}));
+		const alert = screen.getByText(text).closest('.MuiAlert-root');
+		expect(alert?.className).toContain('MuiAlert-colorError');
+	});
+
 	it('drops the warning once a profile is chosen', () => {
 		renderForm(args({api_key_auth: 'jwt', jwt_auth_profile: 'acme-realm'}));
 		expect(screen.queryByText(/A JWT mode requires a profile/)).toBeNull();

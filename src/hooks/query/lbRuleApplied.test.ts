@@ -334,19 +334,34 @@ describe('expert admission arguments carried through an edit are confirmed as th
 	});
 });
 
-// Gateway v0.9.9.2 stores, matches and reads a host back
-// in lower case. The two cases below send the same draft and differ only in
-// the case of the host, so the expected failure can fail for no other reason.
-// Expected to fail until the host comparison ignores case; then `it.fails`
-// becomes `it`.
+// Gateway v0.9.9.2 stores, matches and reads a host back in lower case,
+// folding ASCII A-Z only. The request carries the host as typed. The cases
+// below send the same draft and differ only in the host.
 describe('a host read back in lower case (gateway v0.9.9.2)', () => {
 	const draft = (host: string) => rule({...sentArgs, host}, {endpoints: [ep('10.0.0.1', 8000, 3), ep('10.0.0.2', 8000, 1)]});
+	const served = (host: string) => rule({...servedArgs, host}, {endpoints: servedRule.endpoints});
 
 	it('confirms a write whose host was sent in lower case', () => {
 		expect(lbRuleApplied(buildLBCreateBody(draft('api.example'), 'inference-gateway'))([servedRule])).toBe(true);
 	});
 
-	it.fails('confirms a write whose host was typed with capitals against its lower-case read-back', () => {
+	it('confirms a write whose host was typed with capitals against its lower-case read-back', () => {
 		expect(lbRuleApplied(buildLBCreateBody(draft('Api.Example'), 'inference-gateway'))([servedRule])).toBe(true);
+	});
+
+	// A gateway before v0.9.9.2 (the KCMVP model's) reads the host back as sent.
+	it('confirms a host read back exactly as it was typed', () => {
+		expect(lbRuleApplied(buildLBCreateBody(draft('Api.Example'), 'inference-gateway'))([served('Api.Example')])).toBe(true);
+	});
+
+	// The gateway folds ASCII letters only, so a non-ASCII capital is stored as
+	// typed; a read-back with it in lower case is another rule.
+	it('does not fold a non-ASCII capital', () => {
+		expect(lbRuleApplied(buildLBCreateBody(draft('Äpi.example'), 'inference-gateway'))([served('äpi.example')])).toBe(false);
+		expect(lbRuleApplied(buildLBCreateBody(draft('Äpi.Example'), 'inference-gateway'))([served('Äpi.example')])).toBe(true);
+	});
+
+	it('still tells a different host apart', () => {
+		expect(lbRuleApplied(buildLBCreateBody(draft('Api.Example'), 'inference-gateway'))([served('api.example.org')])).toBe(false);
 	});
 });

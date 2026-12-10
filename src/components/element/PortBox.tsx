@@ -6,14 +6,15 @@ import {isValidPort} from 'common';
 import {t} from 'i18next';
 import {useEffect, useState} from 'react';
 
-function getPortValidationError(port: string | number): string | null {
+// `allowZero`: the field reads 0 as "none" (an LB rule's Port Max).
+function getPortValidationError(port: string | number, allowZero = false): string | null {
 	if (port === undefined || port === null || port === '') return null;
 
 	const portStr = typeof port === 'string' ? port.trim() : String(port);
 
 	if (portStr === '') return null;
 	const portNum = Number(portStr);
-	if (portNum === 0) return t('Invalid port number.');
+	if (portNum === 0) return allowZero ? null : t('Invalid port number.');
 	else if (!isValidPort(portNum)) return t('Invalid port number.');
 	else return null;
 }
@@ -21,8 +22,8 @@ function getPortValidationError(port: string | number): string | null {
 //---------------------------------------------------------
 // Component
 //---------------------------------------------------------
-export default function PortBox(props: {label: string; value: number | null | undefined; disabled?: boolean; onChange: (val: number | undefined) => void; error?: boolean; helperText?: string}) {
-	const {label, value, disabled, onChange, error: externalError, helperText: externalHelperText} = props;
+export default function PortBox(props: {label: string; value: number | null | undefined; disabled?: boolean; onChange: (val: number | undefined) => void; error?: boolean; helperText?: string; allowZero?: boolean}) {
+	const {label, value, disabled, onChange, error: externalError, helperText: externalHelperText, allowZero = false} = props;
 
 	const [error, setError] = useState<string | null>(null);
 
@@ -36,7 +37,7 @@ export default function PortBox(props: {label: string; value: number | null | un
 			return;
 		}
 		
-		const validationError = getPortValidationError(trimmedVal);
+		const validationError = getPortValidationError(trimmedVal, allowZero);
 		setError(validationError);
 		
 		// Always call onChange with the numeric value, even if there's a validation error
@@ -46,10 +47,10 @@ export default function PortBox(props: {label: string; value: number | null | un
 
 	useEffect(() => {
 		if (value) {
-			const validationError = getPortValidationError(value);
+			const validationError = getPortValidationError(value, allowZero);
 			setError(validationError);
 		} else setError(null);
-	}, [value]);
+	}, [value, allowZero]);
 
 	// Don't automatically change value when disabled - let parent component control the value
 	// useEffect(() => {

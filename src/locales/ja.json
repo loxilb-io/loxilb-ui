@@ -1794,5 +1794,14 @@
 	"standard (default)": "standard（既定）",
 	"{{configured}} (runs {{effective}})": "{{configured}}（実行: {{effective}}）",
 	"{{name}} is not listed any more. The list has been read again.": "{{name}} はもう一覧にありません。一覧を再読み込みしました。",
-	"{{pct}}% (units: {{units}})": "{{pct}}%（{{units}} 単位）"
+	"{{pct}}% (units: {{units}})": "{{pct}}%（{{units}} 単位）",
+	"Enter an integer from 0 to 86400.": "0から86400までの整数を入力してください。",
+	"Enter a whole number of seconds.": "秒数を整数で入力してください。",
+	"Host must not contain a NUL character.": "ホストにNUL文字を含めることはできません。",
+	"Host must fit in 255 UTF-8 bytes.": "ホストはUTF-8で255バイト以内にしてください。",
+	"Path Prefix must not contain a NUL character.": "パスプレフィックスにNUL文字を含めることはできません。",
+	"Path Prefix must fit in 255 UTF-8 bytes.": "パスプレフィックスはUTF-8で255バイト以内にしてください。",
+	"A wildcard host is \"*.\" followed by one or more labels, such as *.example.com. \"*\" is allowed nowhere else.": "ワイルドカードホストは「*.」の後に1つ以上のラベルが続く形式です（例: *.example.com）。それ以外の位置に「*」は使えません。",
+	"Host, Path Prefix and Model Name together must fit in 511 UTF-8 bytes, separators included.": "ホスト、パスプレフィックス、モデル名を合わせた値は、区切り文字を含めてUTF-8で511バイト以内にしてください。",
+	"Last port of a port range. 0 or empty uses the single port in Port Min.": "ポート範囲の最後のポートです。0または空欄の場合は最小ポートの1つだけを使います。"
 }

@@ -29,6 +29,7 @@
 // keeps the identity-only predicate.
 //---------------------------------------------------------
 import {canonicalBandTriple} from 'types/ai_gateway';
+import {foldHostCase} from 'types/lb_identity';
 import {IServiceConfiguration} from 'types/load_balancer';
 
 /** How one `serviceArguments` field takes part in the confirmation. */
@@ -256,7 +257,8 @@ function sameRule(want: Loose, got: Loose): boolean {
 	if (got.port !== want.port) return false;
 	if (portMaxOf(got) !== portMaxOf(want)) return false;
 	if (text(got.protocol).toLowerCase() !== text(want.protocol).toLowerCase()) return false;
-	if (text(got.host) !== text(want.host)) return false;
+	// The gateway stores the host with ASCII capitals folded; an older one stores it as sent.
+	if (foldHostCase(text(got.host)) !== foldHostCase(text(want.host))) return false;
 	if (text(got.path_prefix) !== text(want.path_prefix)) return false;
 	if (text(got.model_name) !== text(want.model_name)) return false;
 	// "disabled" is stored as nothing, so it and absence are one mode.
