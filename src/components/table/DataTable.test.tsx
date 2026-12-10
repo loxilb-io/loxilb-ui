@@ -467,3 +467,39 @@ describe('the delete confirmation names every selected row', () => {
 		expect(text).toContain('"203.0.113.30/32"');
 	});
 });
+
+//---------------------------------------------------------
+// 6. A row action named for what it does
+//---------------------------------------------------------
+// `editAction` renames the row-targeted toolbar action (label, tooltip,
+// accessible name, icon). It does not change when the action may run: exactly
+// one selected row, and rows the page can vouch for.
+describe('editAction renames the row action and keeps its guard', () => {
+	const ACTION = {label: 'Add address', tooltip: "Add an address to the selected row's device", icon: 'add' as const};
+	const action = () => screen.getByRole('button', {name: ACTION.tooltip}) as HTMLButtonElement;
+
+	it('replaces the label, the accessible name and the icon', () => {
+		renderTable({editAction: ACTION, rows: ROWS, selected_rows: ['r1']});
+		expect(action().textContent).toBe('Add address');
+		expect(action().querySelector('[data-testid="AddIcon"]')).not.toBeNull();
+		expect(action().querySelector('[data-testid="ModeIcon"]')).toBeNull();
+		expect(screen.queryByRole('button', {name: 'Edit Widget'})).toBeNull();
+	});
+
+	it('runs only with exactly one selected row', () => {
+		renderTable({editAction: ACTION, rows: ROWS, selected_rows: []});
+		expect(action().disabled).toBe(true);
+		cleanup();
+		renderTable({editAction: ACTION, rows: ROWS, selected_rows: ['r1', 'r2']});
+		expect(action().disabled).toBe(true);
+		cleanup();
+		renderTable({editAction: ACTION, rows: ROWS, selected_rows: ['r1']});
+		expect(action().disabled).toBe(false);
+	});
+
+	it('stays disabled over rows the page cannot vouch for', () => {
+		const stale: PageDataState<unknown> = {kind: 'stale', rows: ROWS, fetchedAt: FETCHED_AT, failure: opResult({status: 'unavailable', retryable: true})};
+		renderTable({editAction: ACTION, state: stale, rows: ROWS, selected_rows: ['r1']});
+		expect(action().disabled).toBe(true);
+	});
+});

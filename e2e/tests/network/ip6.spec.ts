@@ -5,7 +5,7 @@
 // GW-5 (gateway bug, OPEN): POST /config/ipv6address returns 200 but
 // GET /config/ipv6address/all always returns an empty ipAttr[] — created IPv6
 // addresses are never listed. The IPv6 page therefore shows no rows, and since
-// this page's create path is "edit an existing row" (there is no Add button),
+// this page's create path is "Add address" on an existing row (there is no plain Add button),
 // the UI create/delete flow has no row to operate on. Those cases are skipped
 // until the gateway lists IPv6 addresses; the IPv4 spec covers the shared
 // component logic. We still smoke-test that the page renders cleanly.
@@ -34,6 +34,6 @@ test.describe('@gw IPv6 address page', () => {
 
 	// GW-5: gateway does not list IPv6 addresses, so there is no row to edit
 	// (create) or delete through the UI. Re-enable once GET returns them.
-	test.skip('E-update-create: editing the base row POSTs {dev, ::30}, then D', async () => {});
-	test.skip('V-cidr: a bare IPv6 (no mask) blocks Update', async () => {});
+	test.skip('E-add: adding to the base row\'s device POSTs {dev, ::30}, then D', async () => {});
+	test.skip('V-cidr: a bare IPv6 (no mask) blocks Add', async () => {});
 });

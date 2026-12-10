@@ -172,10 +172,17 @@ export default function IPPage(props: {family?: 'ipv4' | 'ipv6'}) {
 		openPopUp(
 			'',
 			update_form,
-			t('Update'),
+			t('Add'),
 			t('Cancel'),
 			async () => {
 				if (!updateFormRef.current) return;
+
+				// The row's own address again: nothing to add.
+				const same = (a?: string) => (a ?? '').trim().toLowerCase();
+				if (same(updateFormRef.current.ipAddress) === same(formData.ipAddress)) {
+					openPopUp(t('Success'), t('No changes to apply.'), t('OK'));
+					return;
+				}
 				
 				// Ensure device name is included
 				const updateData: IIpAttributeInput = {
@@ -186,12 +193,12 @@ export default function IPPage(props: {family?: 'ipv4' | 'ipv6'}) {
 				// Use same API as create
 				const res = await request_create_ip(inst, updateData);
 				if (res.status === 'confirmed') {
-					// Edit is a create here: the row that was edited stays in the
+					// The action is a create: the selected row stays in the
 					// list. Left selected, it rides along into the next Delete,
-					// and that Delete removes the address the operator edited
+					// and that Delete removes the row the action started from
 					// instead of only the one they ticked.
 					set_selected_rows([]);
-					openPopUp(t('Success'), t('IP address updated successfully.'), t('OK'));
+					openPopUp(t('Success'), t('IP address added successfully.'), t('OK'));
 					setTimeout(() => {
 						refetch();
 					}, 1000);

@@ -1,7 +1,7 @@
 //---------------------------------------------------------
 // Imports
 //---------------------------------------------------------
-import {isValidIPAddress, getStableHash} from 'common';
+import {getStableHash} from 'common';
 import BFDInputForm from 'components/input/BFDInputForm';
 import ErrorPopUp from 'components/modal/ErrorPopUp';
 import BFDTable from 'components/table/networks/BFDTable';
@@ -12,7 +12,7 @@ import {useErrorPopup} from 'hooks/useErrorPopup';
 import {useBFD} from 'hooks/query/queryHooks';
 import {t} from 'i18next';
 import {useMemo, useRef, useState} from 'react';
-import {IBFDAttribute, IBFDAttribureInfo, IBfdInput} from 'types/bfd';
+import {IBFDAttribute, IBFDAttribureInfo, IBfdInput, validateBfdInput} from 'types/bfd';
 import {toPageState} from 'components/state/pageState';
 
 //---------------------------------------------------------
@@ -68,12 +68,15 @@ export default function BFDPage() {
    const handleAdd = () => {
 	   if (!inst) return;
 
+	   // Without a list that was read, every remote IP is a new session.
+	   const existingRemoteIps = bfd_query.isSuccess ? attr_info.Attr.map(a => a.remoteIp) : undefined;
 	   const input_form = (
 		   <BFDInputForm
 			   key={Date.now()}
+			   existingRemoteIps={existingRemoteIps}
 			   onChange={data => {
 				   instanceRef.current = data;
-				   enableYes(isValidIPAddress(data.remoteIp ?? ''));
+				   enableYes(validateBfdInput(data, existingRemoteIps).valid);
 			   }}
 		   />
 	   );

@@ -1806,5 +1806,13 @@
 	"Path Prefix must fit in 255 UTF-8 bytes.": "Path Prefix must fit in 255 UTF-8 bytes.",
 	"A wildcard host is \"*.\" followed by one or more labels, such as *.example.com. \"*\" is allowed nowhere else.": "A wildcard host is \"*.\" followed by one or more labels, such as *.example.com. \"*\" is allowed nowhere else.",
 	"Host, Path Prefix and Model Name together must fit in 511 UTF-8 bytes, separators included.": "Host, Path Prefix and Model Name together must fit in 511 UTF-8 bytes, separators included.",
-	"Last port of a port range. 0 or empty uses the single port in Port Min.": "Last port of a port range. 0 or empty uses the single port in Port Min."
+	"Last port of a port range. 0 or empty uses the single port in Port Min.": "Last port of a port range. 0 or empty uses the single port in Port Min.",
+	"At least 100000 μs for a new session.": "At least 100000 μs for a new session.",
+	"At least 1 for a new session.": "At least 1 for a new session.",
+	"0 keeps the current value.": "0 keeps the current value.",
+	"Transmit interval between BFD control packets, in microseconds.": "Transmit interval between BFD control packets, in microseconds.",
+	"Add address": "Add address",
+	"Add an address to the selected row's device": "Add an address to the selected row's device",
+	"IP address added successfully.": "IP address added successfully.",
+	"No changes to apply.": "No changes to apply."
 }

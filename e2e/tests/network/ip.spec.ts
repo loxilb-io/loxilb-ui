@@ -1,8 +1,8 @@
 //---------------------------------------------------------
 // IPv4 address page spec.
-// The page has NO Add button — Edit (Mode) IS the create path: it re-uses
-// POST /config/ipv4address with the row's (locked) device + a new IP, which
-// adds a secondary address. Delete: /config/ipv4address/{ip}/{mask}/dev/{dev}.
+// The page has no plain Add button — the row action "Add address" (Add icon)
+// IS the create path: it POSTs /config/ipv4address with the selected row's
+// (locked) device + a new IP, which adds a secondary address. Delete: /config/ipv4address/{ip}/{mask}/dev/{dev}.
 //
 // Safety: a /32 documentation-range secondary on the target device is non-disruptive
 // and inert; the afterEach sweep removes only doc-range addresses.
@@ -23,9 +23,9 @@ let BASE_DEV = '';
 let BASE_IP = '';
 const NEW_IP = '203.0.113.30/32';
 
-async function openEditFor(page: Page, rowText: string): Promise<void> {
+async function openAddFor(page: Page, rowText: string): Promise<void> {
 	await selectRowByText(page, rowText);
-	await openToolbarDialog(page, 'Edit', 'New IP Address');
+	await openToolbarDialog(page, 'Add', 'New IP Address');
 	await expect(field(page, 'IP Address')).toBeVisible();
 }
 
@@ -45,7 +45,7 @@ async function captureDeletes(page: Page, action: () => Promise<void>): Promise<
 
 let instName: string;
 
-test.describe('IPv4 address page (edit-is-create)', () => {
+test.describe('IPv4 address page (add-to-row-device)', () => {
 	test.beforeAll(async () => {
 		instName = (await activeInstance()).name;
 		await sweepIpAddresses('ipv4');
@@ -84,15 +84,15 @@ test.describe('IPv4 address page (edit-is-create)', () => {
 		await refreshUntilRow(page, BASE_IP);
 	});
 
-	test('E-update-create: editing a row POSTs {dev, new ip} with dev locked, then D', async ({page}) => {
-		await openEditFor(page, BASE_IP);
-		// Device is the identity in edit mode → disabled.
+	test('E-add: adding to a row\'s device POSTs {dev, new ip} with dev locked, then D', async ({page}) => {
+		await openAddFor(page, BASE_IP);
+		// The device is the selected row's → disabled.
 		await expect(field(page, 'Device Name')).toBeDisabled();
 		await field(page, 'IP Address').fill(NEW_IP);
 
 		const [req] = await Promise.all([
 			page.waitForRequest(r => r.method() === 'POST' && r.url().endsWith(V4_PATH)),
-			dialogButton(page, 'Update').click(),
+			dialogButton(page, 'Add').click(),
 		]);
 		const body = req.postDataJSON();
 		expect(body).toMatchObject({dev: BASE_DEV, ipAddress: NEW_IP});
@@ -100,7 +100,7 @@ test.describe('IPv4 address page (edit-is-create)', () => {
 
 		const resp = await req.response();
 		expect(resp?.status(), 'gateway accepted ip create').toBeLessThan(300);
-		await expect(dialog(page).getByText('IP address updated successfully.')).toBeVisible();
+		await expect(dialog(page).getByText('IP address added successfully.')).toBeVisible();
 		await dialogButton(page, 'OK').click();
 
 		await refreshUntilRow(page, NEW_IP);
@@ -119,7 +119,7 @@ test.describe('IPv4 address page (edit-is-create)', () => {
 			return route.continue();
 		});
 
-		// The Edit must have dropped the selection: the edited row is not ticked.
+		// The add must have dropped the selection: the row it started from is not ticked.
 		await expect(rowByText(page, BASE_IP).getByRole('checkbox')).not.toBeChecked();
 
 		const deletes = await captureDeletes(page, async () => {
@@ -139,20 +139,20 @@ test.describe('IPv4 address page (edit-is-create)', () => {
 		await refreshUntilGone(page, NEW_IP);
 	});
 
-	test('V-cidr: a bare IP (no mask) and garbage both block Update', async ({page}) => {
-		await openEditFor(page, BASE_IP);
-		const updateBtn = dialogButton(page, 'Update');
+	test('V-cidr: a bare IP (no mask) and garbage both block Add', async ({page}) => {
+		await openAddFor(page, BASE_IP);
+		const addBtn = dialogButton(page, 'Add');
 
 		await field(page, 'IP Address').fill(NEW_IP);
-		await expect(updateBtn).toBeEnabled();
+		await expect(addBtn).toBeEnabled();
 
 		// Missing mask → not a valid CIDR → blocked.
 		await field(page, 'IP Address').fill('203.0.113.30');
-		expect(await isEventuallyDisabled(updateBtn), 'IP without mask must block').toBe(true);
+		expect(await isEventuallyDisabled(addBtn), 'IP without mask must block').toBe(true);
 
 		// Garbage → blocked.
 		await field(page, 'IP Address').fill('nonsense');
-		expect(await isEventuallyDisabled(updateBtn), 'garbage IP must block').toBe(true);
+		expect(await isEventuallyDisabled(addBtn), 'garbage IP must block').toBe(true);
 
 		await dialogButton(page, 'Cancel').click();
 	});
