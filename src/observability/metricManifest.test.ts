@@ -126,9 +126,10 @@ import {
 // implementation status; 192 gained the activation prefix `DP+` (gated on the
 // native datapath, see `loxilb_datapath_metrics_available`), 118 gained a
 // precondition that names that gate, and token_quota_cold_open_total's
-// precondition was reworded. The loss of the "unexpected" reading for the
-// DP-gated families is recorded in api-spec/KNOWN_CONTRACT_GAPS.json and is
-// closed by resolving `DP` from loxilb_datapath_metrics_available.
+// precondition was reworded. The absence of a DP-gated family is judged
+// against loxilb_datapath_metrics_available in the same scrape (see
+// familyActivation.test.ts); the families whose new precondition only
+// restates that gate are recorded in api-spec/KNOWN_CONTRACT_GAPS.json.
 //
 // 298 (was 293) since the re-vendor to gateway 55523449. The 5 added families
 // are the Endpoint Picker set (`loxilb_ai_epp_*`). Re-verified the same way:
@@ -594,6 +595,30 @@ describe('activationKindOf', () => {
 		expect(activationKindOf('D+V')).toBe('gated');
 	});
 
+	it('⭐ reads the rest of the code when the datapath gate is open', () => {
+		expect(activationKindOf('DP+E', 'open')).toBe('eager');
+		expect(activationKindOf('DP+P', 'open')).toBe('eager');
+		expect(activationKindOf('DP+V', 'open')).toBe('lazy');
+		expect(activationKindOf('DP+C', 'open')).toBe('lazy');
+		// Nothing is left of a bare `DP`: no part, no answer.
+		expect(activationKindOf('DP', 'open')).toBe('unknown');
+		expect(activationKindOf('DP+Z', 'open')).toBe('unknown');
+	});
+
+	it('⭐ keeps the gates it cannot see closed when the datapath gate is open', () => {
+		expect(activationKindOf('D+E', 'open')).toBe('gated');
+		expect(activationKindOf('BD+P', 'open')).toBe('gated');
+		expect(activationKindOf('D+DP+E', 'open')).toBe('gated');
+		expect(activationKindOf('BD+DP+V', 'open')).toBe('gated');
+	});
+
+	it('reads the datapath gate as closed unless told it is open', () => {
+		for (const code of ['DP', 'DP+E', 'DP+C']) {
+			expect(activationKindOf(code), code).toBe('gated');
+			expect(activationKindOf(code, 'closed'), code).toBe('gated');
+		}
+	});
+
 	it('⚠️ denies a code containing any part it does not know', () => {
 		// Answering from the half it recognises would adopt an unreviewed
 		// upstream behaviour silently — the same deny-by-default rule the
@@ -665,10 +690,9 @@ describe('the real vendored manifest carries Stage 3.5 metadata', () => {
 	it('pins the admission families as datapath-gated eager (DP+E) since gateway v0.9.9.2', () => {
 		// Observed on the testbed: all three present at 0 from process start.
 		// Gateway v0.9.9.2 prefixes their activation with the native-datapath
-		// gate `DP`, which this build reads as `gated` (GATED_CODES wins over
-		// the eager part). So an absent admission family no longer reads as a
-		// fault. Pinned so the shift is recorded here; resolving `DP` from
-		// loxilb_datapath_metrics_available changes this test.
+		// gate `DP`. Loaded without a scrape they read `gated`; with
+		// loxilb_datapath_metrics_available at 1 in the scrape, an absent one
+		// reads as a fault again (familyActivation.test.ts).
 		for (const name of [
 			'loxilb_pd_admission_shed_total',
 			'loxilb_pd_admission_queued_total',

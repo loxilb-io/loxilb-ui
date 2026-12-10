@@ -96,11 +96,21 @@ describe('familySumRate', () => {
 		expect(familySumRate(history, 'loxilb_ai_worker_scrape_total')).toEqual({kind: 'absent', reading: {kind: 'unexpected'}});
 	});
 
-	// Gateway v0.9.9.2 gated this family on the native datapath (`DP+E`); the
-	// former pick of the test above now reads gated. Resolving `DP` from
-	// loxilb_datapath_metrics_available changes this.
-	it('a datapath-gated family absent from a healthy scrape reads gated', () => {
+	// Gateway v0.9.9.2 gated this family on the native datapath (`DP+E`). Its
+	// absence is judged against loxilb_datapath_metrics_available in the
+	// current observation.
+	it('a datapath-gated family absent from a healthy scrape without the gate metric reads gated', () => {
 		const history = [snapshotOf('other 1', T0), snapshotOf('other 2', T1)];
+		expect(familySumRate(history, 'loxilb_pd_admission_shed_total')).toEqual({kind: 'absent', reading: {kind: 'gated'}});
+	});
+
+	it('a datapath-gated family absent while the current scrape reports the gate open is unexpected', () => {
+		const history = [snapshotOf('loxilb_datapath_metrics_available 0', T0), snapshotOf('loxilb_datapath_metrics_available 1', T1)];
+		expect(familySumRate(history, 'loxilb_pd_admission_shed_total')).toEqual({kind: 'absent', reading: {kind: 'unexpected'}});
+	});
+
+	it('a datapath-gated family absent while the current scrape reports the gate closed reads gated', () => {
+		const history = [snapshotOf('loxilb_datapath_metrics_available 1', T0), snapshotOf('loxilb_datapath_metrics_available 0', T1)];
 		expect(familySumRate(history, 'loxilb_pd_admission_shed_total')).toEqual({kind: 'absent', reading: {kind: 'gated'}});
 	});
 
