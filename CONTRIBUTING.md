@@ -6,7 +6,7 @@ set up a development environment and the conventions we follow.
 ## Getting started
 
 1. Fork the repository and clone your fork.
-2. Install Node.js 22+ and npm.
+2. Install Node.js 26 (the major in `.nvmrc`) and npm.
 3. Install dependencies and copy the environment file:
 
    ```bash

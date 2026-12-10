@@ -42,3 +42,28 @@ test('optional IPv6 listeners preserve HTTP/TLS ports without requiring AF_INET6
   assert.ok(readFileSync('nginx-https.conf.template','utf8').includes('${IPV6_HTTPS_LISTEN}'));
  } finally {rmSync(dir,{recursive:true,force:true});}
 });
+
+// One Node major for every build: .nvmrc, package.json engines, the Dockerfile
+// builder, every workflow that sets up Node, and the Node running this check.
+import {readdirSync} from 'node:fs';
+test('one Node major is declared and used by the image, every workflow and this runtime', () => {
+ const nvmrc=readFileSync('.nvmrc','utf8').trim();
+ assert.match(nvmrc,/^\d+$/,'.nvmrc must hold a bare major version');
+ const major=Number(nvmrc);
+ const engines=JSON.parse(readFileSync('package.json','utf8')).engines?.node;
+ assert.equal(engines,`>=${major} <${major+1}`,'package.json engines.node must name the .nvmrc major only');
+ const builders=[...readFileSync('Dockerfile','utf8').matchAll(/^FROM\s+node:(\S+)/gm)].map(m=>m[1]);
+ assert.ok(builders.length>0,'Dockerfile has no node builder stage');
+ for(const ref of builders) {
+  assert.match(ref,new RegExp(`^${major}-alpine@sha256:[0-9a-f]{64}$`),`Dockerfile builder node:${ref} must be node:${major}-alpine pinned by digest`);
+ }
+ const dir='.github/workflows';
+ for(const name of readdirSync(dir).filter(n=>/\.ya?ml$/.test(n))) {
+  const text=readFileSync(join(dir,name),'utf8');
+  assert.deepEqual(text.match(/^\s*node-version\s*:.*$/gm)||[],[],`${name}: set Node with node-version-file: .nvmrc, not a literal node-version`);
+  const setups=(text.match(/uses:\s*actions\/setup-node@/g)||[]).length;
+  const fromFile=(text.match(/^\s*node-version-file:\s*\.nvmrc\s*$/gm)||[]).length;
+  assert.equal(fromFile,setups,`${name}: every actions/setup-node step must read node-version-file: .nvmrc`);
+ }
+ assert.equal(Number(process.versions.node.split('.')[0]),major,`running Node ${process.version}, but .nvmrc declares ${major}`);
+});

@@ -1,6 +1,9 @@
 # ---- Build stage: compile the React SPA ----
-# Node 22 matches the version CI builds and tests with (.github/workflows/*).
-FROM node:22-alpine AS builder
+# Node 26, the major declared in .nvmrc and package.json `engines`, which CI
+# builds and tests with. Pinned to the multi-architecture index digest;
+# Dependabot updates the digest. scripts/vite-build-config.test.mjs fails if
+# this major disagrees with .nvmrc, `engines` or a workflow.
+FROM node:26-alpine@sha256:86e5f875d14818ce8131f24a3e8936c20694140045b8f03b645e60534852424e AS builder
 
 WORKDIR /app
 
