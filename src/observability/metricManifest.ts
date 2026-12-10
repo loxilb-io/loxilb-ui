@@ -101,7 +101,8 @@ export type ActivationKind =
 	| 'eager'
 	// A child exists only once written, so absence is expected until used.
 	| 'lazy'
-	// Behind a datapath / DPU / build gate the UI cannot see.
+	// Behind a datapath / DPU / build gate. Without a scrape the datapath gate
+	// counts as closed; see `DatapathGate`.
 	| 'gated'
 	// Unrecognised code — deny rather than guess.
 	| 'unknown';
@@ -111,15 +112,25 @@ const LAZY_CODES: ReadonlySet<string> = new Set(['V', 'C', 'Q', 'T']);
 const GATED_CODES: ReadonlySet<string> = new Set(['D', 'DP', 'BD']);
 
 /**
+ * The native-datapath gate (`DP`), which the gateway exports as
+ * loxilb_datapath_metrics_available. `open` only when a scrape says so; the
+ * `D` and `BD` gates have no such signal and always stay closed.
+ */
+export type DatapathGate = 'open' | 'closed';
+
+/**
  * Map an `activation` code to its kind.
  *
  * ⚠️ Precedence is GATED > LAZY > EAGER for a combined code. A closed gate
  * makes a family absent no matter how eagerly it would otherwise register, so
  * reading `D+P` as "pre-created, must be present" would turn a correctly
  * gated-off family into a reported fault.
+ *
+ * With the datapath gate `open`, the `DP` part is dropped and the rest of the
+ * code decides; a bare `DP` then has no part left and reads `unknown`.
  */
-export function activationKindOf(code: string): ActivationKind {
-	const parts = code.split('+').map(p => p.trim()).filter(p => p.length > 0);
+export function activationKindOf(code: string, datapath: DatapathGate = 'closed'): ActivationKind {
+	const parts = code.split('+').map(p => p.trim()).filter(p => p.length > 0 && !(datapath === 'open' && p === 'DP'));
 	if (parts.length === 0) return 'unknown';
 	// An unrecognised part denies the whole code: a code this build cannot
 	// fully read must not be answered from the half it happens to know.

@@ -1,7 +1,7 @@
 import {describe, expect, it} from 'vitest';
 import {IMetricsSnapshot} from 'types/observability';
-import {absenceReading, explainAbsence, valueTrust} from './familyActivation';
-import {getManifestFamily} from './metricManifest';
+import {absenceReading, explainAbsence, familyAbsence, valueTrust} from './familyActivation';
+import {allManifestFamilies, getManifestFamily} from './metricManifest';
 import {parseExposition} from './parser';
 
 function snapshotOf(text: string, failure?: IMetricsSnapshot['failure']): IMetricsSnapshot {
@@ -63,41 +63,117 @@ describe('the families these tests stand on still have the shape they were picke
 	});
 });
 
-// Gateway v0.9.9.2 gates 192 families on the native datapath (`DP+`), and
-// this build reads `DP` as `gated`, a gate it cannot see. These pins record
-// that shift on real families instead of only dropping them from the tests
-// above. Once `DP` is resolved from loxilb_datapath_metrics_available,
-// these expectations change.
+// Gateway v0.9.9.2 gates families on the native datapath (activation `DP`)
+// and exports the state of that gate as loxilb_datapath_metrics_available.
+// An absent `DP` family is judged against that gauge in the SAME scrape: one
+// sample of exactly 1 opens the gate and the rest of the activation code
+// decides; anything else (absent, 0, another value, more than one sample)
+// reads gated, so a closed or unknown gate never reports a fault.
+const DATAPATH_GATE = 'loxilb_datapath_metrics_available';
+// `DP+E` and `DP+C` with no precondition.
+const DP_EAGER = 'loxilb_pd_admission_shed_total';
+const DP_LAZY = 'loxilb_proxy_qos_bytes_passed_total';
+// `DP+E` whose precondition only restates the gate.
+const DP_GATE_ONLY_PRECONDITION = 'loxilb_active_conntrack_entries';
+const GATE_ONLY_PRECONDITION = 'Native datapath initialized (loxilb_datapath_metrics_available = 1); metrics subsystem and existing child-series prerequisites enabled.';
+// Gates the UI cannot see: runtime DPU (`D`) and DOCA build (`BD`).
+const D_EAGER = 'doca_acl_entries_active';
+const D_LAZY = 'doca_ct_pipe_utilization';
+const BD_PRECREATED = 'loxilb_doca_collector_query_errors_total';
+
+const gateOpen = snapshotOf(`${DATAPATH_GATE} 1\nother 1`);
+const gateStates: ReadonlyArray<[string, IMetricsSnapshot]> = [
+	['closed (0)', snapshotOf(`${DATAPATH_GATE} 0\nother 1`)],
+	['not in the scrape', snapshotOf('other 1')],
+	['declared with no sample', snapshotOf(`# HELP ${DATAPATH_GATE} x\n# TYPE ${DATAPATH_GATE} gauge\nother 1`)],
+	['a value other than 0 or 1', snapshotOf(`${DATAPATH_GATE} 2\nother 1`)],
+	['not a number', snapshotOf(`${DATAPATH_GATE} NaN\nother 1`)],
+	['more than one sample', snapshotOf(`${DATAPATH_GATE}{a="1"} 1\n${DATAPATH_GATE}{a="2"} 1\nother 1`)],
+];
+
 describe('the datapath gate (DP) since gateway v0.9.9.2', () => {
-	it('reads a datapath-gated eager family with no precondition as gated', () => {
-		const f = getManifestFamily('loxilb_pd_admission_shed_total');
-		expect(f?.activation).toBe('DP+E');
-		expect(f?.activationKind).toBe('gated');
-		expect(f?.activationPrecondition).toBe('');
-		expect(absenceReading('loxilb_pd_admission_shed_total')).toEqual({kind: 'gated'});
+	it('still has the families these tests stand on', () => {
+		expect(getManifestFamily(DP_EAGER)?.activation).toBe('DP+E');
+		expect(getManifestFamily(DP_EAGER)?.activationPrecondition).toBe('');
+		expect(getManifestFamily(DP_LAZY)?.activation).toBe('DP+C');
+		expect(getManifestFamily(DP_LAZY)?.activationPrecondition).toBe('');
+		expect(getManifestFamily(DP_GATE_ONLY_PRECONDITION)?.activation).toBe('DP+E');
+		expect(getManifestFamily(DP_GATE_ONLY_PRECONDITION)?.activationPrecondition).toBe(GATE_ONLY_PRECONDITION);
+		expect(getManifestFamily(D_EAGER)?.activation).toBe('D+E');
+		expect(getManifestFamily(D_LAZY)?.activation).toBe('D+V');
+		expect(getManifestFamily(BD_PRECREATED)?.activation).toBe('BD+P');
+		for (const name of [D_EAGER, D_LAZY, BD_PRECREATED]) expect(getManifestFamily(name)?.activationPrecondition, name).toBe('');
 	});
 
-	it('reads a datapath-gated lazy family with no precondition as gated', () => {
-		const f = getManifestFamily('loxilb_proxy_qos_bytes_passed_total');
-		expect(f?.activation).toBe('DP+C');
-		expect(f?.activationKind).toBe('gated');
-		expect(absenceReading('loxilb_proxy_qos_bytes_passed_total')).toEqual({kind: 'gated'});
+	it('pins how many families the gate decides', () => {
+		// 193 families carry `DP`. The 59 without a precondition are the ones
+		// the gate decides: with it open, 47 read unexpected and 12 until-used.
+		// The 134 with a precondition read conditional whatever the gate says;
+		// 69 of them carry a precondition that only restates the gate.
+		const dp = allManifestFamilies().filter(f => f.activation.split('+').map(p => p.trim()).includes('DP'));
+		expect(dp.length).toBe(193);
+		const decided = dp.filter(f => f.activationPrecondition.trim() === '');
+		expect(decided.length).toBe(59);
+		const open = decided.map(f => absenceReading(f.name, 'open').kind);
+		expect(open.filter(k => k === 'unexpected').length).toBe(47);
+		expect(open.filter(k => k === 'until-used').length).toBe(12);
+		expect(dp.filter(f => f.activationPrecondition === GATE_ONLY_PRECONDITION).length).toBe(69);
 	});
 
-	it('reads a datapath-gated family whose precondition names the gate as conditional', () => {
-		const f = getManifestFamily('loxilb_active_conntrack_entries');
-		expect(f?.activation).toBe('DP+E');
-		const reading = absenceReading('loxilb_active_conntrack_entries');
-		expect(reading.kind).toBe('conditional');
-		if (reading.kind !== 'conditional') throw new Error('narrowing');
-		expect(reading.precondition).toMatch(/loxilb_datapath_metrics_available/);
+	it('reads a datapath-gated family as gated when no scrape is given', () => {
+		// The single-name form has no gate value in hand and keeps the
+		// conservative answer.
+		expect(getManifestFamily(DP_EAGER)?.activationKind).toBe('gated');
+		expect(absenceReading(DP_EAGER)).toEqual({kind: 'gated'});
+		expect(absenceReading(DP_LAZY)).toEqual({kind: 'gated'});
+	});
+
+	it('⭐⭐ reads an absent datapath-gated eager family as unexpected when the gate is open', () => {
+		expect(familyAbsence(gateOpen, DP_EAGER)).toEqual({kind: 'unexpected'});
+	});
+
+	it('reads an absent datapath-gated lazy family as until-used when the gate is open', () => {
+		expect(familyAbsence(gateOpen, DP_LAZY)).toEqual({kind: 'until-used'});
+	});
+
+	it.each(gateStates)('⚠️ reads an absent datapath-gated family as gated when the gate is %s', (_state, snapshot) => {
+		expect(familyAbsence(snapshot, DP_EAGER)).toEqual({kind: 'gated'});
+		expect(familyAbsence(snapshot, DP_LAZY)).toEqual({kind: 'gated'});
+	});
+
+	it('reads a D or BD family as gated whatever the datapath gate says', () => {
+		for (const [state, snapshot] of [['open', gateOpen] as const, ...gateStates]) {
+			for (const name of [D_EAGER, D_LAZY, BD_PRECREATED]) {
+				expect(familyAbsence(snapshot, name), `${name}, gate ${state}`).toEqual({kind: 'gated'});
+			}
+		}
+	});
+
+	it('reads a family whose precondition restates the gate as conditional even with the gate open', () => {
+		// Today's limit: the precondition is checked first and its text is not
+		// interpreted, so these families stay quiet until the manifest states
+		// the gate apart from the precondition.
+		const reading = familyAbsence(gateOpen, DP_GATE_ONLY_PRECONDITION);
+		expect(reading).toEqual({kind: 'conditional', precondition: GATE_ONLY_PRECONDITION});
+	});
+
+	it('judges each snapshot by its own gate', () => {
+		expect(familyAbsence(gateOpen, DP_EAGER)).toEqual({kind: 'unexpected'});
+		expect(familyAbsence(snapshotOf('other 1'), DP_EAGER)).toEqual({kind: 'gated'});
+		expect(familyAbsence(gateOpen, DP_EAGER)).toEqual({kind: 'unexpected'});
+	});
+
+	it('lets a panel report the missing datapath family when the gate is open', () => {
+		const families = [LAZY_UNCONDITIONAL, DP_EAGER];
+		expect(explainAbsence(families, gateOpen)?.reading).toEqual({kind: 'unexpected'});
+		expect(explainAbsence(families, snapshotOf(`${DATAPATH_GATE} 0`))?.reading).toEqual({kind: 'gated'});
 	});
 
 	it('keeps the gate signal itself eager and unconditional', () => {
-		const f = getManifestFamily('loxilb_datapath_metrics_available');
+		const f = getManifestFamily(DATAPATH_GATE);
 		expect(f?.activation).toBe('E');
 		expect(f?.activationPrecondition).toBe('');
-		expect(absenceReading('loxilb_datapath_metrics_available')).toEqual({kind: 'unexpected'});
+		expect(absenceReading(DATAPATH_GATE)).toEqual({kind: 'unexpected'});
 	});
 });
 

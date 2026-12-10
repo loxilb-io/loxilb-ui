@@ -2,7 +2,7 @@
 // Imports
 //---------------------------------------------------------
 import {IMetricsSnapshot} from 'types/observability';
-import {getManifestFamily} from './metricManifest';
+import {activationKindOf, DatapathGate, getManifestFamily} from './metricManifest';
 
 //---------------------------------------------------------
 // Why a family is absent (Stage 3.5)
@@ -45,7 +45,8 @@ export type AbsenceReading =
 	// ⭐ A documented precondition has not been met. Benign AND actionable:
 	// the text says what to configure.
 	| {kind: 'conditional'; precondition: string}
-	// Behind a datapath / DPU / build gate the UI cannot inspect.
+	// Behind a DPU or build gate the UI cannot inspect, or a datapath gate
+	// the scrape does not report open.
 	| {kind: 'gated'}
 	// A lazy child that appears on first write. The expected reading on an
 	// idle gateway.
@@ -57,12 +58,13 @@ export type AbsenceReading =
 	| {kind: 'indeterminate'};
 
 /**
- * Why `name` would be absent, from the manifest contract alone.
+ * Why `name` would be absent, from the manifest contract and the state of the
+ * datapath gate (`closed` unless a scrape says otherwise; see `datapathGate`).
  *
  * ⚠️ Says nothing about whether it IS absent — callers establish that from
  * the snapshot. Keeping the two apart is what lets this be a pure lookup.
  */
-export function absenceReading(name: string): AbsenceReading {
+export function absenceReading(name: string, datapath: DatapathGate = 'closed'): AbsenceReading {
 	const family = getManifestFamily(name);
 	if (!family) return {kind: 'not-in-manifest'};
 
@@ -72,7 +74,7 @@ export function absenceReading(name: string): AbsenceReading {
 	const precondition = family.activationPrecondition.trim();
 	if (precondition.length > 0) return {kind: 'conditional', precondition};
 
-	switch (family.activationKind) {
+	switch (activationKindOf(family.activation, datapath)) {
 		case 'gated':
 			return {kind: 'gated'};
 		case 'lazy':
@@ -82,6 +84,21 @@ export function absenceReading(name: string): AbsenceReading {
 		case 'eager':
 			return {kind: 'unexpected'};
 	}
+}
+
+const DATAPATH_GATE_FAMILY = 'loxilb_datapath_metrics_available';
+
+/**
+ * The datapath gate as `snapshot` reports it.
+ *
+ * ⚠️ Open only on exactly one sample of exactly 1. Absent (an older gateway,
+ * plain loxilb), 0, any other value or more than one sample reads closed, so
+ * a gate this build cannot read never turns an absent family into a fault.
+ * Read from the snapshot being judged, never remembered across snapshots.
+ */
+function datapathGate(snapshot: IMetricsSnapshot): DatapathGate {
+	const samples = snapshot.families.get(DATAPATH_GATE_FAMILY)?.samples ?? [];
+	return samples.length === 1 && samples[0].value === 1 ? 'open' : 'closed';
 }
 
 /**
@@ -154,9 +171,10 @@ export function explainAbsence(
 	const absentFamilies = families.filter(name => snapshot.families.get(name) === undefined);
 	if (absentFamilies.length === 0) return undefined;
 
-	let reading = absenceReading(absentFamilies[0]);
+	const datapath = datapathGate(snapshot);
+	let reading = absenceReading(absentFamilies[0], datapath);
 	for (const name of absentFamilies.slice(1)) {
-		const candidate = absenceReading(name);
+		const candidate = absenceReading(name, datapath);
 		if (ABSENCE_SEVERITY[candidate.kind] < ABSENCE_SEVERITY[reading.kind]) reading = candidate;
 	}
 
@@ -180,5 +198,5 @@ export function explainAbsence(
  */
 export function familyAbsence(snapshot: IMetricsSnapshot | undefined, family: string): AbsenceReading | undefined {
 	if (!snapshot || !snapshot.available || snapshot.failure) return undefined;
-	return snapshot.families.get(family) === undefined ? absenceReading(family) : undefined;
+	return snapshot.families.get(family) === undefined ? absenceReading(family, datapathGate(snapshot)) : undefined;
 }

@@ -78,8 +78,8 @@
       "producer": "gateway",
       "producerCommit": "b02763e3677e6c970278e734ab977cc63a07fd18",
       "swaggerSha256": "208ac124ce146bc3394633642590375376557cf84eaa65e7851e2a0673c70060",
-      "surface": "metric families with activation \"DP+...\" (192 families gated on the native datapath)",
-      "reason": "The UI reads the code DP as a gate it cannot see, so an absent DP-gated family reads \"gated\" instead of \"unexpected\" and a missing datapath metric is no longer reported as a fault. The gate is exported as loxilb_datapath_metrics_available. Closed when the UI resolves DP from loxilb_datapath_metrics_available, so a missing datapath metric is reported as a fault again.",
+      "surface": "metric families with activation \"DP+...\" whose activation_precondition only restates the native-datapath gate (69 families)",
+      "reason": "The UI resolves DP from loxilb_datapath_metrics_available in the same scrape, so an absent DP family without a precondition is reported as a fault when the gate is 1. These 69 carry the precondition \"Native datapath initialized (loxilb_datapath_metrics_available = 1); metrics subsystem and existing child-series prerequisites enabled.\", which states only the gate. The UI checks a precondition before the activation code and does not interpret its text, so with the gate at 1 an absent one still reads as conditional instead of a fault. Closed when the gateway manifest no longer states the datapath gate as precondition text and the UI is re-vendored to that manifest.",
       "status": "DECLARED"
     },
     {
@@ -88,7 +88,7 @@
       "producerCommit": "b02763e3677e6c970278e734ab977cc63a07fd18",
       "swaggerSha256": "208ac124ce146bc3394633642590375376557cf84eaa65e7851e2a0673c70060",
       "surface": "metric families loxilb_bgp_adoption_dropped_attributes, loxilb_bgp_daemon_config_pending, loxilb_boot_bgp_pending, loxilb_datapath_metrics_available, loxilb_ha_election_events_total, loxilb_lb_conn_count_corrections_total",
-      "reason": "All six are diagnostic and no panel reads them. UI observability stays compact and urgent-only, and deep inspection belongs to Grafana and Prometheus. loxilb_datapath_metrics_available is the DP gate; the UI does not read it yet (see the row for DP-gated families) and it is not shown as a panel.",
+      "reason": "All six are diagnostic and no panel reads them. UI observability stays compact and urgent-only, and deep inspection belongs to Grafana and Prometheus. The UI reads loxilb_datapath_metrics_available to resolve the datapath gate; it is not shown as a panel.",
       "status": "DECLARED"
     },
     {
