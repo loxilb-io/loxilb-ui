@@ -12,7 +12,7 @@
 import {Alert, Stack, Typography} from '@mui/material';
 import ParamBox from 'components/element/ParamBox';
 import NewBox from 'components/layout/NewBox';
-import {validateObjective} from 'connector/instance/ai_objective';
+import {objectiveServiceErrors, validateObjective} from 'connector/instance/ai_objective';
 import {t} from 'i18next';
 import React from 'react';
 import {IAIObjectiveEntry, objectiveClass, parseObjectiveList} from 'types/ai_priority';
@@ -50,7 +50,10 @@ export function objectiveFormToEntry(form: IObjectiveFormState): IAIObjectiveEnt
 
 export function objectiveFormErrors(form: IObjectiveFormState): string[] {
 	if (parsePriority(form.priority) === undefined) return ['Priority must be a whole number from -2147483648 to 2147483647.'];
-	return validateObjective(objectiveFormToEntry(form));
+	const entry = objectiveFormToEntry(form);
+	const wrongServices = objectiveServiceErrors(entry.services ?? []);
+	const serviceErrors = wrongServices.length > 0 ? [t('Not in the form IPv4 address:port (port 1 to 65535): {{services}}.', {services: wrongServices.join(', ')})] : [];
+	return [...validateObjective(entry), ...serviceErrors];
 }
 
 interface Props {

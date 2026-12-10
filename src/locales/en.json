@@ -1814,5 +1814,11 @@
 	"Add address": "Add address",
 	"Add an address to the selected row's device": "Add an address to the selected row's device",
 	"IP address added successfully.": "IP address added successfully.",
-	"No changes to apply.": "No changes to apply."
+	"No changes to apply.": "No changes to apply.",
+	"Not in the form IPv4 address:port (port 1 to 65535): {{services}}.": "Not in the form IPv4 address:port (port 1 to 65535): {{services}}.",
+	"Attachment Type": "Attachment Type",
+	"Attached Port": "Attached Port",
+	"Rule: not supported by the gateway. Attach the mirror to a port.": "Rule: not supported by the gateway. Attach the mirror to a port.",
+	"ERSPAN: not supported by the gateway.": "ERSPAN: not supported by the gateway.",
+	"Locked for RSPAN: the gateway rejects a nonzero VLAN for RSPAN.": "Locked for RSPAN: the gateway rejects a nonzero VLAN for RSPAN."
 }

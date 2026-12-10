@@ -218,6 +218,32 @@ describe('axe: form sections', () => {
 	});
 });
 
+describe('axe: select with an option that cannot be chosen', () => {
+	// A disabled option stays listed: assistive tools must read its state,
+	// and the reason under the control must be reachable from the control.
+	it('open menu with a disabled option and its reason has no violations', async () => {
+		const DropDownSelectBox = (await import('components/element/DropDownSelectBox')).default;
+		const user = userEvent.setup();
+		render(
+			<DropDownSelectBox
+				label="Attachment Type"
+				item_list={[
+					{id: 0, name: 'Port', send_value: 1},
+					{id: 1, name: 'Rule', send_value: 0, disabled: true},
+				]}
+				value={1}
+				onChange={() => undefined}
+				helperText="Rule: not supported by the gateway. Attach the mirror to a port."
+			/>,
+		);
+		const control = screen.getByRole('combobox');
+		expect(document.getElementById(control.getAttribute('aria-describedby') ?? '')?.textContent).toBe('Rule: not supported by the gateway. Attach the mirror to a port.');
+		await user.click(control);
+		expect((await screen.findByRole('option', {name: 'Rule'})).getAttribute('aria-disabled')).toBe('true');
+		await expectNoViolations(document.body);
+	});
+});
+
 describe('axe gate self-test', () => {
 	it('detects an injected violation (gate is red-capable)', async () => {
 		// An image without alt text is a bread-and-butter axe finding; if this
