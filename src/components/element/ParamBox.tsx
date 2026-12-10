@@ -32,6 +32,8 @@ interface ParamBoxProps {
    onValidation?: (isValid: boolean) => void;
    /** raw-string numeric mode: value/onChange carry the verbatim text */
    raw?: boolean;
+   /** port type only: 0 means "none" and is not an error */
+   allowZero?: boolean;
 }
 
 export function shouldAutoSelectEnumDefault(enumOptions: IEnumItem[], value: unknown, disabled?: boolean): boolean {
@@ -39,7 +41,7 @@ export function shouldAutoSelectEnumDefault(enumOptions: IEnumItem[], value: unk
 }
 
 export default function ParamBox(props: ParamBoxProps) {
-   const {label, value, param_desc, onChange, width, multiline, minRows, maxRows, disabled, error, helperText, onValidation, raw} = props;
+   const {label, value, param_desc, onChange, width, multiline, minRows, maxRows, disabled, error, helperText, onValidation, raw, allowZero} = props;
    const type = param_desc?.type ?? (typeof value === 'number' ? 'integer' : typeof value === 'boolean' ? 'boolean' : 'string');
    const format = param_desc?.format;
    const description = param_desc?.description;
@@ -118,7 +120,7 @@ export default function ParamBox(props: ParamBoxProps) {
 	else if (type === 'ipaddress_cidr') 
 		return <IPAddressCidrBox label={labelText} value={value} disabled={disabled} error={!!error || showRequiredHelper} helperText={finalHelperText} onChange={handleChange} />;
 	else if (type === 'port') 
-		return <PortBox label={labelText} value={value} disabled={disabled} error={!!error || showRequiredHelper} helperText={finalHelperText} onChange={handleChange} />;
+		return <PortBox label={labelText} value={value} disabled={disabled} error={!!error || showRequiredHelper} helperText={finalHelperText} onChange={handleChange} allowZero={allowZero} />;
 	else if (type === 'macaddress') 
 		return <MACAddressBox label={labelText} value={value} disabled={disabled} onChange={handleChange} error={!!error || showRequiredHelper} helperText={finalHelperText}/>;
 	else

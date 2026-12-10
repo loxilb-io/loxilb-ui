@@ -21,8 +21,14 @@ import ListenerLimitsForm from './ListenerLimitsForm';
 //---------------------------------------------------------
 // Component
 //---------------------------------------------------------
-export default function AdvancedSettingsForm(props: {value: IServiceArguments; onChange: any; params?: any; isEdit?: boolean}) {
-	const {value, onChange, params, isEdit = false} = props;
+// Computed once by LBInputForm, which knows the instance flavor and the edit's starting data.
+type AdvancedFieldErrors = Partial<Record<'inactiveTimeOut' | 'host' | 'path_prefix' | 'routingKey', string>>;
+
+export default function AdvancedSettingsForm(props: {value: IServiceArguments; onChange: any; params?: any; isEdit?: boolean; fieldErrors?: AdvancedFieldErrors}) {
+	const {value, onChange, params, isEdit = false, fieldErrors = {}} = props;
+	// The routing key is drawn on both of its fields shown here, under any error of their own.
+	const hostError = fieldErrors.host ?? fieldErrors.routingKey;
+	const pathPrefixError = fieldErrors.path_prefix ?? fieldErrors.routingKey;
 
 	// Flavor gating: enum options loxilb hard-rejects (422) disappear, and
 	// write-field groups it silently drops (L7 routing, frontend mTLS) hide
@@ -99,7 +105,7 @@ export default function AdvancedSettingsForm(props: {value: IServiceArguments; o
 
 					   <HorizontalStack>
 							   <ParamBox label={t('Mode')} value={value?.mode ?? ''} onChange={handleChange('mode')} param_desc={{...params?.mode, enum: mode_list, description: t('Select a NAT mode.(0-dnat, 1-onearm, 2-fullnat, 3-dsr, 4-fullproxy, 5-hostonearm)')}} />
-							   <ParamBox label={t('Inactive Timeout')} value={value?.inactiveTimeOut ?? 0} onChange={handleChange('inactiveTimeOut')} param_desc={params?.inactiveTimeOut} />
+							   <ParamBox label={t('Inactive Timeout')} value={value?.inactiveTimeOut ?? 0} onChange={handleChange('inactiveTimeOut')} param_desc={params?.inactiveTimeOut} error={fieldErrors.inactiveTimeOut !== undefined} helperText={fieldErrors.inactiveTimeOut} />
 					   </HorizontalStack>
 
 					   {caps.resolved && caps.flavor === 'inference-gateway' && <ListenerLimitsForm value={value} onChange={onChange} params={params} />}
@@ -123,7 +129,7 @@ export default function AdvancedSettingsForm(props: {value: IServiceArguments; o
 
 					   {/* L7 Routing Configuration (Host is shared; the rest is gateway-only) */}
 					   <HorizontalStack>
-							<ParamBox label={t('Host')} value={value?.host ?? ''} onChange={handleChange('host')} param_desc={params?.host} disabled={value?.mode !== 4} />
+							<ParamBox label={t('Host')} value={value?.host ?? ''} onChange={handleChange('host')} param_desc={params?.host} disabled={value?.mode !== 4} error={hostError !== undefined} helperText={hostError} />
 							{hasL7 && <ParamBox
 								label={t('Path Match Mode')}
 								value={value?.path_match_mode ?? ''}
@@ -139,6 +145,8 @@ export default function AdvancedSettingsForm(props: {value: IServiceArguments; o
 								onChange={handleChange('path_prefix')}
 								param_desc={{...params?.path_prefix, description: t('URL path prefix for L7 routing (e.g., /v1/users)')}}
 								disabled={value?.mode !== 4}
+								error={pathPrefixError !== undefined}
+								helperText={pathPrefixError}
 							/>
 					   </HorizontalStack>}
 

@@ -1,5 +1,5 @@
 import {describe, expect, it} from 'vitest';
-import {buildLBDeleteKey, buildLBDeletePath, canonicalLBRuleIdentity, lbRuleRowId} from './lb_identity';
+import {buildLBDeleteKey, buildLBDeletePath, canonicalLBRuleIdentity, foldHostCase, lbRuleRowId} from './lb_identity';
 import {IServiceConfiguration} from './load_balancer';
 
 const rule = (overrides: Partial<IServiceConfiguration['serviceArguments']> = {}): IServiceConfiguration => ({
@@ -58,5 +58,40 @@ describe('full-key LB delete path', () => {
 		const path = buildLBDeletePath(buildLBDeleteKey(rule({externalIP: '[2001:db8::10]', model_name: 'm'})));
 		expect(path).toContain('/externalipaddress/%5B2001%3Adb8%3A%3A10%5D/');
 		expect(decodeURIComponent(path.split('/externalipaddress/')[1].split('/port/')[0])).toBe('[2001:db8::10]');
+	});
+});
+
+// The gateway's canonicalLBHost (gateway v0.9.9.2): ASCII A-Z only, because
+// the data plane folds the request host the same way.
+describe('host case fold', () => {
+	it('folds ASCII capitals', () => {
+		expect(foldHostCase('API.Example.COM')).toBe('api.example.com');
+		expect(foldHostCase('*.Example.com')).toBe('*.example.com');
+	});
+
+	it('leaves every other character as it is, and the byte length with it', () => {
+		for (const host of ['ÄPI.example', 'İ.example', 'ΑΒΓ.example', 'api.例え.jp', 'a-b_c.0']) {
+			const folded = foldHostCase(host);
+			expect(folded.replace(/[a-z]/g, '')).toBe(host.replace(/[A-Za-z]/g, ''));
+			expect(new TextEncoder().encode(folded).length).toBe(new TextEncoder().encode(host).length);
+		}
+		expect(foldHostCase('İ')).toBe('İ');
+		expect(foldHostCase('Ä')).toBe('Ä');
+	});
+});
+
+// Selection, the lookup before a replace, the edit seed and the delete key
+// all start from the read-back, which already carries the lower-case host.
+describe('a rule written as API.Example.com and read back in lower case', () => {
+	const readBack = rule({host: 'api.example.com', model_name: 'm'});
+
+	it('keeps one row id across reads', () => {
+		expect(lbRuleRowId(readBack)).toBe(lbRuleRowId(rule({host: 'api.example.com', model_name: 'm'})));
+	});
+
+	it('is deleted by its lower-case host', () => {
+		expect(buildLBDeletePath(buildLBDeleteKey(readBack))).toBe(
+			'/config/loadbalancer/hosturl/api.example.com/externalipaddress/192.0.2.10/port/8000/protocol/tcp?model_name=m',
+		);
 	});
 });

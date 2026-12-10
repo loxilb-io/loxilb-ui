@@ -69,7 +69,7 @@ export default function BasicSettingsForm(props: {value: IServiceArguments; onCh
 
 					   <HorizontalStack>
 						   <ParamBox label={t('Port Min')} value={value?.port?.toString() ?? ''} onChange={handleChange('port')} param_desc={{...params?.port, type: isEdit ? 'string' : 'port'}} disabled={isEdit} error={!!portRangeError} helperText={portRangeError || undefined} />
-						   <ParamBox label={t('Port Max')} value={value?.portMax?.toString() ?? ''} onChange={handleChange('portMax')} param_desc={{...params?.portMax, type: isEdit ? 'string' : 'port'}} disabled={isEdit} error={!!portRangeError} helperText={portRangeError || undefined} />
+						   <ParamBox label={t('Port Max')} value={value?.portMax?.toString() ?? ''} onChange={handleChange('portMax')} param_desc={{...params?.portMax, type: isEdit ? 'string' : 'port', description: t('Last port of a port range. 0 or empty uses the single port in Port Min.')}} disabled={isEdit} error={!!portRangeError} helperText={portRangeError || undefined} allowZero />
 					   </HorizontalStack>
 			   </Stack>
 	   </AccordionBox>

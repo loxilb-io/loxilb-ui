@@ -337,12 +337,13 @@ export default function AIGatewaySettingsForm(props: {
 									item_list={jwtProfileItems}
 									disabled={!isL7}
 								/>
+								{/* Both states block the form: the rule is refused without a profile. */}
 								{jwtProfileItems.length <= 1 ? (
-									<Alert severity="warning">
+									<Alert severity="error">
 										{t('No JWT auth profiles are configured on this instance. Create one under AI Gateway → JWT Auth Profiles before selecting a JWT mode.')}
 									</Alert>
 								) : !value.jwt_auth_profile ? (
-									<Alert severity="warning">{t('A JWT mode requires a profile. The rule is rejected without one.')}</Alert>
+									<Alert severity="error">{t('A JWT mode requires a profile. The rule is rejected without one.')}</Alert>
 								) : null}
 								{value.api_key_auth === 'apikey-or-jwt' && (
 									<Alert severity="info">

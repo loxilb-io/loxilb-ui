@@ -22,6 +22,16 @@ export function canonicalLBRuleIdentity(configuration: IServiceConfiguration): s
 	]);
 }
 
+/**
+ * A host as the gateway compares it (canonicalLBHost, gateway v0.9.9.2):
+ * ASCII A-Z folded to lower case, every other character kept, because the
+ * data plane folds a request host the same way. Never `toLowerCase()`, which
+ * also folds non-ASCII letters and can change the byte length.
+ */
+export function foldHostCase(host: string): string {
+	return host.replace(/[A-Z]/g, letter => String.fromCharCode(letter.charCodeAt(0) + 32));
+}
+
 export function lbRuleRowId(configuration: IServiceConfiguration): string {
 	const opaqueID = configuration.serviceArguments.id?.trim();
 	return opaqueID ? `id:${opaqueID}` : `key:${canonicalLBRuleIdentity(configuration)}`;

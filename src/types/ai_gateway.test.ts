@@ -347,6 +347,27 @@ describe('AI Gateway validation matrix', () => {
 	});
 });
 
+// Both JWT modes require jwt_auth_profile to name a configured profile; the
+// gateway refuses the rule without one. The serializer drops an empty profile
+// and still sends the mode, so the form must refuse that state itself.
+describe('a JWT credential policy without a profile', () => {
+	const message = 'A JWT mode requires a profile. The rule is rejected without one.';
+
+	it.each(['jwt', 'apikey-or-jwt'] as const)('%s without a profile is an issue on jwt_auth_profile', mode => {
+		expect(validateAIConfiguration(configuration({api_key_auth: mode}))).toEqual([{field: 'jwt_auth_profile', message}]);
+		expect(validateAIConfiguration(configuration({api_key_auth: mode, jwt_auth_profile: ''}))).toEqual([{field: 'jwt_auth_profile', message}]);
+	});
+
+	it.each(['jwt', 'apikey-or-jwt'] as const)('%s with a profile is valid', mode => {
+		expect(validateAIConfiguration(configuration({api_key_auth: mode, jwt_auth_profile: 'realm-a'}))).toEqual([]);
+	});
+
+	// "Leave unchanged" on edit omits the mode; nothing asks for a profile.
+	it.each([undefined, 'disabled', 'required'] as const)('mode %s asks for no profile', mode => {
+		expect(issueFields(configuration({api_key_auth: mode}))).not.toContain('jwt_auth_profile');
+	});
+});
+
 describe('AI Gateway wire serialization', () => {
 	it('preserves all three API-key policy declarations without materializing a default', () => {
 		const unmanaged = serializeAIConfiguration(configuration({api_key_auth: undefined}));

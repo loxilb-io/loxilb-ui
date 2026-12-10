@@ -1794,5 +1794,14 @@
 	"standard (default)": "standard (기본값)",
 	"{{configured}} (runs {{effective}})": "{{configured}} (실행: {{effective}})",
 	"{{name}} is not listed any more. The list has been read again.": "{{name}}이(가) 더 이상 목록에 없습니다. 목록을 다시 읽었습니다.",
-	"{{pct}}% (units: {{units}})": "{{pct}}% ({{units}} 단위)"
+	"{{pct}}% (units: {{units}})": "{{pct}}% ({{units}} 단위)",
+	"Enter an integer from 0 to 86400.": "0부터 86400까지 정수를 입력하세요.",
+	"Enter a whole number of seconds.": "초 단위의 정수를 입력하세요.",
+	"Host must not contain a NUL character.": "호스트에 NUL 문자를 넣을 수 없습니다.",
+	"Host must fit in 255 UTF-8 bytes.": "호스트는 UTF-8 기준 255바이트 이하여야 합니다.",
+	"Path Prefix must not contain a NUL character.": "경로 접두사에 NUL 문자를 넣을 수 없습니다.",
+	"Path Prefix must fit in 255 UTF-8 bytes.": "경로 접두사는 UTF-8 기준 255바이트 이하여야 합니다.",
+	"A wildcard host is \"*.\" followed by one or more labels, such as *.example.com. \"*\" is allowed nowhere else.": "와일드카드 호스트는 \"*.\" 뒤에 하나 이상의 레이블이 오는 형식입니다(예: *.example.com). 그 밖의 위치에는 \"*\"를 쓸 수 없습니다.",
+	"Host, Path Prefix and Model Name together must fit in 511 UTF-8 bytes, separators included.": "호스트, 경로 접두사, 모델 이름을 합친 값은 구분자를 포함해 UTF-8 기준 511바이트 이하여야 합니다.",
+	"Last port of a port range. 0 or empty uses the single port in Port Min.": "포트 범위의 마지막 포트입니다. 0이거나 비워 두면 최소 포트 하나만 사용합니다."
 }
