@@ -4,8 +4,8 @@
     {
       "model": "general",
       "producer": "gateway",
-      "producerCommit": "5b0ef9a7d8636939d8cd1f96cab3fe3154aaa8ad",
-      "swaggerSha256": "31665d47cc3259c5f8d9a53b672bea0262a4eb9799ad98902e00ffd074e7dfc7",
+      "producerCommit": "b02763e3677e6c970278e734ab977cc63a07fd18",
+      "swaggerSha256": "208ac124ce146bc3394633642590375376557cf84eaa65e7851e2a0673c70060",
       "surface": "LoadbalanceEntry.serviceArguments eppEndpoint, eppFailureMode, eppTimeoutMs, eppPlaintext (write)",
       "reason": "The rule detail view shows these read-only and a replace carries them as read. The create and edit forms do not offer them, because configuring a picker would be a new UI feature.",
       "status": "DECLARED"
@@ -13,8 +13,8 @@
     {
       "model": "general",
       "producer": "gateway",
-      "producerCommit": "5b0ef9a7d8636939d8cd1f96cab3fe3154aaa8ad",
-      "swaggerSha256": "31665d47cc3259c5f8d9a53b672bea0262a4eb9799ad98902e00ffd074e7dfc7",
+      "producerCommit": "b02763e3677e6c970278e734ab977cc63a07fd18",
+      "swaggerSha256": "208ac124ce146bc3394633642590375376557cf84eaa65e7851e2a0673c70060",
       "surface": "x-loxilb-contract-relations LB-EPP-FULLPROXY, LB-EPP-PD-FAILOPEN",
       "reason": "The UI does not evaluate contract relations and cannot set the picker fields they constrain. A violation can only reach the gateway through a change to mode, or to pd_disagg_mode on a rule whose picker failure mode is not FailOpen, and the gateway refusal is shown through the existing error path.",
       "status": "DECLARED"
@@ -22,19 +22,82 @@
     {
       "model": "general",
       "producer": "gateway",
-      "producerCommit": "5b0ef9a7d8636939d8cd1f96cab3fe3154aaa8ad",
-      "swaggerSha256": "31665d47cc3259c5f8d9a53b672bea0262a4eb9799ad98902e00ffd074e7dfc7",
-      "surface": "GET /version features (token \"epp\")",
-      "reason": "The UI gates fields on the capability map generated from the vendored specs and does not read features. No view shows this list, and the UI never sends the picker fields that the token guards.",
+      "producerCommit": "b02763e3677e6c970278e734ab977cc63a07fd18",
+      "swaggerSha256": "208ac124ce146bc3394633642590375376557cf84eaa65e7851e2a0673c70060",
+      "surface": "GET /version features (tokens \"epp\", \"no_endpoint_rule\", \"wildcard_host\")",
+      "reason": "The UI gates fields on the capability map generated from the vendored specs and does not read features. No view shows this list. The UI never sends the picker fields that \"epp\" guards. It does not yet create a rule with no endpoints (\"no_endpoint_rule\", unit U8a) or check a wildcard host (\"wildcard_host\", unit U1); the gateway floor v0.9.9.2 advertises both.",
       "status": "DECLARED"
     },
     {
       "model": "general",
       "producer": "gateway",
-      "producerCommit": "5b0ef9a7d8636939d8cd1f96cab3fe3154aaa8ad",
-      "swaggerSha256": "31665d47cc3259c5f8d9a53b672bea0262a4eb9799ad98902e00ffd074e7dfc7",
+      "producerCommit": "b02763e3677e6c970278e734ab977cc63a07fd18",
+      "swaggerSha256": "208ac124ce146bc3394633642590375376557cf84eaa65e7851e2a0673c70060",
       "surface": "metric families loxilb_ai_epp_requests_total, loxilb_ai_epp_candidates_rejected_total, loxilb_ai_epp_duration_seconds, loxilb_ai_epp_inflight, loxilb_ai_epp_pending",
       "reason": "All five are diagnostic. UI observability stays compact and urgent-only, and deep inspection belongs to Grafana and Prometheus, so no panel reads them.",
+      "status": "DECLARED"
+    },
+    {
+      "model": "general",
+      "producer": "gateway",
+      "producerCommit": "b02763e3677e6c970278e734ab977cc63a07fd18",
+      "swaggerSha256": "208ac124ce146bc3394633642590375376557cf84eaa65e7851e2a0673c70060",
+      "surface": "LoadbalanceEntry.serviceArguments eppState, eppStateSince, eppLastError (posted back on replace)",
+      "reason": "The spec describes the three fields as read-only and ignored on create or replace, but does not mark them readOnly, so READ_ONLY_SERVICE_ARGUMENTS does not list them and a replace of a rule with an Endpoint Picker sends them back as read. The gateway reads them only on GET. The write confirmation skips them. Closed by the gateway item GW-11 (unit G1), then the re-vendor in unit UF.",
+      "status": "DECLARED"
+    },
+    {
+      "model": "general",
+      "producer": "gateway",
+      "producerCommit": "b02763e3677e6c970278e734ab977cc63a07fd18",
+      "swaggerSha256": "208ac124ce146bc3394633642590375376557cf84eaa65e7851e2a0673c70060",
+      "surface": "LoadbalanceEntry.serviceArguments eppState, eppStateSince, eppLastError (display)",
+      "reason": "No view shows the picker connection state. Closed by unit U8b.",
+      "status": "DECLARED"
+    },
+    {
+      "model": "general",
+      "producer": "gateway",
+      "producerCommit": "b02763e3677e6c970278e734ab977cc63a07fd18",
+      "swaggerSha256": "208ac124ce146bc3394633642590375376557cf84eaa65e7851e2a0673c70060",
+      "surface": "LoadbalanceEntry.serviceArguments no_endpoint_status and a rule with endpoints [] (feature \"no_endpoint_rule\")",
+      "reason": "The form refuses a rule with no endpoints and does not offer no_endpoint_status; the write confirmation skips the field. A rule created elsewhere with endpoints [] is listed with 0 endpoints and its detail view shows an empty endpoint table; editing it is blocked by the form's \"At least one endpoint is required\" check. Closed by unit U8a.",
+      "status": "DECLARED"
+    },
+    {
+      "model": "general",
+      "producer": "gateway",
+      "producerCommit": "b02763e3677e6c970278e734ab977cc63a07fd18",
+      "swaggerSha256": "208ac124ce146bc3394633642590375376557cf84eaa65e7851e2a0673c70060",
+      "surface": "LoadbalanceEntry.serviceArguments host read back in lower case, wildcard \"*.<suffix>\" (feature \"wildcard_host\")",
+      "reason": "The form sends the host as typed and does not check \"*\". The write confirmation compares the host exactly, so a host typed with capitals is reported as not applied although the gateway stored it; pinned by an expected failure in src/hooks/query/lbRuleApplied.test.ts. Closed by unit U1.",
+      "status": "DECLARED"
+    },
+    {
+      "model": "general",
+      "producer": "gateway",
+      "producerCommit": "b02763e3677e6c970278e734ab977cc63a07fd18",
+      "swaggerSha256": "208ac124ce146bc3394633642590375376557cf84eaa65e7851e2a0673c70060",
+      "surface": "metric families with activation \"DP+...\" (192 families gated on the native datapath)",
+      "reason": "The UI reads the code DP as a gate it cannot see, so an absent DP-gated family reads \"gated\" instead of \"unexpected\" and a missing datapath metric is no longer reported as a fault. The gate is exported as loxilb_datapath_metrics_available. Closed by unit U0b.",
+      "status": "DECLARED"
+    },
+    {
+      "model": "general",
+      "producer": "gateway",
+      "producerCommit": "b02763e3677e6c970278e734ab977cc63a07fd18",
+      "swaggerSha256": "208ac124ce146bc3394633642590375376557cf84eaa65e7851e2a0673c70060",
+      "surface": "metric families loxilb_bgp_adoption_dropped_attributes, loxilb_bgp_daemon_config_pending, loxilb_boot_bgp_pending, loxilb_datapath_metrics_available, loxilb_ha_election_events_total, loxilb_lb_conn_count_corrections_total",
+      "reason": "All six are diagnostic and no panel reads them. UI observability stays compact and urgent-only, and deep inspection belongs to Grafana and Prometheus. Unit U0b reads loxilb_datapath_metrics_available as the DP gate; it is not shown as a panel.",
+      "status": "DECLARED"
+    },
+    {
+      "model": "general",
+      "producer": "gateway",
+      "producerCommit": "b02763e3677e6c970278e734ab977cc63a07fd18",
+      "swaggerSha256": "208ac124ce146bc3394633642590375376557cf84eaa65e7851e2a0673c70060",
+      "surface": "POST /config/cert 409 (certId already in use)",
+      "reason": "The upload maps the 409 to the generic conflict text \"The request conflicts with an existing item.\" The dialog does not show the gateway's reason and does not point to Rotate, the operation the spec names for a registered certificate. Closed by unit U4.",
       "status": "DECLARED"
     },
     {

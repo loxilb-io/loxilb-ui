@@ -24,11 +24,17 @@ function snapshotOf(text: string, failure?: IMetricsSnapshot['failure']): IMetri
 // VENDORED manifest answers these questions, so a fixture would test the
 // fixture. Each is asserted to still have the shape it was picked for, so a
 // re-vendor that changes it fails here instead of quietly weakening the test.
-const EAGER_UNCONDITIONAL = 'loxilb_pd_admission_shed_total';
+//
+// Re-picked at gateway v0.9.9.2 (b02763e3): the former picks
+// loxilb_pd_admission_shed_total, loxilb_proxy_qos_bytes_passed_total and
+// loxilb_active_conntrack_entries gained the datapath gate `DP+`, so they no
+// longer have the shape these tests need. Their new readings are pinned in
+// "the datapath gate (DP)" below.
+const EAGER_UNCONDITIONAL = 'loxilb_ai_worker_scrape_total';
 const EAGER_WITH_PRECONDITION = 'loxilb_ai_jwks_keys';
-const LAZY_UNCONDITIONAL = 'loxilb_proxy_qos_bytes_passed_total';
+const LAZY_UNCONDITIONAL = 'loxilb_audit_records_lost_to_retention_total';
 // Eager and unconditional, but its writer has never been verified to fire.
-const WRITER_MAPPED_EAGER = 'loxilb_active_conntrack_entries';
+const WRITER_MAPPED_EAGER = 'loxilb_config_dirty';
 // ⭐ LAZY *and* carrying a precondition — 76 gateway-scrape families are this
 // shape, and they are what makes the precondition-first ordering load-bearing
 // for the majority rather than just for the 14 eager ones.
@@ -54,6 +60,44 @@ describe('the families these tests stand on still have the shape they were picke
 
 		expect(getManifestFamily(LAZY_WITH_PRECONDITION)?.activationKind).toBe('lazy');
 		expect(getManifestFamily(LAZY_WITH_PRECONDITION)?.activationPrecondition.trim().length).toBeGreaterThan(0);
+	});
+});
+
+// Gateway v0.9.9.2 gates 192 families on the native datapath (`DP+`), and
+// this build reads `DP` as `gated`, a gate it cannot see. These pins record
+// that shift on real families instead of only dropping them from the tests
+// above. Unit U0b resolves `DP` from loxilb_datapath_metrics_available and
+// must change these expectations.
+describe('the datapath gate (DP) since gateway v0.9.9.2', () => {
+	it('reads a datapath-gated eager family with no precondition as gated', () => {
+		const f = getManifestFamily('loxilb_pd_admission_shed_total');
+		expect(f?.activation).toBe('DP+E');
+		expect(f?.activationKind).toBe('gated');
+		expect(f?.activationPrecondition).toBe('');
+		expect(absenceReading('loxilb_pd_admission_shed_total')).toEqual({kind: 'gated'});
+	});
+
+	it('reads a datapath-gated lazy family with no precondition as gated', () => {
+		const f = getManifestFamily('loxilb_proxy_qos_bytes_passed_total');
+		expect(f?.activation).toBe('DP+C');
+		expect(f?.activationKind).toBe('gated');
+		expect(absenceReading('loxilb_proxy_qos_bytes_passed_total')).toEqual({kind: 'gated'});
+	});
+
+	it('reads a datapath-gated family whose precondition names the gate as conditional', () => {
+		const f = getManifestFamily('loxilb_active_conntrack_entries');
+		expect(f?.activation).toBe('DP+E');
+		const reading = absenceReading('loxilb_active_conntrack_entries');
+		expect(reading.kind).toBe('conditional');
+		if (reading.kind !== 'conditional') throw new Error('narrowing');
+		expect(reading.precondition).toMatch(/loxilb_datapath_metrics_available/);
+	});
+
+	it('keeps the gate signal itself eager and unconditional', () => {
+		const f = getManifestFamily('loxilb_datapath_metrics_available');
+		expect(f?.activation).toBe('E');
+		expect(f?.activationPrecondition).toBe('');
+		expect(absenceReading('loxilb_datapath_metrics_available')).toEqual({kind: 'unexpected'});
 	});
 });
 
@@ -152,7 +196,7 @@ describe('explainAbsence — summarising a panel', () => {
 	it('says nothing when every family the panel needs is present', () => {
 		// The panel's emptiness is then about samples or selectors, and a
 		// contract explanation would misattribute it.
-		const snapshot = snapshotOf(`${EAGER_UNCONDITIONAL} 0\n${LAZY_UNCONDITIONAL}{vip="1.1.1.1",port="80",proto="tcp",direction="upload"} 5`);
+		const snapshot = snapshotOf(`${EAGER_UNCONDITIONAL} 0\n${LAZY_UNCONDITIONAL} 5`);
 		expect(explainAbsence([EAGER_UNCONDITIONAL, LAZY_UNCONDITIONAL], snapshot)).toBeUndefined();
 	});
 

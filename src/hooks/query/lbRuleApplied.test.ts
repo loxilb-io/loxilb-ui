@@ -333,3 +333,19 @@ describe('expert admission arguments carried through an edit are confirmed as th
 		expect(lbRuleApplied(sent({ai_objective_strict: false}))([served])).toBe(false);
 	});
 });
+
+// SD-2 (gateway v0.9.9.2): the gateway stores, matches and reads a host back
+// in lower case. The two cases below send the same draft and differ only in
+// the case of the host, so the expected failure can fail for no other reason.
+// Unit U1 makes the comparison case-blind and turns `it.fails` into `it`.
+describe('a host read back in lower case (gateway v0.9.9.2)', () => {
+	const draft = (host: string) => rule({...sentArgs, host}, {endpoints: [ep('10.0.0.1', 8000, 3), ep('10.0.0.2', 8000, 1)]});
+
+	it('confirms a write whose host was sent in lower case', () => {
+		expect(lbRuleApplied(buildLBCreateBody(draft('api.example'), 'inference-gateway'))([servedRule])).toBe(true);
+	});
+
+	it.fails('U1: confirms a write whose host was typed with capitals against its lower-case read-back', () => {
+		expect(lbRuleApplied(buildLBCreateBody(draft('Api.Example'), 'inference-gateway'))([servedRule])).toBe(true);
+	});
+});

@@ -88,16 +88,23 @@ describe('familySumRate', () => {
 
 	it('a lazy unconditional family absent from a healthy scrape has had no events since start', () => {
 		const history = [snapshotOf('other 1', T0), snapshotOf('other 2', T1)];
-		expect(familySumRate(history, 'loxilb_proxy_qos_bytes_passed_total')).toEqual({kind: 'absent', reading: {kind: 'until-used'}});
+		expect(familySumRate(history, 'loxilb_audit_records_lost_to_retention_total')).toEqual({kind: 'absent', reading: {kind: 'until-used'}});
 	});
 
 	it('an eager unconditional family absent from a healthy scrape is unexpected', () => {
 		const history = [snapshotOf('other 1', T0), snapshotOf('other 2', T1)];
-		expect(familySumRate(history, 'loxilb_pd_admission_shed_total')).toEqual({kind: 'absent', reading: {kind: 'unexpected'}});
+		expect(familySumRate(history, 'loxilb_ai_worker_scrape_total')).toEqual({kind: 'absent', reading: {kind: 'unexpected'}});
+	});
+
+	// Gateway v0.9.9.2 gated this family on the native datapath (`DP+E`); the
+	// former pick of the test above now reads gated. Unit U0b changes this.
+	it('a datapath-gated family absent from a healthy scrape reads gated', () => {
+		const history = [snapshotOf('other 1', T0), snapshotOf('other 2', T1)];
+		expect(familySumRate(history, 'loxilb_pd_admission_shed_total')).toEqual({kind: 'absent', reading: {kind: 'gated'}});
 	});
 
 	it('absence is judged on the current observation alone — one snapshot is enough to know', () => {
-		expect(familySumRate([snapshotOf('other 1', T0)], 'loxilb_proxy_qos_bytes_passed_total')).toEqual({
+		expect(familySumRate([snapshotOf('other 1', T0)], 'loxilb_audit_records_lost_to_retention_total')).toEqual({
 			kind: 'absent',
 			reading: {kind: 'until-used'},
 		});
