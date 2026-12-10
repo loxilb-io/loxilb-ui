@@ -139,7 +139,9 @@ test.describe('@gw Snapshots page (admin)', () => {
 		// 2026-10-26: reviewed 1.10 reservation defaults; 1.11 network identity,
 		// JWT priority and objective strictness; 1.12 BGP bindings and priority
 		// bands. See docs/snapshot-schema-review.md for scope and owner tests.
-		expect(['1.6', '1.7', '1.8', '1.9', '1.10', '1.11', '1.12'], 'snapshot schema version reviewed for this UI').toContain(doc.schema_version);
+		// 2026-12-10: reviewed 1.13 (gateway v0.9.9.2) BGP API adoption marker
+		// and rules with no endpoints.
+		expect(['1.6', '1.7', '1.8', '1.9', '1.10', '1.11', '1.12', '1.13'], 'snapshot schema version reviewed for this UI').toContain(doc.schema_version);
 	});
 
 	test('2. full restore wizard happy path → pre_restore row appears, config restored', async ({page}) => {

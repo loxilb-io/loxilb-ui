@@ -141,7 +141,7 @@ export interface paths {
         };
         /**
          * Download a complete instance snapshot
-         * @description Returns a versioned, checksummed snapshot document using schema 1.12. Supported snapshot domains exclude some runtime-only state and externally stored secrets. Replaces deprecated /config/export. Response carries Content-Disposition and X-Snapshot-Checksum headers.
+         * @description Returns a versioned, checksummed snapshot document using schema 1.13. Supported snapshot domains exclude some runtime-only state and externally stored secrets. Replaces deprecated /config/export. Response carries Content-Disposition and X-Snapshot-Checksum headers.
          */
         get: {
             parameters: {
@@ -1498,7 +1498,7 @@ export interface paths {
         put?: never;
         /**
          * Upload a TLS certificate under an opaque certId
-         * @description Uploads inline PEM material (cert + key [+ chain]) under an opaque certId — the canonical TLS-material store. The handler persists the PEM to the managed dir (/etc/loxilb/certs/<certId>/, 0700 dir / 0600 key) and registers it via the C certId registry, which auto-derives the hostname(s) from the leaf cert SAN/CN and registers them into the hostname-keyed SNI store. Selection at handshake stays by hostname; certId is the upload/rotate/delete handle. When certId is absent the server mints one. Malformed PEM / missing key is rejected with 400 (never a panic).
+         * @description Uploads inline PEM material (cert + key [+ chain]) under an opaque certId — the canonical TLS-material store. The handler persists the PEM to the managed dir (/etc/loxilb/certs/<certId>/, 0700 dir / 0600 key) and registers it via the C certId registry, which auto-derives the hostname(s) from the leaf cert SAN/CN and registers them into the hostname-keyed SNI store. At handshake the SNI name selects the certificate registered under it, else the one registered under the wildcard for its left-most label (*.example.com serves a.example.com, not example.com or a.b.example.com), else the listener's own; names compare without regard to case. certId is the upload/rotate/delete handle. When certId is absent the server mints one. A certId already in use returns 409 and leaves its material intact. Use PUT to rotate a registered certificate. Malformed PEM / missing key returns 400.
          */
         post: operations["postConfigCert"];
         delete?: never;
@@ -15337,7 +15337,7 @@ export interface components {
                  * @enum {integer}
                  */
                 oper?: 0 | 1 | 2;
-                /** @description Host routing key for the proxy pool, distinct from path_prefix. It participates in the LB rule key, but L7 policy attachment is currently keyed only by listener VIP/port/protocol. The server accepts at most 255 UTF-8 bytes and rejects embedded NUL or invalid UTF-8 before changing rule state. This byte limit reserves the terminator in the 256-byte data-plane field; UI validation must count encoded bytes rather than characters. Together with path_prefix and model_name, the conditional host, host|path, host||model or host|path|model key must not exceed 511 UTF-8 bytes including separators. */
+                /** @description Host routing key for the proxy pool, distinct from path_prefix. It participates in the LB rule key, but L7 policy attachment is currently keyed only by listener VIP/port/protocol. Hosts compare without regard to case; the host is stored, matched and read back in lower case. A wildcard host "*.<suffix>" (such as "*.example.com") routes the requests whose host has one or more labels in front of <suffix>, never <suffix> itself, after any exact host rule and before the listener's host-less rules; among wildcards the longer suffix is tried first, and one whose rules match no path passes the request on to the next. "*" anywhere else, alone or with nothing after "*." is refused 400. Advertised by the version feature "wildcard_host". The server accepts at most 255 UTF-8 bytes and rejects embedded NUL or invalid UTF-8 before changing rule state. This byte limit reserves the terminator in the 256-byte data-plane field; UI validation must count encoded bytes rather than characters. Together with path_prefix and model_name, the conditional host, host|path, host||model or host|path|model key must not exceed 511 UTF-8 bytes including separators. */
                 host?: string;
                 /** @description Path component of the proxy pool's routing key, interpreted with path_match_mode. Empty preserves host-only routing unless model_name adds a host||model identity. This field is separate from conditions in an independently attached L7Policy. The server accepts at most 255 UTF-8 bytes and rejects embedded NUL or invalid UTF-8 before changing rule state. This byte limit reserves the terminator in the 256-byte data-plane field; UI validation must count encoded bytes rather than characters. The encoded host/path_prefix/model_name relationship is separately limited to 511 UTF-8 bytes including separators. */
                 path_prefix?: string;
@@ -15355,6 +15355,12 @@ export interface components {
                  * @enum {string}
                  */
                 sockMapMode?: "off" | "both" | "request" | "response";
+                /**
+                 * Format: int32
+                 * @description What a rule with no endpoints answers the requests it takes, on HTTP/1.1 and HTTP/2: 503 (the default when absent) answers {"error":"no_healthy_backend"}, 500 answers {"error":"no_backend"}. The request goes to no other rule, not to a shorter path prefix of the same host. A rule may have no endpoints (endpoints [] on create or replace, or its last one detached) only when it is a fullproxy (mode 4) IPv4 tcp rule with a host or a path_prefix that declares no model_name, pd_disagg_mode, kvExactMode, Endpoint Picker or mcp_protocol_version and whose sel is not n2, chwbl or wrr-hash; an empty list on any other rule is refused 400 ("endpoints-range error: ..."), and so is 500 on such a rule. The value applies to the rule alone, never to the listener, and is ignored while the rule has endpoints (all of them down answers 503 no_healthy_backend). A replace that only empties or refills the rule, or only changes this value, is applied in place. Read back on a rule that may have no endpoints as the value in force; absent on any other. Advertised by the version feature "no_endpoint_rule".
+                 * @enum {integer}
+                 */
+                no_endpoint_status?: 503 | 500;
                 /**
                  * @description What this FullProxy service does with a client that half-closes (shuts down its write side) after sending its request. hold keeps the client open until the answer is out, where the gateway relays the answer itself: a plaintext connection whose traffic the kernel was never given to carry. Such a client is then closed once its answers are written, once the backend ends the answer's connection, when no answer byte has reached it for the bound set at /config/halfclose, or when that endpoint's release is called; with sockMapMode other than off, a client whose FIN arrives before the connection is accelerated is not accelerated, so that it can be held. off cuts the client at its FIN, as before. inherit, or omitted on create, runs on the process default (/config/halfclose defaultMode, off unless set) - where the service could take hold itself; a service that hold is refused on runs off whatever the default, and half_close_effective says what is in force and why. hold+parked is refused (400) until it is available. hold is refused (400) on a service whose mode is not fullproxy, whose clients use TLS (security 1 or 2: TLS connections are never held), or that runs P/D (pd_disagg_mode, not yet measured) - judged on the service as a replace leaves it, so switching pd_disagg_mode on under a stored hold is refused as well. A snapshot restore of such a rule drops the hold with a warning. Replace and null semantics as fc_mode; a replace that changes nothing else applies in place, to half-closes from then on. Read back only when declared.
                  * @enum {string}
@@ -15511,7 +15517,7 @@ export interface components {
                  */
                 fc_tenant_max_share_pct?: number;
                 /**
-                 * @description on puts X-Loxilb-Admission-Inflight, X-Loxilb-Admission-Queued and X-Loxilb-Admission-Limit on the head of every admitted inference response (HTTP/1 and HTTP/2, streamed ones included), the same three a capacity refusal carries: the pool's executing units and waiting requests as the response head goes out, and the service ceiling in force (0 is none). Fields of those names from the backend are replaced. off leaves responses as the backend sent them; inherit, or omitted on create, runs on the process default (LLB_FC_EXPOSE_HEADERS). Refused (400) with sockMapMode both or response, where the gateway never sees the response. Replace and null semantics as fc_mode.
+                 * @description on puts X-Loxilb-Admission-Inflight, X-Loxilb-Admission-Queued and X-Loxilb-Admission-Limit on the head of every admitted HTTP/1.1 and HTTP/2 response whose head is ≤ 16 KiB (streamed ones included; an HTTP/1.1 head that arrives in several pieces and grows past 16 KiB is sent as the backend sent it, without them and with the backend's own fields of those names), the same three a capacity refusal carries: the pool's executing units and waiting requests as the response head goes out, and the service ceiling in force (0 is none). Fields of those names from the backend are replaced. off leaves responses as the backend sent them; inherit, or omitted on create, runs on the process default (LLB_FC_EXPOSE_HEADERS). Refused (400) with sockMapMode both or response, where the gateway never sees the response. Replace and null semantics as fc_mode.
                  * @enum {string}
                  */
                 fc_expose_headers?: "on" | "off" | "inherit";
@@ -15909,6 +15915,12 @@ export interface components {
                  * @default false
                  */
                 eppPlaintext?: boolean;
+                /** @description Read-only, reported on GET for rules with an eppEndpoint: the gateway's connection to the EPP. up = the gRPC connection is ready; connecting = dialing or idle, not yet proven; down = the dial fails and gRPC is backing off; unknown = no connection attempted yet. Sampled every 5 seconds whether or not requests flow, so an idle EPP that dies is reported within a few seconds. Ignored on create or replace. */
+                eppState?: string;
+                /** @description Read-only: RFC3339 time at which eppState last changed. Ignored on create or replace. */
+                eppStateSince?: string;
+                /** @description Read-only: the last request-phase error the gateway got from this EPP (connection refused, deadline, NOT_SERVING, ...); empty once the connection is up again. Ignored on create or replace. */
+                eppLastError?: string;
                 /**
                  * @description Explicit stateless MCP transport mode. Omitted or empty on create preserves legacy behavior. Omitted replace preserves the existing value; changing it requires delete and recreate. Requires TCP FullProxy (mode=4), round-robin (sel=0) or weighted round-robin (sel=2), and sockMapMode=off. Session affinity, model routing, P/D disaggregation and KV routing are rejected. Configuration readback does not prove request validation or backend delivery.
                  * @enum {string}
@@ -15942,17 +15954,17 @@ export interface components {
                  * @default false
                  */
                 chwbl_enable_cache_salt?: boolean;
-                /** @description Frontend client-certificate verification settings for FullProxy with security 1 or 2 and an mTLS-enabled build. The active encoder carries path-based CA, CN and CRL settings. Implementation gaps: admission does not comprehensively enforce these prerequisites, inline CA data is stored but not carried by the active encoder, and TLS-context updates have the serviceArguments lifecycle limitation. A stored required mode does not establish effective verification on an ineligible service. */
+                /** @description Frontend client-certificate verification settings for FullProxy with security 1 or 2 and an mTLS-enabled build. An enabled verification mode requires a CA bundle. The listener client trust applies when SNI selects a server certificate. TLS-context updates have the serviceArguments lifecycle limitation. */
                 mtls_frontend?: {
                     /**
-                     * @description Requested verification mode - disabled performs no client verification, optional permits omission but verifies a supplied certificate, and required requires a valid certificate on the active mTLS TLS path. See the containing object's prerequisite and wiring warnings.
+                     * @description Client verification mode. Disabled performs no client verification. Optional verifies a supplied certificate and permits omission. Required requires a valid certificate.
                      * @default disabled
                      * @enum {string}
                      */
                     client_cert_mode?: "disabled" | "optional" | "required";
-                    /** @description Gateway-local PEM CA bundle path used by the active frontend verification path. The encoder carries at most 255 bytes without a corresponding admission bound. An enabled verification mode with no CA path only logs a warning during C configuration; this is not a validated trust configuration. */
+                    /** @description Gateway-local PEM CA bundle path, up to 255 bytes. This path takes precedence when both CA fields are supplied. */
                     client_ca_path?: string;
-                    /** @description Inline CA material declared as base64-encoded PEM. Implementation gap - stored and returned by REST but not passed by the active frontend encoder; it is not currently a working substitute for client_ca_path through this path. */
+                    /** @description Standard Base64-encoded PEM CA bundle. When client_ca_path is empty, the gateway validates the bundle and stores it in its writable configuration directory for frontend client-certificate verification. */
                     client_ca_cert_data?: string;
                     /**
                      * @description Requests certificate-name pattern checking on the active frontend mTLS path. Supply a nonempty client_cn_pattern; an empty pattern does not establish an additional identity restriction.
@@ -15961,7 +15973,7 @@ export interface components {
                     require_client_cn?: boolean;
                     /** @description Certificate-name pattern, for example *.corp.example.com, used when require_client_cn is true. The C path contains wildcard matching; the encoder carries at most 255 bytes. This field alone does not enable client certificate verification. */
                     client_cn_pattern?: string;
-                    /** @description Optional gateway-local static PEM CRL path for leaf-certificate revocation checking on the configured frontend CA path. When empty, the implementation may use a sibling crl.pem beside the CA bundle. It is not automatic CRL retrieval or chain-wide revocation validation. The encoder carries at most 255 bytes. GET returns the stored path. */
+                    /** @description Optional gateway-local static PEM CRL path for leaf-certificate revocation checking on the configured frontend CA path. When empty, native TLS may load a sibling crl.pem. For an inline CA, the sibling is in the shared managed frontend-client-ca directory. Set an explicit path for a rule-specific CRL. It is not automatic CRL retrieval or chain-wide revocation validation. The encoder carries at most 255 bytes. GET returns the stored path. */
                     client_crl_path?: string;
                 };
                 /** @description Backend TLS request for FullProxy re-encryption (mode=4, security=2). The object carries verify_server_cert only. Backend trust anchors and the backend client identity are named by certificate ID (backend_ca_cert_id, backend_client_cert_id), never by a path or by inline material. The remaining properties are retired. They are kept in the schema only so that a request that still sends one is refused with a 400 that names it; they are never stored and never returned. */
@@ -17591,7 +17603,7 @@ export interface components {
             buildInfo?: string;
             /** @description Product identifier for API flavor detection. This gateway reports "loxilb-inference-gateway"; upstream loxilb (and gateway builds predating the field) omit it, which clients treat as plain loxilb. */
             product?: string;
-            /** @description Gateway-only capabilities this build implements, as stable tokens a controller checks before it sends the matching rule fields; absent on builds that predate the field. "epp": loadbalancer rules accept the Endpoint Picker fields (eppEndpoint, eppFailureMode, eppTimeoutMs, eppPlaintext) and the data plane consults the picker. "api_key_auth": the serviceArguments api_key_auth credential-policy declaration is accepted and enforced. "jwt_auth_profile": the Bearer arm (api_key_auth "jwt" and "apikey-or-jwt") and the jwt_auth_profile reference are accepted and enforced. The REST layer ignores fields it does not know, so a build without a token would install a rule WITHOUT that policy and report success: a controller that does not find the token for a field it needs must not send the rule. */
+            /** @description Gateway-only capabilities this build implements, as stable tokens a controller checks before it sends the matching rule fields; absent on builds that predate the field. "epp": loadbalancer rules accept the Endpoint Picker fields (eppEndpoint, eppFailureMode, eppTimeoutMs, eppPlaintext) and the data plane consults the picker. "api_key_auth": the serviceArguments api_key_auth credential-policy declaration is accepted and enforced. "jwt_auth_profile": the Bearer arm (api_key_auth "jwt" and "apikey-or-jwt") and the jwt_auth_profile reference are accepted and enforced. "no_endpoint_rule": a host|path fullproxy rule is accepted with no endpoints, created or replaced, and answers the requests it takes by serviceArguments.no_endpoint_status (503 no_healthy_backend or 500 no_backend) on HTTP/1.1 and HTTP/2; emptying or refilling it is applied in place, so its requests never reach another rule in between. "wildcard_host": a serviceArguments.host "*.<suffix>" routes the requests whose host has one or more labels in front of <suffix> (Gateway API hostname semantics), after the exact host and before the host-less rules, on HTTP/1.1 and HTTP/2; any other host holding "*" is refused 400, and hosts compare without case. The REST layer ignores fields it does not know, so a build without a token would install a rule WITHOUT that policy and report success: a controller that does not find the token for a field it needs must not send the rule. */
             features?: string[];
         };
         /** @description BFD session input for an existing cluster instance. New sessions require interval >= 100000 microseconds and retryCount > 0. Interval narrows from uint64 to uint32 without an upper-bound check. On an existing session, zero interval/retryCount preserves the current value, source-IP changes are not applied, and an unchanged request conflicts. Initial setup can return success before asynchronous creation fails. */
@@ -18290,7 +18302,7 @@ export interface components {
         };
         /** @description Registration in the node's shared hostname-keyed certificate store, not a PEM upload. DELETE uses hostname and ignores certPath; it unregisters without deleting files. Mutations currently return HTTP 200 result strings for both success and failure. GET returns sniAttr entries, not certificates/count or reference-count fields. Hostname and path validation is incomplete. Loading a root CA file alone does not enable mTLS on this registration path. */
         SNICertificateEntry: {
-            /** @description Hostname for SNI certificate (e.g., api.example.com). This certificate will be automatically used by all loadbalancer rules that have matching 'host' field. */
+            /** @description Hostname for SNI certificate (e.g., api.example.com), or a wildcard for one left-most label (e.g., *.example.com, which serves a.example.com only). Stored and listed in lower case; a client's SNI name compares without regard to case and selects an exact entry before a wildcard. This certificate will be automatically used by all loadbalancer rules that have matching 'host' field. */
             hostname: string;
             /** @description Optional directory on the gateway node containing server.crt and server.key; omitted uses the hostname-relative location under /opt/loxilb/cert. This is not a client-side path or upload. The registration loader is invoked with mTLS disabled, so rootCA.crt alone does not enable client-certificate enforcement. */
             certPath?: string;
@@ -20090,6 +20102,15 @@ export interface operations {
                 };
             };
             403: components["responses"]["ManagementForbidden"];
+            /** @description Certificate ID already in use */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
             /** @description Internal service error */
             500: {
                 headers: {

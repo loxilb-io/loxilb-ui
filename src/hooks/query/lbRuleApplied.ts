@@ -109,6 +109,15 @@ export const LB_FIELD_CONFIRMATION: Readonly<Record<string, LBFieldConfirmation>
 	eppFailureMode: {kind: 'nonzero'},
 	eppTimeoutMs: {kind: 'nonzero'},
 	eppPlaintext: {kind: 'nonzero'},
+	// Gateway v0.9.9.2: the picker connection state. The spec describes them
+	// as read-only and ignored on create or replace, but does not mark them
+	// `readOnly`, so a replace posts them back as read.
+	eppState: skip(READ_ONLY),
+	eppStateSince: skip(READ_ONLY),
+	eppLastError: skip(READ_ONLY),
+	// Gateway v0.9.9.2: the answer of a rule with no endpoints. The UI does not
+	// set it yet; its read-back rule is decided with the form support (U8a).
+	no_endpoint_status: skip(UNVERIFIED),
 	max_stream_duration_sec: echo,
 	backend_keepalive_interval_sec: echo,
 	cb_enable: echo,

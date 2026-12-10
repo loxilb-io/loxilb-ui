@@ -114,6 +114,22 @@ import {
 // proxy_stream_abandon_age_seconds). Registry entries for the band-outcome,
 // log-loss and pool families are added with the QoS tiles, not here.
 //
+// 304 (was 298) since the re-vendor to gateway v0.9.9.2 (b02763e3). The 6
+// added families are all class `default` + packaged + `priority: diagnostic`:
+// bgp_adoption_dropped_attributes, bgp_daemon_config_pending,
+// boot_bgp_pending, datapath_metrics_available (gauges, promauto),
+// ha_election_events_total (counter, promauto) and
+// lb_conn_count_corrections_total (counter, `desc`; its type was read from
+// api/prometheus/lb_conn_count_metrics.go Collect at that commit, CounterValue).
+// No registry entry references them. Of the families already vendored, none
+// changed type, labels, class, packaging, mechanism, priority or
+// implementation status; 192 gained the activation prefix `DP+` (gated on the
+// native datapath, see `loxilb_datapath_metrics_available`), 118 gained a
+// precondition that names that gate, and token_quota_cold_open_total's
+// precondition was reworded. The loss of the "unexpected" reading for the
+// DP-gated families is recorded in api-spec/KNOWN_CONTRACT_GAPS.json and is
+// resolved by unit U0b.
+//
 // 298 (was 293) since the re-vendor to gateway 55523449. The 5 added families
 // are the Endpoint Picker set (`loxilb_ai_epp_*`). Re-verified the same way:
 //   - all 5 are class `default` + packaged and `priority: diagnostic`;
@@ -142,7 +158,7 @@ describe('vendored envelope', () => {
 describe('gateway scrape applicability (class + packaged)', () => {
 	it('marks exactly the packaged default class as gateway-applicable', () => {
 		const applicable = allManifestFamilies().filter(f => isGatewayScrapeFamily(f.name));
-		expect(applicable).toHaveLength(298);
+		expect(applicable).toHaveLength(304);
 		for (const f of applicable) {
 			expect(f.class).toBe('default');
 			expect(f.packaged).toBe(true);
@@ -191,7 +207,7 @@ describe('gateway scrape applicability (class + packaged)', () => {
 });
 
 describe('desc normalization (definition mechanism vs runtime type)', () => {
-	it('pins the 102 custom-collector families to 43 counters + 49 gauges + 10 histograms', () => {
+	it('pins the 103 custom-collector families to 44 counters + 49 gauges + 10 histograms', () => {
 		const desc = allManifestFamilies().filter(f => f.definitionMechanism === 'desc');
 		expect(desc.map(f => f.name).sort()).toEqual([
 			'loxilb_ai_admission_adapt_moves_total',
@@ -258,6 +274,7 @@ describe('desc normalization (definition mechanism vs runtime type)', () => {
 			'loxilb_kv_exact_overlap_blocks',
 			'loxilb_kv_exact_prompt_blocks',
 			'loxilb_kv_exact_stage_seconds',
+			'loxilb_lb_conn_count_corrections_total',
 			'loxilb_log_lines_dropped_total',
 			'loxilb_pd_decode_inflight',
 			'loxilb_pd_parked_connections',
@@ -325,6 +342,7 @@ describe('desc normalization (definition mechanism vs runtime type)', () => {
 			'loxilb_audit_write_failures_total',
 			'loxilb_audit_writer_panics_total',
 			'loxilb_audit_writer_restarts_total',
+			'loxilb_lb_conn_count_corrections_total',
 			'loxilb_log_lines_dropped_total',
 			'loxilb_proxy_client_reset_total',
 			'loxilb_proxy_halfclose_accel_early_fin_total',
@@ -644,15 +662,21 @@ describe('the real vendored manifest carries Stage 3.5 metadata', () => {
 		expect(eagerConditional.map(f => f.name)).toContain('loxilb_ai_jwks_keys');
 	});
 
-	it('pins the admission families as eager, matching the live gateway', () => {
+	it('pins the admission families as datapath-gated eager (DP+E) since gateway v0.9.9.2', () => {
 		// Observed on the testbed: all three present at 0 from process start.
+		// Gateway v0.9.9.2 prefixes their activation with the native-datapath
+		// gate `DP`, which this build reads as `gated` (GATED_CODES wins over
+		// the eager part). So an absent admission family no longer reads as a
+		// fault. Pinned so the shift is recorded here; unit U0b resolves `DP`
+		// from loxilb_datapath_metrics_available and must change this test.
 		for (const name of [
 			'loxilb_pd_admission_shed_total',
 			'loxilb_pd_admission_queued_total',
 			'loxilb_pd_admission_overflow_shed_total',
 		]) {
 			const f = getManifestFamily(name);
-			expect(f?.activationKind, name).toBe('eager');
+			expect(f?.activation, name).toBe('DP+E');
+			expect(f?.activationKind, name).toBe('gated');
 			expect(f?.activationPrecondition, name).toBe('');
 		}
 	});

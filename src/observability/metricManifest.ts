@@ -337,6 +337,8 @@ export const DESC_RUNTIME_TYPES: Readonly<Record<string, RuntimeMetricType>> = {
 	loxilb_proxy_stream_abandoned_total: 'counter',
 	loxilb_proxy_stream_abandon_age_seconds: 'histogram',
 	loxilb_proxy_sse_stall_abort_seconds: 'gauge',
+	// Gateway v0.9.9.2 (b02763e3), api/prometheus/lb_conn_count_metrics.go — CounterValue
+	loxilb_lb_conn_count_corrections_total: 'counter',
 };
 
 const RUNTIME_TYPES: ReadonlySet<string> = new Set(['counter', 'gauge', 'histogram', 'summary', 'untyped']);
