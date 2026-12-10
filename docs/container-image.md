@@ -110,7 +110,8 @@ echo "$GITHUB_TOKEN" | docker login ghcr.io -u <your-github-user> --password-std
 ```
 
 Every published image is Cosign-signed (keyless/OIDC) and carries SLSA
-build-provenance and SPDX SBOM attestations. Verify before deploying:
+build-provenance and SPDX SBOM attestations. Verify before deploying (the
+signature check needs Cosign v3 or later):
 
 ```bash
 # 1. Signature — proves the image was built by this repo's release workflow.

@@ -27,7 +27,9 @@ permissions:
   contents: read
 
 env:
-  OSV_SCANNER_VERSION: 2.4.0
+  OSV_SCANNER_VERSION: 2.7.1
+  # sha256 of osv-scanner_linux_amd64, from the release's osv-scanner_SHA256SUMS.
+  OSV_SCANNER_SHA256: fb7dab19a8bd9bbe5c3189f09d4b7ee1820c9553a23bac202648a56efd2f6ee8
 
 jobs:
   osv-scan:
@@ -35,12 +37,13 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Install osv-scanner
         run: |
           curl -sSfL "https://github.com/google/osv-scanner/releases/download/v${OSV_SCANNER_VERSION}/osv-scanner_linux_amd64" \
             -o /tmp/osv-scanner
+          echo "${OSV_SCANNER_SHA256}  /tmp/osv-scanner" | sha256sum -c -
           sudo install /tmp/osv-scanner /usr/local/bin/osv-scanner
           osv-scanner --version
 
