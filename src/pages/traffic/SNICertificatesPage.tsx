@@ -291,6 +291,13 @@ export default function SNICertificatesPage() {
 					} else {
 						openPopUp(t('Warning'), t('The request was accepted, but "{{id}}" could not be read back, so what is stored is not confirmed. {{error}}', {id, error: t(stored.result.localeKey)}), t('OK'));
 					}
+				} else if (mode === 'upload' && res.httpStatus === 409) {
+					// An ID already in use. The gateway names one of three causes and
+					// only a registered ID is solved by Rotate, so its reason comes
+					// first and the pointer to Rotate is conditional. The reason
+					// carries the ID and no certificate material.
+					const rotate = t('If this ID is already registered, use Rotate (certId) to replace its certificate.');
+					openPopUp(t('Error'), t('Failed. {{error}}', {error: `${sniOpErrorText(res)}\n${rotate}`}), t('OK'));
 				} else {
 					openPopUp(t('Error'), t('Failed. {{error}}', {error: t(res.localeKey)}), t('OK'));
 				}

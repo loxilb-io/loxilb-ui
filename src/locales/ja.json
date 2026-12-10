@@ -1820,5 +1820,18 @@
 	"Attached Port": "アタッチ先ポート",
 	"Rule: not supported by the gateway. Attach the mirror to a port.": "Rule: ゲートウェイは対応していません。ポートにアタッチしてください。",
 	"ERSPAN: not supported by the gateway.": "ERSPAN: ゲートウェイは対応していません。",
-	"Locked for RSPAN: the gateway rejects a nonzero VLAN for RSPAN.": "RSPANではロックされています: ゲートウェイはRSPANで0以外のVLANを拒否します。"
+	"Locked for RSPAN: the gateway rejects a nonzero VLAN for RSPAN.": "RSPANではロックされています: ゲートウェイはRSPANで0以外のVLANを拒否します。",
+	"Status": "ステータス",
+	"Worked out in this browser from Enabled and Expires, by this browser's clock.": "このブラウザーで Enabled と Expires から、このブラウザーの時計に基づいて算出した値です。",
+	"SYN (per source)": "SYN (送信元ごと)",
+	"Conn Rate (per source)": "Conn Rate (送信元ごと)",
+	"UDP (per source)": "UDP (送信元ごと)",
+	"Per-source SYN flood protection: each source IP is limited to SYN Threshold. Gateway-wide budgets apply independently of this flag; select the entry to see them under Aggregate Budgets and Protection Errors.": "送信元ごとの SYN フラッド保護: 各送信元 IP は SYN Threshold で制限されます。ゲートウェイ全体の上限はこのフラグとは別に適用されます。エントリを選択すると「集約上限と保護エラー」で確認できます。",
+	"Per-source connection rate limiting: each source IP is limited to Rate/Sec. Gateway-wide budgets apply independently of this flag; select the entry to see them under Aggregate Budgets and Protection Errors.": "送信元ごとの接続レート制限: 各送信元 IP は Rate/Sec で制限されます。ゲートウェイ全体の上限はこのフラグとは別に適用されます。エントリを選択すると「集約上限と保護エラー」で確認できます。",
+	"Per-source UDP flood protection: each source IP is limited to UDP Pkt Threshold. Gateway-wide budgets apply independently of this flag; select the entry to see them under Aggregate Budgets and Protection Errors.": "送信元ごとの UDP フラッド保護: 各送信元 IP は UDP Pkt Threshold で制限されます。ゲートウェイ全体の上限はこのフラグとは別に適用されます。エントリを選択すると「集約上限と保護エラー」で確認できます。",
+	"Model-specific token quotas. The list read does not carry them; open the entry to view and edit them.": "モデル別のトークン割り当てです。一覧の取得には含まれないため、エントリを開いて確認・編集してください。",
+	"Open the entry to view": "エントリを開いて確認",
+	"Unknown ({{type}})": "不明 ({{type}})",
+	"Stored policy type. The datapath does not propagate this selection, so srTCM does not establish single-rate behaviour.": "保存されたポリシー種別です。データパスはこの選択を伝搬しないため、srTCM で単一レートの動作になるとは限りません。",
+	"If this ID is already registered, use Rotate (certId) to replace its certificate.": "この ID がすでに登録済みの場合は、Rotate (certId) を使って証明書を置き換えてください。"
 }

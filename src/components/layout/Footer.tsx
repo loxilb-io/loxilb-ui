@@ -45,18 +45,6 @@ export default function Footer(props: {variant?: 'light' | 'dark'}) {
 						{copyright}
 					</Typography>
 				</Link>
-
-				<Link href="https://netlox.io" target="_blank" rel="noopener noreferrer" underline="none">
-					<Typography variant="caption" color={text_color}>
-						{'Privacy'}
-					</Typography>
-				</Link>
-
-				<Link href="https://netlox.io" target="_blank" rel="noopener noreferrer" underline="none">
-					<Typography variant="caption" color={text_color}>
-						{'Terms'}
-					</Typography>
-				</Link>
 			</Box>
 		</Box>
 	);

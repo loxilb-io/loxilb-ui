@@ -206,6 +206,51 @@ describe('upload and rotation', () => {
 		expect(last().title).toBe('Error');
 		expect(text(last())).not.toContain('BEGIN CERTIFICATE');
 	});
+
+	// An upload under an ID already in use answers 409. The gateway has three
+	// reasons for it and only one is solved by Rotate, so the pointer to
+	// Rotate is conditional and the gateway's own reason comes first.
+	const CONFLICT = 'The request conflicts with an existing item.';
+	const ROTATE = 'If this ID is already registered, use Rotate (certId) to replace its certificate.';
+	const conflict = (rawDetail?: string) => ({status: 'invalid', code: 'cert.upload_cert_pem.conflict', localeKey: CONFLICT, retryable: false, httpStatus: 409, rawDetail});
+
+	it("shows the gateway's reason for a refused upload under an ID in use, and points to Rotate", async () => {
+		const reason = 'certId "web" is registered; use PUT to rotate it';
+		state.upload.mockResolvedValue(conflict(reason));
+		render(<SNICertificatesPage />);
+		await submitPem('Upload PEM', {certId: 'web'});
+		expect(state.confirm).not.toHaveBeenCalled();
+		expect(last().title).toBe('Error');
+		expect(text(last())).toBe(`Failed. ${CONFLICT} ${reason}\n${ROTATE}`);
+	});
+
+	it('keeps the pointer to Rotate conditional when the reason is not a registered ID', async () => {
+		const reason = 'certId "web" has unregistered material on disk; restore a matching snapshot to re-register it, or DELETE the ID before uploading again';
+		state.upload.mockResolvedValue(conflict(reason));
+		render(<SNICertificatesPage />);
+		await submitPem('Upload PEM', {certId: 'web'});
+		expect(text(last())).toBe(`Failed. ${CONFLICT} ${reason}\n${ROTATE}`);
+	});
+
+	it('still shows the headline and the pointer to Rotate when a refused upload carries no reason', async () => {
+		state.upload.mockResolvedValue(conflict());
+		render(<SNICertificatesPage />);
+		await submitPem('Upload PEM', {certId: 'web'});
+		expect(text(last())).toBe(`Failed. ${CONFLICT}\n${ROTATE}`);
+	});
+
+	it('keeps the text of a refused upload that is not a conflict, and of a refused rotation', async () => {
+		state.upload.mockResolvedValue({status: 'invalid', code: 'cert.upload_cert_pem.invalid', localeKey: 'The request was rejected as invalid.', retryable: false, httpStatus: 400, rawDetail: 'bad pem'});
+		render(<SNICertificatesPage />);
+		await submitPem('Upload PEM', {certId: 'web'});
+		expect(text(last())).toBe('Failed. The request was rejected as invalid.');
+		cleanup();
+
+		state.rotate.mockResolvedValue({status: 'invalid', code: 'cert.rotate_cert_pem.conflict', localeKey: CONFLICT, retryable: false, httpStatus: 409, rawDetail: 'x'});
+		render(<SNICertificatesPage />);
+		await submitPem('Rotate (certId)', {certId: 'web'});
+		expect(text(last())).toBe(`Failed. ${CONFLICT}`);
+	});
 });
 
 describe('delete by ID', () => {

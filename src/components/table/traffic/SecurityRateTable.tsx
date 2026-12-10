@@ -3,6 +3,7 @@
 //---------------------------------------------------------
 import {getStableHash} from 'common';
 import DataTable from 'components/table/DataTable';
+import {t} from 'i18next';
 import {ISecurityRateEntry} from 'types/security';
 import {IDataTableColumnDef} from 'types/global';
 import {PageDataState} from 'components/state/pageState';
@@ -25,11 +26,13 @@ export default function SecurityRateTable(props: SecurityRateTableProps) {
 	const {data, selected_rows, onChangeSelectedRows, onEdit, onDisable, onRefresh, state, error} = props;
 
 	const cols: IDataTableColumnDef[] = [
-		{data_key: 'synEnabled', header: 'SYN Enabled', width: 'narrow'},
+		// The three flags are the per-source protections. The gateway-wide
+		// budgets are separate fields of the same entry (shown in its detail).
+		{data_key: 'synEnabled', header: t('SYN (per source)'), width: 'medium', tooltip: t('Per-source SYN flood protection: each source IP is limited to SYN Threshold. Gateway-wide budgets apply independently of this flag; select the entry to see them under Aggregate Budgets and Protection Errors.')},
 		{data_key: 'synThreshold', header: 'SYN Threshold', width: 'medium', align: 'right', type: 'mono'},
-		{data_key: 'connRateEnabled', header: 'Conn Rate Enabled', width: 'medium'},
+		{data_key: 'connRateEnabled', header: t('Conn Rate (per source)'), width: 'medium', tooltip: t('Per-source connection rate limiting: each source IP is limited to Rate/Sec. Gateway-wide budgets apply independently of this flag; select the entry to see them under Aggregate Budgets and Protection Errors.')},
 		{data_key: 'ratePerSec', header: 'Rate/Sec', width: 'medium', align: 'right', type: 'mono'},
-		{data_key: 'udpEnabled', header: 'UDP Enabled', width: 'narrow'},
+		{data_key: 'udpEnabled', header: t('UDP (per source)'), width: 'medium', tooltip: t('Per-source UDP flood protection: each source IP is limited to UDP Pkt Threshold. Gateway-wide budgets apply independently of this flag; select the entry to see them under Aggregate Budgets and Protection Errors.')},
 		{data_key: 'udpPktThreshold', header: 'UDP Pkt Threshold', width: 'medium', align: 'right', type: 'mono'},
 		{data_key: 'synBlocked', header: 'SYN Blocked', width: 'medium', align: 'right', type: 'mono'},
 		{data_key: 'connBlocked', header: 'Conn Blocked', width: 'medium', align: 'right', type: 'mono'},
@@ -44,11 +47,11 @@ export default function SecurityRateTable(props: SecurityRateTableProps) {
 
 	const rows = data.map(item => ({
 		id: getHashKey(item),
-		synEnabled: item.synEnabled ? 'Yes' : 'No',
+		synEnabled: t(item.synEnabled ? 'Yes' : 'No'),
 		synThreshold: (item.synThreshold ?? 0).toString(),
-		connRateEnabled: item.connRateEnabled ? 'Yes' : 'No',
+		connRateEnabled: t(item.connRateEnabled ? 'Yes' : 'No'),
 		ratePerSec: (item.ratePerSec ?? 0).toString(),
-		udpEnabled: item.udpEnabled ? 'Yes' : 'No',
+		udpEnabled: t(item.udpEnabled ? 'Yes' : 'No'),
 		udpPktThreshold: (item.udpPktThreshold ?? 0).toString(),
 		synBlocked: (item.synBlocked ?? 0).toString(),
 		connBlocked: (item.connBlocked ?? 0).toString(),

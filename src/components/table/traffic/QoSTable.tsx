@@ -9,6 +9,18 @@ import {IDataTableColumnDef} from 'types/global';
 import {IPolicyConfiguration, qosAttachmentLabel, qosTargetUrl} from 'types/qos';
 import {PageDataState} from 'components/state/pageState';
 
+// The gateway omits every zero numeric field of policyInfo (its JSON tags are
+// omitempty), so an absent field is read as 0: an absent type is trTCM, an
+// absent rate or block size is 0. Reading absence as 0 is an owner decision
+// of 2026-12-10, recorded in the project's internal decision record; the
+// spec does not state it.
+function qosTypeLabel(type: number | undefined): string {
+	const value = type ?? 0;
+	if (value === 0) return 'trTCM';
+	if (value === 1) return 'srTCM';
+	return t('Unknown ({{type}})', {type: value});
+}
+
 //---------------------------------------------------------
 // Functional Component
 //---------------------------------------------------------
@@ -19,7 +31,7 @@ export default function QoSTable(props: {data: IPolicyConfiguration; selected_ro
 
 	const cols: IDataTableColumnDef[] = [
 		{data_key: 'policyIdent', header: 'Name'},
-		{data_key: 'type', header: 'Type', width: 'medium', type: 'tag', tooltip: 'Qos Type (0-TrTCM, 1-SrTCM)'},
+		{data_key: 'type', header: 'Type', width: 'medium', type: 'tag', tooltip: t('Stored policy type. The datapath does not propagate this selection, so srTCM does not establish single-rate behaviour.')},
 		{data_key: 'attachment', header: 'Attachment', width: 'wide', type: 'link', tooltip: 'Load-balancer rule, port ingress, or host-originated port egress'},
 		{data_key: 'rate', header: `${t('Info Rate (Mbps)')}\n${t('(Committed / Peak)')}`, type: 'multi-line', align: 'right', width: 'super_wide'},
 		{data_key: 'blocksize', header: `${t('Block Size (bytes)')}\n${t('(Committed / Excess)')}`, type: 'multi-line', align: 'right', width: 'super_wide'},
@@ -39,9 +51,9 @@ export default function QoSTable(props: {data: IPolicyConfiguration; selected_ro
 			   return {
 				   id: getHashKey(item),
 				   policyIdent: item.policyIdent,
-				   type: item.policyInfo.type,
-					   rate: `${item.policyInfo.committedInfoRate} Mbps / ${item.policyInfo.peakInfoRate} Mbps`,
-				   blocksize: `${get_size_str(item.policyInfo.committedBlkSize)} / ${get_size_str(item.policyInfo.excessBlkSize)}`,
+				   type: qosTypeLabel(item.policyInfo.type),
+					   rate: `${item.policyInfo.committedInfoRate ?? 0} Mbps / ${item.policyInfo.peakInfoRate ?? 0} Mbps`,
+				   blocksize: `${get_size_str(item.policyInfo.committedBlkSize ?? 0)} / ${get_size_str(item.policyInfo.excessBlkSize ?? 0)}`,
 				   attachment: {
 						   data: `${qosAttachmentLabel(item.targetObject.attachment)} (${item.targetObject.polObjName})`,
 						   url: qosTargetUrl(inst_name, item.targetObject),

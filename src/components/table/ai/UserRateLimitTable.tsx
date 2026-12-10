@@ -3,6 +3,7 @@
 //---------------------------------------------------------
 import {getStableHash} from 'common';
 import DataTable from 'components/table/DataTable';
+import {t} from 'i18next';
 import {IDataTableColumnDef} from 'types/global';
 import {IUserRateLimitEntry} from 'types/ai';
 import {PageDataState} from 'components/state/pageState';
@@ -39,7 +40,7 @@ export default function UserRateLimitTable(props: {
 		{data_key: 'rps', header: 'RPS', align: 'right', type: 'mono', tooltip: 'Requests per second; 0 falls through to the configured default'},
 		{data_key: 'burst_size', header: 'Burst', align: 'right', type: 'mono', tooltip: 'Request burst size; 0 defaults to the requests-per-second value'},
 		{data_key: 'tokens_per_min', header: 'Tokens/min', align: 'right', type: 'mono', tooltip: 'LLM tokens per minute; 0 falls through to the configured default'},
-		{data_key: 'model_limits', header: 'Per-model tokens/min', width: 'super_wide', type: 'multi-line', tooltip: 'Model-specific token quotas. This list read does not carry them — open the entry to see and edit them'},
+		{data_key: 'model_limits', header: 'Per-model tokens/min', width: 'super_wide', type: 'multi-line', tooltip: t('Model-specific token quotas. The list read does not carry them; open the entry to view and edit them.')},
 		{data_key: 'updated_at', header: 'Updated', width: 'medium', type: 'mono', tooltip: 'Timestamp of the last update'},
 	];
 
@@ -52,12 +53,12 @@ export default function UserRateLimitTable(props: {
 		rps: item.rps ?? 0,
 		burst_size: item.burst_size ?? 0,
 		tokens_per_min: item.tokens_per_min ?? 0,
-		// ⚠️ An em dash, not "none". The list genuinely does not report model
-		// limits, so claiming there are none would be a statement this read
-		// cannot support.
+		// ⚠️ Not "none", and not a bare dash (it was read as "none"). The list
+		// genuinely does not report model limits, so the cell says where they
+		// are instead of claiming there are none.
 		model_limits: item.model_limits?.length
 			? item.model_limits.map(limit => `${limit.model ?? '(unnamed)'}: ${limit.tokens_per_min ?? 0}`).join('\n')
-			: '—',
+			: t('Open the entry to view'),
 		updated_at: item.updated_at ?? '',
 	}));
 
