@@ -8,9 +8,10 @@
 //   an aria-label on the wrapper div, so a bare getByLabel substring
 //   matches both the control and its tooltip. Anchoring on the label
 //   (with the optional required-` *` suffix) hits only the real control.
-// - AccordionBox wraps its summary in a Tooltip too, and that text
-//   hijacks the summary button's accessible name — so accordions are
-//   located by the visible h6 title inside, never by button name.
+// - AccordionBox's summary button is named by its visible title; the
+//   section hint is the button's description. Sections are located by the
+//   summary box that holds the title text (`section` below), which depends
+//   neither on the button's name nor on the title's tag.
 //---------------------------------------------------------
 import {expect, Locator, Page} from '@playwright/test';
 import {dialog} from './dialogs';
