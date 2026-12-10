@@ -1806,5 +1806,13 @@
 	"Path Prefix must fit in 255 UTF-8 bytes.": "경로 접두사는 UTF-8 기준 255바이트 이하여야 합니다.",
 	"A wildcard host is \"*.\" followed by one or more labels, such as *.example.com. \"*\" is allowed nowhere else.": "와일드카드 호스트는 \"*.\" 뒤에 하나 이상의 레이블이 오는 형식입니다(예: *.example.com). 그 밖의 위치에는 \"*\"를 쓸 수 없습니다.",
 	"Host, Path Prefix and Model Name together must fit in 511 UTF-8 bytes, separators included.": "호스트, 경로 접두사, 모델 이름을 합친 값은 구분자를 포함해 UTF-8 기준 511바이트 이하여야 합니다.",
-	"Last port of a port range. 0 or empty uses the single port in Port Min.": "포트 범위의 마지막 포트입니다. 0이거나 비워 두면 최소 포트 하나만 사용합니다."
+	"Last port of a port range. 0 or empty uses the single port in Port Min.": "포트 범위의 마지막 포트입니다. 0이거나 비워 두면 최소 포트 하나만 사용합니다.",
+	"At least 100000 μs for a new session.": "새 세션은 100000 μs 이상이어야 합니다.",
+	"At least 1 for a new session.": "새 세션은 1 이상이어야 합니다.",
+	"0 keeps the current value.": "0이면 현재 값을 유지합니다.",
+	"Transmit interval between BFD control packets, in microseconds.": "BFD 제어 패킷 송신 간격(마이크로초).",
+	"Add address": "주소 추가",
+	"Add an address to the selected row's device": "선택한 행의 장치에 주소 추가",
+	"IP address added successfully.": "IP 주소가 추가되었습니다.",
+	"No changes to apply.": "적용할 변경 사항이 없습니다."
 }

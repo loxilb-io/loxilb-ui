@@ -63,6 +63,11 @@ export default function DataTable(props: {
 	disableSelect?: boolean;
 	onAdd?: () => void;
 	onEdit?: () => void;
+	// Optional override for the edit action's presentation, for a row action
+	// that is not an edit (the IP Address page adds an address to the selected
+	// row's device). It replaces the label, the tooltip and accessible name, and
+	// optionally the icon; when the action may run stays as for Edit.
+	editAction?: {label: string; tooltip: string; icon?: 'add'};
 	onDelete?: () => void;
 	// Optional override for the delete action's presentation. Singleton/config
 	// resources (e.g. Security Rate Limiting) map DELETE to a reversible
@@ -90,7 +95,7 @@ export default function DataTable(props: {
 	// grid is the filter's doing rather than the server's.
 	emptyLabel?: string;
 }) {
-	const {name, columns, rows, selected_rows, onChangeSelectedRows, hideMenuBar, hideCheckbox, hideIdColumn, disableSelect, onRefresh, state, error, defaultSort, deleteConfirm} = props;
+	const {name, columns, rows, selected_rows, onChangeSelectedRows, hideMenuBar, hideCheckbox, hideIdColumn, disableSelect, onRefresh, state, error, defaultSort, deleteConfirm, editAction} = props;
 
 	// Stale data may be looked at, never acted on (task §2.3). Two
 	// different questions, and they must not share one answer: Edit and Delete
@@ -314,10 +319,10 @@ export default function DataTable(props: {
 					)}
 
 					{onEdit && (
-						<Tooltip describeChild title={row_actions_ok ? t('Edit {{name}}', {name}) : guard_reason} placement="top" arrow>
+						<Tooltip describeChild title={row_actions_ok ? (editAction?.tooltip ?? t('Edit {{name}}', {name})) : guard_reason} placement="top" arrow>
 							<span>
-								<Button size="small" color="inherit" aria-label={t('Edit {{name}}', {name})} {...guard_props(!row_actions_ok)} disabled={!row_actions_ok || selected_rows.length !== 1} onClick={onEdit} startIcon={<ModeIcon />} sx={{color: 'text.secondary'}}>
-									{t('Edit')}
+								<Button size="small" color="inherit" aria-label={editAction?.tooltip ?? t('Edit {{name}}', {name})} {...guard_props(!row_actions_ok)} disabled={!row_actions_ok || selected_rows.length !== 1} onClick={onEdit} startIcon={editAction?.icon === 'add' ? <AddIcon /> : <ModeIcon />} sx={{color: 'text.secondary'}}>
+									{editAction?.label ?? t('Edit')}
 								</Button>
 							</span>
 						</Tooltip>

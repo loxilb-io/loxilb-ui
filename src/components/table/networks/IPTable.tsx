@@ -6,6 +6,7 @@ import {IDataTableColumnDef} from 'types/global';
 import {IIpData} from 'types/ip';
 import {getStableHash} from 'common';
 import {PageDataState} from 'components/state/pageState';
+import {t} from 'i18next';
 
 //---------------------------------------------------------
 // Functional Component
@@ -41,6 +42,7 @@ export default function IPTable(props: {data: IIpData; title?: string; selected_
 			selected_rows={selected_rows}
 			onChangeSelectedRows={onChangeSelectedRows}
 			onEdit={onUpdate}
+			editAction={{label: t('Add address'), tooltip: t("Add an address to the selected row's device"), icon: 'add'}}
 			onDelete={onDelete}
 			onRefresh={onRefresh}
 			hideIdColumn={false}

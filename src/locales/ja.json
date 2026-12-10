@@ -1806,5 +1806,13 @@
 	"Path Prefix must fit in 255 UTF-8 bytes.": "パスプレフィックスはUTF-8で255バイト以内にしてください。",
 	"A wildcard host is \"*.\" followed by one or more labels, such as *.example.com. \"*\" is allowed nowhere else.": "ワイルドカードホストは「*.」の後に1つ以上のラベルが続く形式です（例: *.example.com）。それ以外の位置に「*」は使えません。",
 	"Host, Path Prefix and Model Name together must fit in 511 UTF-8 bytes, separators included.": "ホスト、パスプレフィックス、モデル名を合わせた値は、区切り文字を含めてUTF-8で511バイト以内にしてください。",
-	"Last port of a port range. 0 or empty uses the single port in Port Min.": "ポート範囲の最後のポートです。0または空欄の場合は最小ポートの1つだけを使います。"
+	"Last port of a port range. 0 or empty uses the single port in Port Min.": "ポート範囲の最後のポートです。0または空欄の場合は最小ポートの1つだけを使います。",
+	"At least 100000 μs for a new session.": "新しいセッションでは 100000 μs 以上が必要です。",
+	"At least 1 for a new session.": "新しいセッションでは 1 以上が必要です。",
+	"0 keeps the current value.": "0 の場合は現在の値を保持します。",
+	"Transmit interval between BFD control packets, in microseconds.": "BFD 制御パケットの送信間隔（マイクロ秒）。",
+	"Add address": "アドレスを追加",
+	"Add an address to the selected row's device": "選択した行のデバイスにアドレスを追加",
+	"IP address added successfully.": "IP アドレスが追加されました。",
+	"No changes to apply.": "適用する変更はありません。"
 }
