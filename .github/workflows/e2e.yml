@@ -74,9 +74,9 @@ jobs:
     # fork PRs can't reach them (dispatch-only triggers).
     timeout-minutes: 45
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version-file: .nvmrc
           cache: npm
@@ -145,7 +145,7 @@ jobs:
       # Report + traces/screenshots for every run (pass or fail).
       - name: Upload Playwright report
         if: always() && steps.preflight.outputs.up == 'true'
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: playwright-report-${{ matrix.flavor }}
           path: |

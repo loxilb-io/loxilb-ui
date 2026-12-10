@@ -32,7 +32,7 @@ verify it, how to run it standalone, and how to build your own.
 |---|---|
 | Registry | `ghcr.io/loxilb-io/loxilb-ui` |
 | Platforms | `linux/amd64` only (no arm64 image is published — see [Known limitations](#known-limitations)) |
-| Base | `nginx:1.29-alpine` |
+| Base | `nginx:1.30-alpine` (stable line), pinned by digest |
 | Published by | `.github/workflows/release.yml`, on a `v*` git tag |
 
 ### Tags
@@ -283,7 +283,7 @@ docker build \
 
 What the build does: stage 1 (`node:26-alpine`, pinned by digest; the major CI uses) installs
 dependencies from the lockfile in their own layer, then runs
-`npm run build:prod`. Stage 2 copies only `build/` onto `nginx:1.29-alpine`
+`npm run build:prod`. Stage 2 copies only `build/` onto `nginx:1.30-alpine` (pinned by digest)
 along with the config templates and entrypoint — no toolchain, no source.
 `.dockerignore` keeps `.git`, `node_modules`, `.env.local`, `e2e/`, `k8s/`, and
 markdown out of the build context.

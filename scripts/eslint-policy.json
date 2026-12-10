@@ -10,7 +10,7 @@
 				"paths": [
 					{
 						"name": "react-query",
-						"message": "Use '@tanstack/react-query' \u2014 the legacy v3 package is an unmounted dead dependency."
+						"message": "Use '@tanstack/react-query' \u2014 the legacy v3 package was removed; do not add it back."
 					}
 				]
 			}

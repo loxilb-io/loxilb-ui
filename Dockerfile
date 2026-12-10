@@ -57,8 +57,9 @@ ENV GENERATE_SOURCEMAP=false
 RUN npm run build:prod
 
 # ---- Runtime stage: serve the built SPA with nginx ----
-# Pinned to a minor tag so a rebuild cannot silently jump nginx versions.
-FROM nginx:1.29-alpine
+# nginx 1.30, the stable line. Pinned to the multi-architecture index digest,
+# so a rebuild uses the same image until Dependabot proposes a new digest.
+FROM nginx:1.30-alpine@sha256:f0727776f9401cbf050049551a438f4a5343b007220b14c9432af54a0bb9a849
 
 # openssl   — self-signed certificate generation (SSL_MODE=enabled)
 # gettext   — envsubst, which renders the config templates
