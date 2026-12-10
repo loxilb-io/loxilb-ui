@@ -38,7 +38,9 @@ import {buildFullproxyReplaceBody, changedFullproxyIdentity, fullproxyReplaceabl
 import {IMirrorConfiguration} from 'types/mirror';
 import {buildQoSRuleTarget, IPolicyConfiguration} from 'types/qos';
 import {toPageState} from 'components/state/pageState';
-import {isPreconditionFailure, opErrorText} from 'connector/fetcher/opResultText';
+import {opErrorText} from 'connector/fetcher/opResultText';
+import {STATUS_LOCALE_KEYS} from 'connector/fetcher/opResultCodes';
+import {DialogActionResult} from 'types/global';
 
 export type LBEditStrategy = 'create' | 'merge-patch' | 'reconcile' | 'replace-fullproxy' | 'block-fullproxy';
 
@@ -111,6 +113,41 @@ function observedRuleText(rows: IServiceConfiguration[] | undefined, listed: (ro
 	if (applied(rows)) return t('The rule reads back with the submitted values even though the gateway reported a failure.');
 	if (listed(rows)) return t('The rule is still listed and does not hold the submitted values.');
 	return t('The rule is no longer listed on the gateway.');
+}
+
+/**
+ * The rows still hold the rule as it was selected: the baseline an edit form
+ * was opened on. On the gateway by value, with the comparison a write
+ * confirmation uses (fields it does not compare are listed in
+ * LB_FIELD_CONFIRMATION); on plain loxilb by identity only.
+ */
+export function ruleStillAsSelected(selected: IServiceConfiguration, flavor: InstanceFlavor): (rows: IServiceConfiguration[]) => boolean {
+	const {managed, ...serviceArguments} = selected.serviceArguments;
+	// A list the gateway reads back as null is an empty one, as in the form.
+	const asSelected = {
+		serviceArguments,
+		endpoints: (selected.endpoints ?? []).map(({state, counter, ...endpoint}) => endpoint) as IEndpoint[],
+		secondaryIPs: selected.secondaryIPs ?? [],
+		allowedSources: selected.allowedSources ?? [],
+	} as IServiceConfiguration;
+	return flavor === 'inference-gateway' ? lbRuleApplied(buildLBCreateBody(asSelected, flavor)) : lbRuleAppeared(asSelected);
+}
+
+/**
+ * A dialog action that ends in one outer catch. A throw the action did not
+ * expect leaves what was sent unknown, so the form is not kept: `onThrow`
+ * says so and reads the list again, and the throw goes on to the dialog,
+ * which closes on it.
+ */
+function withUnexpectedFailure(onThrow: () => void, action: () => Promise<DialogActionResult>): () => Promise<DialogActionResult> {
+	return async () => {
+		try {
+			return await action();
+		} catch (error) {
+			onThrow();
+			throw error;
+		}
+	};
 }
 
 export function lbServiceArgumentsPatch(edited: Record<string, any>, readBack: Record<string, any>): Record<string, any> {
@@ -238,13 +275,12 @@ export default function LBRulePage() {
 	}, [inst, selectedItems, showDeleteError, refetch, report, reconcile, invalidateCapabilities]);
 
 	const instanceRef = useRef<IServiceConfiguration | null>(null);
-	const openAddDialog = useCallback(function openAddDialog(seed?: Partial<IServiceConfiguration>) {
+	const openAddDialog = useCallback(function openAddDialog() {
 		if (!inst || !caps.resolved) return;
 
 		const input_form = (
 			<LBInputForm
 				key={Date.now()}
-				initialData={seed}
 				onChange={data => {
 					// Keep client-side validation state (isValid/errors) out of the
 					// POST payload — the gateway schema has no such keys.
@@ -255,22 +291,19 @@ export default function LBRulePage() {
 			/>
 		);
 
-		// AC-06: a strict-rule create that fails must not cost the operator
-		// their form. Reopening the dialog seeded with the submitted values
-		// (from inside handle_yes, so the popup's follow-up rule keeps it
-		// alive) preserves the draft; the registry cache is invalidated so the
-		// reopened selector reflects the current published set.
-		const preserveStrictDraft = (draft: IServiceConfiguration) => {
-			queryClient.invalidateQueries({queryKey: ['ai_model_profiles']});
-			openAddDialog(draft);
-		};
-
+		// A create that does not go through keeps the form as the operator
+		// typed it: the action answers 'keep-open' and the error popup opens
+		// over the form. A create removes and changes no other rule, so the
+		// form never stands on a baseline that stopped being true.
 		openPopUp(
 			'',
 			input_form,
 			t('Create'),
 			t('Cancel'),
-			async () => {
+			withUnexpectedFailure(() => {
+				showAddError('load balancer rule', t(STATUS_LOCALE_KEYS.unknown));
+				void refetch();
+			}, async () => {
 				if (!instanceRef.current) return;
 
 				const submitted = instanceRef.current;
@@ -287,8 +320,10 @@ export default function LBRulePage() {
 					} catch (error) {
 						if ((error as any)?.status === 404) {
 							showAddError('load balancer rule', t('The selected model profile is no longer published — the registry changed after it was chosen. The profile list has been refreshed; reselect a profile and submit again.'));
-							preserveStrictDraft(submitted);
-							return;
+							// The mounted form reads the same profile query, so it
+							// shows the refreshed list without being built again.
+							void queryClient.invalidateQueries({queryKey: ['ai_model_profiles']});
+							return 'keep-open';
 						}
 					}
 				}
@@ -303,21 +338,16 @@ export default function LBRulePage() {
 					// except on a 412, where the gateway's sentence is the only
 					// half that names the setting to change (see opResultText.ts).
 					showAddError('load balancer rule', opErrorText(res));
-					// A rejected strict create (stale-generation admission included)
-					// keeps the operator's draft on screen — never a success, never
-					// a lost form.
-					//
-					// ⭐ A precondition refusal keeps it too, whether or not the rule
-					// carried a profile. It is the one rejection that is definitionally
-					// NOT about the form: the gateway is telling the operator its own
-					// deployment is wrong, so discarding six sections of input they
-					// have no reason to change would punish them for someone else's
-					// configuration. Deliberately narrower than "preserve on any
-					// failure" — an invalid or conflicting create still behaves as it
-					// always has.
-					if (profileId || isPreconditionFailure(res)) preserveStrictDraft(submitted);
+					// Every create that is not confirmed keeps the form: an
+					// invalid or conflicting one so the operator can correct it,
+					// a precondition refusal or an outage so six sections need
+					// not be typed again. When no answer came back the rule may
+					// exist after all, so the list is read again before the
+					// operator decides to send it once more.
+					if (res.status === 'unknown') void refetch();
+					return 'keep-open';
 				}
-			},
+			}),
 			true,
 			// The LB form is the heaviest dialog in the app (six sub-sections
 			// of row-laid fields) — it gets the wide dialog size.
@@ -329,9 +359,8 @@ export default function LBRulePage() {
 	// eslint-disable-next-line react-hooks/exhaustive-deps -- deps intentionally frozen: widening this list changes refetch/render behavior; verify at runtime before changing
 	}, [inst, caps.resolved, effectiveFlavor, showAddError, refetch, enableYes, queryClient, invalidateCapabilities, confirmRuleWritten]);
 
-	// The table's Add button passes its click event — keep the seeded reopen
-	// path (AC-06 draft preservation) out of that signature.
-	const handleAdd = useCallback(() => openAddDialog(undefined), [openAddDialog]);
+	// The table's Add button passes its click event; the dialog takes none.
+	const handleAdd = useCallback(() => openAddDialog(), [openAddDialog]);
 
 	// Update handler for LB rules
 	const updateFormRef = useRef<(IServiceConfiguration & {isValid?: boolean; errors?: any}) | null>(null);
@@ -371,12 +400,31 @@ export default function LBRulePage() {
 			/>
 		);
 
+		// After a write that did not confirm, the form stays only while the
+		// rule reads back as it was selected: the edit is still measured
+		// against a baseline that is true. Where a write changed the rule in
+		// place and only its identity can be compared (plain loxilb), or the
+		// list cannot be read, the form closes and the operator is told what
+		// was found. Reading the list here also refreshes the table.
+		const stillAsSelected = ruleStillAsSelected(selectedLB, effectiveFlavor);
+		const readBack = () => fromQueryRefetch(refetch)().catch(() => undefined);
+		const keepsBaseline = (rows: IServiceConfiguration[] | undefined): rows is IServiceConfiguration[] => rows !== undefined && stillAsSelected(rows);
+		// What the read-back says about the rule a failed write named. Plain
+		// loxilb can be compared by identity only, so a rule it still lists
+		// gets no sentence about its values.
+		const found = (rows: IServiceConfiguration[] | undefined, writtenRule: IServiceConfiguration, applied: (rows: IServiceConfiguration[]) => boolean) =>
+			effectiveFlavor !== 'inference-gateway' && rows !== undefined && lbRuleAppeared(writtenRule)(rows) ? '' : ` ${observedRuleText(rows, lbRuleAppeared(writtenRule), applied)}`;
+		const unexpectedFailure = () => {
+			showUpdateError('load balancer rule', t(STATUS_LOCALE_KEYS.unknown));
+			void refetch();
+		};
+
 		openPopUp(
 			'',
 			update_form,
 			t('Update'),
 			t('Cancel'),
-			async () => {
+			withUnexpectedFailure(unexpectedFailure, async () => {
 				if (!updateFormRef.current) return;
 
 				// Extract only the service configuration data, excluding validation properties
@@ -402,6 +450,11 @@ export default function LBRulePage() {
 				// What the read-back is held to: the body of whichever write
 				// this edit turns into.
 				let confirm = confirmRuleWritten(serviceConfig);
+				// The rule that write names, for what the read-back says.
+				let written: IServiceConfiguration = serviceConfig;
+				// Plain loxilb: the write sends the rule again in place (or
+				// deletes and re-creates it), and only identity can be read.
+				let inPlaceIdentityOnly = false;
 				let successText = t('Load balancer rule updated successfully.');
 				if (editStrategy === 'create') {
 					// The write below adds a rule; it removes nothing.
@@ -439,7 +492,7 @@ export default function LBRulePage() {
 									{fields: changedFields.join(', ')},
 								),
 							);
-						return;
+						return 'keep-open';
 					}
 
 					if (editStrategy === 'replace-fullproxy') {
@@ -453,8 +506,7 @@ export default function LBRulePage() {
 						if (plan.kind === 'none') return;
 						if (plan.kind === 'refused') {
 							showUpdateError('load balancer rule', fullproxyRefusalText(plan));
-							openUpdateDialog(selectedLB, serviceConfig);
-							return;
+							return 'keep-open';
 						}
 
 						// The replace carries the WHOLE rule and clears what it
@@ -466,8 +518,7 @@ export default function LBRulePage() {
 							fresh = (await query_get_load_balancer_config_all(inst)).find(lb => lbRuleRowId(lb) === lbRuleRowId(selectedLB));
 						} catch {
 							showUpdateError('load balancer rule', t('The rule could not be read from the gateway before the change, so nothing was sent. Try again.'));
-							openUpdateDialog(selectedLB, serviceConfig);
-							return;
+							return 'keep-open';
 						}
 						if (!fresh) {
 							showUpdateError('load balancer rule', t('This rule is no longer on the gateway as it was selected: it was removed or its identity changed. Nothing was sent. Refresh the list and start the edit again.'));
@@ -483,7 +534,10 @@ export default function LBRulePage() {
 						});
 						const applied = confirmRuleWritten(upsert);
 
-						const send = async () => {
+						// `keep` is how the form stays when the rule still reads as
+						// selected: in place, or reopened from the draft after the
+						// rebuild confirmation has replaced it.
+						const send = async (keep: () => DialogActionResult): Promise<DialogActionResult> => {
 							const sent = await request_create_load_balancer_config(inst, upsert, effectiveFlavor);
 							invalidateCapabilities();
 							if (sent.status === 'confirmed') {
@@ -495,7 +549,7 @@ export default function LBRulePage() {
 								return;
 							}
 							// Read the rule back before saying anything about it.
-							const rows = await fromQueryRefetch(refetch)().catch(() => undefined);
+							const rows = await readBack();
 							if (sent.httpStatus === 409 && rows && applied(rows)) {
 								// The gateway answers 409 to a replace it finds no
 								// change in. That is only good news if the rule
@@ -509,7 +563,9 @@ export default function LBRulePage() {
 									? t('The gateway found nothing in this request that it acts on, and the rule does not hold the submitted values. Changed fields: {{fields}}.', {fields: plan.fields.join(', ')})
 									: `${opErrorText(sent).replace(/[.\s]+$/, '')}. ${observedRuleText(rows, lbRuleAppeared(upsert), applied)}`,
 							);
-							openUpdateDialog(selectedLB, serviceConfig);
+							// The replace may have changed the rule before it
+							// failed; the read-back above decides.
+							return keepsBaseline(rows) ? keep() : undefined;
 						};
 
 						if (plan.kind === 'recreate') {
@@ -530,14 +586,13 @@ export default function LBRulePage() {
 								</Stack>,
 								t('Rebuild endpoint pool'),
 								t('Back to the form'),
-								send,
+								withUnexpectedFailure(unexpectedFailure, () => send(() => openUpdateDialog(selectedLB, serviceConfig))),
 								false,
 								{handle_no: () => openUpdateDialog(selectedLB, serviceConfig)},
 							);
 							return;
 						}
-						await send();
-						return;
+						return send(() => 'keep-open');
 					}
 
 					if (editStrategy === 'merge-patch') {
@@ -553,6 +608,7 @@ export default function LBRulePage() {
 						// to: the row as selected, with the patched members on it.
 						const patched: LBRuleSubmission = {...patch, serviceArguments: {...lbRuleIdentityArguments(osa), ...saPatch} as IServiceConfiguration['serviceArguments']};
 						confirm = lbRuleApplied(patched, {write: 'patch'});
+						written = selectedLB;
 					} else {
 						// Upstream loxilb has no in-place update for serviceArguments:
 						// a re-POST reconciles ONLY the endpoint set and 409s
@@ -565,7 +621,13 @@ export default function LBRulePage() {
 						// reloads) — so re-read the rule's current state and lay only
 						// the operator's changes on top. Found live: submitting the
 						// form body as-is reverted a freshly-set inactiveTimeOut.
-						const freshAll = await query_get_load_balancer_config_all(inst);
+						let freshAll: IServiceConfiguration[];
+						try {
+							freshAll = await query_get_load_balancer_config_all(inst);
+						} catch {
+							showUpdateError('load balancer rule', t('The rule could not be read from the gateway before the change, so nothing was sent. Try again.'));
+							return 'keep-open';
+						}
 						const fresh = freshAll.find(
 							lb => lb.serviceArguments?.externalIP === osa.externalIP && lb.serviceArguments?.port === osa.port && lb.serviceArguments?.protocol === osa.protocol,
 						);
@@ -583,12 +645,21 @@ export default function LBRulePage() {
 								: await request_delete_lb_by_full_key(inst, selectedLB);
 							if (del.status !== 'confirmed') {
 								invalidateCapabilities();
-								showUpdateError('load balancer rule', t(del.localeKey));
+								// A delete removes the rule or leaves it; it does not
+								// change it in place, so its identity is enough here.
+								const rows = await readBack();
+								if (keepsBaseline(rows)) {
+									showUpdateError('load balancer rule', t(del.localeKey));
+									return 'keep-open';
+								}
+								showUpdateError('load balancer rule', `${t(del.localeKey).replace(/[.\s]+$/, '')}.${found(rows, selectedLB, () => false)}`);
 								return;
 							}
 						}
 						res = await request_create_load_balancer_config(inst, upsert, effectiveFlavor);
 						confirm = confirmRuleWritten(upsert);
+						written = upsert;
+						inPlaceIdentityOnly = true;
 					}
 				}
 				// A key-changed edit creates a rule and the upsert deletes and
@@ -604,16 +675,21 @@ export default function LBRulePage() {
 					// except on a 412, as on create: a PATCH adding allowedSources
 					// to a rule past the source-check slot range is refused with
 					// one, and only the gateway's sentence says what to change.
-					showUpdateError('load balancer rule', opErrorText(res));
+					const rows = await readBack();
+					if (!inPlaceIdentityOnly && keepsBaseline(rows)) {
+						showUpdateError('load balancer rule', opErrorText(res));
+						return 'keep-open';
+					}
+					showUpdateError('load balancer rule', `${opErrorText(res).replace(/[.\s]+$/, '')}.${found(rows, written, confirm)}`);
 				}
-			},
+			}),
 			true,
 			// The LB form is the heaviest dialog in the app (six sub-sections
 			// of row-laid fields) — it gets the wide dialog size.
 			{size: 'wide'},
 		);
 	// eslint-disable-next-line react-hooks/exhaustive-deps -- deps intentionally frozen: widening this list changes refetch/render behavior; verify at runtime before changing
-	}, [inst, caps, showUpdateError, refetch, enableYes, invalidateCapabilities, confirmRuleWritten]);
+	}, [inst, caps, effectiveFlavor, showUpdateError, refetch, enableYes, invalidateCapabilities, confirmRuleWritten]);
 
 	const handleUpdate = useCallback(() => {
 		if (selectedItem) openUpdateDialog(selectedItem);

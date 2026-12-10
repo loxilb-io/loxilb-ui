@@ -57,13 +57,17 @@ export interface IPostParamDesc {
 
 export type PopupCloseReason = 'yes' | 'no' | 'escape' | 'backdrop';
 
+// What a dialog action may resolve to. 'keep-open': not done, the dialog
+// stays with its contents as they are and can be submitted again.
+export type DialogActionResult = void | 'keep-open';
+
 export interface IPopupState {
 	is_open: boolean;
 	title: string;
 	contents: string | ReactNode;
 	yes: string;
 	no: string | undefined;
-	handle_yes: () => void | Promise<void>;
+	handle_yes: () => DialogActionResult | Promise<DialogActionResult>;
 	handle_no: (reason: PopupCloseReason) => void;
 	disable_yes?: boolean;
 	persistent?: boolean; // Escape/backdrop do nothing; only for API-key reveal + forced relogin

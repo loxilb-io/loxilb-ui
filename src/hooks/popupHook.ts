@@ -4,7 +4,7 @@
 import {is_open_popup_atom} from 'atoms';
 import {useRecoilState} from 'recoil';
 import {useTranslation} from 'react-i18next';
-import {PopupCloseReason} from 'types/global';
+import {DialogActionResult, PopupCloseReason} from 'types/global';
 
 //---------------------------------------------------------
 // Hooks
@@ -19,7 +19,7 @@ export function usePopUp() {
 			contents: any,
 			yes?: string,
 			no?: string,
-			handle_yes?: (() => void | Promise<void>) | undefined,
+			handle_yes?: (() => DialogActionResult | Promise<DialogActionResult>) | undefined,
 			disable_yes?: boolean,
 			opts?: {persistent?: boolean; handle_no?: (reason: PopupCloseReason) => void; size?: 'default' | 'wide'},
 		) => {
