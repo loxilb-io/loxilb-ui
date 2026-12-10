@@ -128,7 +128,7 @@ import {
 // precondition that names that gate, and token_quota_cold_open_total's
 // precondition was reworded. The loss of the "unexpected" reading for the
 // DP-gated families is recorded in api-spec/KNOWN_CONTRACT_GAPS.json and is
-// resolved by unit U0b.
+// closed by resolving `DP` from loxilb_datapath_metrics_available.
 //
 // 298 (was 293) since the re-vendor to gateway 55523449. The 5 added families
 // are the Endpoint Picker set (`loxilb_ai_epp_*`). Re-verified the same way:
@@ -667,8 +667,8 @@ describe('the real vendored manifest carries Stage 3.5 metadata', () => {
 		// Gateway v0.9.9.2 prefixes their activation with the native-datapath
 		// gate `DP`, which this build reads as `gated` (GATED_CODES wins over
 		// the eager part). So an absent admission family no longer reads as a
-		// fault. Pinned so the shift is recorded here; unit U0b resolves `DP`
-		// from loxilb_datapath_metrics_available and must change this test.
+		// fault. Pinned so the shift is recorded here; resolving `DP` from
+		// loxilb_datapath_metrics_available changes this test.
 		for (const name of [
 			'loxilb_pd_admission_shed_total',
 			'loxilb_pd_admission_queued_total',

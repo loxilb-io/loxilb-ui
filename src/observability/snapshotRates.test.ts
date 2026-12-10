@@ -97,7 +97,8 @@ describe('familySumRate', () => {
 	});
 
 	// Gateway v0.9.9.2 gated this family on the native datapath (`DP+E`); the
-	// former pick of the test above now reads gated. Unit U0b changes this.
+	// former pick of the test above now reads gated. Resolving `DP` from
+	// loxilb_datapath_metrics_available changes this.
 	it('a datapath-gated family absent from a healthy scrape reads gated', () => {
 		const history = [snapshotOf('other 1', T0), snapshotOf('other 2', T1)];
 		expect(familySumRate(history, 'loxilb_pd_admission_shed_total')).toEqual({kind: 'absent', reading: {kind: 'gated'}});
