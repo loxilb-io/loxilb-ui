@@ -59,9 +59,9 @@ function field(page: Page, label: string, root?: Locator) {
 	return (root ?? dialog(page)).getByLabel(new RegExp(`^${escaped}( \\*)?$`));
 }
 
-// AccordionBox wraps its summary in a Tooltip, and the tooltip text hijacks
-// the button's accessible name — so accordions are located by the visible
-// title inside the summary box, not by button name. ⚠️ Match the summary BOX,
+// Accordions are located by the visible title inside the summary box, not by
+// button name (the button is named by that title; the section hint is its
+// description). ⚠️ Match the summary BOX,
 // never a tag: this filtered on `h6` until the theme stopped mapping
 // `subtitle2` onto one (src/theme.ts), which turned the whole LB tree red.
 function section(page: Page, title: string | RegExp): Locator {

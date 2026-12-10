@@ -1,7 +1,8 @@
 //---------------------------------------------------------
 // Imports
 //---------------------------------------------------------
-import {Alert, Divider, FormControlLabel, Grid2, Stack, Switch, Typography} from '@mui/material';
+import {Visibility, VisibilityOff} from '@mui/icons-material';
+import {Alert, Box, Divider, FormControlLabel, Grid2, IconButton, InputAdornment, Stack, Switch, TextField, Tooltip, Typography} from '@mui/material';
 import NewBox from 'components/layout/NewBox';
 import ParamBox from 'components/element/ParamBox';
 import {isValidIPAddress, isValidIPAddressCidr} from 'common';
@@ -22,6 +23,11 @@ const INTEGRITY_ALGOS = ['sha256', 'sha384', 'sha512', 'sha1 (legacy)'];
 const DH_GROUPS = ['modp2048', 'modp3072', 'modp4096', 'ecp256', 'ecp384', 'modp1024 (legacy)'];
 
 const stripLegacy = (v: string) => v.replace(' (legacy)', '');
+
+// Field errors of the address fields, on the same conditions as validateForm.
+// An empty value is not judged here: a required one shows ParamBox's Required.
+const ipError = (v?: string) => (v && !isValidIPAddress(v) ? t('Invalid IP address format.') : undefined);
+const cidrError = (v?: string) => (v && !isValidIPAddressCidr(v) ? t('Invalid CIDR format (address/prefix length).') : undefined);
 
 // Named policy presets (Meraki pattern) — fill the proposal fields; every
 // value stays editable under Advanced.
@@ -107,6 +113,7 @@ export default function IPsecTunnelInputForm(props: IPsecTunnelInputFormProps) {
 	const [form, setForm] = React.useState<IIPsecTunnelMod>({...DEFAULT_FORM, ...value});
 	const [preset, setPreset] = React.useState('default');
 	const [showAdvanced, setShowAdvanced] = React.useState(false);
+	const [showPsk, setShowPsk] = React.useState(false);
 
 	const certNames = certificates.map(c => c.name ?? '').filter(n => n.length > 0);
 	const caCertNames = caCertificates.map(c => c.name ?? '').filter(n => n.length > 0);
@@ -172,12 +179,16 @@ export default function IPsecTunnelInputForm(props: IPsecTunnelInputFormProps) {
 						label={t('Local IP')}
 						value={form.localIp}
 						onChange={handleChange('localIp')}
+						error={!!ipError(form.localIp)}
+						helperText={ipError(form.localIp)}
 						param_desc={{type: 'string', format: 'ipv4', description: 'Local gateway IP address', required: true}}
 					/>
 					<ParamBox
 						label={t('Remote IP')}
 						value={form.remoteIp}
 						onChange={handleChange('remoteIp')}
+						error={!!ipError(form.remoteIp)}
+						helperText={ipError(form.remoteIp)}
 						param_desc={{type: 'string', format: 'ipv4', description: 'Remote peer gateway IP address', required: true}}
 					/>
 				</Grid2>
@@ -189,20 +200,54 @@ export default function IPsecTunnelInputForm(props: IPsecTunnelInputFormProps) {
 					<ParamBox
 						label={t('Auth Mode')}
 						value={form.authMode}
-						onChange={handleChange('authMode')}
+						onChange={(mode: string) => {
+							// The key field leaves with psk mode; it comes back masked.
+							setShowPsk(false);
+							handleChange('authMode')(mode);
+						}}
 						param_desc={{type: 'string', enum: ['psk', 'cert'], description: 'psk = pre-shared key, cert = X.509 certificates', required: true}}
 					/>
 					{form.authMode === 'psk' && (
-						<ParamBox
-							label={t('Pre-Shared Key')}
-							value={form.psk ?? ''}
-							onChange={handleChange('psk')}
-							param_desc={{
-								type: 'string',
-								description: isEdit ? 'Leave blank to keep the current key' : 'Shared secret — must match the remote peer',
-								required: !isEdit,
-							}}
-						/>
+						// A secret: masked, with a show/hide toggle. Never prefilled; on edit
+						// an empty key keeps the stored one. Hint and Required as ParamBox draws them.
+						<Tooltip
+							title={isEdit ? 'Leave blank to keep the current key' : 'Shared secret — must match the remote peer'}
+							describeChild
+							arrow
+							placement="top"
+							leaveDelay={0}
+							disableInteractive
+						>
+							<Box width="100%">
+								<TextField
+									label={isEdit ? t('Pre-Shared Key') : `${t('Pre-Shared Key')} *`}
+									size="small"
+									fullWidth
+									type={showPsk ? 'text' : 'password'}
+									value={form.psk ?? ''}
+									onChange={event => handleChange('psk')(event.target.value)}
+									error={!isEdit && !form.psk}
+									helperText={!isEdit && !form.psk ? t('Required') : undefined}
+									slotProps={{
+										inputLabel: {shrink: true},
+										htmlInput: {autoComplete: 'new-password'},
+										input: {
+											endAdornment: (
+												<InputAdornment position="end">
+													<IconButton
+														aria-label={showPsk ? t('Hide pre-shared key') : t('Show pre-shared key')}
+														onClick={() => setShowPsk(previous => !previous)}
+														edge="end"
+													>
+														{showPsk ? <VisibilityOff /> : <Visibility />}
+													</IconButton>
+												</InputAdornment>
+											),
+										},
+									}}
+								/>
+							</Box>
+						</Tooltip>
 					)}
 					{form.authMode === 'cert' && (
 						<>
@@ -233,12 +278,16 @@ export default function IPsecTunnelInputForm(props: IPsecTunnelInputFormProps) {
 						label={t('Local Subnet (CIDR)')}
 						value={form.selector?.srcCidr ?? ''}
 						onChange={handleSelectorChange('srcCidr')}
+						error={!!cidrError(form.selector?.srcCidr)}
+						helperText={cidrError(form.selector?.srcCidr)}
 						param_desc={{type: 'string', description: 'Local traffic selector, e.g. 10.0.0.0/24 (empty = host-to-host)'}}
 					/>
 					<ParamBox
 						label={t('Remote Subnet (CIDR)')}
 						value={form.selector?.dstCidr ?? ''}
 						onChange={handleSelectorChange('dstCidr')}
+						error={!!cidrError(form.selector?.dstCidr)}
+						helperText={cidrError(form.selector?.dstCidr)}
 						param_desc={{type: 'string', description: 'Remote traffic selector, e.g. 10.1.0.0/24 (empty = host-to-host)'}}
 					/>
 				</Grid2>

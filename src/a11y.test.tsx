@@ -193,6 +193,31 @@ describe('axe: QoS signal panels', () => {
 	});
 });
 
+describe('axe: form sections', () => {
+	// Two sections side by side, one of them open with a switch in each: ids
+	// and the header-to-region links must hold per instance.
+	it('two sections, one expanded, have no violations', async () => {
+		const AccordionBox = (await import('components/element/AccordionBox')).default;
+		const SwitchBox = (await import('components/element/SwitchBox')).default;
+		const {ThemeProvider, createTheme} = await import('@mui/material');
+		const {theme_config} = await import('theme');
+		const user = userEvent.setup();
+		// The app theme renders the section title as a paragraph, as the app does.
+		const {container} = render(
+			<ThemeProvider theme={createTheme(theme_config)}>
+				<AccordionBox title="First section" tooltip="Hint of the first section">
+					<SwitchBox label="One" value onChange={() => undefined} />
+				</AccordionBox>
+				<AccordionBox title="Second section">
+					<SwitchBox label="Two" value={false} onChange={() => undefined} />
+				</AccordionBox>
+			</ThemeProvider>,
+		);
+		await user.click(screen.getByText('First section'));
+		await expectNoViolations(container);
+	});
+});
+
 describe('axe gate self-test', () => {
 	it('detects an injected violation (gate is red-capable)', async () => {
 		// An image without alt text is a bread-and-butter axe finding; if this

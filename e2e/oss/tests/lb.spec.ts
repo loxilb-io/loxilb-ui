@@ -63,9 +63,9 @@ function field(page: Page, label: string, root?: Locator) {
 	return (root ?? dialog(page)).getByLabel(new RegExp(`^${escaped}( \\*)?$`));
 }
 
-// AccordionBox wraps its summary in a Tooltip, and the tooltip text hijacks
-// the button's accessible name — so accordions are located by the visible
-// h6 title inside the summary, not by button name.
+// Accordions are located by the visible title inside the summary box, not by
+// button name (the button is named by that title; the section hint is its
+// description).
 function section(page: Page, title: string | RegExp): Locator {
 	return dialog(page).locator('.MuiAccordion-root').filter({has: page.locator('.MuiAccordionSummary-content', {hasText: title})});
 }
