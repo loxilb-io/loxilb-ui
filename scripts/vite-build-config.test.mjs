@@ -57,6 +57,9 @@ test('one Node major is declared and used by the image, every workflow and this 
  for(const ref of builders) {
   assert.match(ref,new RegExp(`^${major}-alpine@sha256:[0-9a-f]{64}$`),`Dockerfile builder node:${ref} must be node:${major}-alpine pinned by digest`);
  }
+ const runtimes=[...readFileSync('Dockerfile','utf8').matchAll(/^FROM\s+nginx:(\S+)/gm)].map(m=>m[1]);
+ assert.ok(runtimes.length>0,'Dockerfile has no nginx runtime stage');
+ for(const ref of runtimes) assert.match(ref,/@sha256:[0-9a-f]{64}$/,`Dockerfile runtime nginx:${ref} must be pinned by digest`);
  const dir='.github/workflows';
  for(const name of readdirSync(dir).filter(n=>/\.ya?ml$/.test(n))) {
   const text=readFileSync(join(dir,name),'utf8');
@@ -66,4 +69,16 @@ test('one Node major is declared and used by the image, every workflow and this 
   assert.equal(fromFile,setups,`${name}: every actions/setup-node step must read node-version-file: .nvmrc`);
  }
  assert.equal(Number(process.versions.node.split('.')[0]),major,`running Node ${process.version}, but .nvmrc declares ${major}`);
+});
+
+// Every action a workflow runs is named by a full commit id, not a moving tag;
+// an action in this repository (./...) is exempt.
+test('every workflow action is pinned by a full commit id', () => {
+ const dir='.github/workflows';
+ for(const name of readdirSync(dir).filter(n=>/\.ya?ml$/.test(n))) {
+  const refs=[...readFileSync(join(dir,name),'utf8').matchAll(/^\s*(?:-\s*)?uses:\s*['"]?([^\s'"#]+)/gm)].map(m=>m[1]);
+  for(const ref of refs.filter(r=>!r.startsWith('./'))) {
+   assert.match(ref,/@[0-9a-f]{40}$/,`${name}: ${ref} must be pinned by a full commit id`);
+  }
+ }
 });
