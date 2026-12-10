@@ -62,20 +62,31 @@ export default function PopUp() {
 	// The dialog stays up (buttons disabled, Escape inert) until the action
 	// settles — closing first let users re-open and re-submit a mutation that
 	// was still running.
+	//
+	// An action that resolves to 'keep-open' leaves the dialog as it is, only
+	// no longer busy, so a rejected form can be corrected and sent again. A
+	// thrown error still closes.
 	const handleYes = async () => {
 		if (props.busy) return;
+		const action = props.handle_yes;
 		set_props(p => ({...p, busy: true}));
+		let result: Awaited<ReturnType<typeof action>>;
 		try {
-			await props.handle_yes();
+			result = await action();
 		} catch (err) {
 			// eslint-disable-next-line no-console -- deliberate operator-visible log on a failure/edge path; listed in the expected-console-message catalogue
 			console.error('Dialog action failed:', err);
 		} finally {
-			// Only close if the atom still holds OUR busy dialog. A handle_yes
-			// that opened a follow-up popup (openPopUp resets busy to false —
-			// e.g. the one-time API-key reveal, Success confirmations) must not
-			// have it torn down from under the user.
-			set_props(p => (p.busy ? {is_open: false, title: '', contents: '', yes: '', no: '', handle_yes: () => {}, handle_no: () => {}, disable_yes: false, persistent: false, busy: false, size: 'default'} : p));
+			// Only act on the dialog whose action this was, and only while it
+			// is busy. A handle_yes that opened a follow-up popup (openPopUp
+			// resets busy to false — e.g. the one-time API-key reveal, Success
+			// confirmations) must not have it torn down from under the user,
+			// nor have it closed or released while its own action runs.
+			set_props(p => {
+				if (!p.busy || p.handle_yes !== action) return p;
+				if (result === 'keep-open') return {...p, busy: false};
+				return {is_open: false, title: '', contents: '', yes: '', no: '', handle_yes: () => {}, handle_no: () => {}, disable_yes: false, persistent: false, busy: false, size: 'default'};
+			});
 		}
 	};
 

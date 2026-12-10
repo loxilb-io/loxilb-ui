@@ -1,5 +1,5 @@
 import {describe, expect, it} from 'vitest';
-import {lbServiceArgumentsPatch, selectLBEditStrategy} from './LBRulePage';
+import {lbServiceArgumentsPatch, ruleStillAsSelected, selectLBEditStrategy} from './LBRulePage';
 import {lbRuleRowId} from 'types/lb_identity';
 import {IServiceConfiguration} from 'types/load_balancer';
 
@@ -127,5 +127,82 @@ describe('LB page selection identity', () => {
 		const selected = rows.find(row => lbRuleRowId(row) === lbRuleRowId(modelNamed));
 		expect(selected).toBe(modelNamed);
 		expect(lbRuleRowId(modelLess)).not.toBe(lbRuleRowId(modelNamed));
+	});
+});
+
+// After a write that did not confirm, the edit form is kept only while the
+// rule reads back as it was selected. The selected row and the read-back are
+// the same gateway answer here, shaped the way the gateway serializes a rule:
+// zeros left out, null lists, read-only members, endpoint state and counters.
+describe('ruleStillAsSelected', () => {
+	const ep = (endpointIP: string, weight: number) => ({endpointIP, targetPort: 8000, weight, state: 'active', counter: '4:400', backup: false});
+	const served = (args: Record<string, unknown> = {}, rest: Record<string, unknown> = {}) =>
+		({
+			serviceArguments: {
+				id: '0b6c1f0e-1111-4222-8333-444455556666',
+				managed: true,
+				adminStateUp: true,
+				externalIP: '203.0.113.75',
+				port: 8443,
+				protocol: 'tcp',
+				mode: 4,
+				name: 'chat',
+				sel: 2,
+				inactiveTimeOut: 240,
+				security: 1,
+				host: 'api.example',
+				path_prefix: '/v1/chat',
+				path_match_mode: 'prefix',
+				backend_protocol: 'http1',
+				sockMapMode: 'off',
+				api_key_auth: 'required',
+				fc_mode: 'enforce',
+				fc_max_outstanding: 8,
+				backend_tls_server_name: 'backend.internal',
+				alpn_protocols: null,
+				fc_effective: {mode: 'enforce', max_outstanding: 8},
+				...args,
+			},
+			endpoints: [ep('10.0.0.2', 1), ep('10.0.0.1', 3)],
+			secondaryIPs: null,
+			allowedSources: null,
+			...rest,
+		}) as unknown as IServiceConfiguration;
+	const l4 = (args: Record<string, unknown> = {}, rest: Record<string, unknown> = {}) =>
+		({
+			serviceArguments: {externalIP: '192.0.2.10', port: 8000, protocol: 'tcp', mode: 0, name: 'r1', sel: 0, inactiveTimeOut: 30, ...args},
+			endpoints: [{endpointIP: '10.0.0.1', targetPort: 9000, weight: 1, state: 'active', counter: '0:0'}],
+			secondaryIPs: null,
+			allowedSources: [{prefix: '10.1.2.0/24'}],
+			...rest,
+		}) as unknown as IServiceConfiguration;
+
+	it.each([
+		['a fullproxy rule', served()],
+		['an L4 rule', l4()],
+	])('holds for %s read back unchanged on the gateway', (_name, row) => {
+		expect(ruleStillAsSelected(row, 'inference-gateway')([row])).toBe(true);
+	});
+
+	it.each([
+		['a changed timeout', served({inactiveTimeOut: 60})],
+		['a changed host', served({host: 'other.example'})],
+		['a changed credential policy', served({api_key_auth: 'off'})],
+		['a changed endpoint weight', served({}, {endpoints: [ep('10.0.0.2', 1), ep('10.0.0.1', 9)]})],
+		['an added endpoint', served({}, {endpoints: [ep('10.0.0.2', 1), ep('10.0.0.1', 3), ep('10.0.0.3', 1)]})],
+		['added allowed sources', served({}, {allowedSources: [{prefix: '10.9.0.0/16'}]})],
+	])('fails on the gateway for %s', (_name, row) => {
+		expect(ruleStillAsSelected(served(), 'inference-gateway')([row])).toBe(false);
+	});
+
+	it('fails when the rule is no longer listed', () => {
+		expect(ruleStillAsSelected(served(), 'inference-gateway')([])).toBe(false);
+		expect(ruleStillAsSelected(l4(), 'loxilb')([])).toBe(false);
+	});
+
+	// Plain loxilb is judged by identity alone, so a changed value is not
+	// seen there; the page closes the form after an in-place write instead.
+	it('sees only the identity on plain loxilb', () => {
+		expect(ruleStillAsSelected(l4(), 'loxilb')([l4({inactiveTimeOut: 99})])).toBe(true);
 	});
 });

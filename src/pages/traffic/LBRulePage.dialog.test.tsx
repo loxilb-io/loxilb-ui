@@ -1,0 +1,652 @@
+//---------------------------------------------------------
+// LB rule create and update dialogs: what the operator is left with when a
+// save does not go through.
+//
+// A refused save keeps the form as typed (same mounted form, sections as the
+// operator left them) with the error over it, as long as the rule on the
+// gateway is still the one the form was opened on. Where a write may have
+// changed or removed the rule, the form closes and the list is read again.
+//
+// The page and the shared dialog are mounted for real, and so are the Basic
+// and Advanced sections of the form. The table, the detail panels, the AI,
+// endpoint and address-list sections and the connector are stubbed.
+//---------------------------------------------------------
+import 'locales/i18n';
+import i18n from 'i18next';
+import {useEffect} from 'react';
+import {cleanup, render, screen, waitFor, within} from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import {QueryClient, QueryClientProvider} from '@tanstack/react-query';
+import {MemoryRouter} from 'react-router-dom';
+import {RecoilRoot} from 'recoil';
+import {afterEach, beforeEach, describe, expect, it, vi} from 'vitest';
+import PopUp from 'components/modal/PopUp';
+import {OpResult} from 'connector/fetcher/opResult';
+import {IServiceConfiguration} from 'types/load_balancer';
+import {lbRuleRowId} from 'types/lb_identity';
+import * as lb from 'connector/instance/load_balancer';
+import * as profiles from 'connector/instance/model_profile';
+import LBRulePage from './LBRulePage';
+
+//---------------------------------------------------------
+// Stubs
+//---------------------------------------------------------
+const env = vi.hoisted(() => ({
+	flavor: 'inference-gateway' as 'inference-gateway' | 'loxilb',
+	rows: [] as any[],
+	// What the list reads after a write; `undefined` = the read failed.
+	rowsAfter: undefined as undefined | (() => any[] | undefined),
+	refetch: undefined as any,
+	aiSeed: undefined as undefined | Record<string, unknown>,
+}));
+
+vi.mock('hooks/instanceHook', () => ({useInstanceFromURL: () => ({id: 1, name: 'gw'})}));
+vi.mock('hooks/query/flavorHook', () => ({
+	useInstanceCapabilities: () => ({
+		resolved: true,
+		flavor: env.flavor,
+		hasMethod: () => env.flavor === 'inference-gateway',
+		hasField: () => env.flavor === 'inference-gateway',
+		hasFeature: () => true,
+		allowedEnum: (_site: string, values: unknown[]) => values,
+		resolution: {state: 'resolved', flavor: env.flavor},
+	}),
+}));
+vi.mock('hooks/query/queryHooks', () => ({
+	useLoadBalancerConfig: () => ({data: env.rows, refetch: env.refetch, dataUpdatedAt: 0, error: null}),
+	useMirrors: () => ({data: []}),
+	useQOSPolicies: () => ({data: []}),
+	useModelProfiles: () => ({data: undefined}),
+}));
+vi.mock('hooks/query/statusHook', async importOriginal => ({
+	...(await importOriginal<object>()),
+	useGatewayCapabilities: () => ({data: undefined}),
+}));
+vi.mock('hooks/inputFormHook', () => ({
+	default: () => ({
+		params: {
+			serviceArguments: {
+				name: {type: 'string'},
+				port: {type: 'integer'},
+				portMax: {type: 'integer'},
+				inactiveTimeOut: {type: 'integer', format: 'int32'},
+				host: {type: 'string'},
+				path_prefix: {type: 'string'},
+			},
+			endpoints: {},
+		},
+	}),
+}));
+// The reconciler polls; its own tests cover it. Here a confirmed write only
+// has to end in the success popup.
+vi.mock('hooks/query/reconcileReport', async () => {
+	const {usePopUp} = await import('hooks/popupHook');
+	return {
+		useReconcileReporter: () => {
+			const {openPopUp} = usePopUp();
+			return {
+				report: async (_spec: unknown, message: string) => {
+					openPopUp('Success', message, 'OK');
+					return 'confirmed';
+				},
+				reconcile: async () => 'confirmed',
+			};
+		},
+	};
+});
+vi.mock('connector/instance/load_balancer', async importOriginal => ({
+	...(await importOriginal<object>()),
+	request_create_load_balancer_config: vi.fn(),
+	request_patch_load_balancer_config: vi.fn(),
+	request_delete_lb_by_name: vi.fn(),
+	request_delete_lb_by_full_key: vi.fn(),
+	query_get_load_balancer_config_all: vi.fn(),
+}));
+vi.mock('connector/instance/model_profile', () => ({query_get_model_profile: vi.fn()}));
+vi.mock('components/table/traffic/LBTable', () => ({
+	default: (props: {onAdd?: () => void; onUpdate?: () => void; onChangeSelectedRows: (ids: (string | number)[]) => void; data: {lbAttr: any[]}}) => (
+		<div>
+			<button type="button" onClick={() => props.onAdd?.()}>
+				table-add
+			</button>
+			<button type="button" onClick={() => props.onChangeSelectedRows(props.data.lbAttr.map(row => lbRuleRowId(row)))}>
+				table-select
+			</button>
+			<button type="button" onClick={() => props.onUpdate?.()}>
+				table-update
+			</button>
+		</div>
+	),
+}));
+vi.mock('components/layout/LowerSection', () => ({default: () => null}));
+vi.mock('components/input/subforms/AIGatewaySettingsForm', () => ({
+	default: function AISectionStub(props: {onChange: (delta: Record<string, unknown>) => void; onBlockSizeConfirmed: (confirmed: boolean) => void}) {
+		useEffect(() => {
+			if (env.aiSeed) {
+				props.onChange(env.aiSeed);
+				props.onBlockSizeConfirmed(true);
+			}
+			// eslint-disable-next-line react-hooks/exhaustive-deps -- once, at mount
+		}, []);
+		return null;
+	},
+}));
+// Creates start with no endpoint; the stub supplies one so the form is valid.
+vi.mock('components/input/subforms/EndpointListForm', () => ({
+	default: function EndpointSectionStub(props: {values: unknown[]; onChange: (value: unknown[]) => void}) {
+		useEffect(() => {
+			if (props.values.length > 0) return;
+			// A profile-bound rule routes KV-exact over a prefill/decode pair.
+			props.onChange(
+				env.aiSeed
+					? [{endpointIP: '10.0.0.1', targetPort: 9000, weight: 1, ep_role: 1}, {endpointIP: '10.0.0.2', targetPort: 9000, weight: 1, ep_role: 2}]
+					: [{endpointIP: '10.0.0.1', targetPort: 9000, weight: 1}],
+			);
+			// eslint-disable-next-line react-hooks/exhaustive-deps -- once, at mount
+		}, []);
+		const change = () => props.onChange((props.values as Record<string, unknown>[]).map(endpoint => ({...endpoint, weight: 5})));
+		return (
+			<button type="button" onClick={change}>
+				stub-change-endpoint-weight
+			</button>
+		);
+	},
+}));
+vi.mock('components/input/IPListInputForm', () => ({
+	SecondaryIPListInputForm: (props: {values: unknown[]; onChange: (value: unknown[]) => void}) => (
+		<button type="button" onClick={() => props.onChange([...props.values, {secondaryIP: '198.51.100.9'}])}>
+			stub-add-secondary-ip
+		</button>
+	),
+	AllowedSourcesListInputForm: () => null,
+}));
+
+
+const create = vi.mocked(lb.request_create_load_balancer_config);
+const patch = vi.mocked(lb.request_patch_load_balancer_config);
+const deleteByName = vi.mocked(lb.request_delete_lb_by_name);
+const readAll = vi.mocked(lb.query_get_load_balancer_config_all);
+const readProfile = vi.mocked(profiles.query_get_model_profile);
+
+//---------------------------------------------------------
+// Fixtures
+//---------------------------------------------------------
+const result = (status: OpResult['status'], code: string, httpStatus?: number, localeKey = 'The operation could not be completed.'): OpResult => ({status, code, localeKey, retryable: false, httpStatus});
+const confirmed = result('confirmed', 'lb.create.ok', 200, 'Operation completed successfully.');
+
+const rule = (over: Record<string, unknown> = {}): IServiceConfiguration =>
+	({
+		serviceArguments: {name: 'r1', externalIP: '192.0.2.10', port: 8000, protocol: 'tcp', mode: 0, sel: 0, inactiveTimeOut: 30, ...over},
+		endpoints: [{endpointIP: '10.0.0.1', targetPort: 9000, weight: 1}],
+		secondaryIPs: [],
+		allowedSources: [],
+	}) as unknown as IServiceConfiguration;
+
+//---------------------------------------------------------
+// Harness
+//---------------------------------------------------------
+vi.setConfig({testTimeout: 30_000});
+
+let queryClient: QueryClient;
+
+function mount() {
+	queryClient = new QueryClient({defaultOptions: {queries: {retry: false}}});
+	render(
+		<RecoilRoot>
+			<QueryClientProvider client={queryClient}>
+				<MemoryRouter>
+					<LBRulePage />
+					<PopUp />
+				</MemoryRouter>
+			</QueryClientProvider>
+		</RecoilRoot>,
+	);
+}
+
+/** The shared form dialog (not the error popup, which is a dialog too). */
+const formDialog = () => (document.getElementById('app-dialog-body')?.closest('[role="dialog"]') as HTMLElement | undefined) ?? null;
+const errorDialog = () => screen.queryAllByRole('dialog').find(dialog => dialog.getAttribute('aria-labelledby') === 'app-error-dialog-title') ?? null;
+const field = (label: string) => within(formDialog()!).getByLabelText(label) as HTMLInputElement;
+// The section header takes its accessible name from its tooltip, so it is
+// found by its visible title.
+const advancedSummary = () => within(formDialog()!).getByText(/^Advanced Settings/).closest('[aria-expanded]') as HTMLElement;
+
+async function fill(user: ReturnType<typeof userEvent.setup>, label: string, value: string) {
+	const input = field(label);
+	await user.clear(input);
+	await user.type(input, value);
+}
+
+/** Open Add, type a valid rule, open the Advanced section. */
+async function openCreate(user: ReturnType<typeof userEvent.setup>) {
+	await user.click(screen.getByRole('button', {name: 'table-add'}));
+	await waitFor(() => expect(formDialog()).not.toBeNull());
+	await fill(user, 'Rule Name', 'typed-rule');
+	await fill(user, 'External IP', '192.0.2.20');
+	await fill(user, 'Port Min', '8080');
+	await user.click(advancedSummary());
+	await fill(user, 'Inactive Timeout', '45');
+	await waitFor(() => expect(within(formDialog()!).getByRole('button', {name: 'Create'})).toHaveProperty('disabled', false));
+}
+
+/** The form is the one the operator typed into, and it can be sent again. */
+async function expectFormKept(user: ReturnType<typeof userEvent.setup>, yes: string, typed: Record<string, string>) {
+	await waitFor(() => expect(errorDialog()).not.toBeNull());
+	expect(formDialog()).not.toBeNull();
+	for (const [label, value] of Object.entries(typed)) expect(field(label).value).toBe(value);
+	expect(advancedSummary().getAttribute('aria-expanded')).toBe('true');
+
+	// The error closes; the operator is back in the form.
+	await user.click(within(errorDialog()!).getByRole('button', {name: 'OK'}));
+	await waitFor(() => expect(errorDialog()).toBeNull());
+	expect(formDialog()).not.toBeNull();
+	await waitFor(() => expect(formDialog()!.contains(document.activeElement)).toBe(true));
+	await waitFor(() => expect(within(formDialog()!).getByRole('button', {name: yes})).toHaveProperty('disabled', false));
+}
+
+beforeEach(async () => {
+	await i18n.changeLanguage('en');
+	env.flavor = 'inference-gateway';
+	env.rows = [rule()];
+	env.rowsAfter = () => env.rows;
+	env.aiSeed = undefined;
+	env.refetch = vi.fn(async () => {
+		const rows = env.rowsAfter?.();
+		return rows === undefined ? {data: env.rows, isError: true} : {data: rows, isError: false};
+	});
+	create.mockReset();
+	patch.mockReset();
+	deleteByName.mockReset();
+	readAll.mockReset();
+	readProfile.mockReset();
+});
+
+afterEach(cleanup);
+
+//---------------------------------------------------------
+// Create
+//---------------------------------------------------------
+describe('LB rule create', () => {
+	it.each([
+		['refused as invalid (400)', result('invalid', 'lb.create.rejected', 400, 'The request was rejected as invalid.')],
+		['a conflict (409)', result('invalid', 'lb.create.conflict', 409, 'The request conflicts with an existing item.')],
+		['a server error (500)', result('failed', 'lb.create.failed', 500)],
+		['a precondition refusal (412)', result('failed', 'lb.create.precondition_failed', 412, 'This gateway is not configured to accept this request. The request is valid; its deployment must change.')],
+		['unavailable (503)', result('unavailable', 'lb.create.unavailable', 503, 'The service is temporarily unavailable. Please try again later.')],
+	])('keeps the form as typed after %s, with the error over it', async (_name, answer) => {
+		const user = userEvent.setup();
+		mount();
+		await openCreate(user);
+		create.mockResolvedValueOnce(answer);
+
+		await user.click(within(formDialog()!).getByRole('button', {name: 'Create'}));
+		await waitFor(() => expect(errorDialog()).not.toBeNull());
+		expect(within(errorDialog()!).getByText(i18n.t(answer.localeKey), {exact: false})).toBeTruthy();
+		await expectFormKept(user, 'Create', {'Rule Name': 'typed-rule', 'External IP': '192.0.2.20', 'Port Min': '8080', 'Inactive Timeout': '45'});
+		expect(create).toHaveBeenCalledTimes(1);
+	});
+
+	it('keeps the form after a network failure, reads the list again, and can be sent again', async () => {
+		const user = userEvent.setup();
+		mount();
+		await openCreate(user);
+		create.mockResolvedValueOnce(result('unknown', 'lb.create.outcome_unknown', undefined, 'No answer came back, so it is not known whether this change was applied. Check the current state before sending it again.'));
+
+		await user.click(within(formDialog()!).getByRole('button', {name: 'Create'}));
+		await expectFormKept(user, 'Create', {'Rule Name': 'typed-rule', 'Port Min': '8080'});
+		expect(env.refetch).toHaveBeenCalled();
+
+		create.mockResolvedValueOnce(confirmed);
+		await user.click(within(formDialog()!).getByRole('button', {name: 'Create'}));
+		await screen.findByText('Added successfully.');
+		expect(create).toHaveBeenCalledTimes(2);
+	});
+
+	it('Escape with the error up closes only the error', async () => {
+		const user = userEvent.setup();
+		mount();
+		await openCreate(user);
+		create.mockResolvedValueOnce(result('invalid', 'lb.create.rejected', 400, 'The request was rejected as invalid.'));
+		await user.click(within(formDialog()!).getByRole('button', {name: 'Create'}));
+		await waitFor(() => expect(errorDialog()).not.toBeNull());
+
+		await user.keyboard('{Escape}');
+		await waitFor(() => expect(errorDialog()).toBeNull());
+		expect(formDialog()).not.toBeNull();
+		expect(field('Rule Name').value).toBe('typed-rule');
+	});
+
+	it('a confirmed create closes the form and reports success', async () => {
+		const user = userEvent.setup();
+		mount();
+		await openCreate(user);
+		create.mockResolvedValueOnce(confirmed);
+
+		await user.click(within(formDialog()!).getByRole('button', {name: 'Create'}));
+		await screen.findByText('Added successfully.');
+		expect(screen.queryByLabelText('Rule Name')).toBeNull();
+		expect(errorDialog()).toBeNull();
+	});
+
+	it('a profile that is no longer published keeps the form and refreshes the profile list', async () => {
+		env.aiSeed = {mode: 4, kvEngineType: 'vllm', pd_disagg_mode: true, kvExactMode: 1, kvBlockSize: 16, model_name: 'm', kvModelProfile: 'gone-profile', kvExactApiMode: 'chat'};
+		const user = userEvent.setup();
+		mount();
+		await openCreate(user);
+		const invalidate = vi.spyOn(queryClient, 'invalidateQueries');
+		readProfile.mockRejectedValueOnce(Object.assign(new Error('not found'), {status: 404}));
+
+		await user.click(within(formDialog()!).getByRole('button', {name: 'Create'}));
+		await expectFormKept(user, 'Create', {'Rule Name': 'typed-rule', 'Inactive Timeout': '45'});
+		expect(create).not.toHaveBeenCalled();
+		expect(invalidate).toHaveBeenCalledWith({queryKey: ['ai_model_profiles']});
+	});
+
+	it('an unexpected throw shows an error, reads the list again and closes', async () => {
+		const user = userEvent.setup();
+		mount();
+		await openCreate(user);
+		create.mockRejectedValueOnce(new Error('boom'));
+		const log = vi.spyOn(console, 'error').mockImplementation(() => {});
+
+		await user.click(within(formDialog()!).getByRole('button', {name: 'Create'}));
+		await waitFor(() => expect(errorDialog()).not.toBeNull());
+		expect(within(errorDialog()!).getByText(/it is not known whether this change was applied/)).toBeTruthy();
+		await waitFor(() => expect(formDialog()).toBeNull());
+		expect(env.refetch).toHaveBeenCalled();
+		log.mockRestore();
+	});
+});
+
+
+//---------------------------------------------------------
+// Update
+//---------------------------------------------------------
+const fullproxy = (over: Record<string, unknown> = {}) => rule({name: 'fp1', mode: 4, host: 'api.example', ...over});
+
+/** Select the only rule, open Update, open Advanced, set Inactive Timeout. */
+async function openUpdate(user: ReturnType<typeof userEvent.setup>, timeout = '45') {
+	await user.click(screen.getByRole('button', {name: 'table-select'}));
+	await user.click(screen.getByRole('button', {name: 'table-update'}));
+	await waitFor(() => expect(formDialog()).not.toBeNull());
+	await user.click(advancedSummary());
+	if (timeout) await fill(user, 'Inactive Timeout', timeout);
+	await waitFor(() => expect(within(formDialog()!).getByRole('button', {name: 'Update'})).toHaveProperty('disabled', false));
+}
+
+const clickUpdate = (user: ReturnType<typeof userEvent.setup>) => user.click(within(formDialog()!).getByRole('button', {name: 'Update'}));
+
+/** The form is gone, the list was read again, and the error says what was found. */
+async function expectClosed(found: RegExp) {
+	await waitFor(() => expect(formDialog()).toBeNull());
+	await waitFor(() => expect(errorDialog()).not.toBeNull());
+	expect(within(errorDialog()!).getByText(found)).toBeTruthy();
+	expect(env.refetch).toHaveBeenCalled();
+}
+
+const invalid = result('invalid', 'lb.patch.rejected', 400, 'The request was rejected as invalid.');
+const serverError = result('failed', 'lb.patch.failed', 500);
+
+describe('LB rule update on the gateway, merge-patch', () => {
+	it('no change sends nothing and says so', async () => {
+		const user = userEvent.setup();
+		mount();
+		await openUpdate(user, '');
+		await clickUpdate(user);
+		await screen.findByText('No changes to apply.');
+		expect(patch).not.toHaveBeenCalled();
+	});
+
+	it('a refused patch keeps the form while the rule reads back as selected', async () => {
+		const user = userEvent.setup();
+		mount();
+		await openUpdate(user);
+		patch.mockResolvedValueOnce(invalid);
+
+		await clickUpdate(user);
+		await expectFormKept(user, 'Update', {'Inactive Timeout': '45'});
+		expect(env.refetch).toHaveBeenCalled();
+
+		// Sent again from the same form.
+		patch.mockResolvedValueOnce(result('confirmed', 'lb.patch.ok', 200));
+		await clickUpdate(user);
+		await screen.findByText('Load balancer rule updated successfully.');
+		expect(patch).toHaveBeenCalledTimes(2);
+	});
+
+	it('a failed patch that changed the rule closes the form and says what was found', async () => {
+		const user = userEvent.setup();
+		mount();
+		await openUpdate(user);
+		patch.mockResolvedValueOnce(serverError);
+		env.rowsAfter = () => [rule({inactiveTimeOut: 45})];
+
+		await clickUpdate(user);
+		await expectClosed(/reads back with the submitted values even though the gateway reported a failure/);
+	});
+
+	it('a patch with no answer and a list that cannot be read closes the form: state unknown', async () => {
+		const user = userEvent.setup();
+		mount();
+		await openUpdate(user);
+		patch.mockResolvedValueOnce(result('unknown', 'lb.patch.outcome_unknown', undefined, 'No answer came back, so it is not known whether this change was applied. Check the current state before sending it again.'));
+		env.rowsAfter = () => undefined;
+
+		await clickUpdate(user);
+		await expectClosed(/could not be read back, so its current state is unknown/);
+	});
+
+	it('an unexpected throw shows an error, reads the list again and closes', async () => {
+		const user = userEvent.setup();
+		mount();
+		await openUpdate(user);
+		patch.mockRejectedValueOnce(new Error('boom'));
+		const log = vi.spyOn(console, 'error').mockImplementation(() => {});
+
+		await clickUpdate(user);
+		await expectClosed(/it is not known whether this change was applied/);
+		log.mockRestore();
+	});
+});
+
+describe('LB rule update on the gateway, fullproxy replace', () => {
+	beforeEach(() => {
+		env.rows = [fullproxy()];
+		env.rowsAfter = () => env.rows;
+		readAll.mockImplementation(async () => env.rows);
+	});
+
+	it('a change to the secondary IPs is refused before sending and keeps the form', async () => {
+		const user = userEvent.setup();
+		mount();
+		await openUpdate(user, '');
+		await user.click(within(formDialog()!).getByRole('button', {name: 'stub-add-secondary-ip'}));
+		await clickUpdate(user);
+		await waitFor(() => expect(errorDialog()).not.toBeNull());
+		expect(within(errorDialog()!).getByText(/refuses a change to the secondary IPs/)).toBeTruthy();
+		await expectFormKept(user, 'Update', {});
+		expect(create).not.toHaveBeenCalled();
+	});
+
+	it('a failed read before the replace keeps the form; nothing is sent', async () => {
+		const user = userEvent.setup();
+		mount();
+		await openUpdate(user);
+		readAll.mockRejectedValueOnce(new Error('read failed'));
+		await clickUpdate(user);
+		await expectFormKept(user, 'Update', {'Inactive Timeout': '45'});
+		expect(create).not.toHaveBeenCalled();
+	});
+
+	it('a rule gone before the replace closes the form and reads the list', async () => {
+		const user = userEvent.setup();
+		mount();
+		await openUpdate(user);
+		readAll.mockResolvedValueOnce([]);
+		await clickUpdate(user);
+		await expectClosed(/no longer on the gateway as it was selected/);
+		expect(create).not.toHaveBeenCalled();
+	});
+
+	describe('applied in place (consistent-hash rule)', () => {
+		beforeEach(() => {
+			env.rows = [fullproxy({sel: 8})];
+		});
+
+		it('a refused replace keeps the form while the rule reads back as selected', async () => {
+			const user = userEvent.setup();
+			mount();
+			await openUpdate(user);
+			create.mockResolvedValueOnce(serverError);
+			await clickUpdate(user);
+			await expectFormKept(user, 'Update', {'Inactive Timeout': '45'});
+		});
+
+		it('a refused replace that changed the rule closes the form', async () => {
+			const user = userEvent.setup();
+			mount();
+			await openUpdate(user);
+			create.mockResolvedValueOnce(serverError);
+			env.rowsAfter = () => [fullproxy({sel: 8, inactiveTimeOut: 45})];
+			await clickUpdate(user);
+			await expectClosed(/reads back with the submitted values even though the gateway reported a failure/);
+		});
+
+		it('a 409 on a rule that already holds the values is a success', async () => {
+			const user = userEvent.setup();
+			mount();
+			await openUpdate(user);
+			create.mockResolvedValueOnce(result('invalid', 'lb.create.conflict', 409, 'The request conflicts with an existing item.'));
+			env.rowsAfter = () => [fullproxy({sel: 8, inactiveTimeOut: 45})];
+			await clickUpdate(user);
+			await screen.findByText('The gateway reported no change, and the rule already reads back with these values.');
+		});
+	});
+
+	describe('after "Rebuild endpoint pool"', () => {
+		it('"Back to the form" reopens the form from the draft', async () => {
+			const user = userEvent.setup();
+			mount();
+			await openUpdate(user);
+			await clickUpdate(user);
+			await user.click(await screen.findByRole('button', {name: 'Back to the form'}));
+			await waitFor(() => expect(formDialog()).not.toBeNull());
+			expect(field('Inactive Timeout').value).toBe('45');
+			expect(create).not.toHaveBeenCalled();
+		});
+
+		it('a failure reopens the form from the draft while the rule reads back as selected', async () => {
+			const user = userEvent.setup();
+			mount();
+			await openUpdate(user);
+			create.mockResolvedValueOnce(serverError);
+			await clickUpdate(user);
+			await user.click(await screen.findByRole('button', {name: 'Rebuild endpoint pool'}));
+			await waitFor(() => expect(errorDialog()).not.toBeNull());
+			await waitFor(() => expect(screen.queryByLabelText('Inactive Timeout')).not.toBeNull());
+			expect(field('Inactive Timeout').value).toBe('45');
+			expect(env.refetch).toHaveBeenCalledTimes(1);
+		});
+
+		it('a failure that changed the rule closes and does not reopen', async () => {
+			const user = userEvent.setup();
+			mount();
+			await openUpdate(user);
+			create.mockResolvedValueOnce(serverError);
+			env.rowsAfter = () => [fullproxy({inactiveTimeOut: 45})];
+			await clickUpdate(user);
+			await user.click(await screen.findByRole('button', {name: 'Rebuild endpoint pool'}));
+			await expectClosed(/reads back with the submitted values even though the gateway reported a failure/);
+			expect(screen.queryByLabelText('Inactive Timeout')).toBeNull();
+		});
+	});
+
+	it('a changed host creates a separate rule; a refused create keeps the form', async () => {
+		const user = userEvent.setup();
+		mount();
+		await openUpdate(user, '');
+		await fill(user, 'Host', 'other.example');
+		create.mockResolvedValueOnce(invalid);
+		await clickUpdate(user);
+		await expectFormKept(user, 'Update', {Host: 'other.example'});
+	});
+});
+
+describe('LB rule update on plain loxilb', () => {
+	beforeEach(() => {
+		env.flavor = 'loxilb';
+		readAll.mockImplementation(async () => env.rows);
+	});
+
+	it('a fullproxy edit it cannot make keeps the form; nothing is sent', async () => {
+		env.rows = [fullproxy()];
+		const user = userEvent.setup();
+		mount();
+		await openUpdate(user);
+		await clickUpdate(user);
+		await waitFor(() => expect(errorDialog()).not.toBeNull());
+		expect(within(errorDialog()!).getByText(/cannot be updated in place/)).toBeTruthy();
+		await expectFormKept(user, 'Update', {'Inactive Timeout': '45'});
+		expect(create).not.toHaveBeenCalled();
+		expect(deleteByName).not.toHaveBeenCalled();
+	});
+
+	it('a failed read before the change keeps the form; nothing is sent', async () => {
+		const user = userEvent.setup();
+		mount();
+		await openUpdate(user);
+		readAll.mockRejectedValueOnce(new Error('read failed'));
+		await clickUpdate(user);
+		await waitFor(() => expect(errorDialog()).not.toBeNull());
+		expect(within(errorDialog()!).getByText(/could not be read from the gateway before the change/)).toBeTruthy();
+		await expectFormKept(user, 'Update', {'Inactive Timeout': '45'});
+		expect(deleteByName).not.toHaveBeenCalled();
+	});
+
+	it('a delete that did not go through keeps the form while the rule is still listed', async () => {
+		const user = userEvent.setup();
+		mount();
+		await openUpdate(user);
+		deleteByName.mockResolvedValueOnce(result('failed', 'lb.delete.failed', 500));
+		await clickUpdate(user);
+		await expectFormKept(user, 'Update', {'Inactive Timeout': '45'});
+		expect(create).not.toHaveBeenCalled();
+	});
+
+	it('a delete with no answer after which the rule is gone closes the form', async () => {
+		const user = userEvent.setup();
+		mount();
+		await openUpdate(user);
+		deleteByName.mockResolvedValueOnce(result('unknown', 'lb.delete.outcome_unknown'));
+		env.rowsAfter = () => [];
+		await clickUpdate(user);
+		await expectClosed(/no longer listed on the gateway/);
+		expect(create).not.toHaveBeenCalled();
+	});
+
+	it('a rule deleted and not created again closes the form and says it is no longer listed', async () => {
+		const user = userEvent.setup();
+		mount();
+		await openUpdate(user);
+		deleteByName.mockResolvedValueOnce(result('confirmed', 'lb.delete.ok', 200));
+		create.mockResolvedValueOnce(serverError);
+		env.rowsAfter = () => [];
+		await clickUpdate(user);
+		await expectClosed(/no longer listed on the gateway/);
+	});
+
+	// Identity is all plain loxilb can be compared by, and it cannot show an
+	// unchanged endpoint set, so the form closes; and nothing is claimed
+	// about the values of a rule that is still listed.
+	it('an endpoint-only change sent again in place closes the form on failure, the rule still listed', async () => {
+		const user = userEvent.setup();
+		mount();
+		await openUpdate(user, '');
+		await user.click(within(formDialog()!).getByRole('button', {name: 'stub-change-endpoint-weight'}));
+		create.mockResolvedValueOnce(serverError);
+		await clickUpdate(user);
+		await expectClosed(/could not be completed/);
+		expect(within(errorDialog()!).queryByText(/submitted values/)).toBeNull();
+		expect(deleteByName).not.toHaveBeenCalled();
+	});
+});

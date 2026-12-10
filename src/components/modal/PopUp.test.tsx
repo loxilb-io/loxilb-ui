@@ -15,6 +15,7 @@ import {cleanup, render, screen, waitFor} from '@testing-library/react';
 import {RecoilRoot} from 'recoil';
 import {usePopUp} from 'hooks/popupHook';
 import {afterEach, beforeEach, describe, expect, it, vi} from 'vitest';
+import {useEffect, useState} from 'react';
 
 //---------------------------------------------------------
 // Harness
@@ -371,5 +372,178 @@ describe('PopUp size variants', () => {
 
 		await user.click(screen.getByRole('button', {name: 'open-plain'}));
 		expect(surfaceWidth(screen.getByRole('dialog'))).toBe('500px');
+	});
+});
+
+//---------------------------------------------------------
+// "Not done, stay open": an action may resolve to 'keep-open'
+//---------------------------------------------------------
+describe('PopUp keep-open', () => {
+	// A form whose typed value lives in its own state, and that counts its
+	// mounts: a remount would lose the value and bump the count.
+	const mounts = {count: 0};
+	function Field() {
+		const [value, setValue] = useState('');
+		useEffect(() => {
+			mounts.count++;
+		}, []);
+		return <input aria-label="field" value={value} onChange={e => setValue(e.target.value)} />;
+	}
+
+	beforeEach(() => {
+		mounts.count = 0;
+	});
+
+	it('stays open with the same mounted contents, leaves busy, and Yes runs again exactly once', async () => {
+		const user = userEvent.setup();
+		// The second run stays pending until released, so a double click has
+		// to be refused by the busy state, not outrun by a fast action.
+		let releaseSecond!: () => void;
+		const handle_yes = vi
+			.fn<() => Promise<'keep-open'>>()
+			.mockResolvedValueOnce('keep-open')
+			.mockImplementationOnce(() => new Promise(r => (releaseSecond = () => r('keep-open'))));
+		const handle_no = vi.fn();
+		await openDialog(user, ['Form', <Field />, 'Save', 'Cancel', handle_yes as any, false, {handle_no}]);
+		await user.type(screen.getByRole('textbox', {name: 'field'}), 'typed');
+
+		await user.click(screen.getByRole('button', {name: 'Save'}));
+		await waitFor(() => expect(screen.getByRole('button', {name: 'Save'})).toHaveProperty('disabled', false));
+
+		expect(handle_yes).toHaveBeenCalledTimes(1);
+		expect(screen.getByRole('dialog')).toBeTruthy();
+		expect(screen.queryByRole('progressbar')).toBeNull();
+		expect((screen.getByRole('textbox', {name: 'field'}) as HTMLInputElement).value).toBe('typed');
+		expect(mounts.count).toBe(1);
+		expect(screen.getByRole('button', {name: 'Cancel'})).toHaveProperty('disabled', false);
+
+		await user.dblClick(screen.getByRole('button', {name: 'Save'}));
+		expect(handle_yes).toHaveBeenCalledTimes(2);
+		releaseSecond();
+		await waitFor(() => expect(screen.getByRole('button', {name: 'Save'})).toHaveProperty('disabled', false));
+		expect(handle_yes).toHaveBeenCalledTimes(2);
+		expect((screen.getByRole('textbox', {name: 'field'}) as HTMLInputElement).value).toBe('typed');
+
+		await user.click(screen.getByRole('button', {name: 'Cancel'}));
+		await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+		expect(handle_no).toHaveBeenCalledTimes(1);
+		expect(handle_no).toHaveBeenCalledWith('no');
+	});
+
+	it('keeps Yes disabled after keep-open when the form had disabled it', async () => {
+		const user = userEvent.setup();
+		function Disabler() {
+			const {openPopUp, enableYes} = usePopUp();
+			return (
+				<button
+					type="button"
+					onClick={() =>
+						openPopUp('Form', 'f', 'Save', 'Cancel', async () => {
+							enableYes(false);
+							return 'keep-open' as const;
+						})
+					}>
+					opener
+				</button>
+			);
+		}
+		render(
+			<RecoilRoot>
+				<Disabler />
+				<PopUp />
+			</RecoilRoot>,
+		);
+		await user.click(screen.getByRole('button', {name: 'opener'}));
+		await user.click(screen.getByRole('button', {name: 'Save'}));
+		await waitFor(() => expect(screen.queryByRole('progressbar')).toBeNull());
+		expect(screen.getByRole('dialog')).toBeTruthy();
+		expect(screen.getByRole('button', {name: 'Save'})).toHaveProperty('disabled', true);
+		expect(screen.getByRole('button', {name: 'Cancel'})).toHaveProperty('disabled', false);
+	});
+
+	it('Escape closes the dialog again after keep-open', async () => {
+		const user = userEvent.setup();
+		const handle_no = vi.fn();
+		await openDialog(user, ['Form', 'f', 'Save', 'Cancel', (async () => 'keep-open') as any, false, {handle_no}]);
+		await user.click(screen.getByRole('button', {name: 'Save'}));
+		await waitFor(() => expect(screen.getByRole('button', {name: 'Save'})).toHaveProperty('disabled', false));
+
+		await user.keyboard('{Escape}');
+		await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+		expect(handle_no).toHaveBeenCalledWith('escape');
+	});
+
+	it('a follow-up popup opened by the action wins over keep-open', async () => {
+		function ChainedOpener() {
+			const {openPopUp} = usePopUp();
+			return (
+				<button
+					type="button"
+					onClick={() =>
+						openPopUp('Form', 'f', 'Save', 'Cancel', async () => {
+							openPopUp('Follow-up', 'follow-up-text', 'OK');
+							return 'keep-open' as const;
+						})
+					}>
+					opener
+				</button>
+			);
+		}
+		const user = userEvent.setup();
+		render(
+			<RecoilRoot>
+				<ChainedOpener />
+				<PopUp />
+			</RecoilRoot>,
+		);
+		await user.click(screen.getByRole('button', {name: 'opener'}));
+		await user.click(screen.getByRole('button', {name: 'Save'}));
+
+		await screen.findByText('follow-up-text');
+		await new Promise(r => setTimeout(r, 50));
+		expect(screen.queryByText('f')).toBeNull();
+		expect(screen.getByRole('button', {name: 'OK'})).toHaveProperty('disabled', false);
+	});
+
+	it("the first action's settle leaves alone a follow-up whose own action is running", async () => {
+		let settleFirst!: () => void;
+		let settleSecond!: () => void;
+		function ChainedOpener() {
+			const {openPopUp} = usePopUp();
+			return (
+				<button
+					type="button"
+					onClick={() =>
+						openPopUp('First', 'first-body', 'Go', 'Cancel', async () => {
+							openPopUp('Second', 'second-body', 'Confirm', 'Cancel', () => new Promise<void>(r => (settleSecond = r)));
+							await new Promise<void>(r => (settleFirst = r));
+						})
+					}>
+					opener
+				</button>
+			);
+		}
+		const user = userEvent.setup();
+		render(
+			<RecoilRoot>
+				<ChainedOpener />
+				<PopUp />
+			</RecoilRoot>,
+		);
+		await user.click(screen.getByRole('button', {name: 'opener'}));
+		await user.click(screen.getByRole('button', {name: 'Go'}));
+		await screen.findByText('second-body');
+		await user.click(screen.getByRole('button', {name: 'Confirm'}));
+		expect(screen.getByRole('progressbar', {name: 'Loading...'})).toBeTruthy();
+
+		// The first action settles while the second one still runs.
+		settleFirst();
+		await new Promise(r => setTimeout(r, 50));
+		expect(screen.getByText('second-body')).toBeTruthy();
+		expect(screen.getByRole('progressbar', {name: 'Loading...'})).toBeTruthy();
+		expect(screen.getByRole('button', {name: 'Cancel'})).toHaveProperty('disabled', true);
+
+		settleSecond();
+		await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
 	});
 });
