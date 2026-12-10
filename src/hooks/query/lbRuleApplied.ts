@@ -116,7 +116,7 @@ export const LB_FIELD_CONFIRMATION: Readonly<Record<string, LBFieldConfirmation>
 	eppStateSince: skip(READ_ONLY),
 	eppLastError: skip(READ_ONLY),
 	// Gateway v0.9.9.2: the answer of a rule with no endpoints. The UI does not
-	// set it yet; its read-back rule is decided with the form support (U8a).
+	// set it yet; its read-back rule is decided when the form can set it.
 	no_endpoint_status: skip(UNVERIFIED),
 	max_stream_duration_sec: echo,
 	backend_keepalive_interval_sec: echo,

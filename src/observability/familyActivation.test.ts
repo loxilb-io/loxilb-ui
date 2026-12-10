@@ -66,8 +66,8 @@ describe('the families these tests stand on still have the shape they were picke
 // Gateway v0.9.9.2 gates 192 families on the native datapath (`DP+`), and
 // this build reads `DP` as `gated`, a gate it cannot see. These pins record
 // that shift on real families instead of only dropping them from the tests
-// above. Unit U0b resolves `DP` from loxilb_datapath_metrics_available and
-// must change these expectations.
+// above. Once `DP` is resolved from loxilb_datapath_metrics_available,
+// these expectations change.
 describe('the datapath gate (DP) since gateway v0.9.9.2', () => {
 	it('reads a datapath-gated eager family with no precondition as gated', () => {
 		const f = getManifestFamily('loxilb_pd_admission_shed_total');

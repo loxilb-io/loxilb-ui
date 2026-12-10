@@ -25,7 +25,7 @@
       "producerCommit": "b02763e3677e6c970278e734ab977cc63a07fd18",
       "swaggerSha256": "208ac124ce146bc3394633642590375376557cf84eaa65e7851e2a0673c70060",
       "surface": "GET /version features (tokens \"epp\", \"no_endpoint_rule\", \"wildcard_host\")",
-      "reason": "The UI gates fields on the capability map generated from the vendored specs and does not read features. No view shows this list. The UI never sends the picker fields that \"epp\" guards. It does not yet create a rule with no endpoints (\"no_endpoint_rule\", unit U8a) or check a wildcard host (\"wildcard_host\", unit U1); the gateway floor v0.9.9.2 advertises both.",
+      "reason": "The UI gates fields on the capability map generated from the vendored specs and does not read features. No view shows this list. The UI never sends the picker fields that \"epp\" guards. It does not yet create a rule with no endpoints (\"no_endpoint_rule\") or check a wildcard host (\"wildcard_host\"); the gateway floor v0.9.9.2 advertises both.",
       "status": "DECLARED"
     },
     {
@@ -43,7 +43,7 @@
       "producerCommit": "b02763e3677e6c970278e734ab977cc63a07fd18",
       "swaggerSha256": "208ac124ce146bc3394633642590375376557cf84eaa65e7851e2a0673c70060",
       "surface": "LoadbalanceEntry.serviceArguments eppState, eppStateSince, eppLastError (posted back on replace)",
-      "reason": "The spec describes the three fields as read-only and ignored on create or replace, but does not mark them readOnly, so READ_ONLY_SERVICE_ARGUMENTS does not list them and a replace of a rule with an Endpoint Picker sends them back as read. The gateway reads them only on GET. The write confirmation skips them. Closed by the gateway item GW-11 (unit G1), then the re-vendor in unit UF.",
+      "reason": "The spec describes the three fields as read-only and ignored on create or replace, but does not mark them readOnly, so READ_ONLY_SERVICE_ARGUMENTS does not list them and a replace of a rule with an Endpoint Picker sends them back as read. The gateway reads them only on GET. The write confirmation skips them. Closed when the gateway spec marks the three fields readOnly and, after a re-vendor, READ_ONLY_SERVICE_ARGUMENTS lists them, so a replace no longer sends them.",
       "status": "DECLARED"
     },
     {
@@ -52,7 +52,7 @@
       "producerCommit": "b02763e3677e6c970278e734ab977cc63a07fd18",
       "swaggerSha256": "208ac124ce146bc3394633642590375376557cf84eaa65e7851e2a0673c70060",
       "surface": "LoadbalanceEntry.serviceArguments eppState, eppStateSince, eppLastError (display)",
-      "reason": "No view shows the picker connection state. Closed by unit U8b.",
+      "reason": "No view shows the picker connection state. Closed when a rule view shows eppState, eppStateSince and eppLastError.",
       "status": "DECLARED"
     },
     {
@@ -61,7 +61,7 @@
       "producerCommit": "b02763e3677e6c970278e734ab977cc63a07fd18",
       "swaggerSha256": "208ac124ce146bc3394633642590375376557cf84eaa65e7851e2a0673c70060",
       "surface": "LoadbalanceEntry.serviceArguments no_endpoint_status and a rule with endpoints [] (feature \"no_endpoint_rule\")",
-      "reason": "The form refuses a rule with no endpoints and does not offer no_endpoint_status; the write confirmation skips the field. A rule created elsewhere with endpoints [] is listed with 0 endpoints and its detail view shows an empty endpoint table; editing it is blocked by the form's \"At least one endpoint is required\" check. Closed by unit U8a.",
+      "reason": "The form refuses a rule with no endpoints and does not offer no_endpoint_status; the write confirmation skips the field. A rule created elsewhere with endpoints [] is listed with 0 endpoints and its detail view shows an empty endpoint table; editing it is blocked by the form's \"At least one endpoint is required\" check. Closed when the form can create and edit a rule with no endpoints and set no_endpoint_status, and the write confirmation has a rule for that field.",
       "status": "DECLARED"
     },
     {
@@ -70,7 +70,7 @@
       "producerCommit": "b02763e3677e6c970278e734ab977cc63a07fd18",
       "swaggerSha256": "208ac124ce146bc3394633642590375376557cf84eaa65e7851e2a0673c70060",
       "surface": "LoadbalanceEntry.serviceArguments host read back in lower case, wildcard \"*.<suffix>\" (feature \"wildcard_host\")",
-      "reason": "The form sends the host as typed and does not check \"*\". The write confirmation compares the host exactly, so a host typed with capitals is reported as not applied although the gateway stored it; pinned by an expected failure in src/hooks/query/lbRuleApplied.test.ts. Closed by unit U1.",
+      "reason": "The form sends the host as typed and does not check \"*\". The write confirmation compares the host exactly, so a host typed with capitals is reported as not applied although the gateway stored it; pinned by an expected failure in src/hooks/query/lbRuleApplied.test.ts. Closed when the form accepts only a leading \"*.\" wildcard and a host typed with capitals is confirmed against its lower-case read-back.",
       "status": "DECLARED"
     },
     {
@@ -79,7 +79,7 @@
       "producerCommit": "b02763e3677e6c970278e734ab977cc63a07fd18",
       "swaggerSha256": "208ac124ce146bc3394633642590375376557cf84eaa65e7851e2a0673c70060",
       "surface": "metric families with activation \"DP+...\" (192 families gated on the native datapath)",
-      "reason": "The UI reads the code DP as a gate it cannot see, so an absent DP-gated family reads \"gated\" instead of \"unexpected\" and a missing datapath metric is no longer reported as a fault. The gate is exported as loxilb_datapath_metrics_available. Closed by unit U0b.",
+      "reason": "The UI reads the code DP as a gate it cannot see, so an absent DP-gated family reads \"gated\" instead of \"unexpected\" and a missing datapath metric is no longer reported as a fault. The gate is exported as loxilb_datapath_metrics_available. Closed when the UI resolves DP from loxilb_datapath_metrics_available, so a missing datapath metric is reported as a fault again.",
       "status": "DECLARED"
     },
     {
@@ -88,7 +88,7 @@
       "producerCommit": "b02763e3677e6c970278e734ab977cc63a07fd18",
       "swaggerSha256": "208ac124ce146bc3394633642590375376557cf84eaa65e7851e2a0673c70060",
       "surface": "metric families loxilb_bgp_adoption_dropped_attributes, loxilb_bgp_daemon_config_pending, loxilb_boot_bgp_pending, loxilb_datapath_metrics_available, loxilb_ha_election_events_total, loxilb_lb_conn_count_corrections_total",
-      "reason": "All six are diagnostic and no panel reads them. UI observability stays compact and urgent-only, and deep inspection belongs to Grafana and Prometheus. Unit U0b reads loxilb_datapath_metrics_available as the DP gate; it is not shown as a panel.",
+      "reason": "All six are diagnostic and no panel reads them. UI observability stays compact and urgent-only, and deep inspection belongs to Grafana and Prometheus. loxilb_datapath_metrics_available is the DP gate; the UI does not read it yet (see the row for DP-gated families) and it is not shown as a panel.",
       "status": "DECLARED"
     },
     {
@@ -97,7 +97,7 @@
       "producerCommit": "b02763e3677e6c970278e734ab977cc63a07fd18",
       "swaggerSha256": "208ac124ce146bc3394633642590375376557cf84eaa65e7851e2a0673c70060",
       "surface": "POST /config/cert 409 (certId already in use)",
-      "reason": "The upload maps the 409 to the generic conflict text \"The request conflicts with an existing item.\" The dialog does not show the gateway's reason and does not point to Rotate, the operation the spec names for a registered certificate. Closed by unit U4.",
+      "reason": "The upload maps the 409 to the generic conflict text \"The request conflicts with an existing item.\" The dialog does not show the gateway's reason and does not point to Rotate, the operation the spec names for a registered certificate. Closed when the upload dialog shows the gateway's reason for the 409 and points to Rotate.",
       "status": "DECLARED"
     },
     {
