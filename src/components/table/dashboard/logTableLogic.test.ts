@@ -205,6 +205,34 @@ describe('extractLogTags', () => {
 	it('does not match a key that is only a suffix of another', () => {
 		expect(extractLogTags('submodel=nope').model).toBe('');
 	});
+
+	// The gateway writes a tag either bare (`tenant=%s`) or Go-quoted
+	// (`tenant=%q`, always inside parentheses).
+	it('reads an empty quoted tenant as empty', () => {
+		expect(extractLogTags('[AIKey] Listed 3 API keys (tenant="")').tenant).toBe('');
+	});
+
+	it('reads a quoted tenant as its content', () => {
+		expect(extractLogTags('[AIKey] Listed 3 API keys (tenant="acme")').tenant).toBe('acme');
+		expect(extractLogTags('[AIApikey] Failed to list API keys (tenant="a b"): db down').tenant).toBe('a b');
+	});
+
+	it('decodes an escaped quote and backslash in a quoted value, and nothing else', () => {
+		expect(extractLogTags('x (model="m\\"x")').model).toBe('m"x');
+		expect(extractLogTags('x (tenant="a\\\\b")').tenant).toBe('a\\b');
+		expect(extractLogTags('x (tenant="a\\tb")').tenant).toBe('a\\tb');
+	});
+
+	it('ends a bare value at a comma', () => {
+		expect(extractLogTags('tenant=acme, model=m').tenant).toBe('acme');
+	});
+
+	it('reads the bare tags of the gateway lines', () => {
+		expect(extractLogTags('[AIGateway] rateLimitCheckInternal: keyed identity (key=k1 tenant=acme user=u1) with NO key service — failing closed')).toEqual({model: '', tenant: 'acme'});
+		expect(extractLogTags('[AIGateway] llb_ai_ratelimit_check: denied key=k1 tenant= error=rate_limit_exceeded').tenant).toBe('');
+		expect(extractLogTags('[AIGateway] llb_ai_stream_end: spurious call for model=m1 (count already 0)')).toEqual({model: 'm1', tenant: ''});
+		expect(extractLogTags('[AIGateway] llb_ai_stream_end: tenant=acme model=sse-test\n')).toEqual({model: 'sse-test', tenant: 'acme'});
+	});
 });
 
 describe('countLogsByLevel', () => {

@@ -35,6 +35,7 @@ import {PageDataState} from 'components/state/pageState';
 import {
 	TIME_RANGE_PRESETS,
 	TimeRangePreset,
+	extractLogTags,
 	sortLogsNewestFirst,
 	toConsoleRow,
 	visibleLogLevels,
@@ -136,10 +137,10 @@ export default function LogConsole(props: LogConsoleProps) {
 		];
 		// model/tenant only earn a column when the loaded lines actually carry
 		// them — on a plain loxilb instance they never would.
-		if (logs.some(l => /\bmodel=[^\s,]/.test(l.message))) {
+		if (logs.some(l => extractLogTags(l.message).model !== '')) {
 			base.push({data_key: 'model', header: 'Model', width: 'medium', type: 'tag'});
 		}
-		if (logs.some(l => /\btenant=[^\s,]/.test(l.message))) {
+		if (logs.some(l => extractLogTags(l.message).tenant !== '')) {
 			base.push({data_key: 'tenant', header: 'Tenant', width: 'medium', type: 'tag'});
 		}
 		base.push({data_key: 'message', header: 'Message', width: 'full'});

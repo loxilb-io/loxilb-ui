@@ -41,7 +41,8 @@ export default function FSTable(props: {data: IFilesystemInfo; selected_rows: nu
 					type: item.type,
 					size: item.size,
 					avail: item.avail,
-					usage: {amount: parseFloat(item.used).toFixed(1), percent: parseFloat(item.usePercent).toFixed(1) + '%'},
+					// "used" is a df -hT string ("1.2G"): shown as sent, unit included.
+					usage: {amount: item.used, percent: parseFloat(item.usePercent).toFixed(1) + '%'},
 				};
 			})
 		: undefined

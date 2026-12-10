@@ -141,10 +141,16 @@ export function splitLogComponent(message: string): {component: string; body: st
 // The AI gateway tags its lines with the tenant and model they belong to.
 // Those are the two axes an AI infra operator actually pivots on, so they are
 // lifted out of the message text into their own columns when present.
+//
+// The gateway writes a tag in two forms: bare (`tenant=%s`), which ends at
+// whitespace or a comma, and Go-quoted (`tenant=%q`), whose content is read
+// with `\"` and `\\` decoded. `tenant=""` is an empty tenant.
 export function extractLogTags(message: string): {model: string; tenant: string} {
 	const read = (key: string) => {
-		const m = new RegExp(`\\b${key}=([^\\s,]*)`).exec(message);
-		return m ? m[1] : '';
+		const name = key.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+		const m = new RegExp(`\\b${name}=(?:"((?:[^"\\\\]|\\\\.)*)"|([^\\s,]*))`).exec(message);
+		if (!m) return '';
+		return m[1] !== undefined ? m[1].replace(/\\(["\\])/g, '$1') : m[2];
 	};
 	return {model: read('model'), tenant: read('tenant')};
 }

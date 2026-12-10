@@ -84,15 +84,6 @@
     },
     {
       "model": "general",
-      "producer": "gateway",
-      "producerCommit": "b02763e3677e6c970278e734ab977cc63a07fd18",
-      "swaggerSha256": "208ac124ce146bc3394633642590375376557cf84eaa65e7851e2a0673c70060",
-      "surface": "POST /config/cert 409 (certId already in use)",
-      "reason": "The upload maps the 409 to the generic conflict text \"The request conflicts with an existing item.\" The dialog does not show the gateway's reason and does not point to Rotate, the operation the spec names for a registered certificate. Closed when the upload dialog shows the gateway's reason for the 409 and points to Rotate.",
-      "status": "DECLARED"
-    },
-    {
-      "model": "general",
       "producer": "oam",
       "swaggerSha256": "ad68f32609369147239029695223c2642aec72a4ecfa27509cb9cb137a6cc889",
       "surface": "POST /oam/alerts/{id}/acknowledge (user_id must match the caller; 401 and 403 added)",

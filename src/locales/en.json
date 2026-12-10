@@ -1820,5 +1820,18 @@
 	"Attached Port": "Attached Port",
 	"Rule: not supported by the gateway. Attach the mirror to a port.": "Rule: not supported by the gateway. Attach the mirror to a port.",
 	"ERSPAN: not supported by the gateway.": "ERSPAN: not supported by the gateway.",
-	"Locked for RSPAN: the gateway rejects a nonzero VLAN for RSPAN.": "Locked for RSPAN: the gateway rejects a nonzero VLAN for RSPAN."
+	"Locked for RSPAN: the gateway rejects a nonzero VLAN for RSPAN.": "Locked for RSPAN: the gateway rejects a nonzero VLAN for RSPAN.",
+	"Status": "Status",
+	"Worked out in this browser from Enabled and Expires, by this browser's clock.": "Worked out in this browser from Enabled and Expires, by this browser's clock.",
+	"SYN (per source)": "SYN (per source)",
+	"Conn Rate (per source)": "Conn Rate (per source)",
+	"UDP (per source)": "UDP (per source)",
+	"Per-source SYN flood protection: each source IP is limited to SYN Threshold. Gateway-wide budgets apply independently of this flag; select the entry to see them under Aggregate Budgets and Protection Errors.": "Per-source SYN flood protection: each source IP is limited to SYN Threshold. Gateway-wide budgets apply independently of this flag; select the entry to see them under Aggregate Budgets and Protection Errors.",
+	"Per-source connection rate limiting: each source IP is limited to Rate/Sec. Gateway-wide budgets apply independently of this flag; select the entry to see them under Aggregate Budgets and Protection Errors.": "Per-source connection rate limiting: each source IP is limited to Rate/Sec. Gateway-wide budgets apply independently of this flag; select the entry to see them under Aggregate Budgets and Protection Errors.",
+	"Per-source UDP flood protection: each source IP is limited to UDP Pkt Threshold. Gateway-wide budgets apply independently of this flag; select the entry to see them under Aggregate Budgets and Protection Errors.": "Per-source UDP flood protection: each source IP is limited to UDP Pkt Threshold. Gateway-wide budgets apply independently of this flag; select the entry to see them under Aggregate Budgets and Protection Errors.",
+	"Model-specific token quotas. The list read does not carry them; open the entry to view and edit them.": "Model-specific token quotas. The list read does not carry them; open the entry to view and edit them.",
+	"Open the entry to view": "Open the entry to view",
+	"Unknown ({{type}})": "Unknown ({{type}})",
+	"Stored policy type. The datapath does not propagate this selection, so srTCM does not establish single-rate behaviour.": "Stored policy type. The datapath does not propagate this selection, so srTCM does not establish single-rate behaviour.",
+	"If this ID is already registered, use Rotate (certId) to replace its certificate.": "If this ID is already registered, use Rotate (certId) to replace its certificate."
 }

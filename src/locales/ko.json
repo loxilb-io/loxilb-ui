@@ -1820,5 +1820,18 @@
 	"Attached Port": "연결된 포트",
 	"Rule: not supported by the gateway. Attach the mirror to a port.": "Rule: 게이트웨이가 지원하지 않습니다. 포트에 연결하세요.",
 	"ERSPAN: not supported by the gateway.": "ERSPAN: 게이트웨이가 지원하지 않습니다.",
-	"Locked for RSPAN: the gateway rejects a nonzero VLAN for RSPAN.": "RSPAN에서는 잠겨 있습니다: 게이트웨이는 RSPAN에 0이 아닌 VLAN을 거부합니다."
+	"Locked for RSPAN: the gateway rejects a nonzero VLAN for RSPAN.": "RSPAN에서는 잠겨 있습니다: 게이트웨이는 RSPAN에 0이 아닌 VLAN을 거부합니다.",
+	"Status": "상태",
+	"Worked out in this browser from Enabled and Expires, by this browser's clock.": "이 브라우저에서 Enabled와 Expires를 바탕으로, 이 브라우저의 시계 기준으로 계산한 값입니다.",
+	"SYN (per source)": "SYN (출발지별)",
+	"Conn Rate (per source)": "Conn Rate (출발지별)",
+	"UDP (per source)": "UDP (출발지별)",
+	"Per-source SYN flood protection: each source IP is limited to SYN Threshold. Gateway-wide budgets apply independently of this flag; select the entry to see them under Aggregate Budgets and Protection Errors.": "출발지별 SYN 플러드 보호: 각 출발지 IP는 SYN Threshold로 제한됩니다. 게이트웨이 전체 한도는 이 플래그와 별개로 적용됩니다. 항목을 선택하면 '전체 한도와 보호 오류'에서 볼 수 있습니다.",
+	"Per-source connection rate limiting: each source IP is limited to Rate/Sec. Gateway-wide budgets apply independently of this flag; select the entry to see them under Aggregate Budgets and Protection Errors.": "출발지별 연결 속도 제한: 각 출발지 IP는 Rate/Sec로 제한됩니다. 게이트웨이 전체 한도는 이 플래그와 별개로 적용됩니다. 항목을 선택하면 '전체 한도와 보호 오류'에서 볼 수 있습니다.",
+	"Per-source UDP flood protection: each source IP is limited to UDP Pkt Threshold. Gateway-wide budgets apply independently of this flag; select the entry to see them under Aggregate Budgets and Protection Errors.": "출발지별 UDP 플러드 보호: 각 출발지 IP는 UDP Pkt Threshold로 제한됩니다. 게이트웨이 전체 한도는 이 플래그와 별개로 적용됩니다. 항목을 선택하면 '전체 한도와 보호 오류'에서 볼 수 있습니다.",
+	"Model-specific token quotas. The list read does not carry them; open the entry to view and edit them.": "모델별 토큰 할당량입니다. 목록 조회에는 포함되지 않으므로, 항목을 열어 확인하고 편집하세요.",
+	"Open the entry to view": "항목을 열어 확인",
+	"Unknown ({{type}})": "알 수 없음 ({{type}})",
+	"Stored policy type. The datapath does not propagate this selection, so srTCM does not establish single-rate behaviour.": "저장된 정책 유형입니다. 데이터패스는 이 선택을 전달하지 않으므로, srTCM이 단일 속도 동작을 보장하지 않습니다.",
+	"If this ID is already registered, use Rotate (certId) to replace its certificate.": "이 ID가 이미 등록되어 있다면 Rotate (certId)를 사용해 인증서를 교체하세요."
 }
