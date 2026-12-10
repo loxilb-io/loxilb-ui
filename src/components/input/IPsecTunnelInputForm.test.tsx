@@ -20,7 +20,8 @@ function mount(value?: Partial<IIPsecTunnelMod>, isEdit = false) {
 	return () => onChange.mock.calls.at(-1)?.[0].isValid;
 }
 
-const input = (label: string) => screen.getByLabelText(new RegExp(`^${label.replace(/[()]/g, '\\$&')}( \\*)?$`)) as HTMLInputElement;
+const escapeRe = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+const input = (label: string) => screen.getByLabelText(new RegExp(`^${escapeRe(label)}( \\*)?$`)) as HTMLInputElement;
 
 /** The helper text tied to a field through aria-describedby, or '' when none. */
 function messageOf(field: HTMLElement): string {
