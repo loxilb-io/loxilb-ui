@@ -135,21 +135,23 @@ fi
 # Ticket, phase, task and assessment-item tags read as unprofessional in a
 # public repo and mean nothing to a reader outside the project.
 # scrub-internal-ids.py is comment/string-aware, so code identifiers (e.g.
-# TestPhase4) are ignored.
+# TestPhase4) are ignored. The hand-kept contract-gap record is published text
+# too: every string value of api-spec/KNOWN_CONTRACT_GAPS.json is checked.
 #
 # Only TRACKED files are scanned. This gate is about what gets published, and
 # an untracked working-tree directory is not published — scanning "." instead
 # would fail on a maintainer's gitignored notes while passing in CI, which is
 # the wrong way round for a gate people are meant to trust.
 if command -v python3 >/dev/null 2>&1; then
-  SCRUB_FILES=$(git ls-files -- '*.ts' '*.tsx' '*.js' '*.jsx' '*.mjs' '*.cjs' '*.go' '*.c' '*.h' '*.py' 2>/dev/null)
+  SCRUB_FILES=$(git ls-files -- '*.ts' '*.tsx' '*.js' '*.jsx' '*.mjs' '*.cjs' '*.go' '*.c' '*.h' '*.py' \
+    'api-spec/KNOWN_CONTRACT_GAPS.json' 2>/dev/null)
   if [ -z "$SCRUB_FILES" ]; then
     echo "skip: internal-ID check (no tracked source files)"
   elif idout=$(printf '%s\n' "$SCRUB_FILES" | xargs python3 "$(dirname "$0")/scrub-internal-ids.py" --check); then
     pass "no internal development IDs in comments/strings"
   else
-    fail "internal development tracking IDs in comments/strings (fix: scripts/scrub-internal-ids.py --apply <files>):"
-    printf '%s\n' "$idout" | grep 'internal ID:' | head -10
+    fail "internal development tracking IDs in comments/strings (fix: state the condition the label stands for; scripts/scrub-internal-ids.py --apply <files> rewrites code files, JSON values are edited by hand):"
+    printf '%s\n' "$idout" | grep -E 'internal ID:|cannot parse JSON' | head -10
   fi
 else
   echo "skip: internal-ID check (python3 unavailable)"
