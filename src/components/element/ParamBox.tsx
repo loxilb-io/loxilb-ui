@@ -37,7 +37,7 @@ interface ParamBoxProps {
 }
 
 export function shouldAutoSelectEnumDefault(enumOptions: IEnumItem[], value: unknown, disabled?: boolean): boolean {
-   return !disabled && enumOptions.length > 0 && (value === undefined || value === '' || value === null);
+   return !disabled && enumOptions.some(option => !option.disabled) && (value === undefined || value === '' || value === null);
 }
 
 export default function ParamBox(props: ParamBoxProps) {
@@ -81,6 +81,7 @@ export default function ParamBox(props: ParamBoxProps) {
 				id: item.id ?? index,
 				name: item.name,
 				send_value: item.send_value ?? item.name,
+				...(item.disabled ? {disabled: true} : {}),
 				})),
 			);
 		}
@@ -88,10 +89,12 @@ export default function ParamBox(props: ParamBoxProps) {
 		return result;
    }, [param_desc?.enum]);
 
-   // If enumOptions exist and value is empty/undefined, default to first option
+   // If enumOptions exist and value is empty/undefined, default to the first
+   // option that is not disabled
    const effectiveValue = useMemo(() => {
-	   if (enumOptions.length > 0 && (value === undefined || value === '' || value === null)) {
-		   return enumOptions[0].send_value;
+	   const defaultOption = enumOptions.find(option => !option.disabled);
+	   if (defaultOption && (value === undefined || value === '' || value === null)) {
+		   return defaultOption.send_value;
 	   }
 	   return value;
    }, [enumOptions, value]);
@@ -102,15 +105,16 @@ export default function ParamBox(props: ParamBoxProps) {
    // back to empty must re-announce it (converges: once the parent applies
    // the default, value is non-empty and the effect stops firing).
    useEffect(() => {
-      if (shouldAutoSelectEnumDefault(enumOptions, value, disabled)) {
-         onChange(enumOptions[0].send_value);
+      const defaultOption = enumOptions.find(option => !option.disabled);
+      if (defaultOption && shouldAutoSelectEnumDefault(enumOptions, value, disabled)) {
+         onChange(defaultOption.send_value);
       }
    // eslint-disable-next-line react-hooks/exhaustive-deps -- deps intentionally frozen: widening this list changes refetch/render behavior; verify at runtime before changing
    }, [disabled, enumOptions.length, value]);
 
    const renderInput = () => {
 	if (enumOptions.length > 0) 
-		return <DropDownSelectBox label={labelText} item_list={enumOptions} value={effectiveValue} disabled={disabled} onChange={handleChange} />;
+		return <DropDownSelectBox label={labelText} item_list={enumOptions} value={effectiveValue} disabled={disabled} onChange={handleChange} helperText={helperText} />;
 	else if (type === 'boolean') 
 		return <SwitchBox label={labelText} value={value} disabled={disabled} onChange={handleChange} />;
 	else if (type === 'array')

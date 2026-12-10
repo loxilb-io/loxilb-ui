@@ -196,3 +196,57 @@ describe('convergence with an inline item_list (new array identity per render)',
 		expect(combobox().textContent).toBe('eth7');
 	});
 });
+
+//---------------------------------------------------------
+// An option the product knows but cannot act on
+//---------------------------------------------------------
+// It stays listed, so the operator sees that it exists, but it is never the
+// default, a click on it changes nothing (the library still accepts a
+// scripted click on a disabled item), and assistive tools read its state and
+// the reason given under the control.
+describe('a disabled option', () => {
+	const ATTACH: IEnumItem[] = [
+		{id: 0, name: 'Rule', send_value: 0, disabled: true},
+		{id: 1, name: 'Port', send_value: 1},
+	];
+
+	it('is never the default for an empty value', () => {
+		const onChange = vi.fn();
+		render(<DropDownSelectBox label="Attachment" item_list={ATTACH} value="" onChange={onChange} />);
+		expect(onChange).toHaveBeenCalledWith(1);
+		expect(onChange).not.toHaveBeenCalledWith(0);
+		expect(combobox().textContent).toBe('Port');
+	});
+
+	it('is skipped for a "none" default too', () => {
+		const onChange = vi.fn();
+		const list: IEnumItem[] = [{id: 0, name: 'none', send_value: 'none', disabled: true}, {id: 1, name: 'eth0', send_value: 'eth0'}];
+		render(<DropDownSelectBox label="Port" item_list={list} value="" onChange={onChange} />);
+		expect(onChange).toHaveBeenCalledWith('eth0');
+	});
+
+	it('announces nothing when every option is disabled', () => {
+		const onChange = vi.fn();
+		render(<DropDownSelectBox label="Attachment" item_list={[ATTACH[0]]} value="" onChange={onChange} />);
+		expect(onChange).not.toHaveBeenCalled();
+	});
+
+	it('cannot be chosen by a click', () => {
+		const onChange = vi.fn();
+		render(<DropDownSelectBox label="Attachment" item_list={ATTACH} value={1} onChange={onChange} />);
+		openOptions();
+		fireEvent.click(screen.getByRole('option', {name: 'Rule'}));
+		expect(onChange).not.toHaveBeenCalled();
+		expect(combobox().textContent).toBe('Port');
+	});
+
+	it('exposes its state, and the reason is reachable from the control', () => {
+		render(<DropDownSelectBox label="Attachment" item_list={ATTACH} value={1} onChange={vi.fn()} helperText="Rule: not implemented." />);
+		const describedBy = combobox().getAttribute('aria-describedby') ?? '';
+		expect(describedBy).not.toBe('');
+		expect(document.getElementById(describedBy)?.textContent).toBe('Rule: not implemented.');
+		openOptions();
+		expect(screen.getByRole('option', {name: 'Rule'}).getAttribute('aria-disabled')).toBe('true');
+		expect(screen.getByRole('option', {name: 'Port'}).getAttribute('aria-disabled')).toBeNull();
+	});
+});

@@ -4,18 +4,22 @@
 // IMirrorAttribute {mirrorIdent, mirrorInfo, targetObject}.
 //
 // Safety: SPAN is a passive packet copy. The round-trip C-span mirrors to
-// the loopback (`lo` when present) so no production port is duplicated;
-// RSPAN/ERSPAN only assert the POST payload is field-complete and tolerate
-// a gateway rejection (they need VLAN/tunnel plumbing the testbed lacks) —
-// the afterEach sweep removes anything that did persist. MirrorTable is a
+// the loopback (`lo` when present) so no production port is duplicated; the
+// afterEach sweep removes anything that did persist. MirrorTable is a
 // hideCheckbox table: single-select by row click, so no D-multi.
+//
+// The form offers only what the gateway implements (the spec: port-attached
+// SPAN has an implementation path; rule attachment and ERSPAN are not
+// implemented end to end; a nonzero VLAN is rejected for RSPAN). Rule and
+// ERSPAN are listed disabled with their reasons, the attachment defaults to
+// Port, and the VLAN field is locked for RSPAN.
 //---------------------------------------------------------
 import {Page} from '@playwright/test';
 import {expect, test} from '../../fixtures';
 import {gw, portNames, sweepMirrors} from '../../helpers/api';
 import {requireLoxilbInstance} from '../_loxilb';
 import {confirmDelete, dialog, dialogButton, expectSuccessAndDismiss, openToolbarDialog, selectOption} from '../../helpers/dialogs';
-import {field, isEventuallyDisabled, setField} from '../../helpers/form';
+import {field, setField} from '../../helpers/form';
 import {refreshUntilGone, refreshUntilRow, selectRowByClick, showAllRows, toolbarButton} from '../../helpers/table';
 
 const MIRROR_PATH = '/config/mirror';
@@ -35,9 +39,8 @@ async function openAddDialog(page: Page): Promise<void> {
 	await expect(field(page, 'Port')).toHaveAttribute('role', 'combobox', {timeout: 20_000});
 }
 
-/** Attaches the mirror source to a Port (distinct from the SPAN destination). */
+/** Attaches the mirror source to a Port (distinct from the SPAN destination). The attachment is Port by default. */
 async function attachSourcePort(page: Page): Promise<void> {
-	await selectOption(page, 'Attachment Type', 'Port');
 	await selectOption(page, 'Attached Port', new RegExp(`^${srcPort} \\(`));
 }
 
@@ -87,7 +90,9 @@ test.describe('@loxilb Mirror page CRUD', () => {
 	test('C-span: SPAN default type + port to loopback lands verbatim; D-single round-trip', async ({page}) => {
 		await openAddDialog(page);
 		await field(page, 'Mirror Identifier').fill('e2e-mir-span');
-		// Type auto-defaults to SPAN(0); force the destination port to loopback.
+		// Type defaults to SPAN(0) and the attachment to Port(1), neither picked
+		// here; force the destination port to loopback.
+		await expect(dialog(page).getByRole('combobox', {name: /^Attachment Type/})).toHaveText('Port');
 		await setField(page, 'Port', destPort);
 		await attachSourcePort(page);
 
@@ -118,69 +123,43 @@ test.describe('@loxilb Mirror page CRUD', () => {
 		await refreshUntilGone(page, 'e2e-mir-span');
 	});
 
-	test('V-rspan-vlan: RSPAN with a VLAN blocks submit (the gateway rejects the pair)', async ({page}) => {
+	test('V-rspan-vlan: RSPAN locks the VLAN field with its reason and stays submittable', async ({page}) => {
 		await openAddDialog(page);
 		await field(page, 'Mirror Identifier').fill('e2e-mir-rspan');
 		await selectOption(page, 'Type', 'RSPAN');
 		await setField(page, 'Port', destPort);
 		await attachSourcePort(page);
-		const addBtn = dialogButton(page, 'Add');
-		await expect(addBtn, 'RSPAN with no VLAN is submittable').toBeEnabled();
 
-		await field(page, 'VLAN').fill('3999');
-		expect(await isEventuallyDisabled(addBtn), 'RSPAN + VLAN must block').toBe(true);
-		await expect(dialog(page).getByText(/RSPAN mirror must leave VLAN unset/)).toBeVisible();
-
-		// Clearing the VLAN unblocks.
-		await field(page, 'VLAN').fill('');
-		await expect(addBtn).toBeEnabled();
+		const vlan = field(page, 'VLAN');
+		await expect(vlan).toBeDisabled();
+		await expect(vlan).toHaveValue('');
+		await expect(dialog(page).getByText('Locked for RSPAN: the gateway rejects a nonzero VLAN for RSPAN.')).toBeVisible();
+		await expect(dialogButton(page, 'Add'), 'RSPAN with no VLAN is submittable').toBeEnabled();
 		await dialogButton(page, 'Cancel').click();
 	});
 
-	test('V-erspan-incomplete: ERSPAN blocks submit until tunnel + source/remote IPs are set', async ({page}) => {
+	test('V-erspan-disabled: ERSPAN is listed disabled with its reason and cannot be chosen', async ({page}) => {
 		await openAddDialog(page);
-		await field(page, 'Mirror Identifier').fill('e2e-mir-erspan-v');
-		await selectOption(page, 'Type', 'ERSPAN');
-		await setField(page, 'Port', destPort);
-		await attachSourcePort(page);
-		const addBtn = dialogButton(page, 'Add');
-
-		expect(await isEventuallyDisabled(addBtn), 'ERSPAN with no tunnel/IPs must block').toBe(true);
-		await expect(dialog(page).getByText(/ERSPAN mirror requires/)).toBeVisible();
-
-		await field(page, 'Tunnel ID').fill('100');
-		await field(page, 'Source IP').fill('203.0.113.1');
-		expect(await isEventuallyDisabled(addBtn), 'missing remote IP must still block').toBe(true);
-
-		await field(page, 'Remote IP').fill('203.0.113.2');
-		await expect(addBtn).toBeEnabled();
+		await expect(dialog(page).getByText('ERSPAN: not supported by the gateway.')).toBeVisible();
+		const type = dialog(page).getByRole('combobox', {name: /^Type/});
+		await expect(type).toHaveText('SPAN');
+		await type.click();
+		await expect(page.getByRole('option', {name: 'ERSPAN', exact: true})).toHaveAttribute('aria-disabled', 'true');
+		await expect(page.getByRole('option', {name: 'RSPAN', exact: true})).not.toHaveAttribute('aria-disabled', 'true');
+		await page.keyboard.press('Escape');
+		await expect(type).toHaveText('SPAN');
 		await dialogButton(page, 'Cancel').click();
 	});
 
-	test('C-erspan: ERSPAN with tunnel + source/remote IPs lands verbatim and is accepted', async ({page}) => {
+	test('V-rule-disabled: Rule attachment is listed disabled with its reason and cannot be chosen', async ({page}) => {
 		await openAddDialog(page);
-		await field(page, 'Mirror Identifier').fill('e2e-mir-erspan');
-		await selectOption(page, 'Type', 'ERSPAN');
-		await setField(page, 'Port', destPort);
-		await field(page, 'Tunnel ID').fill('100');
-		await field(page, 'Source IP').fill('203.0.113.1');
-		await field(page, 'Remote IP').fill('203.0.113.2');
-		await attachSourcePort(page);
-
-		const req = await submit(page);
-		const body = req.postDataJSON();
-		expect(body.mirrorIdent).toBe('e2e-mir-erspan');
-		expect(body.mirrorInfo).toMatchObject({
-			type: 2,
-			tunnelID: 100,
-			sourceIP: '203.0.113.1',
-			remoteIP: '203.0.113.2',
-		});
-
-		// A field-complete ERSPAN create is accepted by the gateway (verified
-		// live) — a rejection here is a regression, not tolerable plumbing noise.
-		expect((await req.response())?.status(), 'gateway accepted ERSPAN create').toBeLessThan(300);
-		await expectSuccessAndDismiss(page);
-		await refreshUntilRow(page, 'e2e-mir-erspan');
+		await expect(dialog(page).getByText('Rule: not supported by the gateway. Attach the mirror to a port.')).toBeVisible();
+		const attachment = dialog(page).getByRole('combobox', {name: /^Attachment Type/});
+		await expect(attachment).toHaveText('Port');
+		await attachment.click();
+		await expect(page.getByRole('option', {name: 'Rule', exact: true})).toHaveAttribute('aria-disabled', 'true');
+		await page.keyboard.press('Escape');
+		await expect(attachment).toHaveText('Port');
+		await dialogButton(page, 'Cancel').click();
 	});
 });

@@ -1814,5 +1814,11 @@
 	"Add address": "アドレスを追加",
 	"Add an address to the selected row's device": "選択した行のデバイスにアドレスを追加",
 	"IP address added successfully.": "IP アドレスが追加されました。",
-	"No changes to apply.": "適用する変更はありません。"
+	"No changes to apply.": "適用する変更はありません。",
+	"Not in the form IPv4 address:port (port 1 to 65535): {{services}}.": "IPv4アドレス:ポート形式（ポート 1～65535）ではありません: {{services}}。",
+	"Attachment Type": "アタッチ種別",
+	"Attached Port": "アタッチ先ポート",
+	"Rule: not supported by the gateway. Attach the mirror to a port.": "Rule: ゲートウェイは対応していません。ポートにアタッチしてください。",
+	"ERSPAN: not supported by the gateway.": "ERSPAN: ゲートウェイは対応していません。",
+	"Locked for RSPAN: the gateway rejects a nonzero VLAN for RSPAN.": "RSPANではロックされています: ゲートウェイはRSPANで0以外のVLANを拒否します。"
 }

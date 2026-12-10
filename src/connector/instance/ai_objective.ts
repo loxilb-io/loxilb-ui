@@ -72,6 +72,22 @@ export async function query_get_objectives(instance: IInstance): Promise<IObject
 	};
 }
 
+/**
+ * A service entry as the gateway matches it: by exact string against the
+ * identity its datapath writes (dotted IPv4 as inet_ntop prints it, ':', the
+ * port as an unsigned number). The gateway stores any other spelling, which
+ * then applies to nothing. No IPv6 form is ever matched.
+ */
+const OBJECTIVE_SERVICE = /^(?:(?:25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)\.){3}(?:25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d):([1-9]\d{0,4})$/;
+
+/** The service entries not in the matched form, in order. */
+export function objectiveServiceErrors(services: readonly string[]): string[] {
+	return services.filter(service => {
+		const match = OBJECTIVE_SERVICE.exec(service);
+		return !match || Number(match[1]) > 65535;
+	});
+}
+
 /** Field errors for an objective body; English source strings. */
 export function validateObjective(entry: IAIObjectiveEntry): string[] {
 	const errors: string[] = [];
@@ -99,6 +115,8 @@ export async function request_upsert_objective(instance: IInstance, entry: IAIOb
 		...(entry.services && entry.services.length > 0 ? {services: entry.services} : {}),
 	};
 	const errors = validateObjective(body);
+	const wrongServices = objectiveServiceErrors(body.services ?? []);
+	if (wrongServices.length > 0) errors.push(`Not in the form IPv4 address:port (port 1 to 65535): ${wrongServices.join(', ')}.`);
 	if (errors.length > 0) {
 		return {status: 'invalid', code: 'ai.objective.client_invalid', localeKey: STATUS_LOCALE_KEYS.invalid, retryable: false, rawDetail: errors.join(' ')};
 	}

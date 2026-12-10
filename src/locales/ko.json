@@ -1814,5 +1814,11 @@
 	"Add address": "주소 추가",
 	"Add an address to the selected row's device": "선택한 행의 장치에 주소 추가",
 	"IP address added successfully.": "IP 주소가 추가되었습니다.",
-	"No changes to apply.": "적용할 변경 사항이 없습니다."
+	"No changes to apply.": "적용할 변경 사항이 없습니다.",
+	"Not in the form IPv4 address:port (port 1 to 65535): {{services}}.": "IPv4 주소:포트 형식(포트 1~65535)이 아닙니다: {{services}}.",
+	"Attachment Type": "연결 유형",
+	"Attached Port": "연결된 포트",
+	"Rule: not supported by the gateway. Attach the mirror to a port.": "Rule: 게이트웨이가 지원하지 않습니다. 포트에 연결하세요.",
+	"ERSPAN: not supported by the gateway.": "ERSPAN: 게이트웨이가 지원하지 않습니다.",
+	"Locked for RSPAN: the gateway rejects a nonzero VLAN for RSPAN.": "RSPAN에서는 잠겨 있습니다: 게이트웨이는 RSPAN에 0이 아닌 VLAN을 거부합니다."
 }

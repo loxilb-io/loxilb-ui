@@ -117,6 +117,8 @@ export interface IEnumItem {
 	id: number;
 	name: string;
 	send_value: string | number;
+	/** Listed but not selectable, and never a default. */
+	disabled?: boolean;
 }
 
 //---------------------------------------------------------

@@ -1,7 +1,7 @@
 //---------------------------------------------------------
 // Imports
 //---------------------------------------------------------
-import {FormControl, InputLabel, MenuItem, Select, SelectChangeEvent} from '@mui/material';
+import {FormControl, FormHelperText, InputLabel, MenuItem, Select, SelectChangeEvent} from '@mui/material';
 import {t} from 'i18next';
 import {useEffect, useId, useMemo, useState} from 'react';
 import {IEnumItem} from 'types/global';
@@ -11,8 +11,8 @@ const sameValue = (a: unknown, b: unknown) => a === b || String(a) === String(b)
 //---------------------------------------------------------
 // Functional Component
 //---------------------------------------------------------
-export default function DropDownSelectBox(props: {label: string; item_list: IEnumItem[]; value: any; onChange: (value: any) => void; disabled?: boolean}) {
-	const {label, item_list, value, disabled, onChange} = props;
+export default function DropDownSelectBox(props: {label: string; item_list: IEnumItem[]; value: any; onChange: (value: any) => void; disabled?: boolean; helperText?: string}) {
+	const {label, item_list, value, disabled, onChange, helperText} = props;
 
 	const [cur_idx, set_cur_idx] = useState<number>(0);
 
@@ -56,12 +56,13 @@ export default function DropDownSelectBox(props: {label: string; item_list: IEnu
 			set_cur_idx(foundIndex);
 		} else {
 			// Only reachable for an EMPTY value now: anything else is carried by
-			// display_list above. Empty still takes the list's own default.
-			const noneIndex = item_list.findIndex(item => item.name.toLowerCase() === 'none');
-			const defaultIndex = noneIndex !== -1 ? noneIndex : 0;
-			set_cur_idx(defaultIndex);
+			// display_list above. Empty still takes the list's own default, and a
+			// disabled option is never that default.
+			const noneIndex = item_list.findIndex(item => !item.disabled && item.name.toLowerCase() === 'none');
+			const defaultIndex = noneIndex !== -1 ? noneIndex : item_list.findIndex(item => !item.disabled);
+			set_cur_idx(Math.max(defaultIndex, 0));
 			// Only call onChange if value is empty/undefined to avoid infinite loops
-			if (isEmptyValue && item_list.length > 0) {
+			if (isEmptyValue && defaultIndex !== -1) {
 				onChange(item_list[defaultIndex].send_value);
 			}
 		}
@@ -70,6 +71,8 @@ export default function DropDownSelectBox(props: {label: string; item_list: IEnu
 
 	const handleChange = (event: SelectChangeEvent<number>) => {
 		const item_index = event.target.value as number;
+		// The library still accepts a scripted click on a disabled item.
+		if (display_list[item_index]?.disabled) return;
 		set_cur_idx(item_index);
 
 		const send_value = display_list[item_index]?.send_value;
@@ -81,15 +84,16 @@ export default function DropDownSelectBox(props: {label: string; item_list: IEnu
 	// InputLabel must be wired to the Select via labelId — without it the
 	// combobox has NO accessible name (screen readers announce nothing).
 	const labelId = useId();
+	const helperId = `${labelId}-helper`;
 
 	return (
 		<FormControl fullWidth size="small" disabled={is_disabled}>
 			<InputLabel id={labelId}>{label}</InputLabel>
 
 			{display_list.length > 0 ? (
-				<Select labelId={labelId} label={label} value={cur_idx} onChange={handleChange} fullWidth disabled={is_disabled}>
+				<Select labelId={labelId} label={label} value={cur_idx} onChange={handleChange} fullWidth disabled={is_disabled} aria-describedby={helperText ? helperId : undefined}>
 					{display_list.map((item, index) => (
-						<MenuItem key={index} value={index}>
+						<MenuItem key={index} value={index} disabled={item.disabled}>
 							{item.name}
 						</MenuItem>
 					))}
@@ -99,6 +103,7 @@ export default function DropDownSelectBox(props: {label: string; item_list: IEnu
 					<MenuItem value="0">{t('No items available')}</MenuItem>
 				</Select>
 			)}
+			{helperText && <FormHelperText id={helperId}>{helperText}</FormHelperText>}
 		</FormControl>
 	);
 }

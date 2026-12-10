@@ -19,7 +19,9 @@ export default function MirrorInfoInputForm(props: {value: IMirrorInfo; onChange
 	const {value, onChange, params} = props;
 
 	const inst = useInstanceFromURL();
-	const typeList: IEnumItem[] = mirrortypes;
+	// The spec: ERSPAN is not implemented end to end. It stays listed,
+	// disabled, with that reason.
+	const typeList: IEnumItem[] = useMemo(() => mirrortypes.map(item => (item.name === 'ERSPAN' ? {...item, disabled: true} : item)), []);
 
 	// Synchronize type_index with value.type
 	const type_index = useMemo(() => {
@@ -64,14 +66,15 @@ export default function MirrorInfoInputForm(props: {value: IMirrorInfo; onChange
 		[emit],
 	);
 
-	// Type에 따른 필드 활성화 조건
-	// Type 0 (SPAN): Port만 활성화
-	// Type 1 (RSPAN): Port, VLAN 활성화
-	// Type 2 (ERSPAN): Port, VLAN, Tunnel ID, Source IP, Remote IP 모두 활성화
+	// Fields each type uses:
+	// SPAN: Port only.
+	// RSPAN: Port. The VLAN field is locked: the spec says a nonzero VLAN is
+	// rejected for RSPAN, and not to read that as a tagging contract.
+	// ERSPAN (disabled): Port, VLAN, Tunnel ID, Source IP, Remote IP.
 	const type_name = typeList[type_index]?.name || 'none';
 
 	const isPortEnabled = type_name !== 'none';
-	const isVlanEnabled = type_name === 'RSPAN' || type_name === 'ERSPAN';
+	const isVlanEnabled = type_name === 'ERSPAN';
 	const isTunnelEnabled = type_name === 'ERSPAN';
 	const isSourceIPEnabled = type_name === 'ERSPAN';
 	const isRemoteIPEnabled = type_name === 'ERSPAN';
@@ -157,9 +160,16 @@ export default function MirrorInfoInputForm(props: {value: IMirrorInfo; onChange
 	return (
 		<Stack spacing={2}>
 			<HorizontalStack>
-			   <ParamBox label={t('Type')} value={value?.type ?? ''} onChange={handleChangeType} param_desc={{...params?.type, enum: typeList}} />
+			   <ParamBox label={t('Type')} value={value?.type ?? ''} onChange={handleChangeType} param_desc={{...params?.type, enum: typeList}} helperText={t('ERSPAN: not supported by the gateway.')} />
 			   <ParamBox label={t('Port')} value={value?.port ?? ''} onChange={handleChange('port')} disabled={!isPortEnabled} param_desc={{...params?.port, enum: portList}} />
-			   <ParamBox label={t('VLAN')} value={value?.vlan ?? ''} onChange={handleChange('vlan')} param_desc={params?.vlan} disabled={!isVlanEnabled} />
+			   <ParamBox
+				   label={t('VLAN')}
+				   value={value?.vlan ?? ''}
+				   onChange={handleChange('vlan')}
+				   param_desc={params?.vlan}
+				   disabled={!isVlanEnabled}
+				   helperText={type_name === 'RSPAN' ? t('Locked for RSPAN: the gateway rejects a nonzero VLAN for RSPAN.') : undefined}
+			   />
 			   <ParamBox label={t('Tunnel ID')} value={value?.tunnelID ?? ''} onChange={handleChange('tunnelID')} param_desc={params?.tunnelID} disabled={!isTunnelEnabled} />
 			</HorizontalStack>
 
