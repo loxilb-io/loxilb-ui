@@ -33,11 +33,10 @@ import {hasPrioritySettings, IAIObjectiveEntry, IPriorityDraft, priorityChangedF
 // (`apiKeyPatchFromForm`) so the 0-versus-unchanged rule is testable without
 // rendering.
 //
-// ⚠️ THE FORM TELLS THE OPERATOR WHICH FIELDS WILL BE SENT, deliberately. The
-// gateway writes the model/enabled fields and the rate-limit fields in
-// SEPARATE statements with no transaction, so a partial failure can leave some
-// of them applied. An operator about to change four fields at once should be
-// able to see that this is not one atomic edit.
+// ⚠️ THE FORM TELLS THE OPERATOR WHICH FIELDS WILL BE SENT, deliberately, and
+// that a refusal is followed by a read of the list. The form does not say what
+// a refusal leaves stored; the page reads the list again so the table shows
+// it.
 //
 // ⚠️ A BLANK NUMERIC MEANS UNCHANGED, NOT ZERO. The API has no way to express
 // "remove this value" — only "set it to 0" — so blanking a field cannot be a
@@ -59,7 +58,7 @@ export interface IApiKeyPatchFormState {
 }
 
 // The gateway rejects nothing here, but `min: 0` keeps a negative off the wire
-// (it would be refused after the lookup, i.e. possibly after a partial write).
+// (the gateway would refuse it).
 const RATE_FIELD_SPEC = {required: false, min: 0};
 
 const modelsToText = (models: readonly string[] | undefined): string => (models ?? []).join(', ');
@@ -192,11 +191,10 @@ export default function ApiKeyPatchForm({current, onChange, objectives}: ApiKeyP
 					{current.tenant_id ? ` · ${t('Tenant')}: ${current.tenant_id}` : ''}
 				</Typography>
 
-				{/* ⚠️ Stated up front, not after a failure: this is not one
-				    atomic write, so an operator changing several fields should
-				    know a partial result is possible. */}
+				{/* Stated up front, not after a failure: what is sent, and that
+				    a refusal is followed by a read of the list. */}
 				<Alert severity="info">
-					{t('Only the fields you change are sent. The gateway applies the model and enabled fields separately from the rate limits and does not wrap them in a transaction, so a rejected value can leave an earlier change already saved.')}
+					{t('Only the fields you change are sent. If the gateway rejects a value, the list is read again to show what is stored.')}
 				</Alert>
 
 				<ParamBox

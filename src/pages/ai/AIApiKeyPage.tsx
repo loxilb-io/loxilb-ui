@@ -216,7 +216,7 @@ export default function AIApiKeyPage() {
 
 	// ⭐⭐ Editing exists so that changing a limit no longer means DESTROYING a
 	// credential clients are still holding, which is what the create/delete-only
-	// surface forced. See `request_patch_apikey` for the two 400 classes and why
+	// surface forced. See `request_patch_apikey` for what a 400 means and why
 	// the empty-patch guard lives in the connector.
 	const patchRef = useRef<IApiKeyPatch | null>(null);
 	const handleEdit = () => {

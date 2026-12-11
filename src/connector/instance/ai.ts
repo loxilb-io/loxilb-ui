@@ -84,28 +84,22 @@ export async function request_delete_apikey(instance: IInstance, key_id: string)
  * operation, so it must never silently no-op.
  *
  * ⭐⭐ THE CLIENT-SIDE EMPTY GUARD IS LOAD-BEARING, not defensive politeness.
- * The gateway raises 400 in TWO classes that mean opposite things:
+ * The gateway also answers 400 when nothing was asked for (empty object,
+ * all-null body, a body whose only members are unrecognized names), for an
+ * empty/whitespace key_id, and for a body that fails JSON decoding. Such a 400
+ * is not about a value, and it must not be read as "the key exists".
  *
- *   BEFORE the lookup — nothing was asked for (empty object, all-null body, a
- *     body whose only members are unrecognized names), an empty/whitespace
- *     key_id, or a body that fails JSON decoding. Nothing changed, and the key
- *     was NEVER CONSULTED ⇒ this 400 must not be read as "the key exists".
- *   AFTER the lookup — the store rejected a value. Because the model/enabled
- *     update and the rate-limit update are separate statements with NO
- *     TRANSACTION, this 400 can follow a COMMITTED first write.
+ * Every member of that class is something the CLIENT controls: we refuse an
+ * empty patch and an empty key_id here, and the body is built from a typed
+ * projection so it can carry neither an unrecognized name nor an undecodable
+ * value. ⇒ With those two guards in place, a 400 that still arrives means the
+ * gateway rejected one of the values sent, and that is what the operator is
+ * told. `retryable` stays false: retrying the identical body cannot help.
  *
- * The response cannot tell them apart. But every member of the pre-lookup
- * class is something the CLIENT controls: we refuse an empty patch and an
- * empty key_id here, and the body is built from a typed projection so it can
- * carry neither an unrecognized name nor an undecodable value. ⇒ With those
- * two guards in place, a 400 that still arrives is the post-lookup class, and
- * the honest report is "a value was rejected and the key may be partially
- * updated". `retryable` stays false: retrying the identical body cannot help.
- *
- * ⚠️ REGARDLESS of status, the caller must RE-READ rather than assume the key
- * is unchanged — non-atomic writes mean a failure does not establish rollback,
- * and a 500 carries the same caveat. Returning `invalid` here is a report, not
- * a promise about stored state.
+ * ⚠️ This connector does not say what a failed patch left stored, for any
+ * status. The caller reads the key list again so the table shows what is
+ * stored. Returning `invalid` here is a report, not a promise about stored
+ * state.
  *
  * ⚠️ Unknown fields are IGNORED by the gateway rather than refused, so a body
  * that misspells one field while naming another is accepted with the
@@ -131,12 +125,11 @@ export async function request_patch_apikey(instance: IInstance, key_id: string, 
 	try {
 		const resp = await PATCH_INST(instance, `/config/ai/apikey/${encodeURIComponent(key_id)}`, patch);
 		const result = fromSimpleResponse(resp, 'ai.apikey.patch');
-		// ⚠️ Re-label the post-lookup 400 so the operator is told the one thing
-		// that matters about it: a preceding field may already be saved. The
-		// generic "rejected" wording would invite them to assume nothing
-		// changed, which the contract explicitly says not to infer.
+		// Re-label the 400 so the operator is told which part was refused and
+		// that the list is read again to show what is stored. The text states
+		// nothing about what the refusal left stored.
 		if (resp?.code === 400) {
-			return {...result, code: 'ai.apikey.patch.partial_rejected', localeKey: 'The gateway rejected one of these values. Fields are written in separate steps without a transaction, so an earlier field may already be saved — the list has been re-read.'};
+			return {...result, code: 'ai.apikey.patch.rejected', localeKey: 'The gateway rejected one of these values. The list is read again to show what is stored.'};
 		}
 		return result;
 	} catch (error) {

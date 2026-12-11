@@ -359,8 +359,18 @@ describe('API key create', () => {
 // Edit
 //---------------------------------------------------------
 describe('API key edit', () => {
+	it('the edit form says the list is read again after a refusal, and states nothing about what is stored', async () => {
+		const user = userEvent.setup();
+		mount();
+		await openEdit(user);
+
+		const form = within(formDialog()!);
+		expect(form.getByText('Only the fields you change are sent. If the gateway rejects a value, the list is read again to show what is stored.')).toBeTruthy();
+		expect(form.queryByText(/without a transaction|does not wrap them in a transaction|already saved|nothing was saved/i)).toBeNull();
+	});
+
 	it.each([
-		['refused as invalid (400)', result('invalid', 'ai.apikey.patch.partial_rejected', 400, 'The request was rejected as invalid.')],
+		['refused as invalid (400)', result('invalid', 'ai.apikey.patch.rejected', 400, 'The request was rejected as invalid.')],
 		['a server error (500)', result('failed', 'ai.apikey.patch.failed', 500)],
 		['unavailable (503)', result('unavailable', 'ai.apikey.patch.unavailable', 503, 'The service is temporarily unavailable. Please try again later.')],
 	])('keeps the form as edited after %s, names the update and reads the list again', async (_name, answer) => {
