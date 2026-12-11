@@ -326,18 +326,18 @@ describe('API key patch wire contract', () => {
 	// The post-lookup 400, and why it is not 404
 	//---------------------------------------------------------
 
-	it('reports a 400 as a POSSIBLY PARTIAL update rather than a plain rejection', async () => {
+	it('reports a 400 as a rejected value and says the list is read again, claiming nothing about what is stored', async () => {
 		patch.mockResolvedValue({code: 400, data: {error: 'invalid value'}, message: 'Bad Request'});
 
 		const result = await request_patch_apikey(instance, 'key-1', {tokens_per_min: 1000});
 
 		expect(result.status).toBe('invalid');
-		// ⚠️ The distinct code is the point: the model/enabled write and the
-		// rate-limit write are separate statements with no transaction, so a
-		// rejection here can follow a COMMITTED first write. "Rejected" alone
-		// would invite the operator to assume nothing changed.
-		expect(result.code).toBe('ai.apikey.patch.partial_rejected');
-		expect(result.localeKey).toMatch(/an earlier field may already be saved/i);
+		expect(result.code).toBe('ai.apikey.patch.rejected');
+		expect(result.localeKey).toBe('The gateway rejected one of these values. The list is read again to show what is stored.');
+		// Gateways the UI serves describe this write differently, so the text
+		// states neither a partial save nor that nothing was saved.
+		expect(result.localeKey).not.toMatch(/separate steps|without a transaction|may already be saved/i);
+		expect(result.localeKey).not.toMatch(/nothing was saved/i);
 	});
 
 	it('keeps 404 distinct from 400 — a 400 never means the key exists', async () => {
@@ -345,7 +345,7 @@ describe('API key patch wire contract', () => {
 
 		const result = await request_patch_apikey(instance, 'missing-key', {rate_limit_rps: 5});
 
-		expect(result.code).not.toBe('ai.apikey.patch.partial_rejected');
+		expect(result.code).not.toBe('ai.apikey.patch.rejected');
 		expect(result.httpStatus).toBe(404);
 	});
 
@@ -355,7 +355,7 @@ describe('API key patch wire contract', () => {
 		const result = await request_patch_apikey(instance, 'key-1', {rate_limit_rps: 5});
 
 		expect(result.httpStatus).toBe(503);
-		expect(result.code).not.toBe('ai.apikey.patch.partial_rejected');
+		expect(result.code).not.toBe('ai.apikey.patch.rejected');
 	});
 
 	it('percent-encodes the key id into the path', async () => {

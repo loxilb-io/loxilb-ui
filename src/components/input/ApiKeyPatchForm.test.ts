@@ -82,7 +82,7 @@ describe('api key patch projection', () => {
 		expect(apiKeyPatchFromForm({...apiKeyPatchFormInitialState(current), rate_limit_rps: '-'}, current)).toEqual({});
 	});
 
-	it('drops a negative rather than sending a value the store would refuse after a partial write', () => {
+	it('drops a negative rather than sending a value the gateway would refuse', () => {
 		const current = key({rate_limit_rps: 10});
 		expect(apiKeyPatchFromForm({...apiKeyPatchFormInitialState(current), rate_limit_rps: '-5'}, current)).toEqual({});
 	});
@@ -113,7 +113,7 @@ describe('api key patch projection', () => {
 		expect(apiKeyPatchFromForm(form, current)).toEqual({});
 	});
 
-	it('sends several fields at once, which is exactly the non-atomic case', () => {
+	it('sends several changed fields in one patch', () => {
 		const current = key({rate_limit_rps: 10, allowed_models: ['org/a'], enabled: true});
 		const form = {...apiKeyPatchFormInitialState(current), rate_limit_rps: '0', enabled: false, allowed_models: ''};
 		expect(apiKeyPatchFromForm(form, current)).toEqual({rate_limit_rps: 0, enabled: false, allowed_models: []});
