@@ -1,9 +1,4 @@
 {
-	"src/components/audit/AuditSinkSections.tsx": {
-		"t": {
-			"Refresh": 2
-		}
-	},
 	"src/components/card/ArchivedLogCard.tsx": {
 		"t": {
 			"Download completed: {{filename}}": 1,
@@ -28,10 +23,7 @@
 	},
 	"src/components/card/HealthStatusCard.tsx": {
 		"t": {
-			"Healthy": 1,
-			"No endpoints configured": 1,
-			"Total": 1,
-			"Unhealthy": 1
+			"No endpoints configured": 1
 		}
 	},
 	"src/components/card/InstanceAddCard.tsx": {
@@ -45,8 +37,6 @@
 	"src/components/card/InstanceCard.tsx": {
 		"t": {
 			"Activation Status": 1,
-			"Down": 1,
-			"Healthy": 1,
 			"Inactive": 1,
 			"Please correct the highlighted fields.": 1,
 			"This instance is currently down or unreachable. Please check the instance status and try again.": 1
@@ -70,7 +60,6 @@
 	},
 	"src/components/element/FlavorBadge.tsx": {
 		"t": {
-			"AI Gateway": 1,
 			"Upstream loxilb — gateway-only features are hidden for this instance": 1,
 			"loxilb-inference-gateway — full feature set": 1
 		}
@@ -140,8 +129,6 @@
 	},
 	"src/components/input/IPFilterInputForm.tsx": {
 		"t": {
-			"Action": 1,
-			"Filter Type": 1,
 			"IP Filter Rule Configuration": 1
 		}
 	},
@@ -178,7 +165,6 @@
 	},
 	"src/components/input/IPsecTunnelInputForm.tsx": {
 		"t": {
-			"Action": 1,
 			"Auth Mode": 1,
 			"Authentication": 1,
 			"Auto Rekey": 1,
@@ -197,7 +183,6 @@
 			"IPsec Tunnel": 1,
 			"Identifiers & Connection": 1,
 			"Install XFRM Policies": 1,
-			"Integrity": 2,
 			"Legacy Cipher Fallback": 1,
 			"Local Certificate": 1,
 			"Local ID": 1,
@@ -253,7 +238,6 @@
 	"src/components/input/SNICertificateInputForm.tsx": {
 		"t": {
 			"Certificate Path (Optional)": 1,
-			"Hostname": 1,
 			"SNI Certificate Registration": 1
 		}
 	},
@@ -265,7 +249,6 @@
 			"Enable UDP Flood Protection": 1,
 			"Every enabled protection needs a threshold greater than zero.": 1,
 			"Rate Per Second": 1,
-			"SYN Threshold": 1,
 			"Security Rate Limiting Configuration": 1,
 			"UDP Packet Threshold": 1,
 			"Whitelist IPs (comma-separated)": 1
@@ -428,7 +411,6 @@
 	"src/components/input/subforms/EndpointListForm.tsx": {
 		"t": {
 			"EP Role": 1,
-			"NIXL Port": 1,
 			"Prefill/decode role: 0 normal, 1 prefill, 2 decode.": 1,
 			"vLLM NIXL side-channel port for KV transfer. 0 uses the endpoint target port.": 1
 		}
@@ -472,12 +454,6 @@
 		"t": {
 			"End Date": 1,
 			"Start Date": 1
-		}
-	},
-	"src/components/modal/ErrorPopUp.tsx": {
-		"jsx-text": {
-			"Details:": 1,
-			"Error Code:": 1
 		}
 	},
 	"src/components/modal/UserEditModal.tsx": {
@@ -641,425 +617,13 @@
 	"src/components/table/DataTable.tsx": {
 		"t": {
 			"Disable": 1,
-			"Refresh": 1,
 			"Refresh {{name}}": 2
-		}
-	},
-	"src/components/table/ai/ApiKeyTable.tsx": {
-		"header": {
-			"Expires": 1,
-			"Key ID": 1,
-			"Tokens/min": 1
-		},
-		"tooltip": {
-			"Expiry timestamp (empty = never)": 1,
-			"Maximum LLM tokens per minute (0 = unlimited)": 1,
-			"Maximum requests per second (0 = unlimited)": 1,
-			"Model identifiers this key may access (empty = all)": 1
-		}
-	},
-	"src/components/table/ai/JWTAuthProfileTable.tsx": {
-		"header": {
-			"Model authz": 1
-		},
-		"tooltip": {
-			"Empty skips the audience check entirely": 1,
-			"Explicit JWKS URL, or OIDC discovery from the issuer": 1,
-			"LB rules whose bearer arm resolves against this profile; a referenced profile cannot be deleted": 1,
-			"claims-required denies every model when none can be derived from the token": 1
-		}
-	},
-	"src/components/table/ai/ModelProfileTable.tsx": {
-		"header": {
-			"APIs": 1,
-			"Aliases": 1,
-			"Base Model": 1,
-			"Chat Template": 1,
-			"Gen": 1,
-			"Profile ID": 1,
-			"Tokenizer": 1
-		},
-		"tooltip": {
-			"Additional served model names admitted by the alias policy (empty = base model only)": 1,
-			"Registry generation this profile was published at": 1,
-			"Request surfaces this profile serves": 1,
-			"Whether a chat template artifact is bound to this profile": 1,
-			"sha256 of the pinned tokenizer artifact (short form; full digest in the detail panel)": 1
-		}
-	},
-	"src/components/table/ai/ObjectiveTable.tsx": {
-		"header": {
-			"Updated": 1
-		},
-		"tooltip": {
-			"Services the objective applies to; empty means every service": 1,
-			"Signed priority: positive is critical, zero standard, negative sheddable": 1
-		}
-	},
-	"src/components/table/ai/RateLimitDefaultsTable.tsx": {
-		"header": {
-			"Shared RPS": 1,
-			"Shared Tokens/min": 1,
-			"Tenant RPS": 1,
-			"Tenant Tokens/min": 1,
-			"Updated": 1,
-			"User RPS": 1,
-			"User Tokens/min": 1
-		},
-		"tooltip": {
-			"LLM tokens per minute for tenants with no explicit entry; 0 falls through": 1,
-			"LLM tokens per minute for the service's shared bucket, charged by every token-metered response — credentialed and keyless alike": 1,
-			"LLM tokens per minute for users with no explicit entry; 0 falls through": 1,
-			"Requests per second for tenants with no explicit entry; 0 falls through": 1,
-			"Requests per second for users with no explicit entry; 0 falls through": 1,
-			"Requests per second shared by ALL keyless traffic on the service": 1,
-			"The service a rule row applies to; empty for the global row": 1,
-			"Timestamp of the last update": 1,
-			"global applies everywhere; rule overrides it field by field on one service": 1
-		}
-	},
-	"src/components/table/ai/TenantRateLimitTable.tsx": {
-		"header": {
-			"Burst": 1,
-			"Per-model tokens/min": 1,
-			"Tokens/min": 1,
-			"Updated": 1
-		},
-		"tooltip": {
-			"0 uses the Gateway/process default; positive values are a percent of tokens/min": 1,
-			"LLM tokens per minute. 0 = no limit on this row; the configured tenant default applies, if any": 1,
-			"Model-specific token quotas; 0 removes that model quota": 1,
-			"Requests per second. 0 = no limit on this row; the configured tenant default applies, if any": 1,
-			"Timestamp of the last rate limit update": 1
-		}
-	},
-	"src/components/table/ai/UserRateLimitTable.tsx": {
-		"header": {
-			"Burst": 1,
-			"Per-model tokens/min": 1,
-			"Tokens/min": 1,
-			"Updated": 1
-		},
-		"tooltip": {
-			"LLM tokens per minute; 0 falls through to the configured default": 1,
-			"Request burst size; 0 defaults to the requests-per-second value": 1,
-			"Requests per second; 0 falls through to the configured default": 1,
-			"The verified identity subject this override applies to": 1,
-			"Timestamp of the last update": 1
-		}
-	},
-	"src/components/table/dashboard/LogTable.tsx": {
-		"header": {
-			"Date Time": 1
-		}
-	},
-	"src/components/table/dashboard/LogTableDashboard.tsx": {
-		"header": {
-			"Date Time": 1
-		}
-	},
-	"src/components/table/ipsec/IPsecCertTable.tsx": {
-		"header": {
-			"Expires": 2,
-			"Subject": 2
-		},
-		"tooltip": {
-			"Warns ${…} days before expiry": 2
-		}
-	},
-	"src/components/table/ipsec/IPsecSATable.tsx": {
-		"header": {
-			"Algorithms": 1,
-			"Bytes In": 1,
-			"Bytes Out": 1,
-			"Dir": 1,
-			"Expires": 1
-		},
-		"tooltip": {
-			"SA lifetime end (rekey happens before this)": 1,
-			"SA state (active / rekeying / expired)": 1
-		}
-	},
-	"src/components/table/ipsec/IPsecTunnelTable.tsx": {
-		"header": {
-			"Auth": 1,
-			"Bytes In": 1,
-			"Bytes Out": 1,
-			"Created": 1,
-			"Local ⇄ Remote": 1,
-			"SAs": 1
-		},
-		"tooltip": {
-			"Number of installed Security Associations": 1,
-			"Tunnel state (up / connecting / down)": 1
-		}
-	},
-	"src/components/table/maintenance/SnapshotTable.tsx": {
-		"header": {
-			"Created By": 1,
-			"GW Version": 1,
-			"Integrity": 1,
-			"Last Restore": 1,
-			"Size": 1,
-			"Trigger": 1
-		},
-		"tooltip": {
-			"Result of the periodic stored-blob checksum sweep. A corrupt snapshot cannot be restored or downloaded.": 1
-		}
-	},
-	"src/components/table/networks/AFITable.tsx": {
-		"tooltip": {
-			"Address Family Identifier": 1,
-			"Subsequent Address Family Identifier": 1
-		}
-	},
-	"src/components/table/networks/BFDTable.tsx": {
-		"tooltip": {
-			"Displays the instance or node where this service or rule is applied.": 1,
-			"Indicates whether the component or service is active or inactive.": 1,
-			"Network port number used to forward or filter traffic.": 1,
-			"Source IP address used in NAT or filtering rules.": 1,
-			"Target IP address used for the endpoint or destination in load balancing.": 1
-		}
-	},
-	"src/components/table/networks/BGPActionTable.tsx": {
-		"header": {
-			"Set AS Path Prepend": 1,
-			"Set Community": 1,
-			"Set Ext Community": 1,
-			"Set Large Community": 1,
-			"Set Local Pref": 1,
-			"Set MED": 1,
-			"Set Next Hop": 1
-		},
-		"tooltip": {
-			"Large Community": 1,
-			"Multi Exit Discriminator": 1,
-			"Specify the next hop in that path": 1,
-			"local preference (local-pref) prioritizes BGP route selection": 1,
-			"“Handling” to specify how the policy should handle matching routes": 1
-		}
-	},
-	"src/components/table/networks/BGPConditionTable.tsx": {
-		"header": {
-			"AFI SAFI In": 1,
-			"AS Path": 1,
-			"AS Path Len.": 1,
-			"Ext Community": 1,
-			"Neighbor": 1,
-			"Prefix": 1
-		},
-		"tooltip": {
-			"Address Family Identifier / Subsequent Address Family Identifier": 1,
-			"Autonomous System Path Length": 1,
-			"Determine what action to take on a route": 1,
-			"Resource Public Key Infrastructure": 1
-		}
-	},
-	"src/components/table/networks/BGPDefinedSetTable.tsx": {
-		"header": {
-			"AS Path": 1,
-			"ExtCommunity": 1,
-			"LargeCommunity": 1,
-			"Neighbor": 1
-		},
-		"tooltip": {
-			"Prefix List for Subnet": 1
-		}
-	},
-	"src/components/table/networks/BGPNeighborTable.tsx": {
-		"header": {
-			"Up(Down) Time": 1
-		},
-		"tooltip": {
-			"Assigned IP address for routing or interface use.": 1,
-			"Autonomous System (AS) numbers used between BGP neighbors": 1,
-			"Indicates whether the component or service is active or inactive.": 1
-		}
-	},
-	"src/components/table/networks/DeviceNeighborTable.tsx": {
-		"header": {
-			"Interface": 1
-		},
-		"tooltip": {
-			"Assigned IP address for routing or interface use.": 1,
-			"Assigned MAC address for routing or interface use.": 1
-		}
-	},
-	"src/components/table/networks/FDBTable.tsx": {
-		"header": {
-			"Device": 1
-		}
-	},
-	"src/components/table/networks/IPTable.tsx": {
-		"header": {
-			"Device": 1,
-			"Synced": 1
-		},
-		"tooltip": {
-			"Assigned IP Addresses": 1,
-			"Device (Interface Name)": 1,
-			"Synced with the IP address": 1
-		}
-	},
-	"src/components/table/networks/PortTable.tsx": {
-		"header": {
-			"IP v4": 1,
-			"IP v6": 1,
-			"Link/State": 1,
-			"Port No.": 1
-		}
-	},
-	"src/components/table/networks/RouteTable.tsx": {
-		"header": {
-			"Flags": 1,
-			"Hardware Mark": 1,
-			"Usages": 1
-		},
-		"tooltip": {
-			"A tag for traffic classification/handling and a key player in hardware-level policies": 1,
-			"Routing Protocol": 1,
-			"Status information or hints of routing policies for specific routes.": 1
-		}
-	},
-	"src/components/table/networks/VLANMemberTable.tsx": {
-		"header": {
-			"Device": 1
-		}
-	},
-	"src/components/table/networks/VLANTable.tsx": {
-		"header": {
-			"Device": 1,
-			"Inbounds": 1,
-			"Outbounds": 1
-		}
-	},
-	"src/components/table/networks/VXLANTable.tsx": {
-		"header": {
-			"VxLAN ID": 1
-		}
-	},
-	"src/components/table/status/FSTable.tsx": {
-		"header": {
-			"Current Usage": 1,
-			"Free Size": 1,
-			"Total Size": 1
-		}
-	},
-	"src/components/table/status/HATable.tsx": {
-		"header": {
-			"Virtual IP": 1
-		},
-		"tooltip": {
-			"Name of the instance LoxiLB is running on": 1,
-			"State for HA": 1,
-			"Virtual IP for HA (Active/Stanby)": 1
-		}
-	},
-	"src/components/table/status/ProcessTable.tsx": {
-		"header": {
-			"CPU (%)": 1,
-			"Memory (%)": 1
-		},
-		"tooltip": {
-			"CPU Utilization(%)": 1,
-			"Memory Utilization(%)": 1,
-			"Process ID": 1,
-			"Process name": 1
-		}
-	},
-	"src/components/table/traffic/ConntrackTable.tsx": {
-		"header": {
-			"Act": 1,
-			"Destination": 1,
-			"Service Name": 1,
-			"Usages": 1
-		}
-	},
-	"src/components/table/traffic/EndpointTable.tsx": {
-		"tooltip": {
-			"if probe type is none, endpoint will be active in every time": 1
-		}
-	},
-	"src/components/table/traffic/FirewallTable.tsx": {
-		"header": {
-			"Dest. IP": 1,
-			"Dest. Port": 1,
-			"Source Port": 1
-		},
-		"tooltip": {
-			"Packet:Byte counter for the rule": 1,
-			"User preference for ordering. (Lower value indicates higher priority)\t": 1
-		}
-	},
-	"src/components/table/traffic/IPFilterTable.tsx": {
-		"header": {
-			"Action": 1,
-			"Bytes": 1,
-			"Filter Type": 1,
-			"Zone": 1
-		},
-		"tooltip": {
-			"0 = all zones": 1,
-			"Byte counter": 1,
-			"Higher value = more important": 1,
-			"Packet counter": 1
-		}
-	},
-	"src/components/table/traffic/LBEndpointTable.tsx": {
-		"header": {
-			"Endpoint IP": 1,
-			"NIXL Port": 1
-		},
-		"tooltip": {
-			"NIXL side-channel port for KV-cache transfer; \"–\" means the target port is used": 1,
-			"Prefill/decode role of this endpoint under P/D disaggregation": 1
-		}
-	},
-	"src/components/table/traffic/LBTable.tsx": {
-		"header": {
-			"Mark": 1,
-			"Monitor": 1,
-			"Sel": 1,
-			"Service Name": 1,
-			"Timeout (Sec)": 1
-		},
-		"tooltip": {
-			"value for NAT mode (0-DNAT, 1-onearm, 2-fullnat, 3-dsr, 4-fullproxy, 5-hostonearm, 0-default)": 1,
-			"value for load balance algorithim(0-rr, 1-hash, 2-priority, 3-persist, 4-lc, 5-n2, 6-n3, 8-chwbl, 0-default)": 1
-		}
-	},
-	"src/components/table/traffic/MirrorTable.tsx": {
-		"tooltip": {
-			"Mirr Type(0-SPAN, 1-RSPAN, 2-ERSPAN)": 1,
-			"Target Attachment(0-LB Rule Name, 1-Port Name)": 1
 		}
 	},
 	"src/components/table/traffic/QoSTable.tsx": {
 		"t": {
 			"Block Size (bytes)": 1,
 			"Info Rate (Mbps)": 1
-		},
-		"tooltip": {
-			"Load-balancer rule, port ingress, or host-originated port egress": 1
-		}
-	},
-	"src/components/table/traffic/SNICertificatesTable.tsx": {
-		"header": {
-			"Certificate Path": 1,
-			"Hostname": 1,
-			"Reference Count": 1
-		}
-	},
-	"src/components/table/traffic/SecurityRateTable.tsx": {
-		"header": {
-			"Conn Blocked": 1,
-			"Rate/Sec": 1,
-			"SYN Blocked": 1,
-			"SYN Threshold": 1,
-			"UDP Blocked": 1,
-			"UDP Pkt Threshold": 1,
-			"Unique IPs": 1
 		}
 	},
 	"src/hooks/useErrorPopup.ts": {
@@ -1115,34 +679,16 @@
 			"Copied!": 1,
 			"Copy this key now — it is shown only once and cannot be retrieved later.": 1,
 			"Copy to clipboard": 1,
-			"Key ID": 3,
 			"Lifecycle": 1,
 			"Limits": 1,
 			"The Gateway did not return the one-time generated key. The key cannot be recovered; delete the metadata and create a new key.": 1,
 			"The existing API key was registered. Its secret is not returned or stored by this UI.": 1
 		}
 	},
-	"src/pages/ai/NetIdentityPage.tsx": {
-		"header": {
-			"Credential": 1,
-			"Enforce": 1,
-			"Fail mode": 1,
-			"Match": 1,
-			"Priority class": 1
-		},
-		"tooltip": {
-			"A cidr match says where a request came from, not who sent it. An interface match is as strong as the network boundary behind it.": 1,
-			"The highest class the binding's requests may have; it can only lower what the tenant allows.": 1,
-			"What the binding's services do while the binding lookup cannot answer.": 1,
-			"network: on a service that requires a credential, a request without one is admitted as the binding's tenant (interface matches only).": 1,
-			"strict refuses a credential of another tenant with 403.": 1
-		}
-	},
 	"src/pages/ai/PublishedProfilesPage.tsx": {
 		"t": {
 			"Alias Policy": 1,
 			"Allowed Aliases": 1,
-			"Base Model": 1,
 			"Base model + allowed aliases": 1,
 			"Base model only": 1,
 			"Chat Template SHA-256": 1,
@@ -1156,7 +702,6 @@
 			"Parity Oracle": 1,
 			"Pinned Artifacts": 1,
 			"Profile Details": 1,
-			"Profile ID": 1,
 			"Registry": 1,
 			"Registry Generation": 1,
 			"Render / Parity Provenance": 1,
@@ -1180,7 +725,6 @@
 	"src/pages/ipsec/IPsecTunnelPage.tsx": {
 		"t": {
 			"Active SAs": 1,
-			"Auth": 1,
 			"Bytes In / Out": 2,
 			"Connection": 1,
 			"DPD": 1,
@@ -1211,11 +755,6 @@
 			"Tunnels Down": 1,
 			"Tunnels Up": 1,
 			"encrypt + decrypt + auth + replay errors": 1
-		}
-	},
-	"src/pages/maintenance/AuditPage.tsx": {
-		"t": {
-			"Refresh": 1
 		}
 	},
 	"src/pages/managers/UserManagementPage.tsx": {
@@ -1282,11 +821,8 @@
 			"Current Bytes": 1,
 			"Current Packets": 1,
 			"Current Rate": 2,
-			"Destination": 1,
 			"Destination Port": 2,
 			"Packet Rate": 1,
-			"Service Name": 2,
-			"Source Port": 2,
 			"Traffic Rate": 1
 		}
 	},
@@ -1335,15 +871,12 @@
 		"t": {
 			"Cert ID": 1,
 			"Certificate Information": 1,
-			"Certificate Path": 1,
 			"Certificate registered successfully.": 1,
 			"Delete (certId)": 1,
 			"Deleted {{count}} certificate(s) successfully.": 1,
 			"Failed to register. {{error}}": 1,
 			"Failed to unregister. {{error}}": 1,
 			"Failed. {{error}}": 2,
-			"Hostname": 1,
-			"Reference Count": 1,
 			"Register": 1,
 			"Rotate": 1,
 			"Rotate (certId)": 1,
@@ -1367,14 +900,11 @@
 			"Failed to reset statistics. {{error}}": 1,
 			"General Statistics": 1,
 			"Rate Per Second": 1,
-			"SYN Blocked": 1,
 			"SYN Flood Protection": 1,
 			"SYN Passed": 1,
-			"SYN Threshold": 1,
 			"Security Rate Limiting Details": 1,
 			"Security rate limiting disabled.": 1,
 			"Statistics reset successfully.": 1,
-			"UDP Blocked": 1,
 			"UDP Bytes Blocked": 1,
 			"UDP Bytes Passed": 1,
 			"UDP Flood Protection": 1,
@@ -1382,20 +912,6 @@
 			"UDP Passed": 1,
 			"Unique IPs Tracked": 1,
 			"Whitelist IPs": 1
-		}
-	},
-	"src/types/menu.ts": {
-		"menu": {
-			"AI Gateway": 1,
-			"IPsec VPN": 1,
-			"JWT Auth Profiles": 1,
-			"Maintenance": 1,
-			"Model Profiles": 1,
-			"Networks": 1,
-			"Observability": 1,
-			"QoS Metrics": 1,
-			"Security Metrics": 1,
-			"Traffic": 1
 		}
 	}
 }

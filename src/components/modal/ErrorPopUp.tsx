@@ -39,7 +39,7 @@ export default function ErrorPopUp({
 	errorData, 
 	buttonText = 'OK' 
 }: ErrorPopUpProps) {
-	useTranslation();
+	const {t} = useTranslation();
 
 	const style = {
 		position: 'absolute',
@@ -188,12 +188,12 @@ export default function ErrorPopUp({
 								}}>
 									{code && (
 										<div style={{ marginBottom: additionalDetails ? '8px' : '0', fontWeight: '500' }}>
-											Error Code: {code}
+											{t('Error Code')}: {code}
 										</div>
 									)}
 									{additionalDetails && (
 										<div style={{ whiteSpace: 'pre-line' }}>
-											Details: {additionalDetails}
+											{t('Details')}: {additionalDetails}
 										</div>
 									)}
 								</Box>

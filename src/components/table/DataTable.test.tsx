@@ -29,7 +29,7 @@ import {PageDataState} from 'components/state/pageState';
 import {QueryClient, QueryClientProvider} from '@tanstack/react-query';
 import {RecoilRoot} from 'recoil';
 import {afterEach, beforeEach, describe, expect, it, vi} from 'vitest';
-import {cleanup, render, screen} from '@testing-library/react';
+import {act, cleanup, render, screen} from '@testing-library/react';
 import {IDataTableColumnDef} from 'types/global';
 
 // The role probe is a network query of its own; this suite is about page
@@ -501,5 +501,84 @@ describe('editAction renames the row action and keeps its guard', () => {
 		const stale: PageDataState<unknown> = {kind: 'stale', rows: ROWS, fetchedAt: FETCHED_AT, failure: opResult({status: 'unavailable', retryable: true})};
 		renderTable({editAction: ACTION, state: stale, rows: ROWS, selected_rows: ['r1']});
 		expect(action().disabled).toBe(true);
+	});
+});
+
+//---------------------------------------------------------
+// Column text and the grid's own text follow the operator language
+//---------------------------------------------------------
+// Headers and tooltips are written as English keys in the column
+// definitions; the table renders them through t(). The grid's own controls
+// (pagination, overlays, column menu) come from the data grid's ko/ja locale.
+describe('column text follows the operator language', () => {
+	const TIP = 'Unavailable while the data on screen is out of date.';
+	const LANG_COLS: IDataTableColumnDef[] = [
+		{data_key: 'name', header: 'Name'},
+		{data_key: 'status', header: 'Status', tooltip: TIP},
+		{data_key: 'description', header: 'Name\nDescription'},
+	];
+	const LANG_ROWS = [{id: 'r1', name: 'alpha', status: 'up', description: 'one'}];
+
+	function headerTexts(): string[] {
+		return screen.getAllByRole('columnheader').map(h => h.textContent ?? '');
+	}
+
+	it('renders headers, sub-headers and tooltips in Korean', async () => {
+		await i18n.changeLanguage('ko');
+		renderTable({columns: LANG_COLS, rows: LANG_ROWS});
+		expect(headerTexts()).toEqual(expect.arrayContaining(['이름', '상태', '이름설명']));
+		expect(screen.getByLabelText('화면의 데이터가 최신이 아니므로 사용할 수 없습니다.')).toBeTruthy();
+	});
+
+	it('renders headers in Japanese', async () => {
+		await i18n.changeLanguage('ja');
+		renderTable({columns: LANG_COLS, rows: LANG_ROWS});
+		expect(headerTexts()).toEqual(expect.arrayContaining(['名前', 'ステータス', '名前説明']));
+	});
+
+	it("renders the grid's own pagination text in Korean and Japanese", async () => {
+		await i18n.changeLanguage('ko');
+		renderTable({columns: LANG_COLS, rows: LANG_ROWS});
+		expect(screen.getByText('페이지 당 행:')).toBeTruthy();
+		cleanup();
+		await i18n.changeLanguage('ja');
+		renderTable({columns: LANG_COLS, rows: LANG_ROWS});
+		expect(screen.getByText('ページあたりの行数:')).toBeTruthy();
+	});
+
+	it('follows a language change without being mounted again', async () => {
+		renderTable({columns: LANG_COLS, rows: LANG_ROWS});
+		expect(headerTexts()).toContain('Name');
+		expect(screen.getByText('Rows per page:')).toBeTruthy();
+		await act(async () => {
+			await i18n.changeLanguage('ko');
+		});
+		expect(headerTexts()).toContain('이름');
+		expect(screen.getByText('페이지 당 행:')).toBeTruthy();
+	});
+
+	it('does not translate a header twice when the caller already translated it', async () => {
+		// Pin: green before the table translated anything, and must stay so.
+		await i18n.changeLanguage('ko');
+		renderTable({columns: [{data_key: 'status', header: i18n.t('Status'), tooltip: i18n.t(TIP)}], rows: LANG_ROWS});
+		expect(headerTexts()).toContain('상태');
+		expect(screen.getByLabelText('화면의 데이터가 최신이 아니므로 사용할 수 없습니다.')).toBeTruthy();
+	});
+
+	it('keeps a header the caller translated until the caller renders again', async () => {
+		// Pin of a known limit: a caller that passes t('…') text owns it. On a
+		// switch between two translated languages the table cannot map the
+		// old text back to its key; the caller's next render (in the app, the
+		// page reload that follows a language change) brings the new text.
+		await i18n.changeLanguage('ko');
+		const view = renderTable({columns: [{data_key: 'status', header: i18n.t('Status')}], rows: LANG_ROWS});
+		await act(async () => {
+			await i18n.changeLanguage('ja');
+		});
+		expect(headerTexts()).toContain('상태');
+		cleanup();
+		view.unmount();
+		renderTable({columns: [{data_key: 'status', header: i18n.t('Status')}], rows: LANG_ROWS});
+		expect(headerTexts()).toContain('ステータス');
 	});
 });

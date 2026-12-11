@@ -5,6 +5,7 @@ import DataTable from 'components/table/DataTable';
 import {IDataTableColumnDef} from 'types/global';
 import {IIPsecCACertificate, IIPsecCertificate} from 'types/ipsec';
 import {PageDataState} from 'components/state/pageState';
+import {t} from 'i18next';
 
 //---------------------------------------------------------
 // Helpers
@@ -40,7 +41,7 @@ export function IPsecCertTable(props: {
 		{data_key: 'name', header: 'Name', width: 'medium'},
 		{data_key: 'subject', header: 'Subject', width: 'wide'},
 		{data_key: 'issuer', header: 'Issuer', width: 'wide'},
-		{data_key: 'status', header: 'Status', type: 'state', tooltip: `Warns ${EXPIRY_WARN_DAYS} days before expiry`},
+		{data_key: 'status', header: 'Status', type: 'state', tooltip: t('Warns {{days}} days before expiry', {days: EXPIRY_WARN_DAYS})},
 		{data_key: 'notAfter', header: 'Expires', width: 'medium', type: 'mono'},
 		{data_key: 'description', header: 'Description', width: 'medium'},
 	];
@@ -87,7 +88,7 @@ export function IPsecCACertTable(props: {
 	const cols: IDataTableColumnDef[] = [
 		{data_key: 'name', header: 'Name', width: 'medium'},
 		{data_key: 'subject', header: 'Subject', width: 'wide'},
-		{data_key: 'status', header: 'Status', type: 'state', tooltip: `Warns ${EXPIRY_WARN_DAYS} days before expiry`},
+		{data_key: 'status', header: 'Status', type: 'state', tooltip: t('Warns {{days}} days before expiry', {days: EXPIRY_WARN_DAYS})},
 		{data_key: 'notAfter', header: 'Expires', width: 'medium', type: 'mono'},
 		{data_key: 'description', header: 'Description', width: 'medium'},
 	];
