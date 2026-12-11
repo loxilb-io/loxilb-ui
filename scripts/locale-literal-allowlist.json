@@ -1,0 +1,11 @@
+{
+	"AFI": "BGP Address Family Identifier (RFC 4760); the acronym is used as is in every language.",
+	"CIDR": "IP prefix notation (RFC 4632); used as is in every language.",
+	"IKE": "Internet Key Exchange, the IPsec key protocol; used as is in every language.",
+	"JWKS": "JSON Web Key Set (RFC 7517); used as is in every language.",
+	"MAC": "Ethernet MAC address; used as is in every language.",
+	"PID": "Operating-system process ID; used as is in every language.",
+	"RPS": "Requests per second, the rate-limit unit; used as is in every language.",
+	"SAFI": "BGP Subsequent Address Family Identifier (RFC 4760); used as is in every language.",
+	"SPI": "IPsec Security Parameter Index (RFC 4301); used as is in every language."
+}
