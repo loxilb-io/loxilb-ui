@@ -32,7 +32,7 @@ import {Locator, Page} from '@playwright/test';
 import {expect, test} from '../../fixtures';
 import {gw, gwJson, sweepFirewallRules, sweepLbRules} from '../../helpers/api';
 import {requireLoxilbInstance} from '../_loxilb';
-import {confirmDelete, dialog, dialogButton, expectErrorAndDismiss, expectSuccessAndDismiss, openToolbarDialog, selectOption} from '../../helpers/dialogs';
+import {confirmDelete, dialog, dialogButton, dismissErrorAndCancelForm, expectSuccessAndDismiss, openToolbarDialog, selectOption} from '../../helpers/dialogs';
 import {refreshUntilGone, refreshUntilRow, rowByText, selectRowByText, showAllRows, toolbarButton} from '../../helpers/table';
 
 const LB_PATH = '/config/loadbalancer';
@@ -380,7 +380,7 @@ test.describe('@loxilb LB Rule page CRUD', () => {
 			const rule = (all.lbAttr ?? []).find(lb => lb.serviceArguments?.externalIP === '203.0.113.61');
 			expect(rule?.endpoints?.map((e: any) => e.endpointIP), 'an accepted re-POST reconciles the endpoint set').toEqual(['198.51.100.62']);
 		} else {
-			await expectErrorAndDismiss(page);
+			await dismissErrorAndCancelForm(page);
 			// Refused means nothing changed — no partial application.
 			const all = await gwJson<{lbAttr: any[]}>(`${LB_PATH}/all`);
 			const rule = (all.lbAttr ?? []).find(lb => lb.serviceArguments?.externalIP === '203.0.113.61');
@@ -417,7 +417,7 @@ test.describe('@loxilb LB Rule page CRUD', () => {
 		]);
 		expect(bad.postDataJSON().serviceArguments.sel, 'the form sent n3').toBe(6);
 		expect((await bad.response())?.status(), 'n3 on a TCP rule is refused by the datapath').toBe(400);
-		await expectErrorAndDismiss(page);
+		await dismissErrorAndCancelForm(page);
 
 		// The same selector on UDP is accepted — proving the refusal is about
 		// the protocol pairing, not about n3 being unsupported.

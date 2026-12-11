@@ -1833,5 +1833,10 @@
 	"Open the entry to view": "Open the entry to view",
 	"Unknown ({{type}})": "Unknown ({{type}})",
 	"Stored policy type. The datapath does not propagate this selection, so srTCM does not establish single-rate behaviour.": "Stored policy type. The datapath does not propagate this selection, so srTCM does not establish single-rate behaviour.",
-	"If this ID is already registered, use Rotate (certId) to replace its certificate.": "If this ID is already registered, use Rotate (certId) to replace its certificate."
+	"If this ID is already registered, use Rotate (certId) to replace its certificate.": "If this ID is already registered, use Rotate (certId) to replace its certificate.",
+	"The profile could not be read back, so its current state is unknown.": "The profile could not be read back, so its current state is unknown.",
+	"The profile reads back with values that are neither the values sent nor the ones the edit started from.": "The profile reads back with values that are neither the values sent nor the ones the edit started from.",
+	"The profile is no longer listed on the gateway.": "The profile is no longer listed on the gateway.",
+	"A rule with the same match fields is already listed, with mark {{mark}}. Delete it first, then add this rule.": "A rule with the same match fields is already listed, with mark {{mark}}. Delete it first, then add this rule.",
+	"A rule with the same match fields is listed, with mark {{mark}}. It was not in the list this page held, so this request may have changed its mark.": "A rule with the same match fields is listed, with mark {{mark}}. It was not in the list this page held, so this request may have changed its mark."
 }

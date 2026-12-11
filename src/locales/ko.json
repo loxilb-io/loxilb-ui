@@ -1833,5 +1833,10 @@
 	"Open the entry to view": "항목을 열어 확인",
 	"Unknown ({{type}})": "알 수 없음 ({{type}})",
 	"Stored policy type. The datapath does not propagate this selection, so srTCM does not establish single-rate behaviour.": "저장된 정책 유형입니다. 데이터패스는 이 선택을 전달하지 않으므로, srTCM이 단일 속도 동작을 보장하지 않습니다.",
-	"If this ID is already registered, use Rotate (certId) to replace its certificate.": "이 ID가 이미 등록되어 있다면 Rotate (certId)를 사용해 인증서를 교체하세요."
+	"If this ID is already registered, use Rotate (certId) to replace its certificate.": "이 ID가 이미 등록되어 있다면 Rotate (certId)를 사용해 인증서를 교체하세요.",
+	"The profile could not be read back, so its current state is unknown.": "프로필을 다시 읽지 못해 현재 상태를 알 수 없습니다.",
+	"The profile reads back with values that are neither the values sent nor the ones the edit started from.": "프로필을 다시 읽은 값이 보낸 값도, 편집을 시작할 때의 값도 아닙니다.",
+	"The profile is no longer listed on the gateway.": "프로필이 더 이상 게이트웨이 목록에 없습니다.",
+	"A rule with the same match fields is already listed, with mark {{mark}}. Delete it first, then add this rule.": "매치 필드가 같은 규칙이 이미 목록에 있습니다(마크 {{mark}}). 먼저 그 규칙을 삭제한 뒤 이 규칙을 추가하세요.",
+	"A rule with the same match fields is listed, with mark {{mark}}. It was not in the list this page held, so this request may have changed its mark.": "매치 필드가 같은 규칙이 목록에 있습니다(마크 {{mark}}). 이 페이지가 갖고 있던 목록에는 없던 규칙이므로, 이번 요청이 그 마크를 바꿨을 수 있습니다."
 }

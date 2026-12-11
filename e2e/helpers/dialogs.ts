@@ -165,6 +165,45 @@ export async function expectErrorAndDismiss(page: Page): Promise<void> {
 	await expect(dialog(page)).toBeHidden();
 }
 
+/**
+ * Dismiss the page's Error popup WITHOUT asserting the form behind it is gone.
+ *
+ * A refused save keeps its form open under the error, so two modal roots are
+ * mounted at once and the first one is the form: the error popup is found by
+ * its own heading, not by modal order.
+ */
+export async function dismissErrorKeepingForm(page: Page): Promise<void> {
+	const errorHeading = page.getByRole('heading', {name: 'Error'});
+	await expect(errorHeading).toBeVisible();
+	const errorModal = page.locator('.MuiModal-root').filter({has: errorHeading}).last();
+	await errorModal.getByRole('button', {name: 'OK', exact: true}).click();
+	await expect(errorHeading).toHaveCount(0);
+}
+
+/**
+ * A refused save: dismiss the error, assert the refusal kept the form, then
+ * close it with Cancel.
+ */
+export async function dismissErrorAndCancelForm(page: Page): Promise<void> {
+	await dismissErrorKeepingForm(page);
+	const cancel = dialogButton(page, 'Cancel');
+	await expect(cancel).toBeVisible();
+	await cancel.click();
+	await expect(dialog(page)).toBeHidden();
+}
+
+/**
+ * A refused save whose read-back decides whether the form stays: dismiss the
+ * error, then close the form with Cancel if the read-back kept it. Only for
+ * a step where either outcome is correct.
+ */
+export async function dismissErrorAndCancelFormIfKept(page: Page): Promise<void> {
+	await dismissErrorKeepingForm(page);
+	const cancel = dialogButton(page, 'Cancel');
+	if (await cancel.isVisible()) await cancel.click();
+	await expect(dialog(page)).toBeHidden();
+}
+
 /** Confirms the "WARNING!! Delete Item" popup. */
 export async function confirmDelete(page: Page): Promise<void> {
 	await expect(dialogTitle(page, 'WARNING!! Delete Item')).toBeVisible();

@@ -16,7 +16,7 @@
 import type {Page, Route} from '@playwright/test';
 import {expect, test} from '../../fixtures';
 import {activeInstance} from '../../helpers/api';
-import {dialog, dialogButton, expectErrorAndDismiss, openToolbarDialog, selectOption} from '../../helpers/dialogs';
+import {dialog, dialogButton, dismissErrorKeepingForm, expectErrorAndDismiss, openToolbarDialog, selectOption} from '../../helpers/dialogs';
 import {expandSection, field, setField} from '../../helpers/form';
 import {selectRowByText} from '../../helpers/table';
 import {CAP_KV_EXACT_VLLM, capsBody, CapsHarness, KV_EXACT_SEED_SENTENCE, mockCapabilities} from '../../helpers/capabilities';
@@ -129,24 +129,6 @@ async function topologyOptionNames(page: Page): Promise<string[]> {
 	await page.keyboard.press('Escape');
 	await expect(listbox).toHaveCount(0);
 	return names.map(n => n.trim());
-}
-
-/**
- * Dismiss the Error popup WITHOUT asserting the form behind it is gone.
- *
- * `expectErrorAndDismiss` ends with `expect(dialog(page)).toBeHidden()`, which
- * is correct everywhere a failure sends the operator back to the list. A
- * precondition refusal deliberately does not, so that helper would assert the
- * opposite of what this case is for. Anchored on the Error popup's own heading
- * rather than on modal order, because with the form reopened underneath there
- * are two modal roots mounted at once.
- */
-async function dismissErrorKeepingForm(page: Page): Promise<void> {
-	const errorHeading = page.getByRole('heading', {name: 'Error'});
-	await expect(errorHeading).toBeVisible();
-	const errorModal = page.locator('.MuiModal-root').filter({has: errorHeading}).last();
-	await errorModal.getByRole('button', {name: 'OK', exact: true}).click();
-	await expect(errorHeading).toHaveCount(0);
 }
 
 test.describe('@gw KV-exact readiness — mock contract', () => {
@@ -443,11 +425,11 @@ test.describe('@gw KV-exact readiness — mock contract', () => {
 		await expect(field(page, 'Target Port', eps2).first()).toHaveValue('8000');
 	});
 
-	test('C-03: an INVALID create still clears the form — the 412 carve-out is not a blanket change', async ({page, consoleGuard}) => {
+	test('C-03: an INVALID create keeps the form too, so what was typed can be corrected in place', async ({page, consoleGuard}) => {
 		consoleGuard.allowRequest({status: 400, path: /\/config\/loadbalancer$/});
-		// The other half of the decision, and the half a careless "preserve on
-		// any failure" would erase. A 400 IS about what was typed, so the
-		// existing behaviour must be untouched by the precondition carve-out.
+		// A 400 is about what was typed, which is exactly why the operator
+		// needs it back: every refused create keeps its form, not only the
+		// precondition refusal above.
 		await mockCapabilities(page, {status: 404});
 		await page.route(LB_POST_RE, (route: Route) => {
 			if (route.request().method() !== 'POST') return route.fallback();
@@ -466,9 +448,12 @@ test.describe('@gw KV-exact readiness — mock contract', () => {
 		await field(page, 'Target Port', eps).first().fill('8000');
 
 		await dialogButton(page, 'Create').click();
-		await expectErrorAndDismiss(page);
-		// No reopened form: a 400 sends the operator back to the list, as it
-		// always has. If this ever goes red, the carve-out widened.
-		await expect(dialog(page).getByLabel('Rule Name')).toHaveCount(0);
+		await dismissErrorKeepingForm(page);
+		// The form is still open, with its input.
+		await expect(field(page, 'Rule Name')).toHaveValue('e2e-kv-readiness');
+		const eps2 = await expandSection(page, /^Endpoints$/);
+		await expect(field(page, 'IP', eps2).first()).toHaveValue('198.51.100.79');
+		await expect(field(page, 'Target Port', eps2).first()).toHaveValue('8000');
+		await expect(dialogButton(page, 'Create')).toBeVisible();
 	});
 });
