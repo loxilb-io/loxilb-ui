@@ -26,7 +26,7 @@ export default function LBTable(props: {data: ILBData; selected_rows: (string | 
 		{data_key: 'port', header: 'Port', type: 'mono'},
 		{data_key: 'protocol', header: 'Protocol', type: 'tag'},
 		{data_key: 'name', header: 'Service Name', width: 'wide'},
-		{data_key: 'sel', header: 'Sel', tooltip: 'value for load balance algorithim(0-rr, 1-hash, 2-priority, 3-persist, 4-lc, 5-n2, 6-n3, 8-chwbl, 0-default)', width: 'narrow'},
+		{data_key: 'sel', header: 'Sel', tooltip: 'value for load balance algorithm(0-rr, 1-hash, 2-priority, 3-persist, 4-lc, 5-n2, 6-n3, 8-chwbl, 0-default)', width: 'narrow'},
 		{data_key: 'mode', header: 'Mode', tooltip: 'value for NAT mode (0-DNAT, 1-onearm, 2-fullnat, 3-dsr, 4-fullproxy, 5-hostonearm, 0-default)', width: 'narrow', type: 'tag'},
 		{data_key: 'monitor', header: 'Monitor', type: 'boolean'},
 		{data_key: 'probeTimeout', header: 'Timeout (Sec)', align: 'right', type: 'mono'},

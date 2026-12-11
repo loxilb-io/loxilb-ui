@@ -44,6 +44,11 @@ i18n.use(initReactI18next).init({
 	resources,
 	lng: initial_language(),
 	fallbackLng: 'en',
+	// The catalogues are flat and keyed by the English text. With the default
+	// separators a key such as "Details:" is read as a namespace and renders
+	// as an empty string.
+	nsSeparator: false,
+	keySeparator: false,
 	interpolation: {escapeValue: false},
 });
 

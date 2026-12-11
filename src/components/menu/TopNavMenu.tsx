@@ -9,6 +9,7 @@ import useLocalStorageState from 'hooks/localStorageHook';
 import {DEFAULT_SIDE_MENU_OPEN, PREFERENCE_KEYS, isBooleanPreference} from 'preferences';
 import {useInstanceFromURL} from 'hooks/instanceHook';
 import {useInstanceName} from 'hooks/query/instanceHook';
+import {useTranslation} from 'react-i18next';
 import {Link} from 'react-router-dom';
 import {MENU_LIST} from 'types/menu';
 
@@ -19,6 +20,7 @@ export default function TopNavMenu() {
 	const [_, set_is_open] = useLocalStorageState(PREFERENCE_KEYS.sideMenuOpen, DEFAULT_SIDE_MENU_OPEN, isBooleanPreference);
 	const instance_name = useInstanceName();
 	const instance = useInstanceFromURL();
+	const {t} = useTranslation();
 
 	const url = window.location.pathname;
 	const root_url = get_root_url() + '/instance/';
@@ -44,7 +46,7 @@ export default function TopNavMenu() {
 					{depth_1_name && (
 						<Link to={get_menu_root(depth_1_name) + `?name=${instance_name}`}>
 							<Typography variant="body2" color="primary">
-								{depth_1_name}
+								{t(depth_1_name)}
 							</Typography>
 						</Link>
 					)}
@@ -52,7 +54,7 @@ export default function TopNavMenu() {
 					{depth_2_name && (
 						<Link to={get_menu_root(depth_2_name) + `?name=${instance_name}`}>
 							<Typography variant="body2" color="primary">
-								{depth_2_name}
+								{t(depth_2_name)}
 							</Typography>
 						</Link>
 					)}

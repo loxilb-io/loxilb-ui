@@ -34,10 +34,10 @@ import useLocalStorageState from 'hooks/localStorageHook';
 import {DEFAULT_TABLE_DENSITY, PREFERENCE_KEYS, TableDensity, isTableDensity} from 'preferences';
 import {usePopUp} from 'hooks/popupHook';
 import {useRole} from 'hooks/query/oamHooks';
-import {t} from 'i18next';
 import {IDataTableColumnDef} from 'types/global';
 import {PageDataState, createEnabled, writesEnabled} from 'components/state/pageState';
 import {ReactNode, useId} from 'react';
+import {useTranslation} from 'react-i18next';
 import {TableBase} from './TableBase';
 
 const col_width_value = {
@@ -96,6 +96,10 @@ export default function DataTable(props: {
 	emptyLabel?: string;
 }) {
 	const {name, columns, rows, selected_rows, onChangeSelectedRows, hideMenuBar, hideCheckbox, hideIdColumn, disableSelect, onRefresh, state, error, defaultSort, deleteConfirm, editAction} = props;
+	// The hook re-renders the table on a language change. Column headers and
+	// tooltips are English keys; text a caller already passed through t() is
+	// not a key, comes back unchanged and changes when the caller renders again.
+	const {t} = useTranslation();
 
 	// Stale data may be looked at, never acted on (task §2.3). Two
 	// different questions, and they must not share one answer: Edit and Delete
@@ -145,11 +149,13 @@ export default function DataTable(props: {
 	};
 
 	let cols: GridColDef[] = columns.map(col => {
+		const [header, subheader] = col.header.split('\n').map(part => t(part));
+		const label = subheader !== undefined ? `${header}\n${subheader}` : header;
 		const renderHeader = () =>
 			col.tooltip ? (
-				<ToolTipHeader header={col.header} tooltip={col.tooltip} />
-			) : col.header.includes('\n') ? (
-				<SublineHeader header={col.header.split('\n')[0]} subheader={col.header.split('\n')[1]} />
+				<ToolTipHeader header={label} tooltip={t(col.tooltip)} />
+			) : subheader !== undefined ? (
+				<SublineHeader header={header} subheader={subheader} />
 			) : undefined;
 
 		let cell_width = col_width_value[col.width ?? 'medium'] ?? 0;
@@ -157,7 +163,7 @@ export default function DataTable(props: {
 
 		return {
 			field: col.data_key,
-			headerName: col.header,
+			headerName: label,
 			width: cell_width,
 			minWidth: col.width === 'full' ? 180 : undefined,
 			flex: col.width === 'full' ? 1 : undefined,
@@ -209,7 +215,7 @@ export default function DataTable(props: {
 	// one. DataGrid keys columns by `field`; a second `field: 'id'` collides
 	// (duplicate React key → duplicate/omitted cells). Defensive for every caller.
 	if (!cols.some(c => c.field === 'id')) {
-		cols.unshift({field: 'id', headerName: 'ID', type: 'number', width: col_width_value['narrow'], align: 'left', headerAlign: 'left', renderCell: TextCell});
+		cols.unshift({field: 'id', headerName: t('ID'), type: 'number', width: col_width_value['narrow'], align: 'left', headerAlign: 'left', renderCell: TextCell});
 	}
 
 	const {openPopUp} = usePopUp();

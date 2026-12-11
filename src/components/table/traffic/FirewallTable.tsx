@@ -40,7 +40,7 @@ export default function FirewallTable(props: {data: IFirewallRules; selected_row
 		{data_key: 'sourcePort', header: 'Source Port', type: 'mono'},
 		{data_key: 'destinationPort', header: 'Dest. Port', type: 'mono'},
 		{data_key: 'protocol', header: 'Protocol', width: 'medium', type: 'tag'},
-		{data_key: 'preference', header: 'Preference', width: 'medium', align: 'right', type: 'mono', tooltip: 'User preference for ordering. (Lower value indicates higher priority)	'},
+		{data_key: 'preference', header: 'Preference', width: 'medium', align: 'right', type: 'mono', tooltip: 'User preference for ordering. (Lower value indicates higher priority)'},
 		{data_key: 'counter', header: 'Counter', width: 'medium', align: 'right', type: 'mono', tooltip: 'Packet:Byte counter for the rule'},
 	];
 

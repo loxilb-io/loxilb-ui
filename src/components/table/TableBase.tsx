@@ -4,7 +4,9 @@
 import InboxOutlinedIcon from '@mui/icons-material/InboxOutlined';
 import {Box, Typography} from '@mui/material';
 import {DataGrid, GridRowSelectionModel} from '@mui/x-data-grid';
+import {useTranslation} from 'react-i18next';
 import {FOCUS_RING} from 'theme';
+import {gridLocaleText} from './gridLocale';
 
 //---------------------------------------------------------
 // Functional Component
@@ -42,11 +44,13 @@ export function TableBase(props: {
 	const {columns, rows, rowSelectionModel, onSelectionChange, hideIdColumn, hideCheckbox, disableSelect, defaultSort, emptyLabel, rowHeight} = props;
 
 	const displayColumns = hideIdColumn ? columns.filter((column: any) => column.field !== 'id') : columns;
+	const {i18n} = useTranslation();
 
 	return (
 		<DataGrid
 			rows={rows}
 			columns={displayColumns}
+			localeText={gridLocaleText(i18n.language)}
 			slots={emptyLabel ? {noRowsOverlay: () => <EmptyOverlay label={emptyLabel} />} : undefined}
 			initialState={{
 				pagination: {paginationModel: {pageSize: 25}},

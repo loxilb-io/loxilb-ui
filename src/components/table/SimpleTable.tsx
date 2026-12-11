@@ -2,18 +2,24 @@
 // Imports
 //---------------------------------------------------------
 import {DataGrid} from '@mui/x-data-grid';
+import {useTranslation} from 'react-i18next';
 import {FOCUS_RING} from 'theme';
+import {gridLocaleText} from './gridLocale';
 
 //---------------------------------------------------------
 // Functional Component
 //---------------------------------------------------------
 export function SimpleTable(props: {columns: any; rows: any; onRowClick?: (row: any) => void}) {
 	const {columns, rows, onRowClick} = props;
+	// Headers are English keys, shown in the operator language.
+	const {t, i18n} = useTranslation();
+	const shownColumns = columns.map((column: any) => (column.headerName ? {...column, headerName: t(column.headerName)} : column));
 
 	return (
 		<DataGrid
 			rows={rows}
-			columns={columns}
+			columns={shownColumns}
+			localeText={gridLocaleText(i18n.language)}
 			initialState={{pagination: {paginationModel: {pageSize: 5}}}}
 			checkboxSelection={false}
 			columnHeaderHeight={rows.length <= 5 ? 35 : 25}
