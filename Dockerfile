@@ -48,9 +48,9 @@ ENV REACT_APP_API_URL=${REACT_APP_API_URL}
 ENV REACT_APP_PUBLIC_URL=${REACT_APP_PUBLIC_URL}
 # CSP: the served pages must need no inline <script> — the certified policy has
 # no script-src 'unsafe-inline', so an inlined runtime chunk would blank
-# every page. Kept in sync with .env.production (CI has an agreement gate);
-# stated here as well because a build could otherwise silently regress if the
-# dotenv file went missing (dotenv-cli proceeds without it).
+# every page. Kept in sync with .env.production (CI has an agreement gate).
+# The Vite build reads neither copy (it passes on only REACT_APP_* keys); CI's
+# "Built shell has no inline script" step checks the built page.
 ENV INLINE_RUNTIME_CHUNK=false
 # No source maps in release images.
 ENV GENERATE_SOURCEMAP=false
