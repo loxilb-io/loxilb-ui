@@ -4,7 +4,6 @@
 import {Add} from '@mui/icons-material';
 import {Button, Stack, TextField, Typography} from '@mui/material';
 import {t} from 'i18next';
-import {useEffect} from 'react';
 import SimpleButton from './SimpleButton';
 
 //---------------------------------------------------------
@@ -15,9 +14,8 @@ export default function TextBoxArray(props: {
 	value: (string | number)[] | undefined;
 	type: 'string' | 'number';
 	onChange: (value: (string | number)[]) => void;
-	disabled?: boolean;
 }) {
-	const {label, value, onChange, disabled} = props;
+	const {label, value, onChange} = props;
 
 	const handleChange = (index: number, newVal: string | number) => {
 		if (value === undefined) return;
@@ -37,12 +35,6 @@ export default function TextBoxArray(props: {
 		const updated = value.filter((_, i) => i !== index);
 		onChange(updated);
 	};
-
-	useEffect(() => {
-		if (value === undefined) return;
-		onChange([]);
-	// eslint-disable-next-line react-hooks/exhaustive-deps -- deps intentionally frozen: widening this list changes refetch/render behavior; verify at runtime before changing
-	}, [disabled]);
 
 	return (
 		<Stack spacing={1}>

@@ -18,6 +18,10 @@ export interface IBgpPolicy {
 	statements: IStatement[];
 }
 
+// A write of one part of a statement: its parent applies it to that part of
+// the latest copy, so two writes before a re-render both land.
+export type Update<T> = (prev: T) => T;
+
 export interface IBgpPolicyInfo {
 	bgpPolicyAttr: IBgpPolicy[];
 }

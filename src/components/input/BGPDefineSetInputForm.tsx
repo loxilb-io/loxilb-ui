@@ -35,7 +35,7 @@ export default function BGPDefinedSetInputForm(props: {onChange: (data: IBGPDefi
 		(index: number, field: 'ipPrefix' | 'masklengthRange', value: string) => {
 			if (!form || !form.prefixList) return;
 			const updated = [...(form.prefixList || [])];
-			updated[index][field] = value;
+			updated[index] = {...updated[index], [field]: value};
 			handleChange('prefixList')(updated);
 		},
 		[form, handleChange],
