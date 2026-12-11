@@ -4,6 +4,7 @@ import ValueBunch from 'components/element/ValueBunch';
 import AdmissionBandsReadBack from 'components/panel/AdmissionBandsReadBack';
 import KvExactStatusPanel from 'components/panel/KvExactStatusPanel';
 import {t} from 'i18next';
+import {formatReportedAt} from 'observability/reportedAt';
 import {CHWBL_TUNING_FIELDS, FC_FIELDS, effectiveAIHash, isAIService, isChwblSelector, resolveAIEngine, resolveAITopology} from 'types/ai_gateway';
 import {IFcEffective, IServiceArguments} from 'types/load_balancer';
 
@@ -108,6 +109,74 @@ function AdmissionReadBack({effective, declared, pd, readAtMs}: {effective?: IFc
 				)}
 			</Stack>
 		</ValueBunch>
+	);
+}
+
+// The four states the spec documents for eppState, each with its meaning in
+// the spec's words. The field is a string, not an enum: any other value is
+// shown as sent.
+const EPP_STATES: Record<string, {word: string; meaning: string}> = {
+	up: {word: 'Connection up', meaning: "Connected, and the picker answered the gateway's last check."},
+	connecting: {word: 'Connecting', meaning: 'The gateway is dialing the picker, or the connection is idle and not yet proven.'},
+	down: {word: 'Connection down', meaning: 'The gateway cannot connect to the picker, or the picker stopped answering its checks. The gateway keeps trying.'},
+	unknown: {word: 'Unknown', meaning: 'The gateway has not tried to connect to the picker yet.'},
+};
+
+/** eppStateSince in local time; a value that does not parse is shown as sent. */
+function eppSince(sent: string, readAtMs?: number): string {
+	const ms = Date.parse(sent);
+	if (!Number.isFinite(ms) || ms <= 0) return sent;
+	return readAtMs ? formatReportedAt(ms, readAtMs, t) : new Date(ms).toLocaleString();
+}
+
+// ⚠️ Read-only connection state of the picker, as the rule list read it. An
+// absent field claims nothing: no state is "not reported" (a gateway older
+// than the field); no time or no last error is no row, because the gateway
+// leaves an empty value out. The last error can be older than the state (a
+// request error is kept while the connection stays up), so it gets no colour
+// of its own; only a down connection is worth a notice.
+function EppConnectionState({serviceArguments, readAtMs}: {serviceArguments: IServiceArguments; readAtMs?: number}) {
+	const {eppState: state, eppStateSince: since, eppLastError: lastError} = serviceArguments;
+	const documented = state && Object.prototype.hasOwnProperty.call(EPP_STATES, state) ? EPP_STATES[state] : undefined;
+	const failureMode = serviceArguments.eppFailureMode || 'FailClose';
+
+	return (
+		<>
+			{state === 'down' && (
+				<Alert severity="warning">
+					{failureMode === 'FailOpen'
+						? t("As read, the connection to the picker is down. This rule uses FailOpen: requests the picker cannot answer use this rule's own selection.")
+						: t('As read, the connection to the picker is down. This rule uses FailClose: requests the picker cannot answer are answered with 503.')}
+				</Alert>
+			)}
+			<Grid2 container spacing={2}>
+				<SingleTextBox
+					label={t('EPP Connection State')}
+					value={state ? (documented ? t(documented.word) : state) : t('Not reported by this gateway.')}
+					tooltip={state ? (documented ? t(documented.meaning) : t('The gateway sent a state its API does not document. It is shown as sent.')) : undefined}
+				/>
+				{since && (
+					<SingleTextBox
+						label={t('EPP State Since')}
+						value={eppSince(since, readAtMs)}
+						tooltip={t('When the connection state last changed, in your local time. The gateway sent {{value}} (UTC).', {value: since})}
+					/>
+				)}
+				{lastError && (
+					<SingleTextBox
+						label={t('Last EPP Error')}
+						value={lastError}
+						width="wide"
+						tooltip={t('The last error the gateway recorded for this picker, from a request or from its own probe. It can be older than the current state; it is cleared when the connection comes up again.')}
+					/>
+				)}
+			</Grid2>
+			{state && readAtMs && (
+				<Typography variant="caption" color="text.secondary">
+					{t('The connection state is as read at {{time}}. The gateway samples it every 5 seconds; refresh the list to read it again.', {time: new Date(readAtMs).toLocaleTimeString()})}
+				</Typography>
+			)}
+		</>
 	);
 }
 
@@ -240,15 +309,19 @@ export default function AIGatewayPanel({serviceArguments, readAtMs}: {serviceArg
 			</ValueBunch>
 
 			{/* Read-only: the fields are unset on a rule without eppEndpoint and
-			    inert if set, so the block only appears when a picker is in use. */}
+			    inert if set, so the block only appears when a picker is in use.
+			    The gateway reports the connection state only on such a rule. */}
 			{serviceArguments.eppEndpoint && (
 				<ValueBunch name={t('Endpoint Picker (EPP)')}>
-					<Grid2 container spacing={2}>
-						<SingleTextBox label={t('EPP Endpoint')} value={serviceArguments.eppEndpoint} tooltip={t('Endpoint Picker that chooses the backend for each request of this rule. Candidates it names must still be endpoints of this rule and pass local health checks.')} />
-						<SingleTextBox label={t('EPP Failure Mode')} value={serviceArguments.eppFailureMode || 'FailClose'} tooltip={t('FailClose answers 503 when the picker cannot answer. FailOpen falls back to the selection method of this rule.')} />
-						<SingleTextBox label={t('EPP Decision Timeout (ms)')} value={serviceArguments.eppTimeoutMs || 3000} tooltip={t('Longest wait for the decision of the picker. 0 or omitted resolves to 3000.')} />
-						<SingleTextBox label={t('EPP Connection')} value={serviceArguments.eppPlaintext ? t('Plaintext') : t('TLS (certificate not verified)')} />
-					</Grid2>
+					<Stack spacing={1}>
+						<Grid2 container spacing={2}>
+							<SingleTextBox label={t('EPP Endpoint')} value={serviceArguments.eppEndpoint} tooltip={t('Endpoint Picker that chooses the backend for each request of this rule. Candidates it names must still be endpoints of this rule and pass local health checks.')} />
+							<SingleTextBox label={t('EPP Failure Mode')} value={serviceArguments.eppFailureMode || 'FailClose'} tooltip={t('FailClose answers 503 when the picker cannot answer. FailOpen falls back to the selection method of this rule.')} />
+							<SingleTextBox label={t('EPP Decision Timeout (ms)')} value={serviceArguments.eppTimeoutMs || 3000} tooltip={t('Longest wait for the decision of the picker. 0 or omitted resolves to 3000.')} />
+							<SingleTextBox label={t('EPP Connection')} value={serviceArguments.eppPlaintext ? t('Plaintext') : t('TLS (certificate not verified)')} />
+						</Grid2>
+						<EppConnectionState serviceArguments={serviceArguments} readAtMs={readAtMs} />
+					</Stack>
 				</ValueBunch>
 			)}
 

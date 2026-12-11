@@ -1838,5 +1838,21 @@
 	"The profile reads back with values that are neither the values sent nor the ones the edit started from.": "The profile reads back with values that are neither the values sent nor the ones the edit started from.",
 	"The profile is no longer listed on the gateway.": "The profile is no longer listed on the gateway.",
 	"A rule with the same match fields is already listed, with mark {{mark}}. Delete it first, then add this rule.": "A rule with the same match fields is already listed, with mark {{mark}}. Delete it first, then add this rule.",
-	"A rule with the same match fields is listed, with mark {{mark}}. It was not in the list this page held, so this request may have changed its mark.": "A rule with the same match fields is listed, with mark {{mark}}. It was not in the list this page held, so this request may have changed its mark."
+	"A rule with the same match fields is listed, with mark {{mark}}. It was not in the list this page held, so this request may have changed its mark.": "A rule with the same match fields is listed, with mark {{mark}}. It was not in the list this page held, so this request may have changed its mark.",
+	"EPP Connection State": "EPP Connection State",
+	"EPP State Since": "EPP State Since",
+	"Last EPP Error": "Last EPP Error",
+	"Connection up": "Connection up",
+	"Connecting": "Connecting",
+	"Connection down": "Connection down",
+	"Connected, and the picker answered the gateway's last check.": "Connected, and the picker answered the gateway's last check.",
+	"The gateway is dialing the picker, or the connection is idle and not yet proven.": "The gateway is dialing the picker, or the connection is idle and not yet proven.",
+	"The gateway cannot connect to the picker, or the picker stopped answering its checks. The gateway keeps trying.": "The gateway cannot connect to the picker, or the picker stopped answering its checks. The gateway keeps trying.",
+	"The gateway has not tried to connect to the picker yet.": "The gateway has not tried to connect to the picker yet.",
+	"The gateway sent a state its API does not document. It is shown as sent.": "The gateway sent a state its API does not document. It is shown as sent.",
+	"When the connection state last changed, in your local time. The gateway sent {{value}} (UTC).": "When the connection state last changed, in your local time. The gateway sent {{value}} (UTC).",
+	"The last error the gateway recorded for this picker, from a request or from its own probe. It can be older than the current state; it is cleared when the connection comes up again.": "The last error the gateway recorded for this picker, from a request or from its own probe. It can be older than the current state; it is cleared when the connection comes up again.",
+	"As read, the connection to the picker is down. This rule uses FailClose: requests the picker cannot answer are answered with 503.": "As read, the connection to the picker is down. This rule uses FailClose: requests the picker cannot answer are answered with 503.",
+	"As read, the connection to the picker is down. This rule uses FailOpen: requests the picker cannot answer use this rule's own selection.": "As read, the connection to the picker is down. This rule uses FailOpen: requests the picker cannot answer use this rule's own selection.",
+	"The connection state is as read at {{time}}. The gateway samples it every 5 seconds; refresh the list to read it again.": "The connection state is as read at {{time}}. The gateway samples it every 5 seconds; refresh the list to read it again."
 }
