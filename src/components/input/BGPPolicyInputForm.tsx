@@ -9,8 +9,8 @@ import HorizontalStack from 'components/layout/HorizontalStack';
 import NewBox from 'components/layout/NewBox';
 import useFormWithParams from 'hooks/inputFormHook';
 import {t} from 'i18next';
-import {useCallback, useState} from 'react';
-import {EMMPTY_STATEMENT, IBgpPolicy, IStatement} from 'types/bgp_policy';
+import {useCallback, useRef, useState} from 'react';
+import {EMMPTY_STATEMENT, IBgpPolicy, IStatement, Update} from 'types/bgp_policy';
 import {IPostParamFieldDesc} from 'types/global';
 import BGPActionForm from './subforms/BGPActionForm';
 import ConditionSetForm from './subforms/BGPConditionForm';
@@ -27,30 +27,34 @@ export default function BGPPolicyInputForm(props: {onChange: (data: IBgpPolicy) 
 
 	const handleNameChange = useCallback((value: string | number) => handleObjectChange({name: value.toString()} as Partial<IBgpPolicy>), [handleObjectChange]);
 
-	const handleStatementChange = useCallback(
-		(index: number, updatedStatement: IStatement) => {
-			if (!form) return;
-			const updatedStatements = [...form.statements];
-			updatedStatements[index] = updatedStatement;
-			handleObjectChange({statements: updatedStatements} as Partial<IBgpPolicy>);
+	// Latest copy of the statements. Every statement write builds on it and
+	// updates it: the editors' fields write from effects when they open, so
+	// several writes can land before a re-render, and building on the
+	// render-time statements kept only the last of them. Only this form
+	// writes the statements. The form gets no initial statements and is
+	// mounted fresh for each dialog (the page gives it a new key on every
+	// open), so the copy starts empty; an edit dialog that passes existing
+	// statements would have to seed or reset this copy.
+	const statementsRef = useRef<IStatement[] | undefined>(undefined);
+	const updateStatements = useCallback(
+		(update: Update<IStatement[]>) => {
+			const next = update(statementsRef.current ?? form?.statements ?? []);
+			statementsRef.current = next;
+			handleObjectChange({statements: next} as Partial<IBgpPolicy>);
 		},
 		[form, handleObjectChange],
+	);
+
+	const handleStatementChange = useCallback(
+		(index: number, update: Update<IStatement>) => updateStatements(list => list.map((stmt, i) => (i === index ? update(stmt) : stmt))),
+		[updateStatements],
 	);
 
 	const handleAddStatement = useCallback(() => {
-		if (!form) return;
-		const newStatement: IStatement = {...EMMPTY_STATEMENT, name: `Statement_${form.statements.length + 1}`};
-		handleObjectChange({statements: [...form.statements, newStatement]} as Partial<IBgpPolicy>);
-	}, [form, handleObjectChange]);
+		updateStatements(list => [...list, {...EMMPTY_STATEMENT, name: `Statement_${list.length + 1}`}]);
+	}, [updateStatements]);
 
-	const handleDeleteStatement = useCallback(
-		(index: number) => {
-			if (!form) return;
-			const updatedStatements = form.statements.filter((_, i) => i !== index);
-			handleObjectChange({statements: updatedStatements} as Partial<IBgpPolicy>);
-		},
-		[form, handleObjectChange],
-	);
+	const handleDeleteStatement = useCallback((index: number) => updateStatements(list => list.filter((_, i) => i !== index)), [updateStatements]);
 
 	const handleClickEdit = () => set_is_open(!is_open);
 
@@ -71,7 +75,7 @@ export default function BGPPolicyInputForm(props: {onChange: (data: IBgpPolicy) 
 								<ParamBox
 									label={t('Statement Name')}
 									value={stmt.name}
-									onChange={val => handleStatementChange(idx, {...stmt, name: val.toString()})}
+									onChange={val => handleStatementChange(idx, prev => ({...prev, name: val.toString()}))}
 									param_desc={params?.statements?.items && ((params.statements.items as any).name as IPostParamFieldDesc)}
 								/>
 
@@ -83,13 +87,13 @@ export default function BGPPolicyInputForm(props: {onChange: (data: IBgpPolicy) 
 								<Stack spacing={2} marginTop="10px">
 									<ConditionSetForm
 										value={stmt.conditions}
-										onChange={val => handleStatementChange(idx, {...stmt, conditions: val})}
+										onChange={update => handleStatementChange(idx, prev => ({...prev, conditions: update(prev.conditions)}))}
 										params={params?.statements?.items && ((params.statements.items as any).conditions as IPostParamFieldDesc)}
 									/>
 
 									<BGPActionForm
 										value={stmt.actions}
-										onChange={val => handleStatementChange(idx, {...stmt, actions: val})}
+										onChange={update => handleStatementChange(idx, prev => ({...prev, actions: update(prev.actions)}))}
 										params={params?.statements?.items && ((params.statements.items as any).actions as IPostParamFieldDesc)}
 									/>
 								</Stack>

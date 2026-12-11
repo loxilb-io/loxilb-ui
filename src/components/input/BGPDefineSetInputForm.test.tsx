@@ -7,7 +7,9 @@
 // write replaced the schema defaults, so the form had no prefix list: no row
 // was shown and Add did nothing. The stub follows the vendored request
 // schema of a defined set (name required, List, prefixList of
-// ipPrefix/masklengthRange), shaped as the gateway's /meta nests it.
+// ipPrefix/masklengthRange), shaped as the gateway's /meta gives it: the
+// items of an array are a map of their fields, with no `properties` level,
+// so the dialog opens with no prefix row and Add makes the first one.
 //---------------------------------------------------------
 import BGPDefinedSetInputForm from 'components/input/BGPDefineSetInputForm';
 import {act, cleanup, fireEvent, render, screen, within} from '@testing-library/react';
@@ -16,10 +18,11 @@ import 'locales/i18n';
 
 const DEFINED_SET_PARAMS = {
 	name: {type: 'string', required: true, description: 'Defined-set name'},
-	List: {type: 'array', items: {type: 'string'}},
+	List: {type: 'array', required: false, items: {type: 'string', required: false}},
 	prefixList: {
 		type: 'array',
-		items: {properties: {ipPrefix: {type: 'string'}, masklengthRange: {type: 'string'}}},
+		required: false,
+		items: {ipPrefix: {type: 'string', required: false}, masklengthRange: {type: 'string', required: false}},
 	},
 };
 const METADATA = {is_fetched: true, param_fields: DEFINED_SET_PARAMS, get_param: () => DEFINED_SET_PARAMS};
@@ -42,12 +45,16 @@ function openPrefixList() {
 	fireEvent.click(screen.getByRole('button', {name: /Prefix List/}));
 }
 
+// The List field has an Add button of its own: use the one of the prefix list.
+const addRow = () => fireEvent.click(within(screen.getByRole('region', {name: /Prefix List/})).getByRole('button', {name: 'Add'}));
+
 function addPrefix(onChange: ReturnType<typeof vi.fn>) {
 	openPrefixList();
+	expect(prefixInputs()).toHaveLength(0);
+	addRow();
 	expect(prefixInputs()).toHaveLength(1);
 	fireEvent.change(prefixInputs()[0], {target: {value: '10.0.0.0/8'}});
-	// The List field has an Add button of its own: use the one of the prefix list.
-	fireEvent.click(within(screen.getByRole('region', {name: /Prefix List/})).getByRole('button', {name: 'Add'}));
+	addRow();
 	expect(prefixInputs()).toHaveLength(2);
 	expect(last(onChange)).toMatchObject({definedType: 'prefix', name: ''});
 	expect(last(onChange).prefixList).toHaveLength(2);
@@ -55,7 +62,7 @@ function addPrefix(onChange: ReturnType<typeof vi.fn>) {
 }
 
 describe('BGPDefinedSetInputForm prefix list', () => {
-	it('shows a prefix row and adds another when the metadata arrives after the form opened', () => {
+	it('adds prefix rows when the metadata arrives after the form opened', () => {
 		metadata = NOT_FETCHED;
 		const onChange = vi.fn();
 		const {rerender} = render(<BGPDefinedSetInputForm onChange={onChange} />);
@@ -65,10 +72,25 @@ describe('BGPDefinedSetInputForm prefix list', () => {
 		addPrefix(onChange);
 	});
 
-	it('pin: shows a prefix row and adds another when the metadata is there at first render', () => {
+	it('pin: adds prefix rows when the metadata is there at first render', () => {
 		const onChange = vi.fn();
 		render(<BGPDefinedSetInputForm onChange={onChange} />);
 
 		addPrefix(onChange);
+	});
+});
+
+describe('BGPDefinedSetInputForm prefix rows', () => {
+	it('an edit of a row leaves the form it replaces as it was', () => {
+		const onChange = vi.fn();
+		render(<BGPDefinedSetInputForm onChange={onChange} />);
+		addPrefix(onChange);
+		const earlier = last(onChange);
+		const kept = JSON.stringify(earlier);
+
+		fireEvent.change(screen.getAllByLabelText(/^Mask Length Range/)[0], {target: {value: '8..24'}});
+
+		expect(last(onChange).prefixList[0]).toEqual({ipPrefix: '10.0.0.0/8', masklengthRange: '8..24'});
+		expect(JSON.stringify(earlier)).toBe(kept);
 	});
 });

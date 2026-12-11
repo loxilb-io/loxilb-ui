@@ -7,15 +7,16 @@ import ParamBox from 'components/element/ParamBox';
 import HorizontalStack from 'components/layout/HorizontalStack';
 import {t} from 'i18next';
 import {useCallback} from 'react';
+import {Update} from 'types/bgp_policy';
 import {IAsPathLength, IAsPathSet, IBgpConditions, IConditionSet, IMatchSet} from 'types/bgp_policy_condition';
 
 //---------------------------------------------------------
 // Internal Component
 //---------------------------------------------------------
-function AsPathLengthForm(props: {value: IAsPathLength; onChange: (data: IAsPathLength) => void; params?: any}) {
+function AsPathLengthForm(props: {value: IAsPathLength; onChange: (update: Update<IAsPathLength>) => void; params?: any}) {
 	const {value, onChange, params} = props;
 
-	const handleChange = useCallback((field: keyof IAsPathLength) => (data: any) => onChange({...value, [field]: data}), [onChange, value]);
+	const handleChange = useCallback((field: keyof IAsPathLength) => (data: any) => onChange(prev => ({...prev, [field]: data})), [onChange]);
 
 	return (
 		<Stack spacing={2}>
@@ -27,10 +28,10 @@ function AsPathLengthForm(props: {value: IAsPathLength; onChange: (data: IAsPath
 	);
 }
 
-function AsPathSetForm(props: {value: IAsPathSet; onChange: (data: IAsPathSet) => void; params?: any}) {
+function AsPathSetForm(props: {value: IAsPathSet; onChange: (update: Update<IAsPathSet>) => void; params?: any}) {
 	const {value, onChange, params} = props;
 
-	const handleChange = useCallback((field: keyof IAsPathSet) => (data: any) => onChange({...value, [field]: data}), [onChange, value]);
+	const handleChange = useCallback((field: keyof IAsPathSet) => (data: any) => onChange(prev => ({...prev, [field]: data})), [onChange]);
 
 	return (
 		<HorizontalStack>
@@ -40,10 +41,10 @@ function AsPathSetForm(props: {value: IAsPathSet; onChange: (data: IAsPathSet) =
 	);
 }
 
-function MatchSetForm(props: {title: string; value: IMatchSet; onChange: (data: IMatchSet) => void; params?: any}) {
+function MatchSetForm(props: {title: string; value: IMatchSet; onChange: (update: Update<IMatchSet>) => void; params?: any}) {
 	const {title, value, onChange, params} = props;
 
-	const handleChange = useCallback((field: keyof IMatchSet) => (data: any) => onChange({...value, [field]: data}), [onChange, value]);
+	const handleChange = useCallback((field: keyof IMatchSet) => (data: any) => onChange(prev => ({...prev, [field]: data})), [onChange]);
 
 	return (
 		<HorizontalStack>
@@ -53,10 +54,16 @@ function MatchSetForm(props: {title: string; value: IMatchSet; onChange: (data: 
 	);
 }
 
-function BgpConditionsForm(props: {value: IBgpConditions; onChange: (data: IBgpConditions) => void; params?: any}) {
+function BgpConditionsForm(props: {value: IBgpConditions; onChange: (update: Update<IBgpConditions>) => void; params?: any}) {
 	const {value, onChange, params} = props;
 
-	const handleChange = useCallback((field: keyof IBgpConditions) => (data: any) => onChange({...value, [field]: data}), [onChange, value]);
+	const handleChange = useCallback((field: keyof IBgpConditions) => (data: any) => onChange(prev => ({...prev, [field]: data})), [onChange]);
+	const nested = useCallback(
+		<K extends 'asPathLength' | 'matchAsPathSet' | 'matchCommunitySet' | 'matchExtCommunitySet' | 'matchLargeCommunitySet'>(field: K) =>
+			(update: Update<IBgpConditions[K]>) =>
+				onChange(prev => ({...prev, [field]: update(prev[field])})),
+		[onChange],
+	);
 
 	return (
 		<Stack spacing={2}>
@@ -67,23 +74,23 @@ function BgpConditionsForm(props: {value: IBgpConditions; onChange: (data: IBgpC
 			<ParamBox label={t('AFI/SAFI In')} value={value.afiSafiIn} onChange={handleChange('afiSafiIn')} param_desc={params?.afiSafiIn} />
 			<Divider />
 
-			<AsPathLengthForm value={value.asPathLength} onChange={handleChange('asPathLength')} params={params?.asPathLength} />
+			<AsPathLengthForm value={value.asPathLength} onChange={nested('asPathLength')} params={params?.asPathLength} />
 			<Divider />
 
-			<AsPathSetForm value={value.matchAsPathSet} onChange={handleChange('matchAsPathSet')} params={params?.matchAsPathSet} />
+			<AsPathSetForm value={value.matchAsPathSet} onChange={nested('matchAsPathSet')} params={params?.matchAsPathSet} />
 			<Divider />
 
-			<MatchSetForm title="Match Community Set" value={value.matchCommunitySet} onChange={handleChange('matchCommunitySet')} params={params?.matchCommunitySet} />
+			<MatchSetForm title="Match Community Set" value={value.matchCommunitySet} onChange={nested('matchCommunitySet')} params={params?.matchCommunitySet} />
 			<MatchSetForm
 				title="Match Extended Community Set"
 				value={value.matchExtCommunitySet}
-				onChange={handleChange('matchExtCommunitySet')}
+				onChange={nested('matchExtCommunitySet')}
 				params={params?.matchExtCommunitySet}
 			/>
 			<MatchSetForm
 				title="Match Large Community Set"
 				value={value.matchLargeCommunitySet}
-				onChange={handleChange('matchLargeCommunitySet')}
+				onChange={nested('matchLargeCommunitySet')}
 				params={params?.matchLargeCommunitySet}
 			/>
 			<Divider />
@@ -102,28 +109,32 @@ function BgpConditionsForm(props: {value: IBgpConditions; onChange: (data: IBgpC
 //---------------------------------------------------------
 // Component
 //---------------------------------------------------------
-export default function ConditionSetForm(props: {value: IConditionSet; onChange: (data: IConditionSet) => void; params?: any}) {
+export default function ConditionSetForm(props: {value: IConditionSet; onChange: (update: Update<IConditionSet>) => void; params?: any}) {
 	const {value, onChange, params} = props;
 
-	const handleChange = useCallback((field: keyof IConditionSet) => (data: any) => onChange({...value, [field]: data}), [onChange, value]);
+	const handleBgpConditionsChange = useCallback((update: Update<IBgpConditions>) => onChange(prev => ({...prev, bgpConditions: update(prev.bgpConditions)})), [onChange]);
+	const handleSetChange = useCallback(
+		(field: 'matchNeighborSet' | 'matchPrefixSet', key: string) => (data: any) => onChange(prev => ({...prev, [field]: {...prev[field], [key]: data}})),
+		[onChange],
+	);
 
 	return (
 		<AccordionBox title={t('BGP Conditions')}>
 			<Stack spacing={2} width="100%">
-				<BgpConditionsForm value={value.bgpConditions} onChange={val => handleChange('bgpConditions')(val)} params={params?.bgpConditions} />
+				<BgpConditionsForm value={value.bgpConditions} onChange={handleBgpConditionsChange} params={params?.bgpConditions} />
 
 				<HorizontalStack>
 					<ParamBox
 						label={t('Match Neighbor Set')}
 						value={value.matchNeighborSet?.neighborSet}
-						onChange={val => handleChange('matchNeighborSet')({...value.matchNeighborSet, neighborSet: val})}
-						param_desc={params?.matchNeighborSet?.properties?.neighborSet}
+						onChange={handleSetChange('matchNeighborSet', 'neighborSet')}
+						param_desc={params?.matchNeighborSet?.neighborSet}
 					/>
 					<ParamBox
 						label={t('Option')}
 						value={value.matchNeighborSet?.matchSetOption}
-						onChange={val => handleChange('matchNeighborSet')({...value.matchNeighborSet, matchSetOption: val})}
-						param_desc={params?.matchNeighborSet?.properties?.matchSetOption}
+						onChange={handleSetChange('matchNeighborSet', 'matchSetOption')}
+						param_desc={params?.matchNeighborSet?.matchSetOption}
 					/>
 				</HorizontalStack>
 
@@ -131,14 +142,14 @@ export default function ConditionSetForm(props: {value: IConditionSet; onChange:
 					<ParamBox
 						label={t('Match Prefix Set')}
 						value={value.matchPrefixSet?.prefixSet}
-						onChange={val => handleChange('matchPrefixSet')({...value.matchPrefixSet, prefixSet: val})}
-						param_desc={params?.matchPrefixSet?.properties?.prefixSet}
+						onChange={handleSetChange('matchPrefixSet', 'prefixSet')}
+						param_desc={params?.matchPrefixSet?.prefixSet}
 					/>
 					<ParamBox
 						label={t('Option')}
 						value={value.matchPrefixSet?.matchSetOption}
-						onChange={val => handleChange('matchPrefixSet')({...value.matchPrefixSet, matchSetOption: val})}
-						param_desc={params?.matchPrefixSet?.properties?.matchSetOption}
+						onChange={handleSetChange('matchPrefixSet', 'matchSetOption')}
+						param_desc={params?.matchPrefixSet?.matchSetOption}
 					/>
 				</HorizontalStack>
 			</Stack>
