@@ -1839,6 +1839,8 @@
 	"The profile is no longer listed on the gateway.": "プロファイルはゲートウェイの一覧にもうありません。",
 	"A rule with the same match fields is already listed, with mark {{mark}}. Delete it first, then add this rule.": "同じマッチフィールドのルールがすでに一覧にあります（マーク {{mark}}）。先にそのルールを削除してから、このルールを追加してください。",
 	"A rule with the same match fields is listed, with mark {{mark}}. It was not in the list this page held, so this request may have changed its mark.": "同じマッチフィールドのルールが一覧にあります（マーク {{mark}}）。このページが保持していた一覧にはなかったため、今回の要求でそのマークが変更された可能性があります。",
+	"{{name}} is already listed. Delete it first, then add it again.": "{{name}} はすでに一覧にあります。先に削除してから、もう一度追加してください。",
+	"The earlier attempt may have stored a key. Sending the same values again reuses that key; changing a field first may store a second key.": "前回の試行でキーが保存された可能性があります。同じ値で再送するとそのキーを再利用します。先に項目を変更すると、2 つ目のキーが保存される可能性があります。",
 	"EPP Connection State": "EPP 接続状態",
 	"EPP State Since": "EPP 状態の開始時刻",
 	"Last EPP Error": "最後の EPP エラー",

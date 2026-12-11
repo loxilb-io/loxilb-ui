@@ -18,7 +18,7 @@
 import {Route} from '@playwright/test';
 import {ConsoleGuard, expect, test} from '../../fixtures';
 import {activeInstance, aiNotReadyAllowance, BGP_DISABLED, gatewayAIManagementReadiness} from '../../helpers/api';
-import {dialog, dialogButton, openDialog} from '../../helpers/dialogs';
+import {dialog, dialogButton, dismissErrorAndCancelForm, openDialog} from '../../helpers/dialogs';
 import {field} from '../../helpers/form';
 import {toolbarButton} from '../../helpers/table';
 
@@ -198,11 +198,14 @@ test('while the action is in flight the dialog stays up, locked, and Escape is i
 	// the same shape as PopUp. It was missed by the original dialog work and
 	// had no dialog semantics at all (a bare MUI Modal announces as an unnamed
 	// group), which is why this case asserts the contract on it explicitly
-	// rather than only checking that some text appeared.
-	const errorBox = page.getByRole('dialog');
+	// rather than only checking that some text appeared. The refused create
+	// keeps its form open under the error, so the error dialog is found by its
+	// heading.
+	const errorBox = page.getByRole('dialog').filter({has: page.getByRole('heading', {name: 'Error'})});
 	await expect(errorBox, 'the refusal must be reported in a real dialog').toBeVisible({timeout: 20_000});
 	await expect(errorBox).toHaveAttribute('aria-modal', 'true');
 	await expect(errorBox).toHaveAttribute('aria-labelledby', /.+/);
 	await expect(errorBox).toHaveAttribute('aria-describedby', /.+/);
 	await expect(errorBox.getByText(/Failed to add/i), 'the refusal must name what failed').toBeVisible();
+	await dismissErrorAndCancelForm(page);
 });

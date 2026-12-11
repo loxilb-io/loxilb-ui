@@ -12,6 +12,7 @@ import LowerSection from 'components/layout/LowerSection';
 import SubTitlePannel from 'components/layout/SubTitlePannel';
 import ErrorPopUp from 'components/modal/ErrorPopUp';
 import ApiKeyTable from 'components/table/ai/ApiKeyTable';
+import {opErrorText} from 'connector/fetcher/opResultText';
 import {request_create_apikey, request_delete_apikey, request_patch_apikey} from 'connector/instance/ai';
 import {useInstanceFromURL} from 'hooks/instanceHook';
 import {usePopUp} from 'hooks/popupHook';
@@ -94,6 +95,19 @@ function DetailPanel(props: {data: IApiKeySummary}) {
 	);
 }
 
+/**
+ * A version 4 UUID for the create's idempotency handle. Built on
+ * crypto.getRandomValues: crypto.randomUUID needs a secure context, and the
+ * UI may be served over plain HTTP.
+ */
+function newClientOpId(): string {
+	const bytes = crypto.getRandomValues(new Uint8Array(16));
+	bytes[6] = (bytes[6] & 0x0f) | 0x40;
+	bytes[8] = (bytes[8] & 0x3f) | 0x80;
+	const hex = Array.from(bytes, byte => byte.toString(16).padStart(2, '0')).join('');
+	return `${hex.slice(0, 8)}-${hex.slice(8, 12)}-${hex.slice(12, 16)}-${hex.slice(16, 20)}-${hex.slice(20)}`;
+}
+
 export default function AIApiKeyPage() {
 	const inst = useInstanceFromURL();
 
@@ -112,7 +126,7 @@ export default function AIApiKeyPage() {
 
 	const [selected_rows, set_selected_rows] = useState<number[]>([]);
 	const {openPopUp, enableYes} = usePopUp();
-	const {errorPopup, showAddError, showDeleteError, closeErrorPopup} = useErrorPopup();
+	const {errorPopup, showAddError, showUpdateError, showDeleteError, closeErrorPopup} = useErrorPopup();
 	const {report, reconcile} = useReconcileReporter();
 
 	// selected_rows holds a stable hash of key_id (the row id the table assigns),
@@ -139,6 +153,14 @@ export default function AIApiKeyPage() {
 			/>
 		);
 
+		// A create with no answer may have stored a key whose secret nobody
+		// holds. A generated key is sent with a handle so that sending it again
+		// converges on that key (reused=true) instead of making a second one.
+		// The gateway keeps the first request's fields on such a retry, so the
+		// handle is kept only across a create with no answer, and only while
+		// the fields are the ones that were sent.
+		let pending: {opId: string; fields: string} | null = null;
+
 		openPopUp(
 			'',
 			input_form,
@@ -147,9 +169,15 @@ export default function AIApiKeyPage() {
 			async () => {
 				if (!formRef.current) return;
 
-				const request = formRef.current;
-				const imported = request.api_key !== undefined;
-				formRef.current = null;
+				const asked = formRef.current;
+				const imported = asked.api_key !== undefined;
+				let request = asked;
+				if (imported) pending = null;
+				else {
+					const fields = JSON.stringify(asked);
+					if (pending?.fields !== fields) pending = {opId: newClientOpId(), fields};
+					request = {...asked, client_op_id: pending.opId};
+				}
 				const res = await request_create_apikey(inst, request);
 				if (res.status === 'confirmed' && res.data) {
 					// What was stored is read from the key itself, before the
@@ -170,7 +198,17 @@ export default function AIApiKeyPage() {
 					// the key material, so reconcile quietly behind it.
 					set_selected_rows([]);
 					await reconcile({refetch: fromQueryRefetch(refetch), confirm: res.data.key_id ? apiKeyAppeared(res.data.key_id) : undefined});
-				} else showAddError('AI API key', t(res.localeKey));
+					return;
+				}
+				// One transaction: a refusal stored nothing, so the form stays.
+				if (res.status !== 'unknown') {
+					pending = null;
+					showAddError('AI API key', opErrorText(res));
+					return 'keep-open';
+				}
+				showAddError('AI API key', imported ? opErrorText(res) : `${opErrorText(res)} ${t('The earlier attempt may have stored a key. Sending the same values again reuses that key; changing a field first may store a second key.')}`);
+				void refetch();
+				return 'keep-open';
 			},
 			true,
 		);
@@ -214,14 +252,13 @@ export default function AIApiKeyPage() {
 					await report({refetch: fromQueryRefetch(refetch), confirm: apiKeyPatchApplied(target.key_id!, patch)}, t('Applied successfully.'));
 					return;
 				}
-				// ⚠️ RE-READ ON FAILURE TOO, and this is not tidiness. The model
-				// and enabled fields are written by a different statement from
-				// the rate limits with no transaction between them, so a
-				// rejection can follow a committed first write — the contract
-				// says explicitly not to infer rollback. Showing the operator
-				// the stored state is the only honest answer.
-				showAddError('AI API key', t(res.localeKey));
+				// Read the list again on failure too, so the table shows what is
+				// stored. The values are absolute, so the kept form can be sent
+				// again; a key that is gone (404) cannot be, and its form closes.
+				showUpdateError('AI API key', opErrorText(res));
 				await reconcile({refetch: fromQueryRefetch(refetch)});
+				if (res.httpStatus === 404) return;
+				return 'keep-open';
 			},
 			true,
 		);

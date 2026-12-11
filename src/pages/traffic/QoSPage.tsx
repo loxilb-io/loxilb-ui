@@ -6,6 +6,7 @@ import PolicyInputForm from 'components/input/PolicyInputForm';
 import ErrorPopUp from 'components/modal/ErrorPopUp';
 import QoSTable from 'components/table/traffic/QoSTable';
 import {request_create_qos_policy, request_delete_qos_policy} from 'connector/instance/qos';
+import {opErrorText} from 'connector/fetcher/opResultText';
 import {useInstanceFromURL} from 'hooks/instanceHook';
 import {usePopUp} from 'hooks/popupHook';
 import {useErrorPopup} from 'hooks/useErrorPopup';
@@ -66,6 +67,9 @@ export default function QoSPage() {
 	};
 
 	const instanceRef = useRef<IPolicyAttribute | null>(null);
+	// The list as it stands when Add is pressed, not when the dialog opened.
+	const listedRef = useRef<IPolicyAttribute[]>([]);
+	listedRef.current = qos_info.polAttr;
 	const handleAdd = () => {
 		if (!inst) return;
 
@@ -88,6 +92,15 @@ export default function QoSPage() {
 			async () => {
 				if (!instanceRef.current) return;
 
+				// The gateway answers a listed name with other settings by deleting
+				// the listed policy first, and a later step can still fail and
+				// leave it gone. Such a create is not sent.
+				const name = instanceRef.current.policyIdent;
+				if (listedRef.current.some(item => item.policyIdent === name)) {
+					showAddError('QoS policy', t('{{name}} is already listed. Delete it first, then add it again.', {name}));
+					return 'keep-open';
+				}
+
 				const res = await request_create_qos_policy(inst, instanceRef.current);
 				if (res.status === 'confirmed') {
 					openPopUp(t('Success'), t('Added successfully.'), t('OK'));
@@ -95,7 +108,11 @@ export default function QoSPage() {
 					setTimeout(() => {
 						refetch();
 					}, 1000);
-				} else showAddError('QoS policy', t(res.localeKey));
+					return;
+				}
+				showAddError('QoS policy', opErrorText(res));
+				if (res.status === 'unknown') void refetch();
+				return 'keep-open';
 			},
 			true,
 		);

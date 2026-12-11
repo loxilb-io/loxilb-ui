@@ -10,6 +10,7 @@ import ErrorPopUp from 'components/modal/ErrorPopUp';
 import SubTitlePannel from 'components/layout/SubTitlePannel';
 import MirrorTable from 'components/table/traffic/MirrorTable';
 import {request_create_mirror, request_delete_mirror_by_ident} from 'connector/instance/mirror';
+import {opErrorText} from 'connector/fetcher/opResultText';
 import {useInstanceFromURL} from 'hooks/instanceHook';
 import {usePopUp} from 'hooks/popupHook';
 import {useErrorPopup} from 'hooks/useErrorPopup';
@@ -111,6 +112,9 @@ export default function MirrorPage() {
 	};
 
 	const instanceRef = useRef<IMirrorAttribute | null>(null);
+	// The list as it stands when Add is pressed, not when the dialog opened.
+	const listedRef = useRef<IMirrorAttribute[]>([]);
+	listedRef.current = mirror_info.mirrAttr;
 	const handleAdd = () => {
 		if (!inst) return;
 
@@ -133,6 +137,15 @@ export default function MirrorPage() {
 			async () => {
 				if (!instanceRef.current) return;
 
+				// The gateway answers a listed name with other settings by deleting
+				// the listed mirror first, and a later step can still fail and
+				// leave it gone. Such a create is not sent.
+				const name = instanceRef.current.mirrorIdent;
+				if (listedRef.current.some(item => item.mirrorIdent === name)) {
+					showAddError('mirror', t('{{name}} is already listed. Delete it first, then add it again.', {name}));
+					return 'keep-open';
+				}
+
 				const res = await request_create_mirror(inst, instanceRef.current);
 				if (res.status === 'confirmed') {
 					openPopUp(t('Success'), t('Added successfully.'), t('OK'));
@@ -140,7 +153,11 @@ export default function MirrorPage() {
 					setTimeout(() => {
 						refetch();
 					}, 1000);
-				} else showAddError('mirror', t(res.localeKey));
+					return;
+				}
+				showAddError('mirror', opErrorText(res));
+				if (res.status === 'unknown') void refetch();
+				return 'keep-open';
 			},
 			true,
 		);
