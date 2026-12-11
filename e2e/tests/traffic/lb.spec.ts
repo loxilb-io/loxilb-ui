@@ -19,7 +19,7 @@
 import {Locator, Page} from '@playwright/test';
 import {expect, test} from '../../fixtures';
 import {activeInstance, fullproxyVip, gatewayKvExactReadiness, gw, gwJson, KvExactReadiness, sweepFirewallRules, sweepLbRules} from '../../helpers/api';
-import {confirmDelete, dialog, dialogButton, dialogTitle, expectErrorAndDismiss, expectSuccessAndDismiss, openToolbarDialog, selectOption} from '../../helpers/dialogs';
+import {confirmDelete, dialog, dialogButton, dialogTitle, dismissErrorAndCancelForm, expectSuccessAndDismiss, openToolbarDialog, selectOption} from '../../helpers/dialogs';
 import {refreshUntilGone, refreshUntilRow, rowByText, rowIdsByText, selectRowByText, showAllRows, toolbarButton} from '../../helpers/table';
 import {lbRuleRowId} from '../../../src/types/lb_identity';
 
@@ -687,7 +687,7 @@ test.describe('LB Rule page CRUD', () => {
 		]);
 		expect(bad.postDataJSON().serviceArguments.sel, 'the form sent n3').toBe(6);
 		expect((await bad.response())?.status(), 'n3 on a TCP rule is refused by the datapath').toBe(400);
-		await expectErrorAndDismiss(page);
+		await dismissErrorAndCancelForm(page);
 
 		// The same selector on UDP is accepted — the refusal is about the
 		// protocol pairing, not about n3 being unsupported.

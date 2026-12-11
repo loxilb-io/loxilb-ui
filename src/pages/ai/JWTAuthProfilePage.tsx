@@ -37,6 +37,7 @@ import {jwtProfileApplied, jwtProfileGone} from 'hooks/query/confirmPredicates';
 import {fromQueryRefetch} from 'hooks/query/reconcile';
 import {useReconcileReporter} from 'hooks/query/reconcileReport';
 import {useErrorPopup} from 'hooks/useErrorPopup';
+import {opErrorText} from 'connector/fetcher/opResultText';
 import {t} from 'i18next';
 import React, {Fragment, useRef, useState} from 'react';
 import {IJWTAuthProfileEntry, JWT_PROFILE_DEFAULTS, rulesReferencingProfile} from 'types/ai_jwt';
@@ -112,7 +113,7 @@ export default function JWTAuthProfilePage() {
 
 	const [selected_rows, set_selected_rows] = useState<number[]>([]);
 	const {openPopUp, enableYes} = usePopUp();
-	const {errorPopup, showAddError, showDeleteError, closeErrorPopup} = useErrorPopup();
+	const {errorPopup, showAddError, showUpdateError, showDeleteError, closeErrorPopup} = useErrorPopup();
 	const {report, reconcile} = useReconcileReporter();
 
 	const selectedProfile = selected_rows.length === 1 ? profiles.find(p => getStableHash(p.name ?? '') === selected_rows[0]) ?? null : null;
@@ -148,6 +149,7 @@ export default function JWTAuthProfilePage() {
 			async () => {
 				if (!formRef.current) return;
 				const request = formRef.current;
+				const showSaveError = (text: string) => (initial ? showUpdateError : showAddError)('JWT auth profile', text);
 				formRef.current = null;
 
 				const res = await request_upsert_jwtauthprofile(inst, request);
@@ -156,7 +158,36 @@ export default function JWTAuthProfilePage() {
 					await report({refetch: fromQueryRefetch(refetch), confirm: jwtProfileApplied(request)}, t('Saved successfully.'));
 					return;
 				}
-				showAddError('JWT auth profile', t(res.localeKey));
+				// A save that does not go through keeps the form as typed, with
+				// the error over it: the gateway stores a profile only once it
+				// accepted it. An edit that got no answer may have replaced the
+				// profile, so it is read back: the form stays only while the
+				// profile still reads as it was when the edit started.
+				if (res.status === 'unknown' && initial) {
+					const rows = await fromQueryRefetch(refetch)().catch(() => undefined);
+					if (rows !== undefined && jwtProfileApplied(request)(rows)) {
+						set_selected_rows([]);
+						openPopUp(t('Success'), t('Saved successfully.'), t('OK'));
+						return;
+					}
+					if (rows === undefined || !jwtProfileApplied(initial)(rows)) {
+						const found =
+							rows === undefined
+								? t('The profile could not be read back, so its current state is unknown.')
+								: rows.some(row => row.name === initial.name)
+									? t('The profile reads back with values that are neither the values sent nor the ones the edit started from.')
+									: t('The profile is no longer listed on the gateway.');
+						showSaveError(`${opErrorText(res).replace(/[.\s]+$/, '')}. ${found}`);
+						return;
+					}
+				} else if (res.status === 'unknown') {
+					void refetch();
+				}
+				showSaveError(opErrorText(res));
+				// The ref was cleared for this send; the kept form sends the same
+				// request again unless the operator edits it.
+				formRef.current ??= request;
+				return 'keep-open';
 			},
 			true,
 		);
@@ -200,7 +231,7 @@ export default function JWTAuthProfilePage() {
 			await reconcile({refetch: fromQueryRefetch(refetch)});
 			return;
 		}
-		showDeleteError('JWT auth profile', t(res.localeKey));
+		showDeleteError('JWT auth profile', opErrorText(res));
 	};
 
 	const handleRefresh = () => {

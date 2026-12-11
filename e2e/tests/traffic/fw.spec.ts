@@ -7,7 +7,7 @@
 import {Page} from '@playwright/test';
 import {expect, test} from '../../fixtures';
 import {activeInstance, firewallDeleteQuery, gw, sweepFirewallRules} from '../../helpers/api';
-import {confirmDelete, dialog, dialogButton, dialogTitle, expectErrorAndDismiss, expectSuccessAndDismiss, openToolbarDialog, selectOption} from '../../helpers/dialogs';
+import {confirmDelete, dialog, dialogButton, dismissErrorAndCancelForm, dismissErrorAndCancelFormIfKept, expectSuccessAndDismiss, openToolbarDialog, selectOption} from '../../helpers/dialogs';
 import {refreshUntilGone, refreshUntilRow, rowByText, selectRowByText, showAllRows, toolbarButton} from '../../helpers/table';
 
 const FW_PATH = '/config/firewall';
@@ -229,10 +229,20 @@ test.describe('Firewall page CRUD', () => {
 			{drop: true},
 		);
 
-		const [req] = await Promise.all([
-			page.waitForRequest(r => r.method() === 'POST' && r.url().includes(FW_PATH)),
-			dialogButton(page, 'Add').click(),
-		]);
+		// The leftover of a previous run is listed, and a rule with the match
+		// fields of a listed rule is refused before anything is sent. A rerun
+		// then has no request body to check; the first run did.
+		const posted = page.waitForRequest(r => r.method() === 'POST' && r.url().includes(FW_PATH)).catch(() => null);
+		const refusedBeforeSend = page.getByText(/already listed, with mark/).waitFor().then(() => 'refused' as const).catch(() => null);
+		await dialogButton(page, 'Add').click();
+		const first = await Promise.race([posted, refusedBeforeSend]);
+		if (first === 'refused') {
+			await dismissErrorAndCancelForm(page);
+			await refreshUntilRow(page, '203.0.113.2');
+			return;
+		}
+		expect(first, 'the create is sent, or refused before it is sent').not.toBeNull();
+		const req = first!;
 		const body = req.postDataJSON();
 
 		expect(body.ruleArguments).toMatchObject({
@@ -249,7 +259,9 @@ test.describe('Firewall page CRUD', () => {
 		const status = (await req.response())?.status() ?? 0;
 		expect([200, 204, 409], 'created, or 409 from the undeletable leftover of a previous run').toContain(status);
 		if (status === 409) {
-			await expectErrorAndDismiss(page);
+			// The read-back decides: kept while no rule with these match
+			// fields is listed, closed when one is.
+			await dismissErrorAndCancelFormIfKept(page);
 		} else {
 			await expectSuccessAndDismiss(page);
 		}
@@ -337,8 +349,7 @@ test.describe('Firewall page CRUD', () => {
 			await gw('DELETE', `${FW_PATH}?${firewallDeleteQuery({sourceIP: '10.0.0.0/33', destinationIP: '198.51.100.9/32', protocol: 1, preference: 209})}`);
 		}
 		expect(created, 'invalid /33 CIDR must be rejected by form or gateway').toBe(false);
-		await expect(dialogTitle(page, 'Error')).toBeVisible();
-		await dialogButton(page, 'OK').click();
+		await dismissErrorAndCancelForm(page);
 	});
 
 	test('V-ports: source min > max must not create a rule', async ({page, consoleGuard}) => {
@@ -370,8 +381,7 @@ test.describe('Firewall page CRUD', () => {
 			await gw('DELETE', `${FW_PATH}?${firewallDeleteQuery({sourceIP: '203.0.113.10/32', destinationIP: '198.51.100.10/32', minSourcePort: 2000, maxSourcePort: 1000, protocol: 6, preference: 210})}`);
 		}
 		expect(created, 'min>max port range must be rejected by form or gateway').toBe(false);
-		await expect(dialogTitle(page, 'Error')).toBeVisible();
-		await dialogButton(page, 'OK').click();
+		await dismissErrorAndCancelForm(page);
 	});
 
 	// Negative regressions: each of these invalid inputs reached the gateway

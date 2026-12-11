@@ -1,6 +1,6 @@
 import {useReconcileReporter} from 'hooks/query/reconcileReport';
 import {fromQueryRefetch} from 'hooks/query/reconcile';
-import {firewallRowId, firewallApplied, firewallsAbsent} from 'types/firewall_policy';
+import {firewallIdentity, firewallRowId, firewallApplied, firewallsAbsent} from 'types/firewall_policy';
 //---------------------------------------------------------
 // Imports
 //---------------------------------------------------------
@@ -12,11 +12,14 @@ import ValueBunch from 'components/element/ValueBunch';
 import FirewallInputForm from 'components/input/FirewallInputForm';
 import LowerSection from 'components/layout/LowerSection';
 import SubTitlePannel from 'components/layout/SubTitlePannel';
+import ErrorPopUp from 'components/modal/ErrorPopUp';
 import FirewallTable from 'components/table/traffic/FirewallTable';
+import {opErrorText} from 'connector/fetcher/opResultText';
 import {request_create_firewall_rule, request_delete_all_firewall_rules} from 'connector/instance/firewall';
 import {useInstanceFromURL} from 'hooks/instanceHook';
 import {usePopUp} from 'hooks/popupHook';
 import {useFirewallRules} from 'hooks/query/queryHooks';
+import {useErrorPopup} from 'hooks/useErrorPopup';
 import {t} from 'i18next';
 import {Fragment, useRef, useState} from 'react';
 import React from 'react';
@@ -108,6 +111,12 @@ export default function FirewallPage() {
    // can no longer shift the selection onto a different rule or drop it.
    const [selected_rows, set_selected_rows] = useState<number[]>([]);
    const {openPopUp, enableYes} = usePopUp();
+   const {errorPopup, showAddError, showDeleteError, closeErrorPopup} = useErrorPopup();
+
+   // The list as this page holds it now: what a create is checked against
+   // when it is sent, not the list of the moment the dialog opened.
+   const listedRef = useRef<IFirewallRule[]>(fw_info.fwAttr);
+   listedRef.current = fw_info.fwAttr;
 
    // Hash function for firewall rule — must match FirewallTable's row id.
    const getHashKey = firewallRowId;
@@ -136,9 +145,9 @@ export default function FirewallPage() {
 		if (failures.length === 0) {
 			await report({refetch: fromQueryRefetch(refetch), confirm: firewallsAbsent(selectedItems)}, t('Deleted {{count}} item(s) successfully.', {count: results.length}));
 		} else if (failures.length < results.length) {
-			openPopUp(t('Error'), t('Failed to delete. {{error}}', {error: t('Accepted {{success}} deletion request(s); {{failed}} failed. Refresh to confirm removal.', {success: results.length - failures.length, failed: failures.length, error: t(failures[0].localeKey)})}), t('OK'));
+			showDeleteError('firewall rule', `${t('Accepted {{success}} deletion request(s); {{failed}} failed. Refresh to confirm removal.', {success: results.length - failures.length, failed: failures.length})} ${opErrorText(failures[0])}`);
 		} else {
-			openPopUp(t('Error'), t('Failed to delete. {{error}}', {error: t(failures[0].localeKey)}), t('OK'));
+			showDeleteError('firewall rule', opErrorText(failures[0]));
 			await reconcile({refetch: fromQueryRefetch(refetch)});
 			return;
 		}
@@ -169,15 +178,45 @@ export default function FirewallPage() {
 			t('Cancel'),
 			async () => {
 				if (!instanceRef.current) return;
+				const submitted = instanceRef.current;
 
-				const res = await request_create_firewall_rule(inst, instanceRef.current);
+				// A create with the match fields of a listed rule is not sent:
+				// the gateway answers it with a conflict after it has rewritten
+				// that rule's mark.
+				const identity = firewallIdentity(submitted.ruleArguments);
+				const listed = listedRef.current.find(rule => firewallIdentity(rule.ruleArguments) === identity);
+				if (listed) {
+					showAddError('firewall rule', t('A rule with the same match fields is already listed, with mark {{mark}}. Delete it first, then add this rule.', {mark: listed.opts?.fwMark ?? 0}));
+					return 'keep-open';
+				}
+
+				const res = await request_create_firewall_rule(inst, submitted);
 				if (res.status === 'confirmed') {
 					set_selected_rows([]);
-					await report({refetch: fromQueryRefetch(refetch), confirm: firewallApplied(instanceRef.current)}, t('Added successfully.'));
-				} else {
-					openPopUp(t('Error'), t('Failed to add. {{error}}', {error: t(res.localeKey)}), t('OK'));
-					await reconcile({refetch: fromQueryRefetch(refetch)});
+					await report({refetch: fromQueryRefetch(refetch), confirm: firewallApplied(submitted)}, t('Added successfully.'));
+					return;
 				}
+				// A create that does not go through keeps the form as typed, with
+				// the error over it. A conflict means the gateway holds a rule
+				// with these match fields that this page did not list, and it may
+				// have rewritten that rule's mark: the list is read back, and the
+				// form stays only while it still holds no such rule.
+				if (res.httpStatus === 409) {
+					const rows = await fromQueryRefetch(refetch)().catch(() => undefined);
+					const found = rows?.find(rule => firewallIdentity(rule.ruleArguments) === identity);
+					if (rows === undefined || found) {
+						const what =
+							rows === undefined
+								? t('The rule could not be read back, so its current state is unknown.')
+								: t('A rule with the same match fields is listed, with mark {{mark}}. It was not in the list this page held, so this request may have changed its mark.', {mark: found?.opts?.fwMark ?? 0});
+						showAddError('firewall rule', `${opErrorText(res).replace(/[.\s]+$/, '')}. ${what}`);
+						return;
+					}
+				} else if (res.status === 'unknown') {
+					void refetch();
+				}
+				showAddError('firewall rule', opErrorText(res));
+				return 'keep-open';
 			},
 			true,
 		);
@@ -204,6 +243,14 @@ export default function FirewallPage() {
 			   <OptionPannel rule={selectedItem} />
 		   </LowerSection>
 	   )}
+	   <ErrorPopUp
+		   isOpen={errorPopup.isOpen}
+		   onClose={closeErrorPopup}
+		   title={errorPopup.title}
+		   mainMessage={errorPopup.mainMessage}
+		   errorData={errorPopup.errorData}
+		   buttonText={t('OK')}
+	   />
 	   </Fragment>
    );
 }

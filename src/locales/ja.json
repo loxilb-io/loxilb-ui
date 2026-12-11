@@ -1833,5 +1833,10 @@
 	"Open the entry to view": "エントリを開いて確認",
 	"Unknown ({{type}})": "不明 ({{type}})",
 	"Stored policy type. The datapath does not propagate this selection, so srTCM does not establish single-rate behaviour.": "保存されたポリシー種別です。データパスはこの選択を伝搬しないため、srTCM で単一レートの動作になるとは限りません。",
-	"If this ID is already registered, use Rotate (certId) to replace its certificate.": "この ID がすでに登録済みの場合は、Rotate (certId) を使って証明書を置き換えてください。"
+	"If this ID is already registered, use Rotate (certId) to replace its certificate.": "この ID がすでに登録済みの場合は、Rotate (certId) を使って証明書を置き換えてください。",
+	"The profile could not be read back, so its current state is unknown.": "プロファイルを読み戻せなかったため、現在の状態は不明です。",
+	"The profile reads back with values that are neither the values sent nor the ones the edit started from.": "読み戻したプロファイルの値は、送信した値とも編集開始時の値とも異なります。",
+	"The profile is no longer listed on the gateway.": "プロファイルはゲートウェイの一覧にもうありません。",
+	"A rule with the same match fields is already listed, with mark {{mark}}. Delete it first, then add this rule.": "同じマッチフィールドのルールがすでに一覧にあります（マーク {{mark}}）。先にそのルールを削除してから、このルールを追加してください。",
+	"A rule with the same match fields is listed, with mark {{mark}}. It was not in the list this page held, so this request may have changed its mark.": "同じマッチフィールドのルールが一覧にあります（マーク {{mark}}）。このページが保持していた一覧にはなかったため、今回の要求でそのマークが変更された可能性があります。"
 }

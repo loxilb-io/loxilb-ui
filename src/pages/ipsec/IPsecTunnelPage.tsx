@@ -26,6 +26,7 @@ import {
 	request_set_ipsec_config,
 	request_update_ipsec_tunnel,
 } from 'connector/instance/ipsec';
+import {opErrorText} from 'connector/fetcher/opResultText';
 import {useInstanceFromURL} from 'hooks/instanceHook';
 import {usePopUp} from 'hooks/popupHook';
 import {useRole} from 'hooks/query/oamHooks';
@@ -114,7 +115,7 @@ export default function IPsecTunnelPage() {
 
 	const [selected_rows, set_selected_rows] = useState<number[]>([]);
 	const {openPopUp, enableYes} = usePopUp();
-	const {errorPopup, showAddError, showDeleteError, closeErrorPopup} = useErrorPopup();
+	const {errorPopup, showAddError, showUpdateError, showDeleteError, closeErrorPopup} = useErrorPopup();
 
 	// selected_rows holds a stable hash of the tunnel name (the row id the table
 	// assigns), so selection tracks the tunnel across refetches/re-sorts instead
@@ -146,6 +147,12 @@ export default function IPsecTunnelPage() {
 			/>
 		);
 
+		// A save that does not go through keeps the form as typed, with the
+		// error over it: the gateway puts the stored tunnel back on every
+		// refusal it answers. A create that got no answer keeps the form too,
+		// and the list is read again before it is sent once more. An update
+		// that got no answer may have changed the tunnel the form was opened
+		// on, so the form closes and the list is read again.
 		openPopUp(
 			'',
 			input_form,
@@ -155,15 +162,24 @@ export default function IPsecTunnelPage() {
 				if (!tunnelFormRef.current) return;
 
 				// In-place update (PUT): single config regen + reload on the gateway
-				const res =
-					isEdit && initial?.name
-						? await request_update_ipsec_tunnel(inst, initial.name, tunnelFormRef.current)
-						: await request_create_ipsec_tunnel(inst, tunnelFormRef.current);
+				const updatedName = isEdit ? initial?.name : undefined;
+				const updating = Boolean(updatedName);
+				const res = updatedName
+					? await request_update_ipsec_tunnel(inst, updatedName, tunnelFormRef.current)
+					: await request_create_ipsec_tunnel(inst, tunnelFormRef.current);
 				if (res.status === 'confirmed') {
 					openPopUp(t('Success'), isEdit ? t('Tunnel updated successfully.') : t('Tunnel created successfully.'), t('OK'));
 					set_selected_rows([]);
 					setTimeout(refetchAll, 1000);
-				} else showAddError('IPsec tunnel', t(res.localeKey));
+					return;
+				}
+				if (updating) showUpdateError('IPsec tunnel', opErrorText(res));
+				else showAddError('IPsec tunnel', opErrorText(res));
+				if (res.status === 'unknown') {
+					refetchAll();
+					if (updating) return;
+				}
+				return 'keep-open';
 			},
 			true,
 		);
@@ -220,7 +236,7 @@ export default function IPsecTunnelPage() {
 			openPopUp(t('Success'), t('Deleted successfully.'), t('OK'));
 			set_selected_rows([]);
 			setTimeout(refetchAll, 1000);
-		} else showDeleteError('IPsec tunnel', t(res.localeKey));
+		} else showDeleteError('IPsec tunnel', opErrorText(res));
 	};
 
 	const configFormRef = useRef<IIPsecConfigMod | null>(null);
