@@ -103,7 +103,7 @@ export default function EndpointListForm(props: {
 	const aiEngine = resolveAIEngine(serviceArguments?.kvEngineType);
 
 	return (
-		<AccordionBox title={t('Endpoints')} tooltip={"Define the list of endpoints (IP addresses) for this Load Balancer"}>
+		<AccordionBox title={t('Endpoints')} tooltip={t('Define the list of endpoints (IP addresses) for this Load Balancer')}>
 			<Stack spacing={2}>
 				{/* Health Check Configuration */}
 				{serviceArguments && onServiceArgumentsChange && (

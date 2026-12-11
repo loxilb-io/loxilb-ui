@@ -13,6 +13,10 @@
 //            plain literal)
 //   t        a t('…') call whose literal key is missing (it renders English)
 //   jsx-text text written directly between JSX tags
+//   resource the literal resource name given to showAddError, showCreateError,
+//            showUpdateError or showDeleteError (useErrorPopup translates it
+//            into its headline), also when the helper is picked by a
+//            conditional: (a ? showUpdateError : showAddError)('…', …)
 // A header or tooltip must be a string literal, a template made only of
 // t('…') parts, or t('…') itself; a menu name must be a string literal. Any
 // other value cannot be verified and fails.
@@ -44,6 +48,12 @@ const propName = p => (p.name && (ts.isIdentifier(p.name) || ts.isStringLiteral(
 const literalText = n => (n && (ts.isStringLiteral(n) || ts.isNoSubstitutionTemplateLiteral(n)) ? n.text : undefined);
 const isTCall = n => ts.isCallExpression(n) && ts.isIdentifier(n.expression) && n.expression.text === 't';
 const isTOfLiteral = n => isTCall(n) && literalText(n.arguments[0]) !== undefined;
+const ERROR_HELPER = /^show(Add|Create|Update|Delete)Error$/;
+function isErrorHelper(e) {
+	while (ts.isParenthesizedExpression(e)) e = e.expression;
+	if (ts.isIdentifier(e)) return ERROR_HELPER.test(e.text);
+	return ts.isConditionalExpression(e) && isErrorHelper(e.whenTrue) && isErrorHelper(e.whenFalse);
+}
 
 // One candidate per checked value: {kind: 'text', text} for a string whose
 // key is checked, {kind: 'unverifiable'} for a value that cannot be read, or
@@ -79,6 +89,8 @@ export function scanSource(file, text) {
 			}
 		}
 		if (isTOfLiteral(node)) add(node, 't', {kind: 'text', text: literalText(node.arguments[0])});
+		if (ts.isCallExpression(node) && isErrorHelper(node.expression) && literalText(node.arguments[0]) !== undefined)
+			add(node, 'resource', {kind: 'text', text: literalText(node.arguments[0])});
 		if (ts.isJsxText(node) && /\p{L}/u.test(node.text)) add(node, 'jsx-text', {kind: 'text', text: node.text.trim().replace(/\s+/g, ' ')});
 		ts.forEachChild(node, visit);
 	};
@@ -92,6 +104,7 @@ const ADVICE = {
 	menu: 'Add the name as a key to en, ko and ja; keep it a plain string literal, it is also the lookup identity of the menu item.',
 	t: 'Add the key to en, ko and ja.',
 	'jsx-text': 'Render it with t() and add the key to en, ko and ja.',
+	resource: 'The error headline translates this name: add it as a key to en, ko and ja.',
 };
 const TEMPLATE_ADVICE = "Fixed words in a template cannot be translated: write t('… {{value}} …', {value}) and add that key to en, ko and ja.";
 const UNVERIFIABLE = {

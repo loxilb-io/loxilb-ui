@@ -431,7 +431,7 @@ export default function UserManagementPage() {
 						<Tabs 
 							value={tabValue} 
 							onChange={handleTabChange} 
-							aria-label="user management tabs"
+							aria-label={t('user management tabs')}
 							sx={{
 								'& .MuiTab-root': {
 									textTransform: 'none',

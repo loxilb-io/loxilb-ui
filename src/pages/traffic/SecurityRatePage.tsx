@@ -39,8 +39,8 @@ function DetailPanel(props: {entry: ISecurityRateEntry}) {
 				<ValueBunch name={t('SYN Flood Protection')}>
 					<Grid2 container spacing={2}>
 						<SingleTextBox label={t('Enabled')} value={entry.synEnabled ? 'Yes' : 'No'} />
-						<SingleTextBox label={t('SYN Threshold')} value={formatNumberForAxis(entry.synThreshold ?? 0)} tooltip="Maximum SYNs per second per IP" />
-						<SingleTextBox label={t('Cookie Threshold')} value={formatNumberForAxis(entry.cookieThreshold ?? 0)} tooltip="SYN threshold telemetry, not a SYN-cookie exchange. Stored zero becomes 50 in the datapath." />
+						<SingleTextBox label={t('SYN Threshold')} value={formatNumberForAxis(entry.synThreshold ?? 0)} tooltip={t('Maximum SYNs per second per IP')} />
+						<SingleTextBox label={t('Cookie Threshold')} value={formatNumberForAxis(entry.cookieThreshold ?? 0)} tooltip={t('SYN threshold telemetry, not a SYN-cookie exchange. Stored zero becomes 50 in the datapath.')} />
 						<SingleTextBox label={t('SYN Blocked')} value={formatNumberForAxis(entry.synBlocked ?? 0)} />
 						<SingleTextBox label={t('SYN Passed')} value={formatNumberForAxis(entry.synPassed ?? 0)} />
 						<SingleTextBox label={t('SYN Threshold Observations')} value={formatNumberForAxis(entry.synCookies ?? 0)} />
@@ -50,7 +50,7 @@ function DetailPanel(props: {entry: ISecurityRateEntry}) {
 				<ValueBunch name={t('Connection Rate Limiting')}>
 					<Grid2 container spacing={2}>
 						<SingleTextBox label={t('Enabled')} value={entry.connRateEnabled ? 'Yes' : 'No'} />
-						<SingleTextBox label={t('Rate Per Second')} value={formatNumberForAxis(entry.ratePerSec ?? 0)} tooltip="Maximum SYN packets per second per source IP, not completed connections." />
+						<SingleTextBox label={t('Rate Per Second')} value={formatNumberForAxis(entry.ratePerSec ?? 0)} tooltip={t('Maximum SYN packets per second per source IP, not completed connections.')} />
 						<SingleTextBox label={t('Conn Blocked (Rate)')} value={formatNumberForAxis(entry.connBlocked ?? 0)} />
 						<SingleTextBox label={t('Conn Passed')} value={formatNumberForAxis(entry.connPassed ?? 0)} />
 						<SingleTextBox label={t('Conn Blocked (Concurrent)')} value={formatNumberForAxis(entry.concurrentBlocked ?? 0)} />
@@ -60,8 +60,8 @@ function DetailPanel(props: {entry: ISecurityRateEntry}) {
 				<ValueBunch name={t('UDP Flood Protection')}>
 					<Grid2 container spacing={2}>
 						<SingleTextBox label={t('Enabled')} value={entry.udpEnabled ? 'Yes' : 'No'} />
-						<SingleTextBox label={t('UDP Packet Threshold')} value={formatNumberForAxis(entry.udpPktThreshold ?? 0)} tooltip="Maximum UDP packets per second per IP" />
-						<SingleTextBox label={t('UDP Bandwidth (MiB/s)')} value={formatNumberForAxis(entry.udpBandwidthMB ?? 0)} tooltip="Maximum UDP bandwidth in MiB per second per source IP (1048576 bytes/MiB)" />
+						<SingleTextBox label={t('UDP Packet Threshold')} value={formatNumberForAxis(entry.udpPktThreshold ?? 0)} tooltip={t('Maximum UDP packets per second per IP')} />
+						<SingleTextBox label={t('UDP Bandwidth (MiB/s)')} value={formatNumberForAxis(entry.udpBandwidthMB ?? 0)} tooltip={t('Maximum UDP bandwidth in MiB per second per source IP (1048576 bytes/MiB)')} />
 						<SingleTextBox label={t('UDP Blocked')} value={formatNumberForAxis(entry.udpBlocked ?? 0)} />
 						<SingleTextBox label={t('UDP Passed')} value={formatNumberForAxis(entry.udpPassed ?? 0)} />
 						<SingleTextBox label={t('UDP Bytes Blocked')} value={formatBytes(entry.udpBytesBlocked ?? 0)} />

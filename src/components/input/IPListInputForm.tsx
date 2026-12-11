@@ -46,7 +46,7 @@ export function SecondaryIPListInputForm(props: {values: ISecondaryIP[]; onChang
    };
 
    return (
-	   <AccordionBox title={t('Secondary IPs')} tooltip={"Define the list of secondary IP addresses for this Load Balancer"}>
+	   <AccordionBox title={t('Secondary IPs')} tooltip={t('Define the list of secondary IP addresses for this Load Balancer')}>
 		   <Stack spacing={2}>
 			   <Stack spacing={2}>
 				   {ip_list.map((item, index) => (
@@ -100,7 +100,7 @@ export function AllowedSourcesListInputForm(props: {values: IAllowedSource[]; on
    };
 
    return (
-	   <AccordionBox title={t('Allowed Sources')} tooltip={"Define the list of allowed source IP addresses for this Load Balancer"}>
+	   <AccordionBox title={t('Allowed Sources')} tooltip={t('Define the list of allowed source IP addresses for this Load Balancer')}>
 		   <Stack spacing={2}>
 			   {props.notice}
 			   <Stack spacing={2}>

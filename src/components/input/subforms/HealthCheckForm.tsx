@@ -23,7 +23,7 @@ export default function HealthCheckForm(props: {value: IServiceArguments; onChan
 	const isProbeReqRespEnabled = () => ['udp', 'http', 'https'].includes(value.probetype || '') && value.probetype !== '';
 
 	return (
-		<AccordionBox title={t('Health Check')} tooltip={"If monitor is enabled, don't need to configure this. Configure health check settings manually for the load balancer to monitor the status of its endpoints."}>
+		<AccordionBox title={t('Health Check')} tooltip={t("If monitor is enabled, don't need to configure this. Configure health check settings manually for the load balancer to monitor the status of its endpoints.")}>
 			<Stack spacing={2}>
 				<HorizontalStack>
 					<DropDownSelectBox 

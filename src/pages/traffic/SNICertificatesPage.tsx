@@ -58,7 +58,7 @@ function DetailPanel(props: {cert: ISNICertificateListItem}) {
 						<SingleTextBox
 							label={t('Reference Count')}
 							value={cert.refCount.toString()}
-							tooltip="Number of loadbalancer proxies using this certificate"
+							tooltip={t('Number of loadbalancer proxies using this certificate')}
 						/>
 					</Grid2>
 				</ValueBunch>

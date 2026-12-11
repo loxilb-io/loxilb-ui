@@ -132,14 +132,14 @@ export default function SettingsPanel(props: {serviceArguments: IServiceArgument
 					<SingleTextBox label={t('Port')} value={serviceArguments.port} />
 					<SingleTextBox label={t('Port Max')} value={serviceArguments.portMax} />
 					<SingleTextBox label={t('Protocol')} value={serviceArguments.protocol} />
-					<SingleTextBox label={t('BGP')} value={serviceArguments.bgp ?? false} tooltip='Flag to enable BGP'/>
-					<SingleTextBox label={t('SEL')} value={selValue} tooltip='Value for load balance algorithim(0-rr, 1-hash, 2-priority, 3-persist, 4-lc, 5-n2, 6-n3, 8-chwbl, 0-default)'/>
-					<SingleTextBox label={t('Mode')} value={modeValue} tooltip="Value for NAT mode (0-DNAT, 1-onearm, 2-fullnat, 3-dsr, 4-fullproxy, 5-hostonearm, 0-default)"/>
-					<SingleTextBox label={t('Block')} value={blockValue} tooltip='Value for Firewall block (0-disabled, Other-Firewall number)' />
-					<SingleTextBox label={t('SNAT')} value={serviceArguments.snat ?? false} tooltip='Flag to enable SNAT' />
-					<SingleTextBox label={t('Egress')} value={serviceArguments.egress} tooltip='Flag to indicate an egress rule'/>
-					<SingleTextBox label={t('Operation')} value={serviceArguments.oper} tooltip='End-point specific op (0-create, 1-attachEP, 2-detachEP)'/>
-					<SingleTextBox label={t('Inactive Timeout')} value={inactiveTimeOutValue} tooltip='Value for inactive timeout seconds' />
+					<SingleTextBox label={t('BGP')} value={serviceArguments.bgp ?? false} tooltip={t('Flag to enable BGP')}/>
+					<SingleTextBox label={t('SEL')} value={selValue} tooltip={t('Value for load balance algorithm(0-rr, 1-hash, 2-priority, 3-persist, 4-lc, 5-n2, 6-n3, 8-chwbl, 0-default)')}/>
+					<SingleTextBox label={t('Mode')} value={modeValue} tooltip={t('Value for NAT mode (0-DNAT, 1-onearm, 2-fullnat, 3-dsr, 4-fullproxy, 5-hostonearm, 0-default)')}/>
+					<SingleTextBox label={t('Block')} value={blockValue} tooltip={t('Value for Firewall block (0-disabled, Other-Firewall number)')} />
+					<SingleTextBox label={t('SNAT')} value={serviceArguments.snat ?? false} tooltip={t('Flag to enable SNAT')} />
+					<SingleTextBox label={t('Egress')} value={serviceArguments.egress} tooltip={t('Flag to indicate an egress rule')}/>
+					<SingleTextBox label={t('Operation')} value={serviceArguments.oper} tooltip={t('End-point specific op (0-create, 1-attachEP, 2-detachEP)')}/>
+					<SingleTextBox label={t('Inactive Timeout')} value={inactiveTimeOutValue} tooltip={t('Value for inactive timeout seconds')} />
 					{serviceArguments.connectionLimit !== undefined && <SingleTextBox label={t('Concurrent Connection Limit')} value={serviceArguments.connectionLimit ?? 0} />}
 					{serviceArguments.timeoutTcpInspect !== undefined && <SingleTextBox label={t('Header Deadline (ms)')} value={serviceArguments.timeoutTcpInspect || 10000} />}
 				</Grid2>
@@ -158,12 +158,12 @@ export default function SettingsPanel(props: {serviceArguments: IServiceArgument
 			</ValueBunch>
 			<ValueBunch name={t('L7 Proxy Information')}>
 				<Grid2 container spacing={2}>
-					<SingleTextBox label={t('Host')} value={serviceArguments.host} tooltip='Ingress specific host URL path'/>
-					<SingleTextBox label={t('Path Prefix')} value={serviceArguments.path_prefix} tooltip='URL path prefix for L7 routing (e.g., /v1/users)'/>
-					<SingleTextBox label={t('Path Match Mode')} value={serviceArguments.path_match_mode} tooltip="Path matching mode ('disabled', 'prefix', or 'exact')"/>
-					<SingleTextBox label={t('Security')} value={serviceArguments.security} tooltip='Value for Security mode (0-Plain, 1-https/tls, 2-e2ehttps, 0-default) in fullproxy mode'/>
-					<SingleTextBox label={t('Backend Protocol')} value={serviceArguments.backend_protocol} tooltip="Backend protocol capability for ALPN negotiation ('http1', 'http2', or 'both')"/>
-					<SingleTextBox label={t('Proxy Protocol v2')} value={serviceArguments.proxyprotocolv2} tooltip='Flag to enable proxy protocol v2' />
+					<SingleTextBox label={t('Host')} value={serviceArguments.host} tooltip={t('Ingress specific host URL path')}/>
+					<SingleTextBox label={t('Path Prefix')} value={serviceArguments.path_prefix} tooltip={t('URL path prefix for L7 routing (e.g., /v1/users)')}/>
+					<SingleTextBox label={t('Path Match Mode')} value={serviceArguments.path_match_mode} tooltip={t("Path matching mode ('disabled', 'prefix', or 'exact')")}/>
+					<SingleTextBox label={t('Security')} value={serviceArguments.security} tooltip={t('Value for Security mode (0-Plain, 1-https/tls, 2-e2ehttps, 0-default) in fullproxy mode')}/>
+					<SingleTextBox label={t('Backend Protocol')} value={serviceArguments.backend_protocol} tooltip={t("Backend protocol capability for ALPN negotiation ('http1', 'http2', or 'both')")}/>
+					<SingleTextBox label={t('Proxy Protocol v2')} value={serviceArguments.proxyprotocolv2} tooltip={t('Flag to enable proxy protocol v2')} />
 					{/* Fullproxy only, and a read-back: absent means off (see resolveCircuitBreaker). */}
 					{mode === 4 && <SingleTextBox label={t('Circuit Breaker')} value={resolveCircuitBreaker(serviceArguments, true) ? t('Enabled') : t('Disabled')} tooltip={t('Per-endpoint circuit breaker as resolved by the gateway.')} />}
 					{halfClose !== undefined && (
@@ -201,14 +201,14 @@ export default function SettingsPanel(props: {serviceArguments: IServiceArgument
 					{backendTls && serviceArguments.backend_tls_server_name && (
 						<SingleTextBox label={t('Requested Backend TLS Server Name')} value={serviceArguments.backend_tls_server_name} width="wide" tooltip={t('The DNS name the rule asks the gateway to send as SNI to every endpoint.')} />
 					)}
-					<SingleTextBox label={t('Client Cert Mode')} value={mtls.client_cert_mode} tooltip="Client-certificate verification ('disabled', 'optional', or 'required'); fullproxy + TLS only" />
+					<SingleTextBox label={t('Client Cert Mode')} value={mtls.client_cert_mode} tooltip={t("Client-certificate verification ('disabled', 'optional', or 'required'); fullproxy + TLS only")} />
 					{/* Filesystem paths and CN patterns run long — the wide column keeps
 					    them on one line. */}
-					<SingleTextBox label={t('Client CA Path')} value={mtls.client_ca_path} width="wide" tooltip='Path to the client CA bundle (PEM) on the gateway' />
-					<SingleTextBox label={t('Client CA Data')} value={mtls.client_ca_cert_data ? t('Provided') : undefined} tooltip='Inline base64 PEM client CA bundle (alternative to the path)' />
-					<SingleTextBox label={t('Require Client CN')} value={mtls.require_client_cn} tooltip='Additionally require the client certificate CN to match a pattern' />
-					<SingleTextBox label={t('Client CN Pattern')} value={mtls.client_cn_pattern} width="wide" tooltip='CN pattern to match, wildcard supported (used with Require Client CN)' />
-					<SingleTextBox label={t('Client CRL Path')} value={mtls.client_crl_path} width="wide" tooltip='Optional static CRL (PEM) for leaf-certificate revocation' />
+					<SingleTextBox label={t('Client CA Path')} value={mtls.client_ca_path} width="wide" tooltip={t('Path to the client CA bundle (PEM) on the gateway')} />
+					<SingleTextBox label={t('Client CA Data')} value={mtls.client_ca_cert_data ? t('Provided') : undefined} tooltip={t('Inline base64 PEM client CA bundle (alternative to the path)')} />
+					<SingleTextBox label={t('Require Client CN')} value={mtls.require_client_cn} tooltip={t('Additionally require the client certificate CN to match a pattern')} />
+					<SingleTextBox label={t('Client CN Pattern')} value={mtls.client_cn_pattern} width="wide" tooltip={t('CN pattern to match, wildcard supported (used with Require Client CN)')} />
+					<SingleTextBox label={t('Client CRL Path')} value={mtls.client_crl_path} width="wide" tooltip={t('Optional static CRL (PEM) for leaf-certificate revocation')} />
 				</Grid2>
 			</ValueBunch>
 			{/* The re-encrypting leg only (fullproxy with e2ehttps): no other rule has
@@ -257,7 +257,7 @@ export default function SettingsPanel(props: {serviceArguments: IServiceArgument
 			)}
 			<ValueBunch name={t('Kubernetes Information')}>
 				<Grid2 container spacing={2}>
-					<SingleTextBox label={t('Managed')} value={serviceArguments.managed ?? false} tooltip='Kubernetes Load Balancer externally managed rule or not' />					
+					<SingleTextBox label={t('Managed')} value={serviceArguments.managed ?? false} tooltip={t('Kubernetes Load Balancer externally managed rule or not')} />					
 				</Grid2>
 			</ValueBunch>
 		</Stack>

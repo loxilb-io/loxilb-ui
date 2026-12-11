@@ -96,7 +96,7 @@ export default function AdvancedSettingsForm(props: {value: IServiceArguments; o
 	];
 
 	return (
-	   <AccordionBox title={t('Advanced Settings (LB Algo, NAT modes, etc)')} tooltip={"Configure advanced settings for the load balancer, including algorithms and NAT modes."}>
+	   <AccordionBox title={t('Advanced Settings (LB Algo, NAT modes, etc)')} tooltip={t('Configure advanced settings for the load balancer, including algorithms and NAT modes.')}>
 			   <Stack spacing={2}>
 					   <HorizontalStack>
 							   <ParamBox label={t('SEL')} value={value?.sel ?? ''} onChange={handleChange('sel')} param_desc={{...params?.sel, enum: sel_list, description: t('Select a load-balancing algorithm (options reflect what this instance supports).')}} />
