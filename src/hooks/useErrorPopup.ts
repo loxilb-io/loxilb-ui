@@ -43,20 +43,22 @@ export function useErrorPopup() {
 	}, []);
 
 	// Common error messages for different operations
+	// The resource name is an English key too; check-locale-literals fails on a
+	// literal name with no key in en.json.
 	const showCreateError = useCallback((resourceType: string, errorData: any) => {
-		showErrorPopup(t('Failed to create {{resourceType}}.', { resourceType }), errorData);
+		showErrorPopup(t('Failed to create {{resourceType}}.', { resourceType: t(resourceType) }), errorData);
 	}, [showErrorPopup, t]);
 
 	const showUpdateError = useCallback((resourceType: string, errorData: any) => {
-		showErrorPopup(t('Failed to update {{resourceType}}.', { resourceType }), errorData);
+		showErrorPopup(t('Failed to update {{resourceType}}.', { resourceType: t(resourceType) }), errorData);
 	}, [showErrorPopup, t]);
 
 	const showDeleteError = useCallback((resourceType: string, errorData: any) => {
-		showErrorPopup(t('Failed to delete {{resourceType}}.', { resourceType }), errorData);
+		showErrorPopup(t('Failed to delete {{resourceType}}.', { resourceType: t(resourceType) }), errorData);
 	}, [showErrorPopup, t]);
 
 	const showAddError = useCallback((resourceType: string, errorData: any) => {
-		showErrorPopup(t('Failed to add {{resourceType}}.', { resourceType }), errorData);
+		showErrorPopup(t('Failed to add {{resourceType}}.', { resourceType: t(resourceType) }), errorData);
 	}, [showErrorPopup, t]);
 
 	return {

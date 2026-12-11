@@ -44,6 +44,16 @@ describe('a key is looked up as the whole text', () => {
 	});
 });
 
+describe('a translation keeps the placeholders of its key', () => {
+	const placeholders = (text: string) => [...text.matchAll(/\{\{([^}]*)\}\}/g)].map(m => m[1]).sort();
+
+	it.each(['ko', 'ja'])('every %s value has the same {{…}} as its key', lng => {
+		const catalogue = CATALOGUES[lng];
+		const lost = Object.entries(catalogue).filter(([key, value]) => placeholders(key).join('\n') !== placeholders(value).join('\n'));
+		expect(lost).toEqual([]);
+	});
+});
+
 describe('translating a translated text again changes nothing', () => {
 	it.each(['ko', 'ja'])('no %s value is a key with another value', lng => {
 		const catalogue = CATALOGUES[lng];

@@ -52,7 +52,7 @@ function OptionPannel(props: {rule: IFirewallRule}) {
 					<SingleTextBox label={t('Min Destination Port')} value={ruleArguments.minDestinationPort != null ? ruleArguments.minDestinationPort.toString() : ''} />
 					<SingleTextBox label={t('Max Destination Port')} value={ruleArguments.maxDestinationPort != null ? ruleArguments.maxDestinationPort.toString() : ''} />
 					<SingleTextBox label={t('Protocol')} value={protocol_name} />
-					<SingleTextBox label={t('Preference')} value={ruleArguments.preference != null ? ruleArguments.preference.toString() : ''} tooltip='Rule ordering preference. Verify effective precedence for the target dataplane.' />
+					<SingleTextBox label={t('Preference')} value={ruleArguments.preference != null ? ruleArguments.preference.toString() : ''} tooltip={t('Rule ordering preference. Verify effective precedence for the target dataplane.')} />
 					</Grid2>
 				</ValueBunch>
 
@@ -73,10 +73,10 @@ function OptionPannel(props: {rule: IFirewallRule}) {
 
 				<ValueBunch name={t('Options')}>
 					<Grid2 container spacing={2}>
-						<SingleTextBox label={t('FW Mark')} value={opts.fwMark != null ? opts.fwMark.toString() : ''} tooltip='Set a fw mark for any matching LB rule'/>
+						<SingleTextBox label={t('FW Mark')} value={opts.fwMark != null ? opts.fwMark.toString() : ''} tooltip={t('Set a fw mark for any matching LB rule')}/>
 						<SingleTextBox label={t('On Default')} value={opts.onDefault != null ? opts.onDefault.toString() : 'false'} />
-						<SingleTextBox label={t('Record')} value={opts.record != null ? opts.record.toString() : 'false'} tooltip='Record or dump for matching rule'/>
-						<SingleTextBox label={t('Counter')} value={opts.counter || ''} tooltip='Packet:Byte counter for the rule'/>
+						<SingleTextBox label={t('Record')} value={opts.record != null ? opts.record.toString() : 'false'} tooltip={t('Record or dump for matching rule')}/>
+						<SingleTextBox label={t('Counter')} value={opts.counter || ''} tooltip={t('Packet:Byte counter for the rule')}/>
 					</Grid2>
 				</ValueBunch>
 

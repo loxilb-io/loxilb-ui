@@ -104,6 +104,31 @@ test('JSX text with no key fails; text with a key passes', async () => {
 	assert.equal(result.problems[0].line, 6);
 });
 
+test('the resource name given to an error helper needs a key, also through a conditional callee', async () => {
+	const PAGE = 'src/pages/ExamplePage.tsx';
+	const source = [
+		"showAddError('load balancer rule', error);",
+		"showDeleteError('Port', error);",
+		"(initial ? showUpdateError : showAddError)('JWT auth profile', text);",
+		'showUpdateError(resourceName, error);',
+		"showSaveError('not a resource name', error);",
+		"showErrorPopup('not a resource name either', error);",
+		'showCreateError(`template name`, error);',
+	].join('\n');
+	const result = await gate([[PAGE, source]]);
+	assert.deepEqual(kinds(result), ['new', 'new', 'new']);
+	assert.deepEqual(
+		result.problems.map(p => [p.line, p.shape, p.text]),
+		[
+			[1, 'resource', 'load balancer rule'],
+			[3, 'resource', 'JWT auth profile'],
+			[7, 'resource', 'template name'],
+		],
+	);
+	assert.match(result.problems[0].message, /^src\/pages\/ExamplePage\.tsx:1 resource "load balancer rule"/);
+	assert.match(result.problems[0].message, /en, ko and ja/);
+});
+
 test('only tracked TypeScript sources outside tests and the generated API are scanned', async () => {
 	const {isScanned} = await load();
 	assert.equal(isScanned('src/components/table/LBTable.tsx'), true);

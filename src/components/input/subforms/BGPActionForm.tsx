@@ -63,9 +63,9 @@ function BgpActionsForm(props: {value: IBgpActions; onChange: (update: Update<IB
 			</HorizontalStack>
 
 			<Divider />
-			<BgpSetCommunityForm title="Set Community" value={value?.setCommunity} onChange={nested('setCommunity')} params={params?.setCommunity} />
-			<BgpSetCommunityForm title="Set Extended Community" value={value?.setExtCommunity} onChange={nested('setExtCommunity')} params={params?.setExtCommunity} />
-			<BgpSetCommunityForm title="Set Large Community" value={value?.setLargeCommunity} onChange={nested('setLargeCommunity')} params={params?.setLargeCommunity} />
+			<BgpSetCommunityForm title={t('Set Community')} value={value?.setCommunity} onChange={nested('setCommunity')} params={params?.setCommunity} />
+			<BgpSetCommunityForm title={t('Set Extended Community')} value={value?.setExtCommunity} onChange={nested('setExtCommunity')} params={params?.setExtCommunity} />
+			<BgpSetCommunityForm title={t('Set Large Community')} value={value?.setLargeCommunity} onChange={nested('setLargeCommunity')} params={params?.setLargeCommunity} />
 
 			<Divider />
 			<AsPathPrependForm value={value?.setAsPathPrepend} onChange={nested('setAsPathPrepend')} params={params?.setAsPathPrepend} />

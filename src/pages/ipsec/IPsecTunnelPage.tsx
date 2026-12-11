@@ -80,11 +80,11 @@ function DetailPanel(props: {data: IIPsecTunnel; onAction?: (action: IIPsecTunne
 				<ValueBunch name={t('IKE (Phase 1)')}>
 					<SingleTextField label={t('Version')} value={data.ikeVersion} />
 					<SingleTextField label={t('Proposal')} value={`${data.ikeEncryption}-${data.ikeIntegrity}-${data.ikeDhGroup}`} />
-					<SingleTextField label={t('Lifetime')} value={`${data.ikeLifetime ?? 0}s`} />
+					<SingleTextField label={t('SA Lifetime')} value={`${data.ikeLifetime ?? 0}s`} />
 				</ValueBunch>
 				<ValueBunch name={t('ESP (Phase 2)')}>
 					<SingleTextField label={t('Proposal')} value={`${data.espEncryption}-${data.espIntegrity}${data.espDhGroup ? `-${data.espDhGroup} (PFS)` : ''}`} />
-					<SingleTextField label={t('Lifetime')} value={`${data.espLifetime ?? 0}s`} />
+					<SingleTextField label={t('SA Lifetime')} value={`${data.espLifetime ?? 0}s`} />
 					<SingleTextField label={t('Selectors')} value={`${data.selector?.srcCidr || 'host'} ⇄ ${data.selector?.dstCidr || 'host'}`} />
 				</ValueBunch>
 				<ValueBunch name={t('Traffic & Lifecycle')}>

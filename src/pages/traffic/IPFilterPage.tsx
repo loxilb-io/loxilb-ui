@@ -48,9 +48,9 @@ function DetailPanel(props: {entry: IIPFilterEntry}) {
 				<Stack spacing={2} flex={1}>
 					<ValueBunch name={t('Rule Configuration')}>
 						<Grid2 container spacing={2}>
-							<SingleTextBox label={t('CIDR')} value={entry.cidr} tooltip="IP address in CIDR notation" />
-							<SingleTextBox label={t('Priority')} value={entry.priority?.toString() ?? '100'} tooltip="Higher value = more important" />
-							<SingleTextBox label={t('Security Zone')} value={entry.zone?.toString() ?? '0'} tooltip="XDP IP filtering is zone-less; 0 is the only supported value." />
+							<SingleTextBox label={t('CIDR')} value={entry.cidr} tooltip={t('IP address in CIDR notation')} />
+							<SingleTextBox label={t('Priority')} value={entry.priority?.toString() ?? '100'} tooltip={t('Higher value = more important')} />
+							<SingleTextBox label={t('Security Zone')} value={entry.zone?.toString() ?? '0'} tooltip={t('XDP IP filtering is zone-less; 0 is the only supported value.')} />
 						</Grid2>
 					</ValueBunch>
 				</Stack>
