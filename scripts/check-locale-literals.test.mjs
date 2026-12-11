@@ -1,0 +1,198 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {execFileSync} from 'node:child_process';
+import {existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync} from 'node:fs';
+import {tmpdir} from 'node:os';
+import {dirname, join} from 'node:path';
+
+// Loaded per case, so that every case reports its own result.
+const load = () => import('./check-locale-literals.mjs');
+
+const TABLE = 'src/components/table/ExampleTable.tsx';
+const MENU = 'src/types/menu.ts';
+const catalogue = {Port: 'Port', Name: 'Name', 'Info Rate': 'Info Rate', '(Committed)': '(Committed)', Traffic: 'Traffic', Close: 'Close'};
+const columns = body => `import {t} from 'i18next';\nexport const cols = [\n${body}\n];\n`;
+
+async function gate(sources, {baseline = {}, allowlist = {}} = {}) {
+	const {evaluate} = await load();
+	return evaluate({sources: sources.map(([file, text]) => ({file, text})), catalogue, baseline, allowlist});
+}
+const kinds = result => result.problems.map(p => p.kind);
+
+test('a new column header literal with no key fails and says where and what to do', async () => {
+	const result = await gate([[TABLE, columns("\t{data_key: 'port', header: 'Port'},\n\t{data_key: 'zone', header: 'Zone'},")]]);
+	assert.deepEqual(kinds(result), ['new']);
+	const [problem] = result.problems;
+	assert.equal(problem.file, TABLE);
+	assert.equal(problem.line, 4);
+	assert.equal(problem.shape, 'header');
+	assert.equal(problem.text, 'Zone');
+	assert.match(problem.message, /^src\/components\/table\/ExampleTable\.tsx:4 /);
+	assert.match(problem.message, /"Zone"/);
+	assert.match(problem.message, /en, ko and ja/);
+	assert.match(problem.message, /locale-literal-allowlist\.json/);
+});
+
+test('a column header literal that is a key passes', async () => {
+	assert.deepEqual((await gate([[TABLE, columns("\t{data_key: 'port', header: 'Port'},")]])).problems, []);
+});
+
+test('a column tooltip literal with no key fails', async () => {
+	const result = await gate([[TABLE, columns("\t{data_key: 'port', header: 'Port', tooltip: 'Listening port of the service'},")]]);
+	assert.deepEqual(kinds(result), ['new']);
+	assert.equal(result.problems[0].shape, 'tooltip');
+});
+
+test('header and tooltip written as t() pass; the key of each t() call is checked', async () => {
+	assert.deepEqual((await gate([[TABLE, columns("\t{data_key: 'port', header: t('Port'), tooltip: t('Name')},")]])).problems, []);
+	const result = await gate([[TABLE, columns("\t{data_key: 'port', header: t('Port number')},")]]);
+	assert.deepEqual(kinds(result), ['new']);
+	assert.equal(result.problems[0].shape, 't');
+	assert.equal(result.problems[0].text, 'Port number');
+});
+
+test('an object without data_key is not a column definition', async () => {
+	assert.deepEqual((await gate([[TABLE, "export const action = {label: 'x', header: 'Zone', tooltip: 'Not a column'};\n"]])).problems, []);
+});
+
+test('a template built only from t() parts passes; fixed words in a template fail', async () => {
+	assert.deepEqual((await gate([[TABLE, columns("\t{data_key: 'rate', header: `${t('Info Rate')}\\n${t('(Committed)')}`},")]])).problems, []);
+	const result = await gate([[TABLE, columns('\t{data_key: \'status\', header: \'Port\', tooltip: `Warns ${DAYS} days before expiry`},')]]);
+	assert.deepEqual(kinds(result), ['new']);
+	assert.equal(result.problems[0].text, 'Warns ${…} days before expiry');
+	assert.match(result.problems[0].message, /\{\{value\}\}/);
+});
+
+test('a value that is neither a literal, a template nor t() of a literal cannot be verified and is never accepted by the baseline', async () => {
+	const variable = columns("\t{data_key: 'port', header: label},");
+	const call = columns("\t{data_key: 'port', header: 'Port', tooltip: describe('port')},");
+	const spread = columns("\t{data_key: 'port', ...common},");
+	const dynamicT = columns("\t{data_key: 'port', header: t(key)},");
+	for (const source of [variable, call, spread, dynamicT]) {
+		const result = await gate([[TABLE, source]], {baseline: {[TABLE]: {header: {label: 1}}}});
+		assert.ok(kinds(result).includes('unverifiable'), source);
+		assert.match(result.problems.find(p => p.kind === 'unverifiable').message, /cannot verify: use a literal key or t\('\.\.\.'\)/);
+	}
+});
+
+test('a menu name with no key fails and the message asks for a key, not for t()', async () => {
+	const source = "export const MENU_LIST = [{name: 'Traffic', path: 'traffic', items: [{name: 'Rules', path: 'lb'}]}];\n";
+	const result = await gate([[MENU, source]]);
+	assert.deepEqual(kinds(result), ['new']);
+	const [problem] = result.problems;
+	assert.equal(problem.shape, 'menu');
+	assert.equal(problem.text, 'Rules');
+	assert.match(problem.message, /add .*key/i);
+	assert.doesNotMatch(problem.message, /t\(/);
+});
+
+test('a menu name must stay a plain literal', async () => {
+	const result = await gate([[MENU, "export const MENU_LIST = [{name: t('Traffic'), path: 'traffic'}, {name: NAME, path: 'x'}];\n"]]);
+	assert.deepEqual(kinds(result), ['unverifiable', 'unverifiable']);
+	for (const problem of result.problems) assert.doesNotMatch(problem.message, /t\(/);
+});
+
+test('name properties outside the menu file are not menu names', async () => {
+	assert.deepEqual((await gate([[TABLE, "export const field = {name: 'start_datetime'};\n"]])).problems, []);
+});
+
+test('JSX text with no key fails; text with a key passes', async () => {
+	const result = await gate([[TABLE, 'export const A = () => (\n\t<p>\n\t\tClose\n\t</p>\n);\nexport const B = () => <p>Error   Code:</p>;\n']]);
+	assert.deepEqual(kinds(result), ['new']);
+	assert.equal(result.problems[0].shape, 'jsx-text');
+	assert.equal(result.problems[0].text, 'Error Code:');
+	assert.equal(result.problems[0].line, 6);
+});
+
+test('only tracked TypeScript sources outside tests and the generated API are scanned', async () => {
+	const {isScanned} = await load();
+	assert.equal(isScanned('src/components/table/LBTable.tsx'), true);
+	assert.equal(isScanned('src/observability/parser.bench.ts'), true);
+	assert.equal(isScanned('src/components/table/LBTable.test.tsx'), false);
+	assert.equal(isScanned('src/common.test.ts'), false);
+	assert.equal(isScanned('src/api/gen/gateway.ts'), false);
+	assert.equal(isScanned('src/locales/en.json'), false);
+	assert.equal(isScanned('e2e/tests/lb.spec.ts'), false);
+});
+
+test('a recorded literal passes wherever its line moves, and one copy more than recorded fails', async () => {
+	const baseline = {[TABLE]: {header: {Zone: 1}}};
+	assert.deepEqual((await gate([[TABLE, columns("\n\n\t{data_key: 'zone', header: 'Zone'},")]], {baseline})).problems, []);
+	const result = await gate([[TABLE, columns("\t{data_key: 'zone', header: 'Zone'},\n\t{data_key: 'zone2', header: 'Zone'},")]], {baseline});
+	assert.deepEqual(kinds(result), ['new', 'new']);
+	assert.match(result.problems[0].message, /found 2, recorded 1/);
+});
+
+test('a recorded literal that disappeared or got a key is stale and fails', async () => {
+	const baseline = {[TABLE]: {header: {Zone: 2, Port: 1}}};
+	const result = await gate([[TABLE, columns("\t{data_key: 'zone', header: 'Zone'},\n\t{data_key: 'port', header: 'Port'},")]], {baseline});
+	assert.deepEqual(kinds(result), ['stale', 'stale']);
+	const messages = result.problems.map(p => p.message).join('\n');
+	assert.match(messages, /"Zone" \(recorded 2, found 1\)/);
+	assert.match(messages, /"Port" \(recorded 1, found 0\)/);
+	assert.match(messages, /--shrink-baseline/);
+});
+
+test('the allowlist accepts a whole string only, and needs a reason and a use', async () => {
+	const allowlist = {CIDR: 'IP prefix notation; the same in every language'};
+	assert.deepEqual((await gate([[TABLE, columns("\t{data_key: 'cidr', header: 'CIDR'},")]], {allowlist})).problems, []);
+	assert.deepEqual(kinds(await gate([[TABLE, columns("\t{data_key: 'cidr', header: 'CIDR block'},")]], {allowlist})), ['new', 'allowlist']);
+	assert.deepEqual(kinds(await gate([[TABLE, columns("\t{data_key: 'cidr', header: 'CIDR'},")]], {allowlist: {CIDR: ' '}})), ['allowlist']);
+	const unused = await gate([[TABLE, columns("\t{data_key: 'port', header: 'Port'},")]], {allowlist});
+	assert.deepEqual(kinds(unused), ['allowlist']);
+	assert.match(unused.problems[0].message, /"CIDR"/);
+});
+
+test('shrinking removes stale entries and lowers counts, and never adds an entry', async () => {
+	const {shrinkBaseline, evaluate} = await load();
+	const baseline = {[TABLE]: {header: {Zone: 3, Gone: 1}, tooltip: {Old: 1}}, 'src/Removed.tsx': {header: {Zone: 1}}};
+	const sources = [{file: TABLE, text: columns("\t{data_key: 'zone', header: 'Zone'},\n\t{data_key: 'new', header: 'Brand new'},")}];
+	const {current} = evaluate({sources, catalogue, baseline, allowlist: {}});
+	assert.deepEqual(shrinkBaseline(baseline, current), {[TABLE]: {header: {Zone: 1}}});
+});
+
+// The command line, on a throwaway git repository.
+function repo(files) {
+	const root = mkdtempSync(join(tmpdir(), 'locale-literals-'));
+	for (const [file, text] of Object.entries(files)) {
+		mkdirSync(dirname(join(root, file)), {recursive: true});
+		writeFileSync(join(root, file), text);
+	}
+	execFileSync('git', ['init', '-q'], {cwd: root});
+	execFileSync('git', ['add', '-A'], {cwd: root});
+	return root;
+}
+const BASELINE = 'scripts/locale-literal-baseline.json';
+
+test('first generation writes the baseline once and refuses when the file exists', async t => {
+	const {run} = await load();
+	const root = repo({'src/locales/en.json': JSON.stringify(catalogue), 'scripts/locale-literal-allowlist.json': '{}\n', [TABLE]: columns("\t{data_key: 'zone', header: 'Zone'},")});
+	t.after(() => rmSync(root, {recursive: true, force: true}));
+	assert.equal(run({root, args: []}).code, 1);
+	assert.equal(run({root, args: ['--init-baseline']}).code, 0);
+	assert.deepEqual(JSON.parse(readFileSync(join(root, BASELINE), 'utf8')), {[TABLE]: {header: {Zone: 1}}});
+	assert.equal(run({root, args: []}).code, 0);
+	writeFileSync(join(root, BASELINE), '{}\n');
+	const refused = run({root, args: ['--init-baseline']});
+	assert.equal(refused.code, 2);
+	assert.match(refused.err.join('\n'), /exists/);
+	assert.equal(readFileSync(join(root, BASELINE), 'utf8'), '{}\n');
+});
+
+test('the shrink mode writes only a smaller baseline, then checks', async t => {
+	const {run} = await load();
+	const root = repo({
+		'src/locales/en.json': JSON.stringify(catalogue),
+		[TABLE]: columns("\t{data_key: 'zone', header: 'Zone'},\n\t{data_key: 'new', header: 'Brand new'},"),
+		[BASELINE]: JSON.stringify({[TABLE]: {header: {Zone: 2, Gone: 1}}}),
+	});
+	t.after(() => rmSync(root, {recursive: true, force: true}));
+	const result = run({root, args: ['--shrink-baseline']});
+	assert.deepEqual(JSON.parse(readFileSync(join(root, BASELINE), 'utf8')), {[TABLE]: {header: {Zone: 1}}});
+	assert.equal(result.code, 1, 'the new literal still fails after shrinking');
+	assert.match(result.err.join('\n'), /"Brand new"/);
+	const missing = repo({'src/locales/en.json': JSON.stringify(catalogue)});
+	t.after(() => rmSync(missing, {recursive: true, force: true}));
+	assert.equal(run({root: missing, args: ['--shrink-baseline']}).code, 2);
+	assert.equal(existsSync(join(missing, BASELINE)), false);
+});

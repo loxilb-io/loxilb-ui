@@ -46,6 +46,12 @@ jobs:
       - name: Locale parity (en/ko/ja)
         run: npm run locale:check
 
+      - name: Untranslated UI literals
+        # locale:check compares key sets only. This reads the source for column
+        # headers and tooltips, menu names, t() keys and JSX text that have no
+        # key in en.json and are not in the recorded baseline, which only shrinks.
+        run: npm run locale:literals
+
       - name: Accessibility component checks (axe)
         run: npm run a11y:test
 
