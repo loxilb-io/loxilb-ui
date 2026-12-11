@@ -101,6 +101,12 @@ export interface IServiceArguments {
 	eppFailureMode?: 'FailOpen' | 'FailClose';	// omitted resolves to FailClose
 	eppTimeoutMs?: number;				// 0 or omitted resolves to 3000
 	eppPlaintext?: boolean;				// false uses TLS without certificate verification
+	// Read-only, on GET for rules with an eppEndpoint. Not in
+	// READ_ONLY_SERVICE_ARGUMENTS: the spec does not mark them readOnly yet,
+	// so a replace posts them back as read and the gateway ignores them.
+	eppState?: string;				// up / connecting / down / unknown; any other value is shown as sent
+	eppStateSince?: string;			// RFC3339 (UTC) time eppState last changed
+	eppLastError?: string;			// last error on the picker connection; omitted when empty
 	trace_type?: string;			// tracing catalog name for deep inspection
 	session_header_name?: string;	// header carrying the session key (sel=persist)
 	chwbl_prefix_hash_level?: number;	// CHWBL prefix hash level (sel=8)

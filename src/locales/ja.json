@@ -1838,5 +1838,21 @@
 	"The profile reads back with values that are neither the values sent nor the ones the edit started from.": "読み戻したプロファイルの値は、送信した値とも編集開始時の値とも異なります。",
 	"The profile is no longer listed on the gateway.": "プロファイルはゲートウェイの一覧にもうありません。",
 	"A rule with the same match fields is already listed, with mark {{mark}}. Delete it first, then add this rule.": "同じマッチフィールドのルールがすでに一覧にあります（マーク {{mark}}）。先にそのルールを削除してから、このルールを追加してください。",
-	"A rule with the same match fields is listed, with mark {{mark}}. It was not in the list this page held, so this request may have changed its mark.": "同じマッチフィールドのルールが一覧にあります（マーク {{mark}}）。このページが保持していた一覧にはなかったため、今回の要求でそのマークが変更された可能性があります。"
+	"A rule with the same match fields is listed, with mark {{mark}}. It was not in the list this page held, so this request may have changed its mark.": "同じマッチフィールドのルールが一覧にあります（マーク {{mark}}）。このページが保持していた一覧にはなかったため、今回の要求でそのマークが変更された可能性があります。",
+	"EPP Connection State": "EPP 接続状態",
+	"EPP State Since": "EPP 状態の開始時刻",
+	"Last EPP Error": "最後の EPP エラー",
+	"Connection up": "接続済み",
+	"Connecting": "接続中",
+	"Connection down": "切断",
+	"Connected, and the picker answered the gateway's last check.": "接続済みで、ピッカーはゲートウェイの最後の確認に応答しました。",
+	"The gateway is dialing the picker, or the connection is idle and not yet proven.": "ゲートウェイがピッカーに接続を試みているか、接続がアイドル状態でまだ確認されていません。",
+	"The gateway cannot connect to the picker, or the picker stopped answering its checks. The gateway keeps trying.": "ゲートウェイがピッカーに接続できないか、ピッカーが確認に応答しなくなりました。ゲートウェイは試行を続けます。",
+	"The gateway has not tried to connect to the picker yet.": "ゲートウェイはまだピッカーへの接続を試みていません。",
+	"The gateway sent a state its API does not document. It is shown as sent.": "ゲートウェイが API に記載のない状態を送信しました。受信したとおりに表示します。",
+	"When the connection state last changed, in your local time. The gateway sent {{value}} (UTC).": "接続状態が最後に変わった時刻で、ローカル時刻で表示します。ゲートウェイが送信した値は {{value}}（UTC）です。",
+	"The last error the gateway recorded for this picker, from a request or from its own probe. It can be older than the current state; it is cleared when the connection comes up again.": "ゲートウェイがこのピッカーについて最後に記録したエラーで、リクエストまたはゲートウェイ自身のプローブによるものです。現在の状態より古い場合があり、接続が再び確立されると消去されます。",
+	"As read, the connection to the picker is down. This rule uses FailClose: requests the picker cannot answer are answered with 503.": "読み取った時点で、ピッカーへの接続は切断されています。このルールは FailClose を使用するため、ピッカーが応答できないリクエストには 503 で応答します。",
+	"As read, the connection to the picker is down. This rule uses FailOpen: requests the picker cannot answer use this rule's own selection.": "読み取った時点で、ピッカーへの接続は切断されています。このルールは FailOpen を使用するため、ピッカーが応答できないリクエストはこのルール自身の選択方式を使用します。",
+	"The connection state is as read at {{time}}. The gateway samples it every 5 seconds; refresh the list to read it again.": "接続状態は {{time}} に読み取った値です。ゲートウェイは 5 秒ごとに確認します。再度読み取るには一覧を更新してください。"
 }

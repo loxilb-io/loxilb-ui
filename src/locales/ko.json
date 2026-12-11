@@ -1838,5 +1838,21 @@
 	"The profile reads back with values that are neither the values sent nor the ones the edit started from.": "프로필을 다시 읽은 값이 보낸 값도, 편집을 시작할 때의 값도 아닙니다.",
 	"The profile is no longer listed on the gateway.": "프로필이 더 이상 게이트웨이 목록에 없습니다.",
 	"A rule with the same match fields is already listed, with mark {{mark}}. Delete it first, then add this rule.": "매치 필드가 같은 규칙이 이미 목록에 있습니다(마크 {{mark}}). 먼저 그 규칙을 삭제한 뒤 이 규칙을 추가하세요.",
-	"A rule with the same match fields is listed, with mark {{mark}}. It was not in the list this page held, so this request may have changed its mark.": "매치 필드가 같은 규칙이 목록에 있습니다(마크 {{mark}}). 이 페이지가 갖고 있던 목록에는 없던 규칙이므로, 이번 요청이 그 마크를 바꿨을 수 있습니다."
+	"A rule with the same match fields is listed, with mark {{mark}}. It was not in the list this page held, so this request may have changed its mark.": "매치 필드가 같은 규칙이 목록에 있습니다(마크 {{mark}}). 이 페이지가 갖고 있던 목록에는 없던 규칙이므로, 이번 요청이 그 마크를 바꿨을 수 있습니다.",
+	"EPP Connection State": "EPP 연결 상태",
+	"EPP State Since": "EPP 상태 시작 시각",
+	"Last EPP Error": "마지막 EPP 오류",
+	"Connection up": "연결됨",
+	"Connecting": "연결 중",
+	"Connection down": "연결 끊김",
+	"Connected, and the picker answered the gateway's last check.": "연결되어 있으며, 피커가 게이트웨이의 마지막 확인에 응답했습니다.",
+	"The gateway is dialing the picker, or the connection is idle and not yet proven.": "게이트웨이가 피커에 연결을 시도하는 중이거나, 연결이 유휴 상태이며 아직 확인되지 않았습니다.",
+	"The gateway cannot connect to the picker, or the picker stopped answering its checks. The gateway keeps trying.": "게이트웨이가 피커에 연결할 수 없거나, 피커가 확인에 더 이상 응답하지 않습니다. 게이트웨이는 계속 시도합니다.",
+	"The gateway has not tried to connect to the picker yet.": "게이트웨이가 아직 피커에 연결을 시도하지 않았습니다.",
+	"The gateway sent a state its API does not document. It is shown as sent.": "게이트웨이가 API에 문서화되지 않은 상태를 보냈습니다. 받은 그대로 표시합니다.",
+	"When the connection state last changed, in your local time. The gateway sent {{value}} (UTC).": "연결 상태가 마지막으로 바뀐 시각이며 사용자의 현지 시간으로 표시합니다. 게이트웨이가 보낸 값은 {{value}} (UTC)입니다.",
+	"The last error the gateway recorded for this picker, from a request or from its own probe. It can be older than the current state; it is cleared when the connection comes up again.": "게이트웨이가 이 피커에 대해 마지막으로 기록한 오류로, 요청 또는 게이트웨이 자체 점검에서 발생한 것입니다. 현재 상태보다 오래된 것일 수 있으며, 연결이 다시 수립되면 지워집니다.",
+	"As read, the connection to the picker is down. This rule uses FailClose: requests the picker cannot answer are answered with 503.": "읽은 시점 기준으로 피커와의 연결이 끊겨 있습니다. 이 규칙은 FailClose를 사용하므로, 피커가 응답할 수 없는 요청에는 503으로 응답합니다.",
+	"As read, the connection to the picker is down. This rule uses FailOpen: requests the picker cannot answer use this rule's own selection.": "읽은 시점 기준으로 피커와의 연결이 끊겨 있습니다. 이 규칙은 FailOpen을 사용하므로, 피커가 응답할 수 없는 요청은 이 규칙 자체의 선택 방식을 사용합니다.",
+	"The connection state is as read at {{time}}. The gateway samples it every 5 seconds; refresh the list to read it again.": "연결 상태는 {{time}}에 읽은 값입니다. 게이트웨이는 5초마다 이를 확인하며, 다시 읽으려면 목록을 새로 고치세요."
 }
