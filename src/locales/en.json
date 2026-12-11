@@ -1839,6 +1839,8 @@
 	"The profile is no longer listed on the gateway.": "The profile is no longer listed on the gateway.",
 	"A rule with the same match fields is already listed, with mark {{mark}}. Delete it first, then add this rule.": "A rule with the same match fields is already listed, with mark {{mark}}. Delete it first, then add this rule.",
 	"A rule with the same match fields is listed, with mark {{mark}}. It was not in the list this page held, so this request may have changed its mark.": "A rule with the same match fields is listed, with mark {{mark}}. It was not in the list this page held, so this request may have changed its mark.",
+	"{{name}} is already listed. Delete it first, then add it again.": "{{name}} is already listed. Delete it first, then add it again.",
+	"The earlier attempt may have stored a key. Sending the same values again reuses that key; changing a field first may store a second key.": "The earlier attempt may have stored a key. Sending the same values again reuses that key; changing a field first may store a second key.",
 	"EPP Connection State": "EPP Connection State",
 	"EPP State Since": "EPP State Since",
 	"Last EPP Error": "Last EPP Error",

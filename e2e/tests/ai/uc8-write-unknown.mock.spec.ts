@@ -2,7 +2,7 @@
 // with a simulated timeout. This reproduces an applied-but-unacknowledged write.
 import {expect,test} from '../../fixtures';
 import {activeInstance,gw} from '../../helpers/api';
-import {dialog,dialogButton,dialogTitle,openToolbarDialog} from '../../helpers/dialogs';
+import {dialogButton,dialogTitle,dismissErrorAndCancelForm,openToolbarDialog} from '../../helpers/dialogs';
 import {field} from '../../helpers/form';
 import {rowByText} from '../../helpers/table';
 const instance=process.env.E2E_INSTANCE_NAME;
@@ -26,12 +26,14 @@ test.describe('UC8-WRITE-UNKNOWN: applied objective with lost response',()=>{
   await openToolbarDialog(page,'Add',dialogTitle(page,'New Objective'));
   await field(page,'Name').fill(name);await field(page,'Priority').fill('10');
   await dialogButton(page,'Add').click();
-  await expect(dialog(page).getByText(/not known whether this change was applied/i)).toBeVisible({timeout:20_000});
+  // The form stays open under the error; the error dialog is found by its heading.
+  const errorBox=page.getByRole('dialog').filter({has:page.getByRole('heading',{name:'Error'})});
+  await expect(errorBox.getByText(/not known whether this change was applied/i)).toBeVisible({timeout:20_000});
   expect(writes).toBe(1);expect(backendStatus).toBe(200);
   await expect.poll(()=>readsAfterWrite,{timeout:20_000}).toBeGreaterThan(0);
   const r=await gw('GET','/config/ai/objective');expect(r.status).toBe(200);
   const body=await r.json() as {objectiveAttr?:{name:string;priority:number}[]};expect(body.objectiveAttr?.find(x=>x.name===name)).toMatchObject({name,priority:10});
-  await dialogButton(page,'OK').click();await expect(rowByText(page,name).first()).toBeVisible({timeout:15_000});
+  await dismissErrorAndCancelForm(page);await expect(rowByText(page,name).first()).toBeVisible({timeout:15_000});
   expect(writes).toBe(1);
  });
 });

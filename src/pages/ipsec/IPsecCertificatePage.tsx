@@ -12,6 +12,7 @@ import {
 	request_upload_ipsec_ca_certificate,
 	request_upload_ipsec_certificate,
 } from 'connector/instance/ipsec';
+import {opErrorText} from 'connector/fetcher/opResultText';
 import {useInstanceFromURL} from 'hooks/instanceHook';
 import {usePopUp} from 'hooks/popupHook';
 import {useIPsecCACertificates, useIPsecCertificates} from 'hooks/query/queryHooks';
@@ -63,7 +64,13 @@ export default function IPsecCertificatePage() {
 					openPopUp(t('Success'), t('Certificate uploaded.'), t('OK'));
 					setSelectedCertRows([]);
 					setTimeout(() => refetchCerts(), 1000);
-				} else showAddError('IPsec certificate', t(res.localeKey));
+					return;
+				}
+				// The gateway checks the upload before it writes a file and removes
+				// what it wrote when a later write fails: a refusal left nothing.
+				showAddError('IPsec certificate', opErrorText(res));
+				if (res.status === 'unknown') void refetchCerts();
+				return 'keep-open';
 			},
 			true,
 		);
@@ -108,7 +115,11 @@ export default function IPsecCertificatePage() {
 					openPopUp(t('Success'), t('CA certificate uploaded.'), t('OK'));
 					setSelectedCARows([]);
 					setTimeout(() => refetchCACerts(), 1000);
-				} else showAddError('CA certificate', t(res.localeKey));
+					return;
+				}
+				showAddError('CA certificate', opErrorText(res));
+				if (res.status === 'unknown') void refetchCACerts();
+				return 'keep-open';
 			},
 			true,
 		);

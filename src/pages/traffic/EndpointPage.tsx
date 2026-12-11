@@ -11,6 +11,7 @@ import ErrorPopUp from 'components/modal/ErrorPopUp';
 import SubTitlePannel from 'components/layout/SubTitlePannel';
 import EndpointTable from 'components/table/traffic/EndpointTable';
 import {request_create_endpoint, request_delete_endpoint_by_ip} from 'connector/instance/endpoint';
+import {opErrorText} from 'connector/fetcher/opResultText';
 import {useInstanceFromURL} from 'hooks/instanceHook';
 import {usePopUp} from 'hooks/popupHook';
 import {useErrorPopup} from 'hooks/useErrorPopup';
@@ -138,7 +139,13 @@ export default function EndpointPage() {
 				if (res.status === 'confirmed') {
 					set_selected_rows([]);
 					await report({refetch: fromQueryRefetch(refetch), confirm: endpointAppeared(submitted)}, t('Added successfully.'));
-				} else showAddError('endpoint', t(res.localeKey));
+					return;
+				}
+				// Checked before it is stored, and a listed endpoint has its probe
+				// settings replaced in place: the same form can be sent again.
+				showAddError('endpoint', opErrorText(res));
+				if (res.status === 'unknown') void refetch();
+				return 'keep-open';
 			},
 			true,
 		);
@@ -187,9 +194,11 @@ export default function EndpointPage() {
 				if (res.status === 'confirmed') {
 					set_selected_rows([]);
 					await report({refetch: fromQueryRefetch(refetch), confirm: endpointAppeared(submitted)}, t('Endpoint updated successfully.'));
-				} else {
-					showUpdateError('endpoint', t(res.localeKey));
+					return;
 				}
+				showUpdateError('endpoint', opErrorText(res));
+				if (res.status === 'unknown') void refetch();
+				return 'keep-open';
 			},
 			true,
 		);

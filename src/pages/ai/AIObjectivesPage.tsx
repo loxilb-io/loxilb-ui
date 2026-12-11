@@ -24,6 +24,7 @@ import SubTitlePannel from 'components/layout/SubTitlePannel';
 import ErrorPopUp from 'components/modal/ErrorPopUp';
 import {PageDataState, toPageState} from 'components/state/pageState';
 import ObjectiveTable from 'components/table/ai/ObjectiveTable';
+import {opErrorText} from 'connector/fetcher/opResultText';
 import {IObjectiveList, OBJECTIVE_ROUTE_MISSING, request_delete_objective, request_upsert_objective} from 'connector/instance/ai_objective';
 import {useInstanceFromURL} from 'hooks/instanceHook';
 import {usePopUp} from 'hooks/popupHook';
@@ -103,7 +104,7 @@ export default function AIObjectivesPage() {
 
 	const [selected_rows, set_selected_rows] = useState<number[]>([]);
 	const {openPopUp, enableYes} = usePopUp();
-	const {errorPopup, showAddError, showDeleteError, closeErrorPopup} = useErrorPopup();
+	const {errorPopup, showAddError, showUpdateError, showDeleteError, closeErrorPopup} = useErrorPopup();
 	const {report} = useReconcileReporter();
 	const selected = selected_rows.length === 1 ? objectives.find(o => getStableHash(o.name ?? '') === selected_rows[0]) ?? null : null;
 
@@ -130,16 +131,18 @@ export default function AIObjectivesPage() {
 			async () => {
 				if (!formRef.current) return;
 				const entry = formRef.current;
-				formRef.current = null;
 				const res = await request_upsert_objective(inst, entry);
 				if (res.status === 'confirmed') {
 					set_selected_rows([]);
 					await report({refetch: listObjectives, confirm: objectiveApplied(entry)}, t('Saved successfully.'));
 					return;
 				}
-				showAddError('Objective', t(res.localeKey));
+				// One create-or-replace statement: a refusal stored nothing and the
+				// same objective can be sent again, so the form stays.
+				(initial ? showUpdateError : showAddError)('Objective', opErrorText(res));
 				// Not known whether it landed: read the list again rather than assume.
 				if (res.status === 'unknown') void refetch();
+				return 'keep-open';
 			},
 			true,
 		);

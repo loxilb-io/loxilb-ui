@@ -12,6 +12,7 @@ import UserRateLimitInputForm from 'components/input/UserRateLimitInputForm';
 import RateLimitDefaultsInputForm from 'components/input/RateLimitDefaultsInputForm';
 import RateLimitDefaultsTable from 'components/table/ai/RateLimitDefaultsTable';
 import {query_get_ratelimit_defaults, query_get_ratelimit_defaults_for, query_get_tenant_ratelimit, query_get_tenant_ratelimits_for, query_get_user_ratelimit, query_get_user_ratelimits, request_delete_ratelimit_defaults, request_delete_user_ratelimit, request_set_ratelimit_defaults, request_set_tenant_ratelimit, request_set_user_ratelimit} from 'connector/instance/ai';
+import {opErrorText} from 'connector/fetcher/opResultText';
 import {useInstanceFromURL} from 'hooks/instanceHook';
 import {usePopUp} from 'hooks/popupHook';
 import TokenQuotaPanel from 'components/observability/TokenQuotaPanel';
@@ -219,7 +220,7 @@ export default function AITenantRateLimitPage() {
 	const [selected_rows, set_selected_rows] = useState<number[]>([]);
 	const [lookupTenant, setLookupTenant] = useState('');
 	const {openPopUp, enableYes} = usePopUp();
-	const {errorPopup, showAddError, closeErrorPopup} = useErrorPopup();
+	const {errorPopup, showAddError, showUpdateError, closeErrorPopup} = useErrorPopup();
 	const {report} = useReconcileReporter();
 
 	const rememberTenant = (tenant_id: string) => {
@@ -276,7 +277,13 @@ export default function AITenantRateLimitPage() {
 					// table is re-read once afterwards, whatever the outcome.
 					await report({refetch: () => query_get_tenant_ratelimit(inst, tenantId), confirm: tenantRateLimitApplied(submitted)}, t('Applied successfully.'));
 					void refetch();
-				} else showAddError('AI tenant rate limit', t(res.localeKey));
+					return;
+				}
+				(initial ? showUpdateError : showAddError)('AI tenant rate limit', opErrorText(res));
+				// The limits and the priority fields are stored in two steps, so
+				// a refusal can follow stored limits: read the table again.
+				void refetch();
+				return 'keep-open';
 			},
 			true,
 		);
@@ -342,7 +349,13 @@ export default function AITenantRateLimitPage() {
 						t('Applied successfully.'),
 					);
 					void user_query.refetch();
-				} else showAddError('AI user rate limit', t(res.localeKey));
+					return;
+				}
+				// One transaction with absolute values: a refusal stored nothing
+				// and the same form can be sent again.
+				(editing ? showUpdateError : showAddError)('AI user rate limit', opErrorText(res));
+				if (res.status === 'unknown') void user_query.refetch();
+				return 'keep-open';
 			},
 			true,
 		);
@@ -414,7 +427,13 @@ export default function AITenantRateLimitPage() {
 					// asked-about set, or their own change would not appear.
 					if (payload.scope === 'rule' && payload.rule_ident) rememberRule(payload.rule_ident);
 					await report({refetch: refetchDefaultsRows, confirm: rateLimitDefaultsApplied(payload)}, t('Applied successfully.'));
-				} else showAddError('AI rate limit defaults', t(res.localeKey));
+					return;
+				}
+				// One statement with absolute values: a refusal stored nothing and
+				// the same form can be sent again.
+				(editing ? showUpdateError : showAddError)('AI rate limit defaults', opErrorText(res));
+				if (res.status === 'unknown') void refetchDefaultsRows();
+				return 'keep-open';
 			},
 			true,
 		);
