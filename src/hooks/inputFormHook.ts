@@ -210,13 +210,27 @@ export default function useFormWithParams<T>(paramType: string, onChange?: (data
    const [errors, setErrors] = useState<Record<string, string>>({});
    const [isValid, setIsValid] = useState<boolean>(true);
 
+   // Latest-write copy of the form. Every write, and the schema-defaults
+   // merge below, builds on this copy and updates it, so writes add up
+   // whatever the order of the effects that make them. Building on the
+   // render-time `form` lost a field when two writes landed before a
+   // re-render (seen live on the neighbor dialog: MAC fill → device select
+   // ~60ms later wiped the MAC from state while the input still displayed
+   // it). The copy is set only where the state is set: an effect that copied
+   // `form` back into it ran after the children's effects of the same commit
+   // and replaced a child's newer write with the older render-time form.
+   const mergedRef = useRef<T>(form);
+
    useEffect(() => {
-	   // Merge schema defaults UNDER whatever is already in the form instead
-	   // of replacing it. Dropdown auto-defaults (and fast user edits) can land
-	   // in the same effects flush as this reset — child effects run before
-	   // parent effects — and a plain setForm(defaults) silently wiped them
-	   // (e.g. the firewall protocol showed ICMP(1) but POSTed no protocol).
-	   if (is_fetched) setForm(prev => mergeDefaultsUnder(getDefaultValueFromParams<T>(params), prev) as T);
+	   // Merge schema defaults UNDER the latest form instead of replacing it,
+	   // so dropdown auto-defaults and fast user edits survive (e.g. the
+	   // firewall protocol showed ICMP(1) but POSTed no protocol). Built on
+	   // the copy, not passed as an updater: a write queued after an updater
+	   // in the same batch replaced the merged defaults.
+	   if (!is_fetched) return;
+	   const next = mergeDefaultsUnder(getDefaultValueFromParams<T>(params), mergedRef.current) as T;
+	   mergedRef.current = next;
+	   setForm(next);
    }, [is_fetched, params]);
 
    useEffect(() => {
@@ -227,24 +241,13 @@ export default function useFormWithParams<T>(paramType: string, onChange?: (data
 	   }
    }, [form, params]);
 
-   // Latest-write mirror of the form state. Two writes landing in the same
-   // React batch each see the RENDER-TIME `form` closure, so the second write
-   // silently clobbered the first (the F14 stale-snapshot class — seen live on
-   // the neighbor dialog: MAC fill → device select ~60ms later wiped the MAC
-   // from state while the input still displayed it, so validation never passed
-   // and Add stayed disabled). Merging over this ref makes rapid writes
-   // cumulative regardless of render timing.
-   const mergedRef = useRef<T | undefined>(undefined);
-   useEffect(() => {
-	   mergedRef.current = form; // re-sync after state-driven resets (defaults merge)
-   }, [form]);
-
    const handleChange = useCallback(
 	   (field: keyof T) => (value: any) => {
-		   // No empty-params guard here: dropdown auto-defaults (ParamBox/
-		   // DropDownSelectBox) fire on mount, often BEFORE the metadata query
-		   // resolves. Dropping those writes left fields (e.g. firewall
-		   // protocol) displayed in the UI but absent from the POST payload.
+		   // No guard for a field that `params` does not list: forms write
+		   // fields of their own (e.g. the defined-set type). Before the
+		   // metadata is fetched the hook returns a no-op handleChange instead
+		   // (see the return below); every form renders nothing until `form`
+		   // exists, so no writer is mounted before then.
 		   const processedValue = params[field as string]?.type === 'integer' || typeof field === 'number' ? Number(value) : value;
 		   const newForm = {...((mergedRef.current ?? form) || ({} as T)), [field]: processedValue} as T;
 		   mergedRef.current = newForm;

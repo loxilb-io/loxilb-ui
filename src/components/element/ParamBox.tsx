@@ -100,10 +100,11 @@ export default function ParamBox(props: ParamBoxProps) {
    }, [enumOptions, value]);
 
    // Notify parent when auto-selecting default value. `value` must be a dep:
-   // when the metadata query resolves, useFormWithParams resets the form to
-   // schema defaults, wiping a mount-time auto-default — the value flipping
-   // back to empty must re-announce it (converges: once the parent applies
-   // the default, value is non-empty and the effect stops firing).
+   // useFormWithParams merges schema defaults under the form and keeps a
+   // mount-time auto-default, but a parent can still set the field back to
+   // empty while it is enabled — the value flipping back to empty must
+   // re-announce it (converges: once the parent applies the default, value
+   // is non-empty and the effect stops firing).
    useEffect(() => {
       const defaultOption = enumOptions.find(option => !option.disabled);
       if (defaultOption && shouldAutoSelectEnumDefault(enumOptions, value, disabled)) {
