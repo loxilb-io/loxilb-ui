@@ -52,7 +52,8 @@ function openForm(n = 1) {
 	return onChange;
 }
 
-describe('BGP policy statement editor', () => {
+// A large MUI form driven by label queries; a test can take about 5 s under full-suite load.
+describe('BGP policy statement editor', { timeout: 30000 }, () => {
 	it('shows every action the operator typed', () => {
 		openForm();
 		toggleEditors();
