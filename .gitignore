@@ -14,9 +14,8 @@ node_modules/
 
 # Environment files — only .env.example and .env.production are committed
 # (P0-2). .env.production is tracked ON PURPOSE: it carries production BUILD
-# FLAGS ONLY (never secrets) — build:prod points dotenv-cli at it, and
-# dotenv-cli silently proceeds when the file is missing, which once meant the
-# release built with none of its flags applied.
+# FLAGS ONLY (never secrets). `vite build --mode production` loads it and
+# skips it silently when it is missing.
 .env
 .env.local
 .env.development
