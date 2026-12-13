@@ -2,10 +2,13 @@
 // Raw-string numeric field admission.
 //---------------------------------------------------------
 // ⚠️ This file deliberately does NOT import 'locales/i18n'. That absence is
-// the test: `t()` answers `undefined` until i18next is initialized, and the
+// the test: until i18next is initialized `t()` resolves no message (it
+// answers `undefined` before i18next 26.7 and `''` from 26.7), and the
 // original implementation derived `valid` from `error === undefined` — so an
 // unresolved translation turned every rejection into an acceptance. A form
-// gating submit on `.valid` would have opened on invalid input.
+// gating submit on `.valid` would have opened on invalid input. The file pins
+// whatever the uninitialized window answers, so a future change of that
+// answer fails here first.
 //
 // Bootstrapping i18n here would hide exactly the coupling being pinned, so
 // the assertions below check the DECISION (`code`, `valid`, `parsed`), never
@@ -22,15 +25,15 @@ describe('evaluateNumericField — admission is independent of localization', ()
 	// global default init, this assertion fails and tells the next reader that
 	// these tests no longer reproduce the original condition.
 	it('runs in the uninitialized-i18n window it is meant to cover', () => {
-		expect(t('Must be a whole number.')).toBeUndefined();
+		expect(t('Must be a whole number.')).toBe('');
 	});
 
 	it('refuses a half-typed number even when no message resolves', () => {
 		const state = evaluateNumericField('3o', OPTIONAL);
 		expect(state.valid).toBe(false);
 		expect(state.code).toBe('not-an-integer');
-		// The message is absent here — and that must not soften the verdict.
-		expect(state.error).toBeUndefined();
+		// The message is empty here — and that must not soften the verdict.
+		expect(state.error).toBe('');
 	});
 
 	it('refuses a below-minimum value and withholds it from the serializer', () => {
