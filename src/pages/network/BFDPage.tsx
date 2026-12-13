@@ -5,6 +5,7 @@ import {getStableHash} from 'common';
 import BFDInputForm from 'components/input/BFDInputForm';
 import ErrorPopUp from 'components/modal/ErrorPopUp';
 import BFDTable from 'components/table/networks/BFDTable';
+import {opErrorText} from 'connector/fetcher/opResultText';
 import {request_create_bfd, request_delete_bfd} from 'connector/instance/bfd';
 import {useInstanceFromURL} from 'hooks/instanceHook';
 import {usePopUp} from 'hooks/popupHook';
@@ -96,7 +97,12 @@ export default function BFDPage() {
 				   setTimeout(() => {
 						refetch();
 					}, 1000);
-			   } else showAddError('BFD entry', t(res.localeKey));
+				   return;
+			   }
+			   // A save that does not go through keeps the form as typed.
+			   showAddError('BFD entry', opErrorText(res));
+			   if (res.status === 'unknown') void refetch();
+			   return 'keep-open';
 		   },
 		   true,
 	   );

@@ -9,6 +9,7 @@ import ErrorPopUp from 'components/modal/ErrorPopUp';
 import SubTitlePannel from 'components/layout/SubTitlePannel';
 import VLANMemberTable from 'components/table/networks/VLANMemberTable';
 import VLANTable from 'components/table/networks/VLANTable';
+import {opErrorText} from 'connector/fetcher/opResultText';
 import {request_add_vlan_member, request_create_vlan, request_delete_vlan, request_delete_vlan_member} from 'connector/instance/vlan';
 import {useInstanceFromURL} from 'hooks/instanceHook';
 import {usePopUp} from 'hooks/popupHook';
@@ -22,13 +23,15 @@ import {toPageState} from 'components/state/pageState';
 //---------------------------------------------------------
 // Functional Component
 //---------------------------------------------------------
-function MemberView(props: {name: string; vid: number; data: IMember[]; refetch: () => void}) {
-	const {name, vid, data, refetch} = props;
+// A refused member add is reported by the page: a list read again can drop
+// the selected VLAN, and this view with it, while the form stays open.
+function MemberView(props: {name: string; vid: number; data: IMember[]; refetch: () => void; showAddError: (resourceType: string, errorData: string) => void}) {
+	const {name, vid, data, refetch, showAddError} = props;
 
 	const inst = useInstanceFromURL();
 	const [selected_rows, set_selected_rows] = useState<number[]>([]); // holds stable hash ids
 	const {openPopUp, enableYes} = usePopUp();
-	const {errorPopup, showAddError, showDeleteError, closeErrorPopup} = useErrorPopup();
+	const {errorPopup, showDeleteError, closeErrorPopup} = useErrorPopup();
 
 	// Hash function for VLAN member (must match VLANMemberTable's getHashKey)
 	const getHashKey = (item: IMember) => getStableHash(`${item.dev || ''}_${item.tagged ? 'tagged' : 'untagged'}`);
@@ -94,7 +97,12 @@ function MemberView(props: {name: string; vid: number; data: IMember[]; refetch:
 					openPopUp(t('Success'), t('Added successfully.'), t('OK'));
 					set_selected_rows([]);
 					refetch();
-				} else showAddError('VLAN member', t(res.localeKey));
+					return;
+				}
+				// A save that does not go through keeps the form as typed.
+				showAddError('VLAN member', opErrorText(res));
+				if (res.status === 'unknown') refetch();
+				return 'keep-open';
 			},
 			true,
 		);
@@ -193,7 +201,12 @@ export default function VLANPage() {
 					setTimeout(() => {
 						refetch();
 					}, 1000);
-				} else showAddError('VLAN', t(res.localeKey));
+					return;
+				}
+				// A save that does not go through keeps the form as typed.
+				showAddError('VLAN', opErrorText(res));
+				if (res.status === 'unknown') void refetch();
+				return 'keep-open';
 			},
 			true,
 		);
@@ -217,6 +230,7 @@ export default function VLANPage() {
 					   vid={selectedItem.vid}
 					   data={selectedItem.member}
 					   refetch={refetch}
+					   showAddError={showAddError}
 				   />
 			   </LowerSection>
 		   )}

@@ -6,6 +6,7 @@ import {GridRowId} from '@mui/x-data-grid';
 import FdbInputForm from 'components/input/FDBInputForm';
 import ErrorPopUp from 'components/modal/ErrorPopUp';
 import FDBTable from 'components/table/networks/FDBTable';
+import {opErrorText} from 'connector/fetcher/opResultText';
 import {request_create_fdb, request_delete_fdb} from 'connector/instance/fdb';
 import {useInstanceFromURL} from 'hooks/instanceHook';
 import {usePopUp} from 'hooks/popupHook';
@@ -93,7 +94,12 @@ export default function FDBPage() {
 					setTimeout(() => {
 						refetch();
 					}, 1000);
-				} else showAddError('FDB entry', t(res.localeKey));
+					return;
+				}
+				// A save that does not go through keeps the form as typed.
+				showAddError('FDB entry', opErrorText(res));
+				if (res.status === 'unknown') void refetch();
+				return 'keep-open';
 			},
 			true,
 		);

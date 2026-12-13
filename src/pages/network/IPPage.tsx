@@ -9,6 +9,7 @@ import ErrorPopUp from 'components/modal/ErrorPopUp';
 import SubTitlePannel from 'components/layout/SubTitlePannel';
 import IPTable from 'components/table/networks/IPTable';
 import IPAddressView from 'components/view/IPAddressView';
+import {opErrorText} from 'connector/fetcher/opResultText';
 import {request_create_ipv4, request_create_ipv6, request_delete_ipv4, request_delete_ipv6} from 'connector/instance/ip';
 import {useInstanceFromURL} from 'hooks/instanceHook';
 import {usePopUp} from 'hooks/popupHook';
@@ -202,9 +203,28 @@ export default function IPPage(props: {family?: 'ipv4' | 'ipv6'}) {
 					setTimeout(() => {
 						refetch();
 					}, 1000);
-				} else {
-					showAddError('IP address', t(res.localeKey));
+					return;
 				}
+
+				// The gateway can store the address and still answer a failure
+				// (the link it then brings up did not come up), and it answers the
+				// same failure for an address that is already there. Read the list:
+				// an address now on the device closes the form, and the sentence
+				// says both what was read and what the gateway answered.
+				if (res.status === 'failed' || res.status === 'unknown') {
+					// The list follows the device a moment later; the page waits
+					// the same 1 s after a confirmed add. The dialog stays busy.
+					await new Promise(resolve => setTimeout(resolve, 1000));
+					const read = await refetch();
+					const onDevice = !read.isError && (read.data ?? []).some(attr => attr.dev === updateData.dev && (attr.ipAddress ?? []).some(ip => same(ip) === same(updateData.ipAddress)));
+					if (onDevice) {
+						set_selected_rows([]);
+						showAddError('IP address', t('{{address}} is on {{dev}} now, but the gateway still reported a failure. The link may not be up; check the device before relying on the address.', {address: updateData.ipAddress.trim(), dev: updateData.dev}));
+						return;
+					}
+				}
+				showAddError('IP address', opErrorText(res));
+				return 'keep-open';
 			},
 			true,
 		);

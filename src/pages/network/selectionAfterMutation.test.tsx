@@ -45,7 +45,8 @@ vi.mock('hooks/popupHook', () => ({
 	}),
 }));
 vi.mock('hooks/query/queryHooks', () => ({
-	useIPAttr: () => ({data: state.ipData, refetch: () => undefined, isSuccess: true, dataUpdatedAt: 1}),
+	// A failed add reads the list back, so the read answers as the query does.
+	useIPAttr: () => ({data: state.ipData, refetch: async () => ({data: state.ipData, isError: false}), isSuccess: true, dataUpdatedAt: 1}),
 	useFDB: () => ({data: state.fdbData, refetch: () => undefined, isSuccess: true, dataUpdatedAt: 1}),
 }));
 vi.mock('components/state/pageState', async importOriginal => ({
@@ -88,8 +89,14 @@ function tick(id: string | number) {
 async function submitDialog(formData: Record<string, unknown>) {
 	const dialog = last();
 	act(() => dialog.contents.props.onChange(formData));
+	// A failed IP add waits 1 s before it reads the list back; step the fake
+	// clock until the action settles.
 	await act(async () => {
-		await dialog.onYes?.();
+		let settled = false;
+		void Promise.resolve(dialog.onYes?.()).finally(() => {
+			settled = true;
+		});
+		while (!settled) await vi.advanceTimersByTimeAsync(100);
 	});
 }
 
