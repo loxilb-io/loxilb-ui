@@ -19,8 +19,9 @@ export interface NumericFieldSpec {
  *
  * ⚠️ Acceptance used to be read back off the localized string: `valid` was
  * `error === undefined`, and `error` was a `t()` call. That makes admission a
- * function of whether a TRANSLATION RESOLVED. `t()` answers `undefined` before
- * i18next is initialized, so in that window every rejection silently inverted
+ * function of whether a TRANSLATION RESOLVED. Before i18next is initialized
+ * `t()` resolves no message (it answers `undefined` before i18next 26.7 and
+ * `''` from 26.7); with `undefined`, every rejection in that window inverted
  * into acceptance — `'3o'` read valid, and `-1` was handed back through
  * `parsed` for a spec that forbids it. A submit gate must not be able to open
  * because a locale bundle was missing.

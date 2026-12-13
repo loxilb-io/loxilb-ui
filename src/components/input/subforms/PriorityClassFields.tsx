@@ -112,7 +112,7 @@ export default function PriorityClassFields({scope, value, onChange, objectives,
 						</Typography>
 					)}
 					{warnings.map(warning => (
-						<Alert key={warning.key} severity="warning">{t(warning.key, warning.values)}</Alert>
+						<Alert key={warning.key} severity="warning">{t(warning.key, warning.values ?? {})}</Alert>
 					))}
 					{errors.length > 0 && <Alert severity="error">{errors.join(' ')}</Alert>}
 				</Stack>
