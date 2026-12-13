@@ -5,6 +5,8 @@ import { getStableHash, isValidIPAddress, isValidIPAddressCidr } from 'common';
 import RouteInputForm from 'components/input/RouteInputForm';
 import ErrorPopUp from 'components/modal/ErrorPopUp';
 import RouteTable from 'components/table/networks/RouteTable';
+import { STATUS_LOCALE_KEYS } from 'connector/fetcher/opResultCodes';
+import { opErrorText } from 'connector/fetcher/opResultText';
 import { request_create_route, request_delete_route } from 'connector/instance/route_attr';
 import { useInstanceFromURL } from 'hooks/instanceHook';
 import { usePopUp } from 'hooks/popupHook';
@@ -103,13 +105,20 @@ export default function RoutePage() {
 						setTimeout(() => {
 							refetch();
 						}, 1000);
-					} else {
-						showAddError('route', t(res.localeKey));
+						return;
 					}
+					// A save that does not go through keeps the form as typed.
+					showAddError('route', opErrorText(res));
+					if (res.status === 'unknown') void refetch();
+					return 'keep-open';
 				} catch (error) {
+					// The connector maps every answer and every network throw to a
+					// result, so a throw comes from building the request: nothing
+					// was sent.
 					// eslint-disable-next-line no-console -- deliberate operator-visible log on a failure/edge path; listed in the expected-console-message catalogue
 					console.error('Route creation error:', error);
-					showAddError('route', error instanceof Error ? error.message : 'Unknown error occurred');
+					showAddError('route', t(STATUS_LOCALE_KEYS.failed));
+					return 'keep-open';
 				}
 			},
 			true,

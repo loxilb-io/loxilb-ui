@@ -9,6 +9,7 @@ import VxlanPeerInputForm from 'components/input/VXLanPeerInputForm';
 import LowerSection from 'components/layout/LowerSection';
 import ErrorPopUp from 'components/modal/ErrorPopUp';
 import VXLANTable from 'components/table/networks/VXLANTable';
+import {opErrorText} from 'connector/fetcher/opResultText';
 import {request_add_vxlan_peer, request_create_vxlan, request_delete_vxlan, request_delete_vxlan_peer} from 'connector/instance/vxlan';
 import {useInstanceFromURL} from 'hooks/instanceHook';
 import {usePopUp} from 'hooks/popupHook';
@@ -23,11 +24,13 @@ import {toPageState} from 'components/state/pageState';
 //---------------------------------------------------------
 // Functional Component
 //---------------------------------------------------------
-function PeerPanel(props: {name: string; vxlanID: number; data: string[]; refetch: () => void}) {
-	const {name, vxlanID, data, refetch} = props;
+// A refused peer add is reported by the page: a list read again can drop
+// the selected VXLAN, and this panel with it, while the form stays open.
+function PeerPanel(props: {name: string; vxlanID: number; data: string[]; refetch: () => void; showAddError: (resourceType: string, errorData: string) => void}) {
+	const {name, vxlanID, data, refetch, showAddError} = props;
 	const inst = useInstanceFromURL();
 	const {openPopUp, enableYes} = usePopUp();
-	const {errorPopup, showAddError, showDeleteError, closeErrorPopup} = useErrorPopup();
+	const {errorPopup, showDeleteError, closeErrorPopup} = useErrorPopup();
 
 	const handleDelete = async (peerIP: string) => {
 		if (!inst) return;
@@ -68,7 +71,12 @@ function PeerPanel(props: {name: string; vxlanID: number; data: string[]; refetc
 				if (res.status === 'confirmed') {
 					openPopUp(t('Success'), t('Created successfully.'), t('OK'));
 					refetch();
-				} else showAddError('VXLAN peer', t(res.localeKey));
+					return;
+				}
+				// A save that does not go through keeps the form as typed.
+				showAddError('VXLAN peer', opErrorText(res));
+				if (res.status === 'unknown') refetch();
+				return 'keep-open';
 			},
 			true,
 		);
@@ -137,6 +145,9 @@ export default function VxLANPage() {
 	};
 
 	const instanceRef = useRef<IVxlanInput | null>(null);
+	// The list as it stands when Add is pressed, not when the dialog opened.
+	const listedRef = useRef<IVxlanAttribute[]>([]);
+	listedRef.current = vxlan_info.vxlanAttr;
 	const handleAdd = () => {
 		if (!inst) return;
 
@@ -159,12 +170,26 @@ export default function VxLANPage() {
 			async () => {
 				if (!instanceRef.current) return;
 
+				// The gateway answers a VXLAN ID it already has with a failure
+				// that names no reason. Such a create is not sent.
+				const vxlanID = Number(instanceRef.current.vxlanID);
+				const listed = listedRef.current.find(item => item.vxlanID === vxlanID);
+				if (listed) {
+					showAddError('VXLAN', t('{{name}} is already listed. Delete it first, then add it again.', {name: listed.vxlanName || String(vxlanID)}));
+					return 'keep-open';
+				}
+
 				const res = await request_create_vxlan(inst, instanceRef.current);
 				if (res.status === 'confirmed') {
 					openPopUp(t('Success'), t('Added successfully.'), t('OK'));
 					set_selected_rows([]);
 					refetch();
-				} else showAddError('VXLAN', t(res.localeKey));
+					return;
+				}
+				// A save that does not go through keeps the form as typed.
+				showAddError('VXLAN', opErrorText(res));
+				if (res.status === 'unknown') void refetch();
+				return 'keep-open';
 			},
 			true,
 		);
@@ -181,6 +206,7 @@ export default function VxLANPage() {
 						data={selectedVxlan.peerIP}
 						vxlanID={selectedVxlan.vxlanID}
 						refetch={refetch}
+						showAddError={showAddError}
 					/>
 				</LowerSection>
 			)}

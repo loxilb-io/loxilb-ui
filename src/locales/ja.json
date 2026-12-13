@@ -2679,5 +2679,6 @@
 	"IPsec tunnel action": "IPsec トンネル操作",
 	"IPsec peer config": "IPsec ピア構成",
 	"IPsec settings": "IPsec 設定",
-	"SA Lifetime": "SA 有効期間"
+	"SA Lifetime": "SA 有効期間",
+	"{{address}} is on {{dev}} now, but the gateway still reported a failure. The link may not be up; check the device before relying on the address.": "{{address}} は現在 {{dev}} にありますが、ゲートウェイは失敗を報告しました。リンクが起動していない可能性があります。このアドレスを使う前にデバイスを確認してください。"
 }

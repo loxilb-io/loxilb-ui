@@ -5,6 +5,7 @@ import {isValidIPAddress, isValidMacAddress, getStableHash} from 'common';
 import DeviceNeighborInputForm from 'components/input/DeviceNeighborInputForm';
 import ErrorPopUp from 'components/modal/ErrorPopUp';
 import DeviceNeighborTable from 'components/table/networks/DeviceNeighborTable';
+import {opErrorText} from 'connector/fetcher/opResultText';
 import {request_create_device_neighbor, request_delete_device_neighbor} from 'connector/instance/device_neghbors';
 import {useInstanceFromURL} from 'hooks/instanceHook';
 import {usePopUp} from 'hooks/popupHook';
@@ -100,7 +101,12 @@ export default function DeviceNeighborPage() {
 					setTimeout(() => {
 						refetch();
 					}, 1000);
-				} else showAddError('device neighbor', t(res.localeKey));
+					return;
+				}
+				// A save that does not go through keeps the form as typed.
+				showAddError('device neighbor', opErrorText(res));
+				if (res.status === 'unknown') void refetch();
+				return 'keep-open';
 			},
 			true,
 		);

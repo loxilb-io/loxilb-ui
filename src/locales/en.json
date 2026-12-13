@@ -2679,5 +2679,6 @@
 	"IPsec tunnel action": "IPsec tunnel action",
 	"IPsec peer config": "IPsec peer config",
 	"IPsec settings": "IPsec settings",
-	"SA Lifetime": "SA Lifetime"
+	"SA Lifetime": "SA Lifetime",
+	"{{address}} is on {{dev}} now, but the gateway still reported a failure. The link may not be up; check the device before relying on the address.": "{{address}} is on {{dev}} now, but the gateway still reported a failure. The link may not be up; check the device before relying on the address."
 }
