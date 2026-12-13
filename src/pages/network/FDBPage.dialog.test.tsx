@@ -110,7 +110,7 @@ function mount() {
 /** The shared form dialog (not the error popup, which is a dialog too). */
 const formDialog = () => (document.getElementById('app-dialog-body')?.closest('[role="dialog"]') as HTMLElement | undefined) ?? null;
 const errorDialog = () => screen.queryAllByRole('dialog').find(dialog => dialog.getAttribute('aria-labelledby') === 'app-error-dialog-title') ?? null;
-const field = (label: string) => within(formDialog()!).getByLabelText(new RegExp(`^${label}( \\*)?$`)) as HTMLInputElement;
+const field = (label: string) => within(formDialog()!).getByLabelText(new RegExp(`^${label.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}( \\*)?$`)) as HTMLInputElement;
 const addButton = () => within(formDialog()!).getByRole('button', {name: 'Add'});
 const body = (call: number) => JSON.parse(JSON.stringify(create.mock.calls[call][1]));
 
