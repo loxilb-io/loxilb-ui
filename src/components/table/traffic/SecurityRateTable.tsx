@@ -71,11 +71,11 @@ export default function SecurityRateTable(props: SecurityRateTableProps) {
 			deleteConfirm={
 				onDisable
 					? {
-							title: 'Disable Security Rate Limiting',
+							title: t('Disable Security Rate Limiting'),
 							message:
-								'This disables per-source protection and aggregate budgets and clears the whitelist. Existing statistics remain available. You can re-enable protection via Edit.',
-							confirmLabel: 'Disable',
-							tooltip: 'Disable Security Rate Limiting',
+								t('This disables per-source protection and aggregate budgets and clears the whitelist. Existing statistics remain available. You can re-enable protection via Edit.'),
+							confirmLabel: t('Disable'),
+							tooltip: t('Disable Security Rate Limiting'),
 							icon: 'block',
 					  }
 					: undefined

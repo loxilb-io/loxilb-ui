@@ -42,6 +42,8 @@ export const StatusCell = (params: any) => {
 		T: {label: 'Stopped', icon: PauseIcon, color: 'error.main'},
 		Z: {label: 'Zombie', icon: CoronavirusIcon, color: 'grey.500'},
 	};
+	// A state not in the map is shown as sent; an absent one shows nothing.
+	const state = params.value as keyof typeof status_map;
 
 	return (
 		<Box height="100%" display="flex" gap="5px" alignItems="center">
@@ -52,7 +54,9 @@ export const StatusCell = (params: any) => {
 				{params.value === 'T' && <PauseIcon sx={{color: 'error.main', height: '20px'}} />}
 				{params.value === 'Z' && <CoronavirusIcon sx={{color: 'grey.500', height: '16px'}} />}
 			</Box>
-			<Typography variant="caption">{t(status_map[params.value as keyof typeof status_map]?.label)}</Typography>
+			<Typography variant="caption">
+				{status_map[state]?.label ? t(status_map[state].label) : state ? t('Unknown ({{value}})', {value: state}) : ''}
+			</Typography>
 		</Box>
 	);
 };

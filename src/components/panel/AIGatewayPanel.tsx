@@ -233,7 +233,7 @@ export default function AIGatewayPanel({serviceArguments, readAtMs}: {serviceArg
 	const engine = resolveAIEngine(serviceArguments.kvEngineType);
 	const topology = resolveAITopology(serviceArguments);
 	const exactMode = serviceArguments.kvExactMode ?? 0;
-	const exactModeValue = t(KV_EXACT_MODES[exactMode] ?? `Unknown (${exactMode})`);
+	const exactModeValue = KV_EXACT_MODES[exactMode] ? t(KV_EXACT_MODES[exactMode]) : t('Unknown ({{value}})', {value: exactMode});
 	const explicitHash = serviceArguments.kvHashAlgo;
 	const hash = explicitHash ?? effectiveAIHash(engine);
 	const hashValue = hash ? `${hash} (${explicitHash ? t('explicit') : t('engine default')})` : t('Not applicable');

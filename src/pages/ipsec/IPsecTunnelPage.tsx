@@ -99,6 +99,14 @@ function DetailPanel(props: {data: IIPsecTunnel; onAction?: (action: IIPsecTunne
 	);
 }
 
+// One whole sentence per action of the spec enum. The gateway's answer says
+// only that the command completed, not that the peer is reachable.
+const TUNNEL_ACTION_DONE: Record<IIPsecTunnelAction, string> = {
+	initiate: 'The initiate command for this tunnel completed. This does not show that the peer is connected.',
+	terminate: 'The terminate command for this tunnel completed.',
+	restart: 'The restart command for this tunnel completed. This does not show that the peer is connected.',
+};
+
 export default function IPsecTunnelPage() {
 	const inst = useInstanceFromURL();
 	const {can_write_gateway} = useRole();
@@ -199,7 +207,7 @@ export default function IPsecTunnelPage() {
 
 		const res = await request_ipsec_tunnel_action(inst, selectedTunnel.name, action);
 		if (res.status === 'confirmed') {
-			openPopUp(t('Success'), t('Tunnel {{action}} completed.', {action}), t('OK'));
+			openPopUp(t('Success'), t(TUNNEL_ACTION_DONE[action]), t('OK'));
 			setTimeout(refetchAll, 1000);
 		} else showAddError('IPsec tunnel action', t(res.localeKey));
 	};

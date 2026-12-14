@@ -129,6 +129,86 @@ test('the resource name given to an error helper needs a key, also through a con
 	assert.match(result.problems[0].message, /en, ko and ja/);
 });
 
+test('every value of a same-file lookup map passed to t() needs a key', async () => {
+	const PANEL = 'src/components/panel/ExamplePanel.tsx';
+	const source = ["const NAMES = {port: 'Port', zone: 'Zone'};", 'export const name = (k: string) => t(NAMES[k]);'].join('\n');
+	const result = await gate([[PANEL, source]]);
+	assert.deepEqual(
+		result.problems.map(p => [p.kind, p.line, p.shape, p.text]),
+		[['new', 2, 'map', 'Zone']],
+	);
+	assert.match(result.problems[0].message, /^src\/components\/panel\/ExamplePanel\.tsx:2 map "Zone": no key/);
+	assert.match(result.problems[0].message, /en, ko and ja/);
+	assert.deepEqual((await gate([[PANEL, "const NAMES = {port: 'Port', name: 'Name'} as const;\nexport const name = (k: 'port' | 'name') => t(NAMES[k]);\n"]])).problems, []);
+});
+
+test('a lookup map is also read through .label, ?.label, a ?? fallback and the branches of a conditional', async () => {
+	const CELL = 'src/components/element/ExampleCell.tsx';
+	const source = [
+		"const STATES = {R: {label: 'Port', icon: Run}, Z: {label: 'Zombie', icon: Dead}};",
+		'export const a = (v: string) => t(STATES[v as keyof typeof STATES]?.label);',
+		"export const b = (v: 'R' | 'Z') => t(STATES[v].label);",
+		"const MODES: Record<number, string> = {0: 'Close', 1: 'Name'};",
+		"export const c = (m: number) => t(MODES[m] ?? 'Unknown mode');",
+		'export const d = (m: number) => t(MODES[m] ?? `Unknown (${m})`);',
+		"export const e = (bad: boolean, k: number) => t(bad ? 'Closed' : MODES[k]);",
+	].join('\n');
+	const result = await gate([[CELL, source]]);
+	assert.deepEqual(
+		result.problems.map(p => [p.kind, p.line, p.shape, p.text]),
+		[
+			['new', 2, 'map', 'Zombie'],
+			['new', 3, 'map', 'Zombie'],
+			['new', 5, 'map', 'Unknown mode'],
+			['new', 6, 'map', 'Unknown (${…})'],
+			['new', 7, 'map', 'Closed'],
+		],
+	);
+	assert.match(result.problems[3].message, /\{\{value\}\}/);
+});
+
+test('a lookup map declared inside a function is found by its scope; a parameter of the same name hides it', async () => {
+	const FORM = 'src/components/input/ExampleForm.tsx';
+	const local = "export function F(k: 'a' | 'b') {\n\tconst labels = {a: 'Port', b: 'Zone'};\n\treturn t(labels[k]);\n}\n";
+	assert.deepEqual((await gate([[FORM, local]])).problems.map(p => [p.kind, p.line, p.text]), [['new', 3, 'Zone']]);
+	const shadowed = "const NAMES = {a: 'Port'};\nexport function f(NAMES: Record<string, string>, k: string) {\n\treturn t(NAMES[k]);\n}\n";
+	assert.deepEqual(kinds(await gate([[FORM, shadowed]])), ['unverifiable']);
+});
+
+test('a lookup map that is not a same-file const object of string literals cannot be verified and is never accepted by the baseline', async () => {
+	const PANEL = 'src/components/panel/ExamplePanel.tsx';
+	const sources = [
+		'export function named(table: Record<string, string>, token: string) {\n\treturn t(table[token]);\n}\n',
+		"import {NAMES} from './names';\nexport const a = (k: string) => t(NAMES[k]);\n",
+		'const BUILT = Object.fromEntries(PAIRS);\nexport const a = (k: string) => t(BUILT[k]);\n',
+		"let NAMES = {a: 'Port'};\nexport const a = (k: string) => t(NAMES[k]);\n",
+		"const NAMES = {a: 'Port', b: label};\nexport const a = (k: string) => t(NAMES[k]);\n",
+		"const NAMES = {a: 'Port', ...MORE};\nexport const a = (k: string) => t(NAMES[k]);\n",
+		"const STATES = {a: {label: 'Port'}, b: {icon: X}};\nexport const a = (k: string) => t(STATES[k]?.label);\n",
+		"const NAMES = {a: 'Port'};\nexport const a = (k: string, other: string) => t(NAMES[k] ?? other);\n",
+	];
+	for (const source of sources) {
+		const result = await gate([[PANEL, source]], {baseline: {[PANEL]: {map: {table: 1}}}});
+		assert.ok(kinds(result).includes('unverifiable'), source);
+		const problem = result.problems.find(p => p.kind === 'unverifiable');
+		assert.equal(problem.shape, 'map');
+		assert.match(problem.message, /cannot verify: t\(\) reads a lookup map/);
+	}
+});
+
+test('other argument forms of t() are not the lookup-map shape', async () => {
+	const PAGE = 'src/pages/ExamplePage.tsx';
+	const source = [
+		'export const a = (res: {localeKey: string}) => t(res.localeKey);',
+		'export const b = (failures: {localeKey: string}[]) => t(failures[0].localeKey);',
+		'export const c = (option: string) => t(option);',
+		'export const d = () => t(STATUS_LOCALE_KEYS.unknown);',
+		"export const e = (up: boolean) => t(up ? 'Up' : 'Down');",
+		'export const f = (k: string) => t(objectiveClass(k));',
+	].join('\n');
+	assert.deepEqual((await gate([[PAGE, source]])).problems, []);
+});
+
 test('only tracked TypeScript sources outside tests and the generated API are scanned', async () => {
 	const {isScanned} = await load();
 	assert.equal(isScanned('src/components/table/LBTable.tsx'), true);

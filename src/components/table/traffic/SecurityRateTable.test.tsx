@@ -32,6 +32,33 @@ afterEach(async () => {
 	await i18n.changeLanguage('en');
 });
 
+describe('the disable dialog', () => {
+	const TEXTS = {
+		title: 'Disable Security Rate Limiting',
+		message: 'This disables per-source protection and aggregate budgets and clears the whitelist. Existing statistics remain available. You can re-enable protection via Edit.',
+		confirmLabel: 'Disable',
+		tooltip: 'Disable Security Rate Limiting',
+	};
+	const dialog = () => {
+		render(<SecurityRateTable data={[entry]} selected_rows={[]} onChangeSelectedRows={() => undefined} onDisable={() => undefined} />);
+		return (tables[tables.length - 1] as unknown as {deleteConfirm: Record<string, string>}).deleteConfirm;
+	};
+
+	it.each(['ko', 'ja'])('is in %s', async lng => {
+		await i18n.changeLanguage(lng);
+		const shown = dialog();
+		for (const [field, text] of Object.entries(TEXTS)) {
+			expect(shown[field]).toBe(i18n.t(text, {lng}));
+			expect(shown[field]).not.toBe(text);
+		}
+	});
+
+	it('is in English in English', () => {
+		const shown = dialog();
+		for (const [field, text] of Object.entries(TEXTS)) expect(shown[field]).toBe(text);
+	});
+});
+
 describe('security rate flags', () => {
 	it('names the three flags as per-source and the budgets as separate', () => {
 		const cols = Object.fromEntries(table().columns.map(c => [c.data_key, c]));
