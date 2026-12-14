@@ -23,6 +23,17 @@
 //            string literals declared in the same file (found by scope);
 //            a parameter, an import or any other value cannot be verified.
 //            The fallback and the other branches are checked like a header.
+//   message  the `message` of a validation issue: an object literal that
+//            also has `field` or `isValid`. Forms render it through t(). When
+//            the object also has `key`, the key is what t() renders and is
+//            checked instead; a key that is not a literal (a shorthand, a
+//            variable) cannot be verified. A message held in a variable is
+//            not checked.
+//   description
+//            the `description` of the object literal written in a JSX
+//            `param_desc` attribute (ParamBox renders it through t()); each
+//            branch of a conditional is checked. A description held in a
+//            variable is not checked.
 // A header or tooltip must be a string literal, a template made only of
 // t('…') parts, or t('…') itself; a menu name must be a string literal. Any
 // other value cannot be verified and fails.
@@ -144,8 +155,30 @@ export function scanSource(file, text) {
 	const add = (node, shape, candidate) => {
 		if (candidate) found.push({file, line: sf.getLineAndCharacterOfPosition(node.getStart(sf)).line + 1, shape, ...candidate});
 	};
+	// Literals and templates with fixed words among the parts of `value`; a
+	// variable, a call or t('…') adds nothing here.
+	const addTexts = (node, shape, value) => {
+		for (const part of argumentParts(value)) {
+			const candidate = classify(part, shape);
+			if (candidate?.kind === 'text') add(node, shape, candidate);
+		}
+	};
 	const visit = node => {
+		if (ts.isJsxAttribute(node) && node.name.getText(sf) === 'param_desc' && node.initializer && ts.isJsxExpression(node.initializer)) {
+			const desc = unwrap(node.initializer.expression);
+			const description = desc && ts.isObjectLiteralExpression(desc) ? desc.properties.find(p => propName(p) === 'description') : undefined;
+			if (description && ts.isPropertyAssignment(description)) addTexts(description, 'description', description.initializer);
+		}
 		if (ts.isObjectLiteralExpression(node)) {
+			const named = name => node.properties.find(p => propName(p) === name);
+			if (named('message') && (named('field') || named('isValid'))) {
+				// The form renders `key` when present: it must be readable. A
+				// message held in a variable stays a limit.
+				const key = named('key');
+				if (key && !ts.isPropertyAssignment(key)) add(key, 'message', {kind: 'unverifiable'});
+				else if (key) for (const part of argumentParts(key.initializer)) add(key, 'message', classify(part, 'message'));
+				else if (ts.isPropertyAssignment(named('message'))) addTexts(named('message'), 'message', named('message').initializer);
+			}
 			const isColumn = node.properties.some(p => propName(p) === 'data_key');
 			if (isColumn && !node.properties.some(p => propName(p) === 'header')) add(node, 'header', {kind: 'unverifiable'});
 			for (const p of node.properties) {
@@ -187,6 +220,8 @@ const ADVICE = {
 	'jsx-text': 'Render it with t() and add the key to en, ko and ja.',
 	resource: 'The error headline translates this name: add it as a key to en, ko and ja.',
 	map: 't() renders this value of a lookup map: add it as a key to en, ko and ja.',
+	message: 'Forms render this validation message through t(): add it as a key to en, ko and ja.',
+	description: 'ParamBox renders this field description through t(): add it as a key to en, ko and ja.',
 };
 const TEMPLATE_ADVICE = "Fixed words in a template cannot be translated: write t('… {{value}} …', {value}) and add that key to en, ko and ja.";
 const UNVERIFIABLE = {
@@ -194,6 +229,7 @@ const UNVERIFIABLE = {
 	tooltip: "cannot verify: use a literal key or t('...').",
 	menu: 'cannot verify: a menu name must be a plain string literal with a key in en.json.',
 	map: "cannot verify: t() reads a lookup map that is not a const object literal of string literals in this file, or a fallback that is not a literal; index such a map where it is declared, or use t('...').",
+	message: "cannot verify: the form renders this issue's key through t(); write the key as a string literal, with {{name}} placeholders filled from values.",
 };
 
 const count = (tree, file, shape, text) => tree[file]?.[shape]?.[text] ?? 0;

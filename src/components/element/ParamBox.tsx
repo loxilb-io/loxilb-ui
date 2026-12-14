@@ -7,6 +7,7 @@ import IPAddressCidrBox from 'components/element/IPAddressNetBox';
 import PortBox from 'components/element/PortBox';
 import TextBox from 'components/element/TextBox';
 import TextBoxArray from 'components/element/TextBoxArray';
+import {t} from 'i18next';
 import {useMemo, useEffect, useRef} from 'react';
 import {IEnumItem, IPostParamFieldDesc} from 'types/global';
 import DropDownSelectBox from './DropDownSelectBox';
@@ -44,7 +45,8 @@ export default function ParamBox(props: ParamBoxProps) {
    const {label, value, param_desc, onChange, width, multiline, minRows, maxRows, disabled, error, helperText, onValidation, raw, allowZero} = props;
    const type = param_desc?.type ?? (typeof value === 'number' ? 'integer' : typeof value === 'boolean' ? 'boolean' : 'string');
    const format = param_desc?.format;
-   const description = param_desc?.description;
+   // UI-written descriptions are keys; a /meta description passes through.
+   const description = param_desc?.description ? t(param_desc.description) : '';
    const required = param_desc?.required ?? false;
    // Show red asterisk for required fields
    const labelText = required ? `${label} *` : label;
@@ -52,7 +54,7 @@ export default function ParamBox(props: ParamBoxProps) {
 
    // Show 'Required' helper text if field is required and empty
    const showRequiredHelper = required && (value === undefined || value === '' || value === null);
-   const finalHelperText = showRequiredHelper ? 'Required' : helperText;
+   const finalHelperText = showRequiredHelper ? t('Required') : helperText;
 
    const handleChange = (newValue: any) => onChange(newValue);
    const validationRef = useRef(onValidation);
@@ -133,7 +135,7 @@ export default function ParamBox(props: ParamBoxProps) {
    };
 
    return (
-      <Tooltip title={description ?? ''} describeChild arrow placement="top" leaveDelay={0} disableInteractive>
+      <Tooltip title={description} describeChild arrow placement="top" leaveDelay={0} disableInteractive>
          <Box width={width || '100%'}>{renderInput()}</Box>
       </Tooltip>
    );

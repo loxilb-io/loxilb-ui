@@ -1,3 +1,4 @@
+import 'locales/i18n';
 import {afterEach, expect, it, vi} from 'vitest';
 import {cleanup, render, screen} from '@testing-library/react';
 import ParamBox from './ParamBox';

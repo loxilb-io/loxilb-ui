@@ -209,6 +209,88 @@ test('other argument forms of t() are not the lookup-map shape', async () => {
 	assert.deepEqual((await gate([[PAGE, source]])).problems, []);
 });
 
+test('a validation message beside field or isValid needs a key; a template issue is checked by its key', async () => {
+	const VALIDATOR = 'src/types/example_validation.ts';
+	const source = [
+		"export const a = (issues: Issue[]) => issues.push({field: 'port', message: 'Port'});",
+		"export const b = (issues: Issue[]) => issues.push({field: 'zone', message: 'Zone is invalid.'});",
+		"export const c = () => ({isValid: false, message: 'Name is too short.'});",
+		"export const d = (single: boolean) => ({field: 'endpoints', message: single ? 'Name' : 'Plain topology fails.'});",
+		'export const e = (n: number) => ({field: \'n\', message: `Value ${n} is too big.`});',
+		"export const f = (n: number) => ({field: 'n', message: `Value ${n} is too big.`, key: 'Value {{n}} is too big.', values: {n}});",
+		"export const g = (n: number) => ({field: 'n', message: `Port ${n}`, key: 'Port', values: {n}});",
+	].join('\n');
+	const result = await gate([[VALIDATOR, source]]);
+	assert.deepEqual(
+		result.problems.map(p => [p.kind, p.line, p.shape, p.text]),
+		[
+			['new', 2, 'message', 'Zone is invalid.'],
+			['new', 3, 'message', 'Name is too short.'],
+			['new', 4, 'message', 'Plain topology fails.'],
+			['new', 5, 'message', 'Value ${…} is too big.'],
+			['new', 6, 'message', 'Value {{n}} is too big.'],
+		],
+	);
+	assert.match(result.problems[0].message, /^src\/types\/example_validation\.ts:2 message "Zone is invalid\.": no key/);
+	assert.match(result.problems[0].message, /through t\(\)/);
+	assert.match(result.problems[0].message, /en, ko and ja/);
+	assert.match(result.problems[3].message, /\{\{value\}\}/);
+});
+
+test('an issue key that is not a literal cannot be verified', async () => {
+	const source = [
+		"export const a = (key: string) => ({field: 'host', message: 'Host is bad.', key});",
+		"export const b = (k: string) => ({field: 'host', message: 'Host is bad.', key: k, values: {}});",
+	].join('\n');
+	const result = await gate([['src/types/example_validation.ts', source]]);
+	assert.deepEqual(result.problems.map(p => [p.kind, p.line, p.shape]), [['unverifiable', 1, 'message'], ['unverifiable', 2, 'message']]);
+	assert.match(result.problems[0].message, /cannot verify: the form renders this issue's key through t\(\)/);
+});
+
+test('pin: a message held in a variable, given by t(), or in an object without field or isValid is not the message shape', async () => {
+	const source = [
+		"export const a = (host: string) => ({field: 'host', message: host});",
+		"export const b = (message: string) => ({field: 'host', message});",
+		"export const c = () => ({field: 'host', message: t('Port')});",
+		"export const d = () => ({severity: 'error', message: 'Zone is invalid.'});",
+	].join('\n');
+	assert.deepEqual((await gate([['src/types/example_validation.ts', source]])).problems, []);
+});
+
+test('a description written in a param_desc attribute needs a key, in each branch of a conditional', async () => {
+	const FORM = 'src/components/input/ExampleForm.tsx';
+	const source = [
+		"export const A = () => <ParamBox label={t('Port')} param_desc={{type: 'string', description: 'Port'}} />;",
+		"export const B = () => <ParamBox label={t('Port')} param_desc={{type: 'string', description: 'Zone of the rule'}} />;",
+		"export const C = (ca: boolean) => <ParamBox label={t('Port')} param_desc={{...params?.port, description: ca ? 'Name' : 'Leaf certificate'}} />;",
+		"export const D = (m: string) => <ParamBox label={t('Port')} param_desc={{description: m === 'a' ? 'First help' : m === 'b' ? 'Second help' : 'Port'}} />;",
+	].join('\n');
+	const result = await gate([[FORM, source]]);
+	assert.deepEqual(
+		result.problems.map(p => [p.kind, p.line, p.shape, p.text]),
+		[
+			['new', 2, 'description', 'Zone of the rule'],
+			['new', 3, 'description', 'Leaf certificate'],
+			['new', 4, 'description', 'First help'],
+			['new', 4, 'description', 'Second help'],
+		],
+	);
+	assert.match(result.problems[0].message, /^src\/components\/input\/ExampleForm\.tsx:2 description "Zone of the rule": no key/);
+	assert.match(result.problems[0].message, /ParamBox renders/);
+	assert.match(result.problems[0].message, /en, ko and ja/);
+});
+
+test('pin: a description held in a variable, given by t(), or outside a param_desc attribute is not the description shape', async () => {
+	const source = [
+		"export const A = (name: string) => <ParamBox label={t('Port')} param_desc={{type: 'string', description: name}} />;",
+		"export const B = (description: string) => <ParamBox label={t('Port')} param_desc={{type: 'integer', description}} />;",
+		"export const C = () => <ParamBox label={t('Port')} param_desc={{type: 'string', description: t('Name')}} />;",
+		"export const D = () => <ParamBox label={t('Port')} param_desc={params?.port} />;",
+		"export const meta = {name: {type: 'string', description: 'Policy definition name.'}};",
+	].join('\n');
+	assert.deepEqual((await gate([['src/components/input/ExampleForm.tsx', source]])).problems, []);
+});
+
 test('only tracked TypeScript sources outside tests and the generated API are scanned', async () => {
 	const {isScanned} = await load();
 	assert.equal(isScanned('src/components/table/LBTable.tsx'), true);

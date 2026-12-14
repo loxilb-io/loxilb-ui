@@ -50,7 +50,8 @@ export default function HealthStatusCard(props: HealthStatusCardProps) {
 		unknown: { color: 'grey', label: 'Unknown', bgColor: 'grey.300' }
 	};
 
-	const currentStatus = statusConfig[healthData.status as keyof typeof statusConfig];
+	const statusKey = healthData.status as keyof typeof statusConfig;
+	const currentStatus = statusConfig[statusKey];
 
 	// A refused or disabled scrape is not this instance declining to publish a
 	// metric — say which it was, instead of falling through to "not reported".
@@ -75,7 +76,7 @@ export default function HealthStatusCard(props: HealthStatusCardProps) {
 						{reported ? `${healthData.healthPercentage}%` : t('N/A')}
 					</Typography>
 					<Chip
-						label={currentStatus.label}
+						label={t(statusConfig[statusKey].label)}
 						color={currentStatus.color as any}
 						size="small"
 					/>

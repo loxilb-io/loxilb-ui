@@ -19,7 +19,7 @@ export default function SnapshotDeleteForm({name, onChange}: {name: string; onCh
 					setValue(next);
 					onChange(next);
 				}}
-				param_desc={{type: 'string', description: name, required: true}}
+				param_desc={{type: 'string', required: true}}
 			/>
 		</Stack>
 	);

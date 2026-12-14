@@ -5,7 +5,9 @@
 // forced down (the healthy-endpoints gauge's own HELP), so "100% Excellent"
 // can be asserted about hosts nothing probed. loxilb documents no such rule,
 // so the caveat is keyed on the flavor, not shown everywhere.
-import 'locales/i18n';
+import i18n from 'locales/i18n';
+import jaJSON from 'locales/ja.json';
+import koJSON from 'locales/ko.json';
 import {afterEach, describe, expect, it, vi} from 'vitest';
 import {cleanup, render, screen} from '@testing-library/react';
 import HealthStatusCard from './HealthStatusCard';
@@ -55,5 +57,22 @@ describe('HealthStatusCard — unprobed hosts', () => {
 		state.flavor = 'inference-gateway';
 		render(<HealthStatusCard title="Endpoint Health" instance={INSTANCE} />);
 		expect(screen.queryByText(CAVEAT)).toBeNull();
+	});
+});
+
+describe('HealthStatusCard — status chip', () => {
+	const CATALOGUES: Record<string, Record<string, string>> = {ko: koJSON, ja: jaJSON};
+
+	afterEach(async () => {
+		await i18n.changeLanguage('en');
+	});
+
+	it.each(['ko', 'ja'])('says "No Endpoints" in %s', async lng => {
+		await i18n.changeLanguage(lng);
+		state.metrics = metrics(0, 0);
+		state.flavor = 'inference-gateway';
+		render(<HealthStatusCard title="Endpoint Health" instance={INSTANCE} />);
+		expect(CATALOGUES[lng]).toHaveProperty(['No Endpoints']);
+		expect(screen.getByText(CATALOGUES[lng]['No Endpoints'])).toBeTruthy();
 	});
 });
