@@ -284,12 +284,12 @@ export default function AIApiKeyPage() {
 		}
 		if (failures.length < results.length) {
 			// The error popup already states the partial outcome; reconcile quietly.
-			showDeleteError('AI API key', t('{{succeeded}} succeeded, {{failed}} failed. {{error}}', {succeeded: results.length - failures.length, failed: failures.length, error: t(failures[0].localeKey)}));
+			showDeleteError('AI API key', t('{{succeeded}} succeeded, {{failed}} failed. {{error}}', {succeeded: results.length - failures.length, failed: failures.length, error: opErrorText(failures[0])}));
 			set_selected_rows([]);
 			await reconcile({refetch: fromQueryRefetch(refetch), confirm: apiKeysGone(deletedIds)});
 			return;
 		}
-		showDeleteError('AI API key', t(failures[0].localeKey));
+		showDeleteError('AI API key', opErrorText(failures[0]));
 	};
 
 	const handleRefresh = () => {

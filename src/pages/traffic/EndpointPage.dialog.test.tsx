@@ -76,9 +76,10 @@ vi.mock('hooks/query/reconcileReport', async () => {
 vi.mock('connector/instance/endpoint', async importOriginal => ({
 	...(await importOriginal<object>()),
 	request_create_endpoint: vi.fn(),
+	request_delete_endpoint_by_ip: vi.fn(),
 }));
 vi.mock('components/table/traffic/EndpointTable', () => ({
-	default: (props: {onAdd?: () => void; onUpdate?: () => void; onChangeSelectedRows: (ids: number[]) => void; data: {Attr: any[]}}) => (
+	default: (props: {onAdd?: () => void; onUpdate?: () => void; onDelete?: () => void; onChangeSelectedRows: (ids: number[]) => void; data: {Attr: any[]}}) => (
 		<div>
 			<button type="button" onClick={() => props.onAdd?.()}>
 				table-add
@@ -91,12 +92,16 @@ vi.mock('components/table/traffic/EndpointTable', () => ({
 			<button type="button" onClick={() => props.onUpdate?.()}>
 				table-update
 			</button>
+			<button type="button" onClick={() => props.onDelete?.()}>
+				table-delete
+			</button>
 		</div>
 	),
 }));
 vi.mock('components/layout/LowerSection', () => ({default: () => null}));
 
 const create = vi.mocked(endpoint.request_create_endpoint);
+const remove = vi.mocked(endpoint.request_delete_endpoint_by_ip);
 
 //---------------------------------------------------------
 // Fixtures
@@ -192,6 +197,7 @@ beforeEach(async () => {
 	env.rows = [listed];
 	env.refetch = vi.fn(async () => ({data: env.rows, isError: false}));
 	create.mockReset();
+	remove.mockReset();
 });
 
 afterEach(cleanup);
@@ -241,5 +247,65 @@ describe.each(DIALOGS)('$name', dialog => {
 		expect(create.mock.calls[0][1]).toMatchObject(dialog.body);
 		expect(screen.queryByLabelText(/^Probe Duration( \*)?$/)).toBeNull();
 		expect(errorDialog()).toBeNull();
+	});
+});
+
+//---------------------------------------------------------
+// Delete
+//---------------------------------------------------------
+// The delete runs from the table's own confirm. A precondition refusal shows
+// the gateway's own sentence and a refusal that names a wait shows the wait,
+// for one endpoint and for a selection where the other endpoint went.
+const DELETE_PRECONDITION_TEXT = 'This gateway is not configured to accept this request. The request is valid; its deployment must change.';
+const DELETE_GATEWAY_SENTENCE = 'the gateway names what blocks this delete';
+const DELETE_REFUSALS: [string, OpResult, string][] = [
+	['a precondition refusal (412)', {status: 'failed', code: 'endpoint.delete.precondition_failed', localeKey: DELETE_PRECONDITION_TEXT, retryable: false, httpStatus: 412, rawDetail: DELETE_GATEWAY_SENTENCE}, DELETE_GATEWAY_SENTENCE],
+	['unavailable, with a wait (503)', {status: 'unavailable', code: 'endpoint.delete.unavailable', localeKey: 'The service is temporarily unavailable. Please try again later.', retryable: true, httpStatus: 503, retryAfterSeconds: 5}, 'Try again in 5 s.'],
+];
+const deleteHeadline = () => i18n.t('Failed to delete {{resourceType}}.', {resourceType: i18n.t('endpoint')});
+
+/** Select every listed endpoint, delete, and return what the error says. */
+async function deleteSelected(user: ReturnType<typeof userEvent.setup>) {
+	await user.click(screen.getByRole('button', {name: 'table-select'}));
+	await user.click(screen.getByRole('button', {name: 'table-delete'}));
+	await waitFor(() => expect(errorDialog()).not.toBeNull());
+	return errorDialog()!.textContent ?? '';
+}
+
+describe('endpoint delete', () => {
+	it.each(DELETE_REFUSALS)('a delete refused with %s shows the mapped text and what the server added', async (_name, answer, added) => {
+		const user = userEvent.setup();
+		mount();
+		remove.mockResolvedValueOnce(answer);
+
+		const text = await deleteSelected(user);
+		expect(text).toContain(deleteHeadline());
+		expect(text).toContain(i18n.t(answer.localeKey));
+		expect(text).toContain(added);
+	});
+
+	it.each(DELETE_REFUSALS)('a delete of two endpoints with one refused with %s counts both and shows what the server added', async (_name, answer, added) => {
+		env.rows = [listed, {...listed, hostName: '192.0.2.21', name: 'ep-second'}];
+		const user = userEvent.setup();
+		mount();
+		remove.mockResolvedValueOnce({status: 'confirmed', code: 'endpoint.delete.ok', localeKey: 'Operation completed successfully.', retryable: false, httpStatus: 200}).mockResolvedValueOnce(answer);
+
+		const text = await deleteSelected(user);
+		expect(remove).toHaveBeenCalledTimes(2);
+		expect(text).toContain(deleteHeadline());
+		expect(text).toContain('1 succeeded, 1 failed.');
+		expect(text).toContain(i18n.t(answer.localeKey));
+		expect(text).toContain(added);
+	});
+
+	it('pin: a delete refused as invalid shows the mapped text and not the server prose', async () => {
+		const user = userEvent.setup();
+		mount();
+		remove.mockResolvedValueOnce({status: 'invalid', code: 'endpoint.delete.rejected', localeKey: 'The request was rejected as invalid.', retryable: false, httpStatus: 400, rawDetail: 'internal server prose'});
+
+		const text = await deleteSelected(user);
+		expect(text).toContain(deleteHeadline());
+		expect(text).toContain('The request was rejected as invalid.');
+		expect(text).not.toContain('internal server prose');
 	});
 });

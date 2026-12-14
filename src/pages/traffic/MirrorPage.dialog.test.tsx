@@ -76,17 +76,39 @@ vi.mock('hooks/query/queryHooks', () => {
 vi.mock('connector/instance/mirror', async importOriginal => ({
 	...(await importOriginal<object>()),
 	request_create_mirror: vi.fn(),
+	request_delete_mirror_by_ident: vi.fn(),
 }));
-vi.mock('components/table/traffic/MirrorTable', () => ({
-	default: (props: {onAdd?: () => void}) => (
-		<button type="button" onClick={() => props.onAdd?.()}>
-			table-add
-		</button>
-	),
-}));
+vi.mock('components/table/traffic/MirrorTable', () => {
+	// Row ids as the page derives them.
+	const mirrorRowId = (item: any) => {
+		const str = `${item.mirrorIdent || ''}_${item.targetObject.attachment || ''}_${item.targetObject.mirrObjName || ''}`;
+		let hash = 0;
+		for (let i = 0; i < str.length; i++) {
+			hash = (hash << 5) - hash + str.charCodeAt(i);
+			hash |= 0;
+		}
+		return hash >>> 0;
+	};
+	return {
+		default: (props: {onAdd?: () => void; onDelete?: () => void; onChangeSelectedRows: (ids: number[]) => void; data: {mirrAttr: any[]}}) => (
+			<>
+				<button type="button" onClick={() => props.onAdd?.()}>
+					table-add
+				</button>
+				<button type="button" onClick={() => props.onChangeSelectedRows(props.data.mirrAttr.map(mirrorRowId))}>
+					table-select-all
+				</button>
+				<button type="button" onClick={() => props.onDelete?.()}>
+					table-delete
+				</button>
+			</>
+		),
+	};
+});
 vi.mock('components/layout/LowerSection', () => ({default: () => null}));
 
 const create = vi.mocked(mirror.request_create_mirror);
+const remove = vi.mocked(mirror.request_delete_mirror_by_ident);
 
 //---------------------------------------------------------
 // Fixtures
@@ -158,6 +180,7 @@ beforeEach(async () => {
 	env.rows = [listed];
 	env.refetch = vi.fn(async () => ({data: env.rows, isError: false}));
 	create.mockReset();
+	remove.mockReset();
 });
 
 afterEach(cleanup);
@@ -239,5 +262,65 @@ describe('mirror add', () => {
 		expect(body(0)).toEqual(SPAN_ON_ETH0);
 		expect(screen.queryByLabelText(/^Mirror Identifier/)).toBeNull();
 		expect(errorDialog()).toBeNull();
+	});
+});
+
+//---------------------------------------------------------
+// Delete
+//---------------------------------------------------------
+// The delete runs from the table's own confirm. A precondition refusal shows
+// the gateway's own sentence and a refusal that names a wait shows the wait,
+// for one mirror and for a selection where the other mirror went.
+const DELETE_PRECONDITION_TEXT = 'This gateway is not configured to accept this request. The request is valid; its deployment must change.';
+const DELETE_GATEWAY_SENTENCE = 'the gateway names what blocks this delete';
+const DELETE_REFUSALS: [string, OpResult, string][] = [
+	['a precondition refusal (412)', {status: 'failed', code: 'mirror.delete.precondition_failed', localeKey: DELETE_PRECONDITION_TEXT, retryable: false, httpStatus: 412, rawDetail: DELETE_GATEWAY_SENTENCE}, DELETE_GATEWAY_SENTENCE],
+	['unavailable, with a wait (503)', {status: 'unavailable', code: 'mirror.delete.unavailable', localeKey: 'The service is temporarily unavailable. Please try again later.', retryable: true, httpStatus: 503, retryAfterSeconds: 5}, 'Try again in 5 s.'],
+];
+const deleteHeadline = () => i18n.t('Failed to delete {{resourceType}}.', {resourceType: i18n.t('mirror')});
+
+/** Select every listed mirror, delete, and return what the error says. */
+async function deleteSelected(user: ReturnType<typeof userEvent.setup>) {
+	await user.click(screen.getByRole('button', {name: 'table-select-all'}));
+	await user.click(screen.getByRole('button', {name: 'table-delete'}));
+	await waitFor(() => expect(errorDialog()).not.toBeNull());
+	return errorDialog()!.textContent ?? '';
+}
+
+describe('mirror delete', () => {
+	it.each(DELETE_REFUSALS)('a delete refused with %s shows the mapped text and what the server added', async (_name, answer, added) => {
+		const user = userEvent.setup();
+		mount();
+		remove.mockResolvedValueOnce(answer);
+
+		const text = await deleteSelected(user);
+		expect(text).toContain(deleteHeadline());
+		expect(text).toContain(i18n.t(answer.localeKey));
+		expect(text).toContain(added);
+	});
+
+	it.each(DELETE_REFUSALS)('a delete of two mirrors with one refused with %s counts both and shows what the server added', async (_name, answer, added) => {
+		env.rows = [listed, {...listed, mirrorIdent: 'm-second'}];
+		const user = userEvent.setup();
+		mount();
+		remove.mockResolvedValueOnce({status: 'confirmed', code: 'mirror.delete.ok', localeKey: 'Operation completed successfully.', retryable: false, httpStatus: 200}).mockResolvedValueOnce(answer);
+
+		const text = await deleteSelected(user);
+		expect(remove).toHaveBeenCalledTimes(2);
+		expect(text).toContain(deleteHeadline());
+		expect(text).toContain('1 succeeded, 1 failed.');
+		expect(text).toContain(i18n.t(answer.localeKey));
+		expect(text).toContain(added);
+	});
+
+	it('pin: a delete refused as invalid shows the mapped text and not the server prose', async () => {
+		const user = userEvent.setup();
+		mount();
+		remove.mockResolvedValueOnce({status: 'invalid', code: 'mirror.delete.rejected', localeKey: 'The request was rejected as invalid.', retryable: false, httpStatus: 400, rawDetail: 'internal server prose'});
+
+		const text = await deleteSelected(user);
+		expect(text).toContain(deleteHeadline());
+		expect(text).toContain('The request was rejected as invalid.');
+		expect(text).not.toContain('internal server prose');
 	});
 });

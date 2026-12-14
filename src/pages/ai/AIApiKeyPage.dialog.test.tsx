@@ -72,11 +72,12 @@ vi.mock('connector/instance/ai', async importOriginal => ({
 	...(await importOriginal<object>()),
 	request_create_apikey: vi.fn(),
 	request_patch_apikey: vi.fn(),
+	request_delete_apikey: vi.fn(),
 	query_get_apikey: vi.fn(),
 }));
 vi.mock('components/table/ai/ApiKeyTable', async importOriginal => ({
 	...(await importOriginal<object>()),
-	default: (props: {onAdd?: () => void; onEdit?: () => void; onChangeSelectedRows: (ids: number[]) => void; data: {key_id?: string}[]}) => (
+	default: (props: {onAdd?: () => void; onEdit?: () => void; onDelete?: () => void; onChangeSelectedRows: (ids: number[]) => void; data: {key_id?: string}[]}) => (
 		<div>
 			<button type="button" onClick={() => props.onAdd?.()}>
 				table-add
@@ -87,6 +88,9 @@ vi.mock('components/table/ai/ApiKeyTable', async importOriginal => ({
 			<button type="button" onClick={() => props.onEdit?.()}>
 				table-edit
 			</button>
+			<button type="button" onClick={() => props.onDelete?.()}>
+				table-delete
+			</button>
 		</div>
 	),
 }));
@@ -95,6 +99,7 @@ vi.mock('components/layout/LowerSection', () => ({default: () => null}));
 const create = vi.mocked(ai.request_create_apikey);
 const patch = vi.mocked(ai.request_patch_apikey);
 const readKey = vi.mocked(ai.query_get_apikey);
+const remove = vi.mocked(ai.request_delete_apikey);
 
 //---------------------------------------------------------
 // Fixtures
@@ -190,6 +195,7 @@ beforeEach(async () => {
 	create.mockReset();
 	patch.mockReset();
 	readKey.mockReset();
+	remove.mockReset();
 	readKey.mockImplementation(async (_inst, keyId) => ({key_id: keyId, tenant_id: 'acme', name: 'batch', enabled: true}));
 });
 
@@ -429,5 +435,65 @@ describe('API key edit', () => {
 		await user.click(yesButton('Apply'));
 		await screen.findByText('Applied successfully.');
 		expect(screen.queryByLabelText(/^Rate Limit/)).toBeNull();
+	});
+});
+
+//---------------------------------------------------------
+// Delete
+//---------------------------------------------------------
+// The delete runs from the table's own confirm. A precondition refusal shows
+// the gateway's own sentence and a refusal that names a wait shows the wait,
+// for one key and for a selection where the other key went.
+const DELETE_PRECONDITION_TEXT = 'This gateway is not configured to accept this request. The request is valid; its deployment must change.';
+const DELETE_GATEWAY_SENTENCE = 'the gateway names what blocks this delete';
+const DELETE_REFUSALS: [string, OpResult<any>, string][] = [
+	['a precondition refusal (412)', {status: 'failed', code: 'ai.apikey.delete.precondition_failed', localeKey: DELETE_PRECONDITION_TEXT, retryable: false, httpStatus: 412, rawDetail: DELETE_GATEWAY_SENTENCE}, DELETE_GATEWAY_SENTENCE],
+	['unavailable, with a wait (503)', {status: 'unavailable', code: 'ai.apikey.delete.unavailable', localeKey: 'The service is temporarily unavailable. Please try again later.', retryable: true, httpStatus: 503, retryAfterSeconds: 5}, 'Try again in 5 s.'],
+];
+const deleteHeadline = () => i18n.t('Failed to delete {{resourceType}}.', {resourceType: i18n.t('AI API key')});
+
+/** Select every listed key, delete, and return what the error says. */
+async function deleteSelected(user: ReturnType<typeof userEvent.setup>) {
+	await user.click(screen.getByRole('button', {name: 'table-select'}));
+	await user.click(screen.getByRole('button', {name: 'table-delete'}));
+	await waitFor(() => expect(errorDialog()).not.toBeNull());
+	return errorDialog()!.textContent ?? '';
+}
+
+describe('API key delete', () => {
+	it.each(DELETE_REFUSALS)('a delete refused with %s shows the mapped text and what the server added', async (_name, answer, added) => {
+		const user = userEvent.setup();
+		mount();
+		remove.mockResolvedValueOnce(answer);
+
+		const text = await deleteSelected(user);
+		expect(text).toContain(deleteHeadline());
+		expect(text).toContain(i18n.t(answer.localeKey));
+		expect(text).toContain(added);
+	});
+
+	it.each(DELETE_REFUSALS)('a delete of two keys with one refused with %s counts both and shows what the server added', async (_name, answer, added) => {
+		env.rows = [listedKey, {...listedKey, key_id: 'k2', name: 'batch'}];
+		const user = userEvent.setup();
+		mount();
+		remove.mockResolvedValueOnce({status: 'confirmed', code: 'ai.apikey.delete.ok', localeKey: 'Operation completed successfully.', retryable: false, httpStatus: 200}).mockResolvedValueOnce(answer);
+
+		const text = await deleteSelected(user);
+		expect(remove).toHaveBeenCalledTimes(2);
+		expect(text).toContain(deleteHeadline());
+		expect(text).toContain('1 succeeded, 1 failed.');
+		expect(text).toContain(i18n.t(answer.localeKey));
+		expect(text).toContain(added);
+	});
+
+	it('pin: a delete refused as invalid shows the mapped text and not the server prose', async () => {
+		const user = userEvent.setup();
+		mount();
+		remove.mockResolvedValueOnce({status: 'invalid', code: 'ai.apikey.delete.rejected', localeKey: 'The request was rejected as invalid.', retryable: false, httpStatus: 400, rawDetail: 'internal server prose'});
+
+		const text = await deleteSelected(user);
+		expect(text).toContain(deleteHeadline());
+		expect(text).toContain('The request was rejected as invalid.');
+		expect(text).not.toContain('internal server prose');
 	});
 });

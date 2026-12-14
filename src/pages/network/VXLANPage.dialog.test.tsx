@@ -68,9 +68,11 @@ vi.mock('connector/instance/vxlan', async importOriginal => ({
 	...(await importOriginal<object>()),
 	request_create_vxlan: vi.fn(),
 	request_add_vxlan_peer: vi.fn(),
+	request_delete_vxlan: vi.fn(),
+	request_delete_vxlan_peer: vi.fn(),
 }));
 vi.mock('components/table/networks/VXLANTable', () => ({
-	default: (props: {onAdd?: () => void; onChangeSelectedRows: (ids: number[]) => void}) => (
+	default: (props: {onAdd?: () => void; onDelete?: () => void; onChangeSelectedRows: (ids: number[]) => void; data: {vxlanAttr: any[]}}) => (
 		<>
 			<button type="button" onClick={() => props.onAdd?.()}>
 				table-add
@@ -78,15 +80,34 @@ vi.mock('components/table/networks/VXLANTable', () => ({
 			<button type="button" onClick={() => props.onChangeSelectedRows([getStableHash('100')])}>
 				table-select
 			</button>
+			<button type="button" onClick={() => props.onChangeSelectedRows(props.data.vxlanAttr.map(row => getStableHash(String(row.vxlanID ?? ''))))}>
+				table-select-all
+			</button>
+			<button type="button" onClick={() => props.onDelete?.()}>
+				table-delete
+			</button>
 		</>
 	),
 }));
 vi.mock('components/layout/LowerSection', () => ({default: (props: {children?: any}) => <>{props.children}</>}));
 vi.mock('components/element/SubTitleBar', () => ({default: () => <span>peer-panel</span>}));
-vi.mock('components/element/ChipField', () => ({default: () => null}));
+// One delete button per listed peer, as the chips offer.
+vi.mock('components/element/ChipField', () => ({
+	default: (props: {item_list: string[]; onDelete: (item: string) => void}) => (
+		<>
+			{props.item_list.map(item => (
+				<button key={item} type="button" onClick={() => props.onDelete(item)}>
+					{`peer-delete-${item}`}
+				</button>
+			))}
+		</>
+	),
+}));
 
 const create = vi.mocked(vxlan.request_create_vxlan);
 const addPeer = vi.mocked(vxlan.request_add_vxlan_peer);
+const removeVxlan = vi.mocked(vxlan.request_delete_vxlan);
+const removePeer = vi.mocked(vxlan.request_delete_vxlan_peer);
 
 //---------------------------------------------------------
 // Fixtures
@@ -177,6 +198,8 @@ beforeEach(async () => {
 	});
 	create.mockReset();
 	addPeer.mockReset();
+	removeVxlan.mockReset();
+	removePeer.mockReset();
 });
 
 afterEach(cleanup);
@@ -304,5 +327,143 @@ describe('VXLAN peer add', () => {
 		await screen.findByText('Created successfully.');
 		expect(screen.queryByLabelText(/^Peer IP/)).toBeNull();
 		expect(errorDialog()).toBeNull();
+	});
+});
+
+//---------------------------------------------------------
+// Delete
+//---------------------------------------------------------
+// The delete runs from the table's own confirm. A precondition refusal shows
+// the gateway's own sentence and a refusal that names a wait shows the wait,
+// for one VXLAN and for a selection where the other VXLAN went.
+const DELETE_PRECONDITION_TEXT = 'This gateway is not configured to accept this request. The request is valid; its deployment must change.';
+const DELETE_GATEWAY_SENTENCE = 'the gateway names what blocks this delete';
+const DELETE_REFUSALS: [string, OpResult, string][] = [
+	['a precondition refusal (412)', {status: 'failed', code: 'vxlan.delete.precondition_failed', localeKey: DELETE_PRECONDITION_TEXT, retryable: false, httpStatus: 412, rawDetail: DELETE_GATEWAY_SENTENCE}, DELETE_GATEWAY_SENTENCE],
+	['unavailable, with a wait (503)', {status: 'unavailable', code: 'vxlan.delete.unavailable', localeKey: 'The service is temporarily unavailable. Please try again later.', retryable: true, httpStatus: 503, retryAfterSeconds: 5}, 'Try again in 5 s.'],
+];
+const deleteHeadline = () => i18n.t('Failed to delete {{resourceType}}.', {resourceType: i18n.t('VXLAN')});
+
+/** Select every listed VXLAN, delete, and return what the error says. */
+async function deleteSelected(user: ReturnType<typeof userEvent.setup>) {
+	await user.click(screen.getByRole('button', {name: 'table-select-all'}));
+	await user.click(screen.getByRole('button', {name: 'table-delete'}));
+	await waitFor(() => expect(errorDialog()).not.toBeNull());
+	return errorDialog()!.textContent ?? '';
+}
+
+describe('VXLAN delete', () => {
+	it.each(DELETE_REFUSALS)('a delete refused with %s shows the mapped text and what the server added', async (_name, answer, added) => {
+		const user = userEvent.setup();
+		mount();
+		removeVxlan.mockResolvedValueOnce(answer);
+
+		const text = await deleteSelected(user);
+		expect(text).toContain(deleteHeadline());
+		expect(text).toContain(i18n.t(answer.localeKey));
+		expect(text).toContain(added);
+	});
+
+	it.each(DELETE_REFUSALS)('a delete of two VXLANs with one refused with %s counts both and shows what the server added', async (_name, answer, added) => {
+		env.rows = [LISTED, {...LISTED, vxlanName: 'vxlan200', vxlanID: 200, peerIP: []}];
+		const user = userEvent.setup();
+		mount();
+		removeVxlan.mockResolvedValueOnce({status: 'confirmed', code: 'vxlan.delete.ok', localeKey: 'Operation completed successfully.', retryable: false, httpStatus: 200}).mockResolvedValueOnce(answer);
+
+		const text = await deleteSelected(user);
+		expect(removeVxlan).toHaveBeenCalledTimes(2);
+		expect(text).toContain(deleteHeadline());
+		expect(text).toContain('1 succeeded, 1 failed.');
+		expect(text).toContain(i18n.t(answer.localeKey));
+		expect(text).toContain(added);
+	});
+
+	it('pin: a delete refused as invalid shows the mapped text and not the server prose', async () => {
+		const user = userEvent.setup();
+		mount();
+		removeVxlan.mockResolvedValueOnce({status: 'invalid', code: 'vxlan.delete.rejected', localeKey: 'The request was rejected as invalid.', retryable: false, httpStatus: 400, rawDetail: 'internal server prose'});
+
+		const text = await deleteSelected(user);
+		expect(text).toContain(deleteHeadline());
+		expect(text).toContain('The request was rejected as invalid.');
+		expect(text).not.toContain('internal server prose');
+	});
+});
+const deleteHeadlineOfPeer = () => i18n.t('Failed to delete {{resourceType}}.', {resourceType: i18n.t('VXLAN peer')});
+
+/** Select the peer, delete, and return what the error says. */
+async function deleteSelectedOfPeer(user: ReturnType<typeof userEvent.setup>) {
+	await user.click(screen.getByRole('button', {name: 'table-select'}));
+	await screen.findByText('peer-panel');
+	await user.click(screen.getByRole('button', {name: 'peer-delete-192.0.2.50'}));
+	await waitFor(() => expect(errorDialog()).not.toBeNull());
+	return errorDialog()!.textContent ?? '';
+}
+
+describe('VXLAN peer delete', () => {
+	it.each(DELETE_REFUSALS)('a delete refused with %s shows the mapped text and what the server added', async (_name, answer, added) => {
+		const user = userEvent.setup();
+		mount();
+		removePeer.mockResolvedValueOnce(answer);
+
+		const text = await deleteSelectedOfPeer(user);
+		expect(text).toContain(deleteHeadlineOfPeer());
+		expect(text).toContain(i18n.t(answer.localeKey));
+		expect(text).toContain(added);
+	});
+
+	it('pin: a delete refused as invalid shows the mapped text and not the server prose', async () => {
+		const user = userEvent.setup();
+		mount();
+		removePeer.mockResolvedValueOnce({status: 'invalid', code: 'vxlan.delete.rejected', localeKey: 'The request was rejected as invalid.', retryable: false, httpStatus: 400, rawDetail: 'internal server prose'});
+
+		const text = await deleteSelectedOfPeer(user);
+		expect(text).toContain(deleteHeadlineOfPeer());
+		expect(text).toContain('The request was rejected as invalid.');
+		expect(text).not.toContain('internal server prose');
+	});
+});
+
+//---------------------------------------------------------
+// Peer form
+//---------------------------------------------------------
+// The peer form's warning follows what is typed, and a form opened again
+// starts empty: a peer typed into a cancelled form is not offered again.
+const PEER_WARNING = 'Peer IP must be a valid IP address.';
+
+describe('VXLAN peer form', () => {
+	it('the warning follows the typed peer; after a refusal, a correction and Cancel, the form opens again empty', async () => {
+		const user = userEvent.setup();
+		mount();
+		await user.click(screen.getByRole('button', {name: 'table-select'}));
+		await screen.findByText('peer-panel');
+		await user.click(screen.getByRole('button', {name: 'Add'}));
+		await waitFor(() => expect(formDialog()).not.toBeNull());
+
+		fireEvent.change(field('Peer IP'), {target: {value: '192.0.2.999'}});
+		await waitFor(() => expect(within(formDialog()!).queryByText(PEER_WARNING)).not.toBeNull());
+		expect(addButton()).toHaveProperty('disabled', true);
+
+		fireEvent.change(field('Peer IP'), {target: {value: PEER}});
+		await waitFor(() => expect(within(formDialog()!).queryByText(PEER_WARNING)).toBeNull());
+		await waitFor(() => expect(addButton()).toHaveProperty('disabled', false));
+
+		addPeer.mockResolvedValueOnce(result('invalid', 'vxlan.rejected', 400, 'The request was rejected as invalid.'));
+		await user.click(addButton());
+		await expectFormKept(user, {'Peer IP': PEER});
+
+		fireEvent.change(field('Peer IP'), {target: {value: '192.0.2.61'}});
+		await waitFor(() => expect(addButton()).toHaveProperty('disabled', false));
+		expect(within(formDialog()!).queryByText(PEER_WARNING)).toBeNull();
+
+		await user.click(within(formDialog()!).getByRole('button', {name: 'Cancel'}));
+		await waitFor(() => expect(formDialog()).toBeNull());
+
+		await user.click(screen.getByRole('button', {name: 'Add'}));
+		await waitFor(() => expect(formDialog()).not.toBeNull());
+		expect(field('Peer IP').value).toBe('');
+		expect(within(formDialog()!).queryByText(PEER_WARNING)).toBeNull();
+		expect(addButton()).toHaveProperty('disabled', true);
+		expect(addPeer).toHaveBeenCalledTimes(1);
 	});
 });

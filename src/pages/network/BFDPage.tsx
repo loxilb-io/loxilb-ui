@@ -54,9 +54,9 @@ export default function BFDPage() {
 		if (failures.length === 0) {
 			openPopUp(t('Success'), t('Deleted {{count}} item(s) successfully.', {count: results.length}), t('OK'));
 		} else if (failures.length < results.length) {
-			showDeleteError('BFD entry', t('{{succeeded}} succeeded, {{failed}} failed. {{error}}', {succeeded: results.length - failures.length, failed: failures.length, error: t(failures[0].localeKey)}));
+			showDeleteError('BFD entry', t('{{succeeded}} succeeded, {{failed}} failed. {{error}}', {succeeded: results.length - failures.length, failed: failures.length, error: opErrorText(failures[0])}));
 		} else {
-			showDeleteError('BFD entry', t(failures[0].localeKey));
+			showDeleteError('BFD entry', opErrorText(failures[0]));
 			return;
 		}
 		set_selected_rows([]);

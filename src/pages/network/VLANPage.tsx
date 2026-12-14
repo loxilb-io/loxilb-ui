@@ -61,9 +61,9 @@ function MemberView(props: {name: string; vid: number; data: IMember[]; refetch:
 		if (failures.length === 0) {
 			openPopUp(t('Success'), t('Deleted {{count}} item(s) successfully.', {count: results.length}), t('OK'));
 		} else if (failures.length < results.length) {
-			showDeleteError('VLAN member', t('{{succeeded}} succeeded, {{failed}} failed. {{error}}', {succeeded: results.length - failures.length, failed: failures.length, error: t(failures[0].localeKey)}));
+			showDeleteError('VLAN member', t('{{succeeded}} succeeded, {{failed}} failed. {{error}}', {succeeded: results.length - failures.length, failed: failures.length, error: opErrorText(failures[0])}));
 		} else {
-			showDeleteError('VLAN member', t(failures[0].localeKey));
+			showDeleteError('VLAN member', opErrorText(failures[0]));
 			return;
 		}
 		set_selected_rows([]);
@@ -159,9 +159,9 @@ export default function VLANPage() {
 		if (failures.length === 0) {
 			openPopUp(t('Success'), t('Deleted {{count}} item(s) successfully.', {count: results.length}), t('OK'));
 		} else if (failures.length < results.length) {
-			showDeleteError('VLAN', t('{{succeeded}} succeeded, {{failed}} failed. {{error}}', {succeeded: results.length - failures.length, failed: failures.length, error: t(failures[0].localeKey)}));
+			showDeleteError('VLAN', t('{{succeeded}} succeeded, {{failed}} failed. {{error}}', {succeeded: results.length - failures.length, failed: failures.length, error: opErrorText(failures[0])}));
 		} else {
-			showDeleteError('VLAN', t(failures[0].localeKey));
+			showDeleteError('VLAN', opErrorText(failures[0]));
 			return;
 		}
 		set_selected_rows([]);

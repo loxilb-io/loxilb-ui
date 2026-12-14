@@ -56,10 +56,11 @@ vi.mock('hooks/query/reconcileReport', async () => {
 vi.mock('connector/instance/ai_objective', async importOriginal => ({
 	...(await importOriginal<object>()),
 	request_upsert_objective: vi.fn(),
+	request_delete_objective: vi.fn(),
 }));
 vi.mock('components/table/ai/ObjectiveTable', async importOriginal => ({
 	...(await importOriginal<object>()),
-	default: (props: {onAdd?: () => void; onEdit?: () => void; onChangeSelectedRows: (ids: number[]) => void; data: {name?: string}[]}) => (
+	default: (props: {onAdd?: () => void; onEdit?: () => void; onDelete?: () => void; onChangeSelectedRows: (ids: number[]) => void; data: {name?: string}[]}) => (
 		<div>
 			<button type="button" onClick={() => props.onAdd?.()}>
 				table-add
@@ -70,12 +71,16 @@ vi.mock('components/table/ai/ObjectiveTable', async importOriginal => ({
 			<button type="button" onClick={() => props.onEdit?.()}>
 				table-edit
 			</button>
+			<button type="button" onClick={() => props.onDelete?.()}>
+				table-delete
+			</button>
 		</div>
 	),
 }));
 vi.mock('components/layout/LowerSection', () => ({default: () => null}));
 
 const upsert = vi.mocked(objectiveConnector.request_upsert_objective);
+const remove = vi.mocked(objectiveConnector.request_delete_objective);
 
 //---------------------------------------------------------
 // Fixtures
@@ -160,6 +165,7 @@ beforeEach(async () => {
 	env.rows = [listed];
 	env.refetch = vi.fn(async () => ({data: {objectives: env.rows}, isError: false}));
 	upsert.mockReset();
+	remove.mockReset();
 });
 
 afterEach(cleanup);
@@ -263,5 +269,50 @@ describe('objective edit', () => {
 		expect(within(errorDialog()!).getByText('Failed to update Objective.', {exact: false})).toBeTruthy();
 		await expectFormKept(user, 'Save', TYPED_EDIT);
 		expect(env.refetch).toHaveBeenCalled();
+	});
+});
+
+//---------------------------------------------------------
+// Delete
+//---------------------------------------------------------
+// The delete runs from the table's own confirm. A precondition refusal shows
+// the gateway's own sentence and a refusal that names a wait shows the wait.
+const DELETE_PRECONDITION_TEXT = 'This gateway is not configured to accept this request. The request is valid; its deployment must change.';
+const DELETE_GATEWAY_SENTENCE = 'the gateway names what blocks this delete';
+const DELETE_REFUSALS: [string, OpResult, string][] = [
+	['a precondition refusal (412)', {status: 'failed', code: 'ai_objective.delete.precondition_failed', localeKey: DELETE_PRECONDITION_TEXT, retryable: false, httpStatus: 412, rawDetail: DELETE_GATEWAY_SENTENCE}, DELETE_GATEWAY_SENTENCE],
+	['unavailable, with a wait (503)', {status: 'unavailable', code: 'ai_objective.delete.unavailable', localeKey: 'The service is temporarily unavailable. Please try again later.', retryable: true, httpStatus: 503, retryAfterSeconds: 5}, 'Try again in 5 s.'],
+];
+const deleteHeadline = () => i18n.t('Failed to delete {{resourceType}}.', {resourceType: i18n.t('Objective')});
+
+/** Select the objective, delete, and return what the error says. */
+async function deleteSelected(user: ReturnType<typeof userEvent.setup>) {
+	await user.click(screen.getByRole('button', {name: 'table-select'}));
+	await user.click(screen.getByRole('button', {name: 'table-delete'}));
+	await waitFor(() => expect(errorDialog()).not.toBeNull());
+	return errorDialog()!.textContent ?? '';
+}
+
+describe('objective delete', () => {
+	it.each(DELETE_REFUSALS)('a delete refused with %s shows the mapped text and what the server added', async (_name, answer, added) => {
+		const user = userEvent.setup();
+		mount();
+		remove.mockResolvedValueOnce(answer);
+
+		const text = await deleteSelected(user);
+		expect(text).toContain(deleteHeadline());
+		expect(text).toContain(i18n.t(answer.localeKey));
+		expect(text).toContain(added);
+	});
+
+	it('pin: a delete refused as invalid shows the mapped text and not the server prose', async () => {
+		const user = userEvent.setup();
+		mount();
+		remove.mockResolvedValueOnce({status: 'invalid', code: 'ai_objective.delete.rejected', localeKey: 'The request was rejected as invalid.', retryable: false, httpStatus: 400, rawDetail: 'internal server prose'});
+
+		const text = await deleteSelected(user);
+		expect(text).toContain(deleteHeadline());
+		expect(text).toContain('The request was rejected as invalid.');
+		expect(text).not.toContain('internal server prose');
 	});
 });

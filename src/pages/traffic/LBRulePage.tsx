@@ -265,12 +265,12 @@ export default function LBRulePage() {
 			// Partial success: the error popup already carries the outcome, so
 			// reconcile silently — but only against the rules that actually
 			// went (Promise.all preserves order, so results[i] is selectedItems[i]).
-			showDeleteError('load balancer rule(s)', t('{{succeeded}} succeeded, {{failed}} failed. {{error}}', {succeeded: results.length - failures.length, failed: failures.length, error: t(failures[0].localeKey)}));
+			showDeleteError('load balancer rule(s)', t('{{succeeded}} succeeded, {{failed}} failed. {{error}}', {succeeded: results.length - failures.length, failed: failures.length, error: opErrorText(failures[0])}));
 			const deleted = selectedItems.filter((_, i) => results[i].status === 'confirmed');
 			await reconcile({refetch: fromQueryRefetch(refetch), confirm: lbRulesGone(deleted)});
 		} else {
 			// All failed
-			showDeleteError('load balancer rule(s)', t(failures[0].localeKey));
+			showDeleteError('load balancer rule(s)', opErrorText(failures[0]));
 		}
 	}, [inst, selectedItems, showDeleteError, refetch, report, reconcile, invalidateCapabilities]);
 
@@ -649,10 +649,10 @@ export default function LBRulePage() {
 								// change it in place, so its identity is enough here.
 								const rows = await readBack();
 								if (keepsBaseline(rows)) {
-									showUpdateError('load balancer rule', t(del.localeKey));
+									showUpdateError('load balancer rule', opErrorText(del));
 									return 'keep-open';
 								}
-								showUpdateError('load balancer rule', `${t(del.localeKey).replace(/[.\s]+$/, '')}.${found(rows, selectedLB, () => false)}`);
+								showUpdateError('load balancer rule', `${opErrorText(del).replace(/[.\s]+$/, '')}.${found(rows, selectedLB, () => false)}`);
 								return;
 							}
 						}

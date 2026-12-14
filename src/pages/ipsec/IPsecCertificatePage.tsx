@@ -87,7 +87,7 @@ export default function IPsecCertificatePage() {
 			openPopUp(t('Success'), t('Deleted successfully.'), t('OK'));
 			setSelectedCertRows([]);
 			setTimeout(() => refetchCerts(), 1000);
-		} else showDeleteError('IPsec certificate', t(res.localeKey));
+		} else showDeleteError('IPsec certificate', opErrorText(res));
 	};
 
 	//--- CA certificates -------------------------------------------------
@@ -136,7 +136,7 @@ export default function IPsecCertificatePage() {
 			openPopUp(t('Success'), t('Deleted successfully.'), t('OK'));
 			setSelectedCARows([]);
 			setTimeout(() => refetchCACerts(), 1000);
-		} else showDeleteError('CA certificate', t(res.localeKey));
+		} else showDeleteError('CA certificate', opErrorText(res));
 	};
 
 	return (

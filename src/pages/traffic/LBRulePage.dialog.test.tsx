@@ -104,7 +104,7 @@ vi.mock('connector/instance/load_balancer', async importOriginal => ({
 }));
 vi.mock('connector/instance/model_profile', () => ({query_get_model_profile: vi.fn()}));
 vi.mock('components/table/traffic/LBTable', () => ({
-	default: (props: {onAdd?: () => void; onUpdate?: () => void; onChangeSelectedRows: (ids: (string | number)[]) => void; data: {lbAttr: any[]}}) => (
+	default: (props: {onAdd?: () => void; onUpdate?: () => void; onDelete?: () => void; onChangeSelectedRows: (ids: (string | number)[]) => void; data: {lbAttr: any[]}}) => (
 		<div>
 			<button type="button" onClick={() => props.onAdd?.()}>
 				table-add
@@ -114,6 +114,9 @@ vi.mock('components/table/traffic/LBTable', () => ({
 			</button>
 			<button type="button" onClick={() => props.onUpdate?.()}>
 				table-update
+			</button>
+			<button type="button" onClick={() => props.onDelete?.()}>
+				table-delete
 			</button>
 		</div>
 	),
@@ -648,5 +651,107 @@ describe('LB rule update on plain loxilb', () => {
 		await expectClosed(/could not be completed/);
 		expect(within(errorDialog()!).queryByText(/submitted values/)).toBeNull();
 		expect(deleteByName).not.toHaveBeenCalled();
+	});
+});
+
+//---------------------------------------------------------
+// Delete
+//---------------------------------------------------------
+// The delete runs from the table's own confirm. A precondition refusal shows
+// the gateway's own sentence and a refusal that names a wait shows the wait,
+// for one rule and for a selection where the other rule went.
+const DELETE_PRECONDITION_TEXT = 'This gateway is not configured to accept this request. The request is valid; its deployment must change.';
+const DELETE_GATEWAY_SENTENCE = 'the gateway names what blocks this delete';
+const DELETE_REFUSALS: [string, OpResult, string][] = [
+	['a precondition refusal (412)', {status: 'failed', code: 'lb.delete.precondition_failed', localeKey: DELETE_PRECONDITION_TEXT, retryable: false, httpStatus: 412, rawDetail: DELETE_GATEWAY_SENTENCE}, DELETE_GATEWAY_SENTENCE],
+	['unavailable, with a wait (503)', {status: 'unavailable', code: 'lb.delete.unavailable', localeKey: 'The service is temporarily unavailable. Please try again later.', retryable: true, httpStatus: 503, retryAfterSeconds: 5}, 'Try again in 5 s.'],
+];
+const deleteHeadline = () => i18n.t('Failed to delete {{resourceType}}.', {resourceType: i18n.t('load balancer rule(s)')});
+
+/** Select every listed rule, delete, and return what the error says. */
+async function deleteSelected(user: ReturnType<typeof userEvent.setup>) {
+	await user.click(screen.getByRole('button', {name: 'table-select'}));
+	await user.click(screen.getByRole('button', {name: 'table-delete'}));
+	await waitFor(() => expect(errorDialog()).not.toBeNull());
+	return errorDialog()!.textContent ?? '';
+}
+
+describe('LB rule delete', () => {
+	it.each(DELETE_REFUSALS)('a delete refused with %s shows the mapped text and what the server added', async (_name, answer, added) => {
+		const user = userEvent.setup();
+		mount();
+		deleteByName.mockResolvedValueOnce(answer);
+
+		const text = await deleteSelected(user);
+		expect(text).toContain(deleteHeadline());
+		expect(text).toContain(i18n.t(answer.localeKey));
+		expect(text).toContain(added);
+	});
+
+	it.each(DELETE_REFUSALS)('a delete of two rules with one refused with %s counts both and shows what the server added', async (_name, answer, added) => {
+		env.rows = [rule(), rule({name: 'r2', externalIP: '192.0.2.11'})];
+		const user = userEvent.setup();
+		mount();
+		deleteByName.mockResolvedValueOnce({status: 'confirmed', code: 'lb.delete.ok', localeKey: 'Operation completed successfully.', retryable: false, httpStatus: 200}).mockResolvedValueOnce(answer);
+
+		const text = await deleteSelected(user);
+		expect(deleteByName).toHaveBeenCalledTimes(2);
+		expect(text).toContain(deleteHeadline());
+		expect(text).toContain('1 succeeded, 1 failed.');
+		expect(text).toContain(i18n.t(answer.localeKey));
+		expect(text).toContain(added);
+	});
+
+	it('pin: a delete refused as invalid shows the mapped text and not the server prose', async () => {
+		const user = userEvent.setup();
+		mount();
+		deleteByName.mockResolvedValueOnce({status: 'invalid', code: 'lb.delete.rejected', localeKey: 'The request was rejected as invalid.', retryable: false, httpStatus: 400, rawDetail: 'internal server prose'});
+
+		const text = await deleteSelected(user);
+		expect(text).toContain(deleteHeadline());
+		expect(text).toContain('The request was rejected as invalid.');
+		expect(text).not.toContain('internal server prose');
+	});
+});
+
+// An edit plain loxilb cannot make in place deletes the rule and creates it
+// again. A refused delete reads the list again: the form stays while the
+// rule is listed as selected, and closes when it is gone. Either way the
+// error carries what the server added.
+describe('LB rule update on plain loxilb, a refused delete', () => {
+	beforeEach(() => {
+		env.flavor = 'loxilb';
+		readAll.mockImplementation(async () => env.rows);
+	});
+
+	it.each(DELETE_REFUSALS)('a delete refused with %s while the rule is still listed keeps the form and shows what the server added', async (_name, answer, added) => {
+		const user = userEvent.setup();
+		mount();
+		await openUpdate(user);
+		deleteByName.mockResolvedValueOnce(answer);
+		await clickUpdate(user);
+
+		await waitFor(() => expect(errorDialog()).not.toBeNull());
+		const text = errorDialog()!.textContent ?? '';
+		expect(text).toContain('Failed to update load balancer rule.');
+		expect(text).toContain(i18n.t(answer.localeKey).replace(/[.\s]+$/, ''));
+		expect(text).toContain(added);
+		await expectFormKept(user, 'Update', {'Inactive Timeout': '45'});
+		expect(create).not.toHaveBeenCalled();
+	});
+
+	it.each(DELETE_REFUSALS)('a delete refused with %s after which the rule is gone closes the form and shows what the server added', async (_name, answer, added) => {
+		const user = userEvent.setup();
+		mount();
+		await openUpdate(user);
+		deleteByName.mockResolvedValueOnce(answer);
+		env.rowsAfter = () => [];
+		await clickUpdate(user);
+
+		await expectClosed(/no longer listed on the gateway/);
+		const text = errorDialog()!.textContent ?? '';
+		expect(text).toContain('Failed to update load balancer rule.');
+		expect(text).toContain(added.replace(/[.\s]+$/, ''));
+		expect(create).not.toHaveBeenCalled();
 	});
 });
