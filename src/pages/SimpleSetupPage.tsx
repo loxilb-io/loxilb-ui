@@ -51,32 +51,32 @@ export default function SimpleSetupPage() {
 
 	const validateForm = (): string | null => {
 		if (!formData.currentPassword || !formData.newUsername || !formData.newPassword || !formData.newEmail || !formData.confirmPassword) {
-			return 'All fields are required';
+			return t('All fields are required');
 		}
 		if (formData.newPassword !== formData.confirmPassword) {
-			return 'Passwords do not match';
+			return t('Passwords do not match');
 		}
 
 		// Enhanced password validation matching AuthForm requirements
 		const password = formData.newPassword;
 		if (password.length < 9) {
-			return 'Password must be at least 9 characters long';
+			return t('Password must be at least 9 characters long');
 		}
 		if (!/[A-Z]/.test(password)) {
-			return 'Password must contain at least one uppercase letter';
+			return t('Password must contain at least one uppercase letter');
 		}
 		if (!/[a-z]/.test(password)) {
-			return 'Password must contain at least one lowercase letter';
+			return t('Password must contain at least one lowercase letter');
 		}
 		if (!/[0-9]/.test(password)) {
-			return 'Password must contain at least one number';
+			return t('Password must contain at least one number');
 		}
 		if (!/[!@#$%^&*(),.?":{}|<>]/.test(password)) {
-			return 'Password must contain at least one special character';
+			return t('Password must contain at least one special character');
 		}
 		// Check for same character more than twice in a row
 		if (/(.)\1{2,}/.test(password)) {
-			return 'Password must not contain the same character more than twice in a row';
+			return t('Password must not contain the same character more than twice in a row');
 		}
 		// Check for consecutive characters (simple check for abc, 123, etc.)
 		for (let i = 0; i < password.length - 2; i++) {
@@ -84,14 +84,14 @@ export default function SimpleSetupPage() {
 			const charCode2 = password.charCodeAt(i + 1);
 			const charCode3 = password.charCodeAt(i + 2);
 			if (charCode2 === charCode1 + 1 && charCode3 === charCode2 + 1) {
-				return 'Password must not contain consecutive characters';
+				return t('Password must not contain consecutive characters');
 			}
 		}
 		if (password.toLowerCase() === formData.newUsername.toLowerCase()) {
-			return 'Password must not be the same as the username';
+			return t('Password must not be the same as the username');
 		}
 		if (formData.currentPassword === formData.newPassword) {
-			return 'New password must be different from current password';
+			return t('New password must be different from current password');
 		}
 		return null;
 	};
@@ -127,7 +127,7 @@ export default function SimpleSetupPage() {
 			);
 
 		} catch (err) {
-			setError(err instanceof Error ? err.message : 'Failed to update credentials');
+			setError(err instanceof Error ? t(err.message) : t('Failed to update credentials'));
 		} finally {
 			setLoading(false);
 		}

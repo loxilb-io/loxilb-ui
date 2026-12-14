@@ -164,7 +164,7 @@ export default function LBInputForm({ initialData, isEdit = false, onChange, onV
 
 		const aiIssues = validateAIConfiguration(formData);
 		if (isEdit && isAIEngineChange(initialData?.serviceArguments?.kvEngineType, sa.kvEngineType)) {
-			aiIssues.unshift({field: 'kvEngineType', message: 'The AI engine is immutable; delete and recreate the rule to change it.'});
+			aiIssues.unshift({field: 'kvEngineType', message: 'The AI engine is immutable. Delete and recreate the rule to change it.'});
 		}
 		// Strict-rule profile pre-flight (AC-05): field-level block BEFORE the
 		// POST; the gateway admission stays the final authority. Skipped while
@@ -179,7 +179,7 @@ export default function LBInputForm({ initialData, isEdit = false, onChange, onV
 			aiIssues.push({field: 'kvExactApiMode', message: 'Select the API surface this strict rule serves.'});
 		}
 		if (aiIssues.length > 0) {
-			e.aiGateway = aiIssues.map(issue => t(issue.message)).join(' ');
+			e.aiGateway = aiIssues.map(issue => t(issue.key ?? issue.message, issue.values ?? {})).join(' ');
 		}
 		if (requiresKvBlockConfirmation(sa, isEdit ? originalServiceArguments : undefined) && !blockSizeConfirmed) {
 			e.aiGateway = [

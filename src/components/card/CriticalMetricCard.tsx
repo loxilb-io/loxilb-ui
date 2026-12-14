@@ -13,6 +13,13 @@ import RateLineGraph from 'components/element/RateLineGraph';
 import CardBase from './CardBase';
 import MetricScrapeState from './MetricScrapeState';
 
+// Threshold states of the value; the chip shows the label.
+const STATUS = {
+	critical: {level: 'critical', color: 'error', label: 'Critical'},
+	warning: {level: 'warning', color: 'warning', label: 'Warning'},
+	normal: {level: 'normal', color: 'success', label: 'Normal'},
+};
+
 //---------------------------------------------------------
 // Component Props
 //---------------------------------------------------------
@@ -83,15 +90,16 @@ export default function CriticalMetricCard(props: CriticalMetricCardProps) {
 	// Get current value and determine status
 	const currentValue = metricHistory[metricHistory.length - 1]?.data ?? 0;
 
-	const status = useMemo(() => {
+	const level = useMemo((): keyof typeof STATUS => {
 		if (criticalThreshold !== undefined && currentValue >= criticalThreshold) {
-			return { level: 'critical', color: 'error', label: 'Critical' };
+			return 'critical';
 		}
 		if (warningThreshold !== undefined && currentValue >= warningThreshold) {
-			return { level: 'warning', color: 'warning', label: 'Warning' };
+			return 'warning';
 		}
-		return { level: 'normal', color: 'success', label: 'Normal' };
+		return 'normal';
 	}, [currentValue, warningThreshold, criticalThreshold]);
+	const status = STATUS[level];
 
 	// Prepare data for the graph component
 	const graphData = useMemo(() => ({
@@ -149,7 +157,7 @@ export default function CriticalMetricCard(props: CriticalMetricCardProps) {
 						)}
 					</Box>
 					<Chip
-						label={status.label}
+						label={t(STATUS[level].label)}
 						color={status.color as any}
 						size="small"
 						variant="outlined"

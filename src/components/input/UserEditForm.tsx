@@ -119,7 +119,7 @@ export default function UserEditForm(props: UserEditFormProps) {
 		} else {
 			const usernameValidation = validate_username(formData.username);
 			if (!usernameValidation.isValid) {
-				newErrors.username = usernameValidation.message;
+				newErrors.username = t(usernameValidation.message ?? '');
 			}
 		}
 
@@ -143,7 +143,7 @@ export default function UserEditForm(props: UserEditFormProps) {
 			} else {
 				const passwordValidation = validate_password(formData.password);
 				if (!passwordValidation.isValid) {
-					newErrors.password = passwordValidation.message;
+					newErrors.password = t(passwordValidation.message ?? '');
 				}
 			}
 

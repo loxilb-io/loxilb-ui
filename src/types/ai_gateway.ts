@@ -8,7 +8,11 @@ export type AITopology = 'plain' | 'pd' | 'single-role';
 
 export interface AIValidationIssue {
 	field: string;
+	/** The English text, values filled in (diagnostics and tests). */
 	message: string;
+	/** For a message with values: the locale key, rendered with `values`. */
+	key?: string;
+	values?: Record<string, string | number>;
 }
 
 export const AI_ENGINES: readonly AIEngine[] = ['vllm', 'sglang', 'trtllm', 'llamacpp'];
@@ -344,7 +348,7 @@ function validateEndpointTopology(
 	}
 
 	if (endpoints.some(endpoint => endpoint.ep_role !== undefined && endpoint.ep_role !== 0)) {
-		issues.push({field: 'endpoints', message: `${topology === 'single-role' ? 'Single-role' : 'Plain'} topology requires role-less endpoints.`});
+		issues.push({field: 'endpoints', message: topology === 'single-role' ? 'Single-role topology requires role-less endpoints.' : 'Plain topology requires role-less endpoints.'});
 	}
 	if (endpoints.some(endpoint => endpoint.nixl_port !== undefined && endpoint.nixl_port !== 0)) {
 		issues.push({field: 'endpoints', message: 'NIXL ports are valid only for vLLM P/D endpoints.'});
@@ -459,7 +463,12 @@ export function validateAIConfiguration(configuration: IServiceConfiguration): A
 		issues.push({field: 'kvWarmupSec', message: 'KV warmup must be a non-negative integer.'});
 	}
 	if (args.kvHashAlgo && !allowedAIHashes(engine).includes(args.kvHashAlgo)) {
-		issues.push({field: 'kvHashAlgo', message: `Hash algorithm ${args.kvHashAlgo} is incompatible with ${engine}.`});
+		issues.push({
+			field: 'kvHashAlgo',
+			message: `Hash algorithm ${args.kvHashAlgo} is incompatible with ${engine}.`,
+			key: 'Hash algorithm {{algorithm}} is incompatible with {{engine}}.',
+			values: {algorithm: args.kvHashAlgo, engine},
+		});
 	}
 	if (args.pdBootstrapPort !== undefined && !isPortOrZero(args.pdBootstrapPort)) {
 		issues.push({field: 'pdBootstrapPort', message: 'P/D bootstrap port must be 0 or a valid TCP port.'});
@@ -542,7 +551,12 @@ function validateAdmissionFields(args: IServiceArguments, topology: AITopology, 
 		// A value the form could not parse arrives as its raw text, so it is
 		// refused here rather than dropped on the way to the wire.
 		if (!isNonNegativeInteger(value) || value > FC_NUMERIC_MAX[field]) {
-			issues.push({field, message: `${field} must be a whole number from 0 to ${FC_NUMERIC_MAX[field]}.`});
+			issues.push({
+				field,
+				message: `${field} must be a whole number from 0 to ${FC_NUMERIC_MAX[field]}.`,
+				key: '{{field}} must be a whole number from 0 to {{max}}.',
+				values: {field, max: FC_NUMERIC_MAX[field]},
+			});
 		}
 	}
 	// The gateway judges the pair on the stored values; a create stores exactly
@@ -738,10 +752,21 @@ export function validateProfileSelection(
 		return issues;
 	}
 	if (hasValue(args.model_name) && profileAcceptsModel(profile, args.model_name!) === null) {
-		issues.push({field: 'kvModelProfile', message: `Profile ${profile.profileId} does not serve model ${args.model_name} (base model or allowed alias required).`});
+		issues.push({
+			field: 'kvModelProfile',
+			message: `Profile ${profile.profileId} does not serve model ${args.model_name} (base model or allowed alias required).`,
+			key: 'Profile {{profile}} does not serve model {{model}} (base model or allowed alias required).',
+			values: {profile: profile.profileId, model: args.model_name!},
+		});
 	}
 	if (hasValue(args.kvExactApiMode) && !allowedProfileApiModes(profile).includes(args.kvExactApiMode as KvExactApiMode)) {
-		issues.push({field: 'kvExactApiMode', message: `API surface ${args.kvExactApiMode} is outside the profile's supported surfaces (${(profile.supportedApis ?? []).join(', ')}).`});
+		const surfaces = (profile.supportedApis ?? []).join(', ');
+		issues.push({
+			field: 'kvExactApiMode',
+			message: `API surface ${args.kvExactApiMode} is outside the profile's supported surfaces (${surfaces}).`,
+			key: "API surface {{surface}} is outside the profile's supported surfaces ({{surfaces}}).",
+			values: {surface: args.kvExactApiMode!, surfaces},
+		});
 	}
 	return issues;
 }

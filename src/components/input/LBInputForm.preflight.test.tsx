@@ -14,7 +14,9 @@
 // own tests cover them, and the stub of the AI section hands back its
 // onChange so a test can change the model name after mount.
 //---------------------------------------------------------
-import 'locales/i18n';
+import i18n from 'locales/i18n';
+import jaJSON from 'locales/ja.json';
+import koJSON from 'locales/ko.json';
 import {act, cleanup, fireEvent, render, screen} from '@testing-library/react';
 import {afterEach, describe, expect, it, vi} from 'vitest';
 import {IServiceArguments, IServiceConfiguration} from 'types/load_balancer';
@@ -222,5 +224,31 @@ describe('Port Max', () => {
 	it('leaves Port Min 0 invalid, with its field error', () => {
 		expect(mount(rule({port: 0}))()).toBe(false);
 		expect(screen.getByText(invalidPort)).toBeTruthy();
+	});
+});
+
+// The AI Gateway section's refusals read in the operator's language, a fixed
+// sentence and one that carries values alike.
+describe('AI Gateway refusals', () => {
+	const CATALOGUES: Record<string, Record<string, string>> = {ko: koJSON, ja: jaJSON};
+	const EXACT_MODE = 'KV exact mode must be 0, 1, or 3; mode 2 is reserved.';
+	const HASH = 'Hash algorithm {{algorithm}} is incompatible with {{engine}}.';
+
+	afterEach(async () => {
+		await i18n.changeLanguage('en');
+	});
+
+	it.each(['ko', 'ja'])('a fixed refusal is in %s', async lng => {
+		await i18n.changeLanguage(lng);
+		expect(mount(rule({kvExactMode: 2}))()).toBe(false);
+		expect(CATALOGUES[lng]).toHaveProperty([EXACT_MODE]);
+		expect(document.body.textContent).toContain(CATALOGUES[lng][EXACT_MODE]);
+	});
+
+	it.each(['ko', 'ja'])('a refusal with values is in %s, with the values filled in', async lng => {
+		await i18n.changeLanguage(lng);
+		expect(mount(rule({kvEngineType: 'vllm', kvHashAlgo: 'blockhash_trtllm'}))()).toBe(false);
+		expect(CATALOGUES[lng]).toHaveProperty([HASH]);
+		expect(document.body.textContent).toContain(CATALOGUES[lng][HASH].replace('{{algorithm}}', 'blockhash_trtllm').replace('{{engine}}', 'vllm'));
 	});
 });
