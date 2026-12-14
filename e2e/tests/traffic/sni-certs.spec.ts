@@ -13,7 +13,7 @@
 import {Page} from '@playwright/test';
 import {expect, test} from '../../fixtures';
 import {activeInstance, gw, sweepSniCerts} from '../../helpers/api';
-import {confirmDelete, dialog, dialogButton, dialogTitle, openToolbarDialog} from '../../helpers/dialogs';
+import {confirmDelete, dialog, dialogButton, dialogTitle, dismissErrorAndCancelForm, openToolbarDialog} from '../../helpers/dialogs';
 import {field} from '../../helpers/form';
 import {refreshUntilGone, refreshUntilRow, selectRowByText, showAllRows, toolbarButton} from '../../helpers/table';
 
@@ -35,9 +35,13 @@ async function submitRegister(page: Page): Promise<any> {
 	return req;
 }
 
-/** Waits for the terminal Success/Error popup and dismisses it. */
+/**
+ * Waits for the terminal popup and dismisses it: Success closes the dialog; a
+ * refused register opens the error over the kept form, which is then cancelled.
+ */
 async function dismissResult(page: Page, ok: boolean): Promise<void> {
-	await expect(dialogTitle(page, ok ? 'Success' : 'Error')).toBeVisible();
+	if (!ok) return dismissErrorAndCancelForm(page);
+	await expect(dialogTitle(page, 'Success')).toBeVisible();
 	await dialogButton(page, 'OK').click();
 }
 
@@ -163,13 +167,16 @@ test.describe('@gw SNI Certificates page CRUD', () => {
 		const respBody = await (await req.response())?.json();
 		const softFailed = typeof respBody?.result === 'string' && respBody.result.startsWith('Error');
 		if (softFailed) {
-			await expect(dialogTitle(page, 'Error')).toBeVisible();
-			await expect(dialog(page).getByText(/Failed to load certificate/)).toBeVisible();
+			// The error opens over the register form, which stays as typed.
+			const errorModal = page.locator('.MuiModal-root').filter({has: page.getByRole('heading', {name: 'Error'})}).last();
+			await expect(errorModal.getByText(/Failed to load certificate/)).toBeVisible();
+			await expect(field(page, 'Hostname')).toHaveValue('e2e-sni-softfail.example.com');
+			await dismissErrorAndCancelForm(page);
 		} else {
 			// Deferred-load gateway: the register is accepted verbatim.
 			await expect(dialogTitle(page, 'Success')).toBeVisible();
+			await dialogButton(page, 'OK').click();
 		}
-		await dialogButton(page, 'OK').click();
 	});
 
 	test('V-host: empty hostname blocks the Register button', async ({page}) => {

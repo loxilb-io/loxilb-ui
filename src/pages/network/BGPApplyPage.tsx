@@ -5,6 +5,7 @@ import {Box, Button, Checkbox, FormControl, InputLabel, ListItemText, MenuItem, 
 import actions from 'assets/json/actions.json';
 import policyTypes from 'assets/json/policytypes.json';
 import ParamBox from 'components/element/ParamBox';
+import {opErrorText} from 'connector/fetcher/opResultText';
 import {request_apply_bgp_policy, request_unapply_bgp_policy} from 'connector/instance/bgp';
 import useFormWithParams from 'hooks/inputFormHook';
 import {useInstanceFromURL} from 'hooks/instanceHook';
@@ -37,7 +38,7 @@ export default function BGPApplyPage() {
 				if (res.status === 'confirmed') {
 					openPopUp(t('Success'), t('Updated successfully.'), t('OK'));
 					refetchNeighbors();
-				} else openPopUp(t('Error'), t('Failed to update. {{error}}', {error: t(res.localeKey)}), t('OK'));
+				} else openPopUp(t('Error'), t('Failed to update. {{error}}', {error: opErrorText(res)}), t('OK'));
 			});
 		}
 	};
@@ -51,7 +52,7 @@ export default function BGPApplyPage() {
 				if (res.status === 'confirmed') {
 					openPopUp(t('Success'), t('Removed successfully.'), t('OK'));
 					refetchNeighbors();
-				} else openPopUp(t('Error'), t('Failed to remove. {{error}}', {error: t(res.localeKey)}), t('OK'));
+				} else openPopUp(t('Error'), t('Failed to remove. {{error}}', {error: opErrorText(res)}), t('OK'));
 			});
 		}
 	};

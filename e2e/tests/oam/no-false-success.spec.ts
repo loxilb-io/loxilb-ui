@@ -18,7 +18,7 @@
 import {Route} from '@playwright/test';
 import {expect, test} from '../../fixtures';
 import {activeInstance, aiNotReadyAllowance, gatewayAIManagementReadiness} from '../../helpers/api';
-import {dialog, dialogButton, dialogTitle, openToolbarDialog} from '../../helpers/dialogs';
+import {dialog, dialogButton, dialogTitle, dismissErrorAndCancelForm, openToolbarDialog} from '../../helpers/dialogs';
 import {field} from '../../helpers/form';
 
 const FAILED_MSG = 'The operation could not be completed.';
@@ -69,10 +69,13 @@ test('batch 1 — instance update answered 500 shows the localized error, never 
 	await field(page, 'Description').fill('e2e no-false-success probe');
 	await dialogButton(page, 'Apply').click();
 
-	await expect(dialogTitle(page, 'Error')).toBeVisible({timeout: 15_000});
-	await expect(dialog(page)).toContainText(FAILED_MSG);
-	await expect(dialog(page)).not.toContainText(RAW_MARKER);
-	await expect(dialogTitle(page, 'Success')).toBeHidden();
+	// The refused edit keeps the Modify form; the error popup opens over it.
+	const errorModal = page.locator('.MuiModal-root').filter({has: page.getByRole('heading', {name: 'Error'})}).last();
+	await expect(errorModal).toBeVisible({timeout: 15_000});
+	await expect(errorModal).toContainText(FAILED_MSG);
+	await expect(errorModal).not.toContainText(RAW_MARKER);
+	await expect(page.getByRole('heading', {name: 'Success'})).toHaveCount(0);
+	await dismissErrorAndCancelForm(page);
 });
 
 test('batch 2 — API key create answered 200 {result:"fail"} never renders the reveal dialog', async ({page, consoleGuard}) => {
@@ -118,9 +121,13 @@ test('batch 4 — snapshot take answered 200 with an HTML body (parse trap) show
 	await dialog(page).getByLabel(/Name/).fill('e2e-nfs-parse-probe');
 	await dialog(page).getByRole('button', {name: 'Take Snapshot'}).click();
 
-	await expect(dialogTitle(page, 'Error')).toBeVisible({timeout: 15_000});
-	await expect(dialog(page)).toContainText(FAILED_MSG);
-	await expect(dialogTitle(page, 'Success')).toBeHidden();
+	// An unreadable success answer may follow a stored snapshot: the form
+	// closes, and the error says so.
+	await expect(page.getByRole('heading', {name: 'Error'})).toBeVisible({timeout: 15_000});
+	await expect(page.getByText(FAILED_MSG, {exact: false}).first()).toBeVisible();
+	await expect(page.getByText('The snapshot may have been stored anyway. Sending it again makes a second snapshot.', {exact: false}).first()).toBeVisible();
+	await expect(page.getByRole('heading', {name: 'Success'})).toHaveCount(0);
+	await expect(page.locator('.MuiModal-root').getByRole('button', {name: 'Take Snapshot', includeHidden: true})).toHaveCount(0);
 });
 
 test('batch 5 — VLAN create answered 200 {result:"fail"} shows the localized error', async ({page}) => {

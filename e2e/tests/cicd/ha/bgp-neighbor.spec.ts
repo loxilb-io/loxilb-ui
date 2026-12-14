@@ -21,7 +21,7 @@
 import {Page} from '@playwright/test';
 import {ConsoleGuard, expect, test} from '../../../fixtures';
 import {activeInstance, BGP_DISABLED, sweepFirewallRules, sweepLbRules, sweepNeighbors} from '../../../helpers/api';
-import {dialog, dialogButton, expectErrorAndDismiss, openToolbarDialog} from '../../../helpers/dialogs';
+import {dialog, dialogButton, dismissErrorAndCancelForm, openToolbarDialog} from '../../../helpers/dialogs';
 import {field, isEventuallyDisabled} from '../../../helpers/form';
 import {grid, toolbarButton} from '../../../helpers/table';
 import {cleanupLbByName, LbRecipe, runLbScenario} from '../_recipes';
@@ -116,7 +116,8 @@ test.describe('cicd/cluster1 — BGP config slice (--bgp LB + neighbor recipe; B
 		// The disabled-BGP testbed rejects the create — the documented bound of this
 		// single-node slice. The UI→recipe fidelity above is what the spec proves.
 		expect((await req.response())?.status(), 'BGP disabled → 403').toBe(403);
-		await expectErrorAndDismiss(page);
+		// A refused add keeps the form, with the error over it.
+		await dismissErrorAndCancelForm(page);
 	});
 
 	test('V-peer-ip: a malformed peer IP cannot be submitted', async ({page, consoleGuard}) => {

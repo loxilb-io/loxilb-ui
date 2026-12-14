@@ -6,10 +6,13 @@ import {useInstanceFromURL} from 'hooks/instanceHook';
 import {useHAState} from 'hooks/query/queryHooks';
 import {fromQueryRefetch} from 'hooks/query/reconcile';
 import {useReconcileReporter} from 'hooks/query/reconcileReport';
-import {useCallback, useRef, useState} from 'react';
+import {Fragment, useCallback, useRef, useState} from 'react';
 import {IVipAttribute, IVipConfiguration} from 'types/ha';
 import VipInputForm from 'components/input/VipInputForm';
+import ErrorPopUp from 'components/modal/ErrorPopUp';
+import {opErrorText} from 'connector/fetcher/opResultText';
 import {usePopUp} from 'hooks/popupHook';
+import {useErrorPopup} from 'hooks/useErrorPopup';
 import {request_update_ha_state} from 'connector/instance/status';
 import {t} from 'i18next';
 import {toPageState} from 'components/state/pageState';
@@ -28,6 +31,7 @@ export default function HAPage() {
 
 	const {openPopUp, enableYes} = usePopUp();
 	const {reconcile} = useReconcileReporter();
+	const {errorPopup, showErrorPopup, closeErrorPopup} = useErrorPopup();
 	const instanceRef = useRef<IVipAttribute | null>(null);
 
 	const handleEdit = useCallback(() => {
@@ -46,6 +50,9 @@ export default function HAPage() {
 			/>
 		);
 
+		// A refusal keeps the form as edited, with the error over it: the
+		// gateway refuses before it writes the state. An update with no answer
+		// may have been applied, so the form closes and the state is read again.
 		openPopUp(
 			'',
 			edit_form,
@@ -64,13 +71,23 @@ export default function HAPage() {
 					// by a confirm poll that would guess at a verdict it cannot see.
 					openPopUp(t('Success'), t('Updated successfully.'), t('OK'));
 					await reconcile({refetch: fromQueryRefetch(refetch)});
-				} else {
-					openPopUp(t('Error'), t('Failed to update. {{error}}', {error: t(res.localeKey)}), t('OK'));
+					return;
 				}
+				showErrorPopup(t('Failed to update. {{error}}', {error: opErrorText(res)}), '');
+				if (res.status === 'unknown') {
+					void refetch();
+					return;
+				}
+				return 'keep-open';
 			},
 			true,
 		);
-	}, [inst, selected_rows, ha_info, openPopUp, refetch, enableYes, reconcile]);
+	}, [inst, selected_rows, ha_info, openPopUp, refetch, enableYes, reconcile, showErrorPopup]);
 
-	return <HATable data={ha_info} selected_rows={selected_rows} onChangeSelectedRows={set_selected_rows} onEdit={handleEdit} onRefresh={refetch} state={toPageState(ha_query, {op: 'ha_state.list'})} />;
+	return (
+		<Fragment>
+			<HATable data={ha_info} selected_rows={selected_rows} onChangeSelectedRows={set_selected_rows} onEdit={handleEdit} onRefresh={refetch} state={toPageState(ha_query, {op: 'ha_state.list'})} />
+			<ErrorPopUp isOpen={errorPopup.isOpen} onClose={closeErrorPopup} title={errorPopup.title} mainMessage={errorPopup.mainMessage} errorData={errorPopup.errorData} buttonText={t('OK')} />
+		</Fragment>
+	);
 }

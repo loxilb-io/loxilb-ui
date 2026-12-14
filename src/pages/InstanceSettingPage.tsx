@@ -6,6 +6,7 @@ import ErrorIcon from '@mui/icons-material/Error';
 import {Box, Button, capitalize, Divider, FormControl, FormControlLabel, Radio, RadioGroup, Stack, Typography} from '@mui/material';
 import 'components/animation/Loader.css';
 import ValueBunch from 'components/element/ValueBunch';
+import {opErrorText} from 'connector/fetcher/opResultText';
 import {request_post_log_level} from 'connector/instance/status';
 import {useInstanceFromURL} from 'hooks/instanceHook';
 import {usePopUp} from 'hooks/popupHook';
@@ -145,7 +146,7 @@ function LogLevelSelector() {
 			if (res.status === 'confirmed') {
 				set_selected_level(new_value);
 				openPopUp(t('Success'), t('Log level changed successfully.'), t('OK'));
-			} else openPopUp(t('Error'), t('Failed to change log level: {{error}}', {error: t(res.localeKey)}), t('OK'));
+			} else openPopUp(t('Error'), t('Failed to change log level: {{error}}', {error: opErrorText(res)}), t('OK'));
 		});
 	};
 

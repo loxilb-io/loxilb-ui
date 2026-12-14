@@ -1,6 +1,6 @@
 import 'locales/i18n';
 import {afterEach, beforeEach, describe, expect, it, vi} from 'vitest';
-import {cleanup, fireEvent, render, screen} from '@testing-library/react';
+import {cleanup, fireEvent, render, screen, waitFor} from '@testing-library/react';
 import SnapshotPage from './SnapshotPage';
 import {getStableHash} from 'common';
 
@@ -62,5 +62,26 @@ describe('SnapshotPage trusted read before writes', () => {
  });
  it('still allows creation after a trusted empty read', () => {
   state.query={...healthy(),data:{data:[]}};render(<SnapshotPage />);expect(disabled('Take Snapshot')).toBe(false);
+ });
+});
+
+// A dialog opened while the list read was trusted, confirmed after it failed:
+// nothing is sent, and the form stays with the reason over it.
+const errorDialog = () => screen.queryAllByRole('dialog').find(dialog => dialog.getAttribute('aria-labelledby') === 'app-error-dialog-title') ?? null;
+const OPENERS: [string, () => void][] = [
+ ['take', () => {fireEvent.click(screen.getByRole('button',{name:'Take Snapshot'}));state.popup.mock.calls[0][1].props.onChange({name:'owned',description:'',isValid:true});}],
+ ['upload', () => {fireEvent.click(screen.getByRole('button',{name:'Upload'}));state.popup.mock.calls[0][1].props.onChange({file:new File(['{}'],'owned.json',{type:'application/json'}),name:'',description:'',isValid:true});}],
+ ['schedule', () => {fireEvent.click(screen.getByRole('button',{name:'Schedule'}));state.popup.mock.calls[0][1].props.onChange({enabled:true,interval_hours:12,retain_count:10,isValid:true});}],
+ ['typed delete', () => {fireEvent.click(screen.getByRole('button',{name:'Select owned snapshot'}));fireEvent.click(screen.getByRole('button',{name:'Delete'}));state.popup.mock.calls[0][1].props.onChange('owned');}],
+];
+describe('SnapshotPage dialogs confirmed after the list read failed', () => {
+ it.each(OPENERS)('keeps the %s dialog and says why nothing was sent', async (_name, openDialog) => {
+  const view=render(<SnapshotPage />);openDialog();
+  const confirm=state.popup.mock.calls[0][4];
+  state.query={...healthy(),error:Object.assign(new Error('unavailable'),{status:503}),isError:true};view.rerender(<SnapshotPage />);
+  expect(await confirm()).toBe('keep-open');
+  expect(state.take).not.toHaveBeenCalled();expect(state.remove).not.toHaveBeenCalled();
+  await waitFor(() => expect(errorDialog()).not.toBeNull());
+  expect(errorDialog()!.textContent).toContain('The snapshot list could not be read, so nothing was sent. Refresh the list and try again.');
  });
 });

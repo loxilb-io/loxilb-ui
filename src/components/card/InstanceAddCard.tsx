@@ -14,7 +14,8 @@ import {useRef, useState} from 'react';
 //---------------------------------------------------------
 // Functional Component
 //---------------------------------------------------------
-export default function InstanceCardAdd() {
+export default function InstanceCardAdd(props: {showErrorPopup: (mainMessage: string, errorData: any) => void}) {
+	const {showErrorPopup} = props;
 	const [is_hover, set_is_hover] = useState(false);
 	const [loading, setLoading] = useState(false);
 	const {openPopUp, enableYes} = usePopUp();
@@ -53,8 +54,8 @@ export default function InstanceCardAdd() {
 				// validity, but never POST an invalid body if that gate is
 				// ever bypassed (stale enableYes, keyboard submit).
 				if (!instanceRef.current.isValid) {
-					openPopUp(t('Error'), t('Please correct the highlighted fields.'), t('OK'));
-					return;
+					showErrorPopup(t('Please correct the highlighted fields.'), '');
+					return 'keep-open';
 				}
 				setLoading(true);
 				enableYes(false); // Disable during loading
@@ -64,16 +65,21 @@ export default function InstanceCardAdd() {
 					if (res.status === 'confirmed') {
 						openPopUp(t('Success'), t('Instance created successfully.'), t('OK'));
 						refetch();
-					} else {
-						// Localized detail only — raw server prose stays in
-						// res.rawDetail (diagnostics), never in the dialog.
-						openPopUp(t('Error'), t('Failed to create instance. {{error}}', {error: t(describe_instance_op_error(res))}), t('OK'));
+						return;
 					}
+					// Localized detail only — raw server prose stays in
+					// res.rawDetail (diagnostics), never in the dialog. A create
+					// that did not go through keeps the form as typed, with the
+					// error over it; one that got no answer reads the list again.
+					showErrorPopup(t('Failed to create instance. {{error}}', {error: t(describe_instance_op_error(res))}), '');
+					if (res.status === 'unknown') refetch();
 				} catch {
-					openPopUp(t('Error'), t('Failed to create instance. {{error}}', {error: t('The operation could not be completed.')}), t('OK'));
+					showErrorPopup(t('Failed to create instance. {{error}}', {error: t('The operation could not be completed.')}), '');
 				} finally {
 					setLoading(false);
 				}
+				enableYes(true);
+				return 'keep-open';
 			},
 			true,
 		); // Start with button disabled

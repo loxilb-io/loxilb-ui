@@ -2431,7 +2431,6 @@
 	"SNI Certificate Details": "SNI 証明書詳細",
 	"Certificate Information": "証明書情報",
 	"Deleted {{count}} certificate(s) successfully.": "{{count}} 件の証明書を削除しました。",
-	"{{success}} succeeded, {{failed}} failed.": "{{success}} 件成功、{{failed}} 件失敗。",
 	"Failed to unregister. {{error}}": "登録解除に失敗しました。{{error}}",
 	"Register": "登録",
 	"Certificate registered successfully.": "証明書を登録しました。",
@@ -2844,5 +2843,13 @@
 	"Virtual IP for HA (0.0.0.0 = unset)": "HA 用の仮想 IP（0.0.0.0 = 未設定）",
 	"BGP listen port (default 179)": "BGP リッスンポート（既定値 179）",
 	"Advertise routes with this router as next hop": "このルーターをネクストホップとしてルートをアドバタイズ",
-	"Deletes the stored PEM material and unregisters its hostnames": "保存された PEM データを削除し、そのホスト名の登録を解除します"
+	"Deletes the stored PEM material and unregisters its hostnames": "保存された PEM データを削除し、そのホスト名の登録を解除します",
+	"The datapath may hold part of this configuration, so the configuration shown may not be the one enforced.": "データパスにこの構成の一部が反映されている可能性があるため、表示されている構成が実際に適用されている構成と異なる場合があります。",
+	"The snapshot may have been stored anyway. Sending it again makes a second snapshot.": "それでもスナップショットが保存された可能性があります。もう一度送信すると、スナップショットがもう1つ作成されます。",
+	"The certificate now returned for this ID matches the one submitted, but the rotation was reported as failed. The complete stored material and its use by traffic are not confirmed.": "この ID で現在返される証明書は送信したものと同じですが、ローテーションは失敗として報告されました。保存されている内容全体と、トラフィックでの使用は確認されていません。",
+	"The gateway is in maintenance, but the requested drain window is not confirmed.": "ゲートウェイはメンテナンス中ですが、要求したドレイン時間は確認されていません。",
+	"The snapshot list could not be read, so nothing was sent. Refresh the list and try again.": "スナップショット一覧を読み取れなかったため、何も送信していません。一覧を更新してから、もう一度お試しください。",
+	"The request was not confirmed, and the maintenance state could not be read back, so it is not known.": "リクエストは確認されず、メンテナンス状態も読み戻せなかったため、現在の状態は不明です。",
+	"{{ip}} is listed without a remote AS, so no delete was sent for it. Refresh the list and try again.": "{{ip}} はリモートASなしで一覧に表示されているため、削除を送信していません。一覧を更新してから、もう一度お試しください。",
+	"The rotation was not confirmed, and what is stored under \"{{id}}\" could not be confirmed. Check the entry before rotating again.": "ローテーションは確認されず、\"{{id}}\" に保存されている内容も確認できませんでした。もう一度ローテーションする前に、エントリーを確認してください。"
 }

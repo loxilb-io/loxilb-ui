@@ -4,6 +4,7 @@
 import {Box, Stack, Typography, Button, Tooltip, CircularProgress} from '@mui/material';
 import InstanceCardAdd from 'components/card/InstanceAddCard';
 import InstanceCard from 'components/card/InstanceCard';
+import ErrorPopUp from 'components/modal/ErrorPopUp';
 import {useInstanceWithHA, useRole} from 'hooks/query/oamHooks';
 import {useInstancesHealthRefresh, useInstanceHealth} from 'hooks/query/healthHook';
 import {t} from 'i18next';
@@ -11,11 +12,12 @@ import RefreshIcon from '@mui/icons-material/Refresh';
 import QueryStateGate from 'components/state/QueryStateGate';
 import {toPageState} from 'components/state/pageState';
 import {useMemo, memo, useState, useEffect} from 'react';
+import {useErrorPopup} from 'hooks/useErrorPopup';
 
 //---------------------------------------------------------
 // Individual Instance Card Wrapper with Health Hook
 //---------------------------------------------------------
-const InstanceCardWithHealth = memo(({ item, index, onHealthRefresh }: { item: any; index: number; onHealthRefresh?: () => void }) => {
+const InstanceCardWithHealth = memo(({ item, index, onHealthRefresh, showErrorPopup }: { item: any; index: number; onHealthRefresh?: () => void; showErrorPopup: (mainMessage: string, errorData: any) => void }) => {
 	// Add delay to stagger health checks and prevent thundering herd.
 	// Keyed on the card's POSITION, not the instance id: ids only ever grow,
 	// so id*100 made a long-lived deployment wait seconds before its first
@@ -40,6 +42,7 @@ const InstanceCardWithHealth = memo(({ item, index, onHealthRefresh }: { item: a
 			ha={item.ha}
 			health={health}
 			onHealthRefresh={onHealthRefresh}
+			showErrorPopup={showErrorPopup}
 		/>
 	);
 });
@@ -55,6 +58,9 @@ export default function InstancePage() {
 	// is hidden for other roles rather than letting them build a form the
 	// server will 403. Server-side enforcement is independent.
 	const {can_manage_instances} = useRole();
+	// Errors of the card dialogs are shown here, not in the card: a refresh
+	// after a failed save can remove the card the dialog was opened from.
+	const {errorPopup, showErrorPopup, closeErrorPopup} = useErrorPopup();
 
 	// Extract instances for health refresh functionality
 	const instances = useMemo(() => {
@@ -121,13 +127,15 @@ export default function InstancePage() {
 						<>
 							{Array.isArray(instance_set) &&
 								instance_set.map((item: any, index: number) => (
-									<InstanceCardWithHealth key={item.instance.id} item={item} index={index} onHealthRefresh={refreshAllHealth} />
+									<InstanceCardWithHealth key={item.instance.id} item={item} index={index} onHealthRefresh={refreshAllHealth} showErrorPopup={showErrorPopup} />
 								))}
-							{can_manage_instances && ctx.writesEnabled && <InstanceCardAdd />}
+							{can_manage_instances && ctx.writesEnabled && <InstanceCardAdd showErrorPopup={showErrorPopup} />}
 						</>
 					)}
 				</QueryStateGate>
 			</Box>
+
+			<ErrorPopUp isOpen={errorPopup.isOpen} onClose={closeErrorPopup} title={errorPopup.title} mainMessage={errorPopup.mainMessage} errorData={errorPopup.errorData} buttonText={t('OK')} />
 		</Stack>
 	);
 }

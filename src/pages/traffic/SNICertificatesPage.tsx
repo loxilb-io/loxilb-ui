@@ -16,13 +16,16 @@ import LowerSection from 'components/layout/LowerSection';
 import SubTitlePannel from 'components/layout/SubTitlePannel';
 import SNICertificatesTable from 'components/table/traffic/SNICertificatesTable';
 import CertLookupPanel from 'components/panel/CertLookupPanel';
+import ErrorPopUp from 'components/modal/ErrorPopUp';
 import {confirm_cert_material, createdCertId, lookup_cert, request_delete_cert_pem, request_rotate_cert_pem, request_upload_cert_pem} from 'connector/instance/cert';
 import {request_register_sni_certificate, request_unregister_sni_certificate} from 'connector/instance/sni_certificates';
 import {OpResult} from 'connector/fetcher/opResult';
+import {opErrorText, retryAfterText} from 'connector/fetcher/opResultText';
 import {useInstanceFromURL} from 'hooks/instanceHook';
 import {usePopUp} from 'hooks/popupHook';
 import {useRole} from 'hooks/query/oamHooks';
 import {useLoadBalancerConfig, useMetadata, useSNICertificates} from 'hooks/query/queryHooks';
+import {useErrorPopup} from 'hooks/useErrorPopup';
 import {t} from 'i18next';
 import {ComponentProps, Fragment, useRef, useState, useMemo} from 'react';
 import {IServiceConfiguration} from 'types/load_balancer';
@@ -35,11 +38,10 @@ import {toPageState} from 'components/state/pageState';
 // reports domain rejections inside a 200 body ("Error: Failed to load
 // certificate … Check certificate files at <path>") — operator-actionable
 // text that the generic OpResult copy would erase, so this family
-// deliberately renders rawDetail.
+// deliberately renders rawDetail. The wait the server named follows it.
 //---------------------------------------------------------
-function sniOpErrorText(res: Pick<OpResult, 'localeKey' | 'rawDetail'>): string {
-	const detail = res.rawDetail?.trim();
-	return detail ? `${t(res.localeKey)} ${detail}` : t(res.localeKey);
+function sniOpErrorText(res: Pick<OpResult, 'localeKey' | 'rawDetail' | 'retryAfterSeconds'>): string {
+	return [t(res.localeKey), res.rawDetail?.trim(), retryAfterText(res)].filter(Boolean).join(' ');
 }
 
 //---------------------------------------------------------
@@ -143,6 +145,9 @@ export default function SNICertificatesPage() {
 
 	const [selected_rows, set_selected_rows] = useState<number[]>([]);
 	const {openPopUp, enableYes} = usePopUp();
+	const {errorPopup, showErrorPopup, closeErrorPopup} = useErrorPopup();
+	// Errors open over the dialog, which stays as typed.
+	const showError = (message: string) => showErrorPopup(message, '');
 	const formRef = useRef<ISNICertificateEntry | null>(null);
 
 	// Hash function for SNI certificate (must match SNICertificatesTable row id)
@@ -178,12 +183,12 @@ export default function SNICertificatesPage() {
 			setTimeout(() => refetch(), 1000);
 		} else if (failures.length < results.length) {
 			// Partial success
-			openPopUp(t('Warning'), t('{{success}} succeeded, {{failed}} failed.', {success: results.length - failures.length, failed: failures.length}), t('OK'));
+			openPopUp(t('Warning'), t('{{succeeded}} succeeded, {{failed}} failed. {{error}}', {succeeded: results.length - failures.length, failed: failures.length, error: sniOpErrorText(failures[0])}), t('OK'));
 			set_selected_rows([]);
 			setTimeout(() => refetch(), 1000);
 		} else {
 			// All failed
-			openPopUp(t('Error'), t('Failed to unregister. {{error}}', {error: sniOpErrorText(failures[0])}), t('OK'));
+			showError(t('Failed to unregister. {{error}}', {error: sniOpErrorText(failures[0])}));
 		}
 	};
 
@@ -213,9 +218,13 @@ export default function SNICertificatesPage() {
 					openPopUp(t('Success'), t('Certificate registered successfully.'), t('OK'));
 					set_selected_rows([]);
 					setTimeout(() => refetch(), 1000);
-				} else {
-					openPopUp(t('Error'), t('Failed to register. {{error}}', {error: sniOpErrorText(res)}), t('OK'));
+					return;
 				}
+				// A refused register keeps the form as typed; one with no answer
+				// keeps it too, and the list is read again before it is sent again.
+				showError(t('Failed to register. {{error}}', {error: sniOpErrorText(res)}));
+				if (res.status === 'unknown') void refetch();
+				return 'keep-open';
 			},
 			true,
 		);
@@ -291,16 +300,45 @@ export default function SNICertificatesPage() {
 					} else {
 						openPopUp(t('Warning'), t('The request was accepted, but "{{id}}" could not be read back, so what is stored is not confirmed. {{error}}', {id, error: t(stored.result.localeKey)}), t('OK'));
 					}
-				} else if (mode === 'upload' && res.httpStatus === 409) {
+					return;
+				}
+				// A rotation writes the new material before it can still be refused,
+				// so one that is not confirmed is read back. The read compares the
+				// certificate only: a match closes and says just that; another
+				// certificate keeps the form; a read that says nothing closes, and
+				// what is stored is not known.
+				// The server's detail can carry the submitted material, so outside a
+				// 409 only the gateway's own sentence for a 412 and the wait are added.
+				if (mode === 'rotate') {
+					const stored = await confirm_cert_material(inst, cert.certId as string, cert.certPem);
+					if (stored.kind === 'found' && stored.material === 'match') {
+						setTimeout(() => refetch(), 1000);
+						openPopUp(t('Warning'), t('The certificate now returned for this ID matches the one submitted, but the rotation was reported as failed. The complete stored material and its use by traffic are not confirmed.'), t('OK'));
+						return;
+					}
+					const failed = t('Failed. {{error}}', {error: opErrorText(res)});
+					if (stored.kind !== 'found') {
+						showError(`${failed} ${t('The rotation was not confirmed, and what is stored under "{{id}}" could not be confirmed. Check the entry before rotating again.', {id: cert.certId})}`);
+						setTimeout(() => refetch(), 1000);
+						return;
+					}
+					showError(failed);
+					return 'keep-open';
+				}
+				if (res.httpStatus === 409) {
 					// An ID already in use. The gateway names one of three causes and
 					// only a registered ID is solved by Rotate, so its reason comes
 					// first and the pointer to Rotate is conditional. The reason
 					// carries the ID and no certificate material.
 					const rotate = t('If this ID is already registered, use Rotate (certId) to replace its certificate.');
-					openPopUp(t('Error'), t('Failed. {{error}}', {error: `${sniOpErrorText(res)}\n${rotate}`}), t('OK'));
+					showError(t('Failed. {{error}}', {error: `${sniOpErrorText(res)}\n${rotate}`}));
 				} else {
-					openPopUp(t('Error'), t('Failed. {{error}}', {error: t(res.localeKey)}), t('OK'));
+					showError(t('Failed. {{error}}', {error: opErrorText(res)}));
 				}
+				// A refused upload keeps the pasted material; one with no answer keeps
+				// it too, and the list is read again before it is sent again.
+				if (res.status === 'unknown') void refetch();
+				return 'keep-open';
 			},
 			true,
 		);
@@ -327,7 +365,13 @@ export default function SNICertificatesPage() {
 				// A 400 here is the gateway refusing because a rule uses the ID, and
 				// only its sentence names the rule. Nothing the operator typed is in
 				// it: a delete carries an ID and no certificate material.
-				openPopUp(t('Error'), t('Failed to delete. {{error}}', {error: res.httpStatus === 400 ? sniOpErrorText(res) : t(res.localeKey)}), t('OK'));
+				showError(t('Failed to delete. {{error}}', {error: sniOpErrorText(res)}));
+				// A refusal keeps the typed ID, and so does a 404 from the management
+				// backend itself (about the instance, not the ID). The gateway's 404
+				// and a delete with no answer close, and the list is read again.
+				const gone = res.httpStatus === 404 && res.origin !== 'oam';
+				if (!gone && res.status !== 'unknown') return 'keep-open';
+				setTimeout(() => refetch(), 1000);
 				return;
 			}
 			setTimeout(() => refetch(), 1000);
@@ -370,6 +414,14 @@ export default function SNICertificatesPage() {
 					<DetailPanel cert={selectedItem} />
 				</LowerSection>
 			)}
+			<ErrorPopUp
+				isOpen={errorPopup.isOpen}
+				onClose={closeErrorPopup}
+				title={errorPopup.title}
+				mainMessage={errorPopup.mainMessage}
+				errorData={errorPopup.errorData}
+				buttonText={t('OK')}
+			/>
 		</Fragment>
 	);
 }

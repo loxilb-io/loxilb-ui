@@ -18,6 +18,7 @@ import UploadFileIcon from '@mui/icons-material/UploadFile';
 import {Alert, Box, Button, Chip, Stack, Typography} from '@mui/material';
 import SnapshotDeleteForm from 'components/input/SnapshotDeleteForm';
 import SnapshotScheduleForm, {IScheduleEntry} from 'components/input/SnapshotScheduleForm';
+import ErrorPopUp from 'components/modal/ErrorPopUp';
 import TakeSnapshotForm, {ITakeSnapshotEntry} from 'components/input/TakeSnapshotForm';
 import UploadSnapshotForm, {IUploadSnapshotEntry} from 'components/input/UploadSnapshotForm';
 import SnapshotScopePanel from 'components/snapshot/SnapshotScopePanel';
@@ -33,10 +34,12 @@ import {
 	request_upload_snapshot,
 	request_put_snapshot_schedule,
 } from 'connector/oam/snapshotApi';
+import {OpResult} from 'connector/fetcher/opResult';
 import {useInstanceFromURL} from 'hooks/instanceHook';
 import {usePopUp} from 'hooks/popupHook';
 import {useRole} from 'hooks/query/oamHooks';
 import {useInvalidateSnapshots, useSnapshotSchedule, useSnapshots} from 'hooks/query/snapshotHooks';
+import {useErrorPopup} from 'hooks/useErrorPopup';
 import {t} from 'i18next';
 import {Fragment, useRef, useState} from 'react';
 import {getStableHash} from 'common';
@@ -47,6 +50,16 @@ import {toPageState} from 'components/state/pageState';
 // a single max-size page covers every realistic list; total_count is checked
 // and a truncation notice shown if the instance ever exceeds it (no silent cap).
 const PAGE_LIMIT = 100;
+
+type SnapshotOpResult = Pick<OpResult, 'status' | 'localeKey' | 'rawDetail' | 'retryAfterSeconds' | 'httpStatus' | 'origin'>;
+
+// The backend writes a snapshot only after the gateway answered it (take) or
+// the document parsed (upload); a 4xx or a 503 comes before that. Any other
+// failure, and no answer, may come after the row was stored.
+const mayHaveStored = (res: SnapshotOpResult): boolean => {
+	const status = res.httpStatus;
+	return !(typeof status === 'number' && ((status >= 400 && status < 500) || status === 503));
+};
 
 //---------------------------------------------------------
 // Main Page Component
@@ -71,6 +84,9 @@ export default function SnapshotPage() {
 	const scheduleReadyRef = useRef(scheduleReady);
 	scheduleReadyRef.current = scheduleReady;
 	const {openPopUp, enableYes} = usePopUp();
+	const {errorPopup, showErrorPopup, closeErrorPopup} = useErrorPopup();
+	// The sentence already holds the error; nothing is left for the detail line.
+	const showError = (message: string) => showErrorPopup(message, '');
 
 	const snapshots: ISnapshot[] = data?.data ?? [];
 	const totalCount = data?.pagination?.total_count ?? snapshots.length;
@@ -99,13 +115,36 @@ export default function SnapshotPage() {
 	// Localized headline first, then the server's verbatim detail — the
 	// snapshot inline-error convention (§5.3); a stale-row 404 must stay
 	// readable in the dialog, not collapse to the generic failure text.
-	const reportResult = (res: {status: string; localeKey: string; rawDetail?: string}, successMsg: string) => {
+	const reportResult = (res: SnapshotOpResult, successMsg: string) => {
 		if (res.status === 'confirmed') {
 			openPopUp(t('Success'), successMsg, t('OK'));
 			refreshAll();
 		} else {
 			openPopUp(t('Error'), snapshotOpErrorText(res), t('OK'));
 		}
+	};
+
+	// A form whose send did not go through stays, with the error over it, while
+	// nothing can have been stored; otherwise it closes, the list is read again,
+	// and a second send is said to make a second snapshot.
+	const reportWrite = (res: SnapshotOpResult, successMsg: string) => {
+		if (res.status === 'confirmed') {
+			reportResult(res, successMsg);
+			return;
+		}
+		if (mayHaveStored(res)) {
+			showError(`${snapshotOpErrorText(res)} ${t('The snapshot may have been stored anyway. Sending it again makes a second snapshot.')}`);
+			refreshAll();
+			return;
+		}
+		showError(snapshotOpErrorText(res));
+		return 'keep-open' as const;
+	};
+
+	// A dialog confirmed after the list read failed sends nothing and stays.
+	const blockedByRead = () => {
+		showError(t('The snapshot list could not be read, so nothing was sent. Refresh the list and try again.'));
+		return 'keep-open' as const;
 	};
 
 	//---------------------------------------------------------
@@ -125,11 +164,11 @@ export default function SnapshotPage() {
 			/>
 		);
 		openPopUp('', form, t('Take Snapshot'), t('Cancel'), async () => {
-			if (!writesReadyRef.current) return;
+			if (!writesReadyRef.current) return blockedByRead();
 			if (!takeFormRef.current) return;
 			const {name, description} = takeFormRef.current;
 			const res = await request_take_snapshot(instanceId, {name: name.trim(), description: description.trim() || undefined, trigger_type: 'manual'});
-			reportResult(res, t('Snapshot "{{name}}" created.', {name: name.trim()}));
+			return reportWrite(res, t('Snapshot "{{name}}" created.', {name: name.trim()}));
 		}, true);
 	};
 
@@ -155,7 +194,7 @@ export default function SnapshotPage() {
 					trigger_type: 'pre_upgrade',
 				});
 				if (res.status !== 'confirmed') {
-					openPopUp(t('Error'), t(res.localeKey), t('OK'));
+					showError(snapshotOpErrorText(res));
 					return;
 				}
 				let name = res.data?.name ?? placeholder;
@@ -165,7 +204,7 @@ export default function SnapshotPage() {
 					const pin = await request_patch_snapshot(res.data.id, {pinned: true, name: finalName});
 					if (pin.status !== 'confirmed') {
 						// The snapshot exists but is NOT pinned — say so honestly.
-						openPopUp(t('Warning'), t('Snapshot "{{name}}" was created but pinning failed: {{error}}', {name, error: t(pin.localeKey)}), t('OK'));
+						openPopUp(t('Warning'), t('Snapshot "{{name}}" was created but pinning failed: {{error}}', {name, error: snapshotOpErrorText(pin)}), t('OK'));
 						refreshAll();
 						return;
 					}
@@ -191,11 +230,11 @@ export default function SnapshotPage() {
 			/>
 		);
 		openPopUp('', form, t('Upload'), t('Cancel'), async () => {
-			if (!writesReadyRef.current) return;
+			if (!writesReadyRef.current) return blockedByRead();
 			if (!uploadFormRef.current?.file) return;
 			const {file, name, description} = uploadFormRef.current;
 			const res = await request_upload_snapshot(instanceId, file, {name: name.trim() || undefined, description: description.trim() || undefined});
-			reportResult(res, t('Snapshot uploaded.'));
+			return reportWrite(res, t('Snapshot uploaded.'));
 		}, true);
 	};
 
@@ -221,10 +260,17 @@ export default function SnapshotPage() {
 			/>
 		);
 		openPopUp('', form, t('Save'), t('Cancel'), async () => {
-			if (!scheduleReadyRef.current) return;
+			if (!scheduleReadyRef.current) return blockedByRead();
 			if (!scheduleFormRef.current) return;
 			const {enabled, interval_hours, retain_count} = scheduleFormRef.current;
 			const res = await request_put_snapshot_schedule(instanceId, {enabled, interval_hours, retain_count});
+			if (res.status !== 'confirmed') {
+				// The save is an upsert: sending the form again is safe whatever
+				// happened, so it stays and the schedule is read again.
+				showError(snapshotOpErrorText(res));
+				void invalidate();
+				return 'keep-open';
+			}
 			reportResult(res, t('Snapshot schedule saved.'));
 		}, true);
 	};
@@ -293,10 +339,22 @@ export default function SnapshotPage() {
 			/>
 		);
 		openPopUp(t('WARNING!! Delete Snapshot'), confirm_form, t('Delete'), t('Cancel'), async () => {
-			if (!writesReadyRef.current) return;
+			if (!writesReadyRef.current) return blockedByRead();
 			if (!snapName || deleteConfirmRef.current !== snapName) return;
 			const res = await request_delete_snapshot(sid);
-			reportResult(res, t('Snapshot "{{name}}" deleted.', {name: snapName}));
+			if (res.status === 'confirmed') {
+				reportResult(res, t('Snapshot "{{name}}" deleted.', {name: snapName}));
+				return;
+			}
+			showError(snapshotOpErrorText(res));
+			// A 404 the backend did not answer itself means the snapshot is gone;
+			// with no answer the outcome is not known. Either way the list is read
+			// again and the form closes. Any other refusal keeps it.
+			if ((res.httpStatus === 404 && res.origin !== 'oam') || res.status === 'unknown') {
+				refreshAll();
+				return;
+			}
+			return 'keep-open';
 		}, true);
 	};
 
@@ -418,6 +476,7 @@ export default function SnapshotPage() {
 					}}
 				/>
 			)}
+			<ErrorPopUp isOpen={errorPopup.isOpen} onClose={closeErrorPopup} title={errorPopup.title} mainMessage={errorPopup.mainMessage} errorData={errorPopup.errorData} buttonText={t('OK')} />
 		</Fragment>
 	);
 }

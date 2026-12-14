@@ -151,6 +151,7 @@ describe('BGP policy Add dialog', () => {
 				},
 			],
 		});
-		// About thirty fields are filled one event at a time; a loaded run takes longer than the default.
-	}, 30000);
+		// It types a full statement, about thirty fields one event at a time: about 18 s alone, and more
+		// than 30 s under parallel load.
+	}, 60_000);
 });

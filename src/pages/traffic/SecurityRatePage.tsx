@@ -8,15 +8,18 @@ import ValueBunch from 'components/element/ValueBunch';
 import SecurityRateInputForm from 'components/input/SecurityRateInputForm';
 import LowerSection from 'components/layout/LowerSection';
 import SubTitlePannel from 'components/layout/SubTitlePannel';
+import ErrorPopUp from 'components/modal/ErrorPopUp';
 import SecurityRateTable from 'components/table/traffic/SecurityRateTable';
 import {
 	request_configure_securityrate,
 	request_disable_securityrate,
 	request_reset_securityrate_stats,
 } from 'connector/instance/securityrate';
+import {opErrorText} from 'connector/fetcher/opResultText';
 import {useInstanceFromURL} from 'hooks/instanceHook';
 import {usePopUp} from 'hooks/popupHook';
 import {useSecurityRate, useMetadata} from 'hooks/query/queryHooks';
+import {useErrorPopup} from 'hooks/useErrorPopup';
 import {t} from 'i18next';
 import {Fragment, useRef, useState, useMemo} from 'react';
 import {ISecurityRateConfigMod, ISecurityRateEntry} from 'types/security';
@@ -111,6 +114,7 @@ export default function SecurityRatePage() {
 
 	const [selected_rows, set_selected_rows] = useState<number[]>([]); // holds hash ids
 	const {openPopUp, enableYes} = usePopUp();
+	const {errorPopup, showErrorPopup, closeErrorPopup} = useErrorPopup();
 	const formRef = useRef<ISecurityRateConfigMod | null>(null);
 
 	// Hash function for security rate entry
@@ -165,6 +169,12 @@ export default function SecurityRatePage() {
 			/>
 		);
 
+		// A refusal keeps the form as edited, with the error over it. A 4xx or
+		// a 503 is answered before anything is written. After a server error,
+		// a failure reported in the answer, an unreadable answer or no answer,
+		// the datapath may hold part of what was sent while the stored
+		// configuration is the old one: the configuration is read again and the
+		// operator is told that what is shown may not be what is enforced.
 		openPopUp(
 			'',
 			input_form,
@@ -176,9 +186,16 @@ export default function SecurityRatePage() {
 				const res = await request_configure_securityrate(inst, formRef.current);
 				if (res.status === 'confirmed') {
 					await report({refetch: fromQueryRefetch(refetch), confirm: securityRateApplied(formRef.current)}, t('Configured successfully.'));
-				} else {
-					openPopUp(t('Error'), t('Failed to configure. {{error}}', {error: t(res.localeKey)}), t('OK'));
+					return;
 				}
+				const refused = res.httpStatus !== undefined && res.httpStatus >= 400 && res.httpStatus < 500;
+				if (res.status === 'unknown' || (res.status === 'failed' && !refused)) {
+					await refetch();
+					showErrorPopup(t('Failed to configure. {{error}}', {error: `${opErrorText(res)} ${t('The datapath may hold part of this configuration, so the configuration shown may not be the one enforced.')}`}), '');
+				} else {
+					showErrorPopup(t('Failed to configure. {{error}}', {error: opErrorText(res)}), '');
+				}
+				return 'keep-open';
 			},
 			true,
 		);
@@ -190,7 +207,7 @@ export default function SecurityRatePage() {
 		if (res.status === 'confirmed') {
 			await report({refetch: fromQueryRefetch(refetch), confirm: securityRateDisabled}, t('Security rate limiting disabled.'));
 		} else {
-			openPopUp(t('Error'), t('Failed to disable. {{error}}', {error: t(res.localeKey)}), t('OK'));
+			showErrorPopup(t('Failed to disable. {{error}}', {error: opErrorText(res)}), '');
 		}
 	};
 
@@ -236,6 +253,7 @@ export default function SecurityRatePage() {
 					<DetailPanel entry={selectedItem} />
 				</LowerSection>
 			)}
+			<ErrorPopUp isOpen={errorPopup.isOpen} onClose={closeErrorPopup} title={errorPopup.title} mainMessage={errorPopup.mainMessage} errorData={errorPopup.errorData} buttonText={t('OK')} />
 		</Fragment>
 	);
 }
