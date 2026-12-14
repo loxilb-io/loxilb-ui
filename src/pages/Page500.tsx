@@ -23,7 +23,7 @@ export default function Page500() {
 	return (
 		<Box width="100%" height="100%" alignItems="center" justifyContent="center" display="flex" flexDirection="column">
 			<Stack width="100%" maxWidth="400px" alignItems="center" spacing={2}>
-				<Box component="img" src={Image503} alt="500" width="100%" maxWidth="250px" />
+				<Box component="img" src={Image503} alt="" width="100%" maxWidth="250px" />
 
 				<Typography variant="h6" component="h2">{t('LoxiLB Server Down')}</Typography>
 

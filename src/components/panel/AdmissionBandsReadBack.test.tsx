@@ -157,6 +157,19 @@ describe('class configuration source', () => {
 	});
 });
 
+describe('a gateway token that is absent or empty', () => {
+	it.each([
+		['absent', undefined],
+		['empty', ''],
+	])('reads – when %s, not "Unknown"', (_case, token) => {
+		render(<AdmissionBandsReadBack effective={{...bands, band_fallback_reason: token as never, config_source: token as never, store_reachable: true, default_reservation: 'on', reservation_held: [{kind: token as never, bucket: 'tenant:acme', tokens: 1}]}} />);
+		expect(valueOf('Fallback Reason')).toBe('–');
+		expect(valueOf('Applied From')).toBe('–');
+		expect(screen.getByRole('rowheader', {name: '–'})).toBeTruthy();
+		expect(screen.queryByText(/Unknown/)).toBeNull();
+	});
+});
+
 describe('mounted on the AI Gateway tab', () => {
 	const ai = (fc: IFcEffective): IServiceArguments => ({name: 'r', externalIP: '192.0.2.1', inactiveTimeOut: 30, port: 8000, protocol: 'tcp', mode: 4, sse_mode: true, fc_effective: fc} as IServiceArguments);
 

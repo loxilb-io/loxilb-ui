@@ -17,6 +17,12 @@
 //            showUpdateError or showDeleteError (useErrorPopup translates it
 //            into its headline), also when the helper is picked by a
 //            conditional: (a ? showUpdateError : showAddError)('…', …)
+//   map      every value a lookup map gives to t(): t(MAP[k]), t(MAP[k].label),
+//            t(MAP[k]?.label), t(MAP[k] ?? fallback), also in a branch of a
+//            conditional argument. MAP must be a const object literal of
+//            string literals declared in the same file (found by scope);
+//            a parameter, an import or any other value cannot be verified.
+//            The fallback and the other branches are checked like a header.
 // A header or tooltip must be a string literal, a template made only of
 // t('…') parts, or t('…') itself; a menu name must be a string literal. Any
 // other value cannot be verified and fails.
@@ -71,6 +77,67 @@ function classify(value, shape) {
 	return {kind: 'unverifiable'};
 }
 
+const unwrap = n => {
+	while (n && (ts.isParenthesizedExpression(n) || ts.isAsExpression(n) || ts.isSatisfiesExpression(n) || ts.isNonNullExpression(n))) n = n.expression;
+	return n;
+};
+// The parts a t() argument may evaluate to: each branch of a conditional and
+// each side of ??.
+function argumentParts(n) {
+	n = unwrap(n);
+	if (ts.isConditionalExpression(n)) return [...argumentParts(n.whenTrue), ...argumentParts(n.whenFalse)];
+	if (ts.isBinaryExpression(n) && n.operatorToken.kind === ts.SyntaxKind.QuestionQuestionToken) return [...argumentParts(n.left), ...argumentParts(n.right)];
+	return [n];
+}
+// MAP[k], MAP[k].label or MAP[k]?.label: {map: the MAP identifier, prop}.
+function mapRead(n) {
+	let prop;
+	if (ts.isPropertyAccessExpression(n) && n.name.text === 'label') {
+		prop = 'label';
+		n = unwrap(n.expression);
+	}
+	if (!ts.isElementAccessExpression(n)) return undefined;
+	const map = unwrap(n.expression);
+	return ts.isIdentifier(map) ? {map, prop} : undefined;
+}
+const binds = (name, text) =>
+	ts.isIdentifier(name) ? name.text === text : (ts.isObjectBindingPattern(name) || ts.isArrayBindingPattern(name)) && name.elements.some(e => !ts.isOmittedExpression(e) && binds(e.name, text));
+// The object literal that the const named like `use` holds, looked up from
+// the innermost scope out; undefined for a parameter, an import, a let or var,
+// any other initialiser, or a name not declared in this file.
+function constObject(use) {
+	for (let scope = use.parent; scope; scope = scope.parent) {
+		if (ts.isFunctionLike(scope) && scope.parameters.some(p => binds(p.name, use.text))) return undefined;
+		if (ts.isCatchClause(scope) && scope.variableDeclaration && binds(scope.variableDeclaration.name, use.text)) return undefined;
+		const loop = ts.isForStatement(scope) || ts.isForOfStatement(scope) || ts.isForInStatement(scope) ? scope.initializer : undefined;
+		if (loop && ts.isVariableDeclarationList(loop) && loop.declarations.some(d => binds(d.name, use.text))) return undefined;
+		if (!ts.isBlock(scope) && !ts.isSourceFile(scope)) continue;
+		for (const statement of scope.statements) {
+			const clause = ts.isImportDeclaration(statement) ? statement.importClause : undefined;
+			const imported = clause && (clause.name?.text === use.text || (clause.namedBindings && (ts.isNamespaceImport(clause.namedBindings) ? clause.namedBindings.name.text === use.text : clause.namedBindings.elements.some(e => e.name.text === use.text))));
+			if (imported) return undefined;
+			if (!ts.isVariableStatement(statement)) continue;
+			const declaration = statement.declarationList.declarations.find(d => binds(d.name, use.text));
+			if (!declaration) continue;
+			const value = unwrap(declaration.initializer);
+			return statement.declarationList.flags & ts.NodeFlags.Const && ts.isIdentifier(declaration.name) && value && ts.isObjectLiteralExpression(value) ? value : undefined;
+		}
+	}
+	return undefined;
+}
+// One candidate per value the map holds (or per `prop` of each value).
+function mapValues(object, prop) {
+	return object.properties.map(p => {
+		let value = ts.isPropertyAssignment(p) ? unwrap(p.initializer) : undefined;
+		if (value && prop) {
+			const entry = ts.isObjectLiteralExpression(value) ? value.properties.find(q => propName(q) === prop) : undefined;
+			value = entry && ts.isPropertyAssignment(entry) ? unwrap(entry.initializer) : undefined;
+		}
+		const text = literalText(value);
+		return text === undefined ? {kind: 'unverifiable'} : {kind: 'text', text};
+	});
+}
+
 export function scanSource(file, text) {
 	const sf = ts.createSourceFile(file, text, ts.ScriptTarget.Latest, true, file.endsWith('.tsx') ? ts.ScriptKind.TSX : ts.ScriptKind.TS);
 	const found = [];
@@ -89,6 +156,20 @@ export function scanSource(file, text) {
 			}
 		}
 		if (isTOfLiteral(node)) add(node, 't', {kind: 'text', text: literalText(node.arguments[0])});
+		if (isTCall(node) && node.arguments.length) {
+			const parts = argumentParts(node.arguments[0]);
+			if (parts.some(mapRead))
+				for (const part of parts) {
+					const read = mapRead(part);
+					if (!read) {
+						add(node, 'map', classify(part, 'map'));
+						continue;
+					}
+					const object = constObject(read.map);
+					if (!object) add(node, 'map', {kind: 'unverifiable'});
+					else for (const candidate of mapValues(object, read.prop)) add(node, 'map', candidate);
+				}
+		}
 		if (ts.isCallExpression(node) && isErrorHelper(node.expression) && literalText(node.arguments[0]) !== undefined)
 			add(node, 'resource', {kind: 'text', text: literalText(node.arguments[0])});
 		if (ts.isJsxText(node) && /\p{L}/u.test(node.text)) add(node, 'jsx-text', {kind: 'text', text: node.text.trim().replace(/\s+/g, ' ')});
@@ -105,12 +186,14 @@ const ADVICE = {
 	t: 'Add the key to en, ko and ja.',
 	'jsx-text': 'Render it with t() and add the key to en, ko and ja.',
 	resource: 'The error headline translates this name: add it as a key to en, ko and ja.',
+	map: 't() renders this value of a lookup map: add it as a key to en, ko and ja.',
 };
 const TEMPLATE_ADVICE = "Fixed words in a template cannot be translated: write t('… {{value}} …', {value}) and add that key to en, ko and ja.";
 const UNVERIFIABLE = {
 	header: "cannot verify: use a literal key or t('...').",
 	tooltip: "cannot verify: use a literal key or t('...').",
 	menu: 'cannot verify: a menu name must be a plain string literal with a key in en.json.',
+	map: "cannot verify: t() reads a lookup map that is not a const object literal of string literals in this file, or a fallback that is not a literal; index such a map where it is declared, or use t('...').",
 };
 
 const count = (tree, file, shape, text) => tree[file]?.[shape]?.[text] ?? 0;

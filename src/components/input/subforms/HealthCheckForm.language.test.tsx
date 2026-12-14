@@ -15,7 +15,7 @@ import HealthCheckForm from './HealthCheckForm';
 
 const CATALOGUES: Record<string, Record<string, string>> = {ko: koJSON, ja: jaJSON};
 
-const HINT = "If monitor is enabled, don't need to configure this. Configure health check settings manually for the load balancer to monitor the status of its endpoints.";
+const HINT = "If monitor is enabled, you do not need to configure this. Configure health check settings manually for the load balancer to monitor the status of its endpoints.";
 
 afterEach(async () => {
 	cleanup();

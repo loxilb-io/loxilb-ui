@@ -56,8 +56,4 @@ i18n.use(initReactI18next).init({
 // checks <html lang>); LanguageIcon re-syncs it on every later change.
 if (typeof document !== 'undefined') document.documentElement.lang = i18n.language;
 
-export function tmp(key: string) {
-	return key;
-}
-
 export default i18n;

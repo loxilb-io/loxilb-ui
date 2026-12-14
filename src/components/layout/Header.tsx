@@ -47,7 +47,7 @@ export default function Header() {
 	return (
 		<Box id="header" component="header" width="100%" height="48px" display="flex" alignItems="center" justifyContent="space-between" bgcolor="primary.main" padding="0 16px">
 			<Box id="logo" display="flex" alignItems="center" gap="12px">
-				<Box width="64px" component="img" src={Logo} alt="logo" onClick={() => move_home()} sx={{cursor: 'pointer'}} />
+				<Box width="64px" component="img" src={Logo} alt="LoxiLB" onClick={() => move_home()} sx={{cursor: 'pointer'}} />
 
 				<Typography variant="caption" sx={{color: 'rgba(255, 255, 255, 0.65)'}}>
 					{`v.${version}`}

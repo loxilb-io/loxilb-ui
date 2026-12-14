@@ -80,11 +80,18 @@ function configuredVersusEffective(configured: unknown, effective: unknown): str
 	return t('{{configured}} (runs {{effective}})', {configured: shown(configured), effective: shown(effective)});
 }
 
-/** A known token in words; an unknown one as the gateway sent it, never hidden. */
-function named(table: Record<string, string>, token: unknown): string {
+/**
+ * A known token in words; an unknown one as the gateway sent it, never hidden;
+ * no token is not reported. `words` gives a known token's words, translated
+ * where the map is indexed so the literal gate can read the map.
+ */
+function named(token: unknown, words: (token: string) => string | undefined): string {
 	if (typeof token !== 'string' || token === '') return NOT_REPORTED;
-	return table[token] ? t(table[token]) : t('Unknown ({{value}})', {value: token});
+	return words(token) ?? t('Unknown ({{value}})', {value: token});
 }
+const fallbackReason = (token: string) => (FALLBACK_REASONS[token] ? t(FALLBACK_REASONS[token]) : undefined);
+const reservationKind = (token: string) => (RESERVATION_KINDS[token] ? t(RESERVATION_KINDS[token]) : undefined);
+const configSourceName = (token: string) => (CONFIG_SOURCES[token] ? t(CONFIG_SOURCES[token]) : undefined);
 
 function hasAny(effective: Effective, members: readonly string[]): boolean {
 	return members.some(member => effective[member] !== undefined && effective[member] !== null);
@@ -107,7 +114,7 @@ export function PriorityBandsReadBack({effective}: {effective: IFcEffective}) {
 			<Stack spacing={1} width="100%">
 				{fallingBack && (
 					<Alert severity="warning">
-						{t('The gate runs band settings other than the configured ones: {{reason}}', {reason: named(FALLBACK_REASONS, reason)})}
+						{t('The gate runs band settings other than the configured ones: {{reason}}', {reason: named(reason, fallbackReason)})}
 					</Alert>
 				)}
 				<Grid2 container spacing={2}>
@@ -129,7 +136,7 @@ export function PriorityBandsReadBack({effective}: {effective: IFcEffective}) {
 					/>
 					<SingleTextBox label={t('llm-d Headers')} value={withSource(effective.llmd_headers, source.llmd_headers)} tooltip={t('Whether refusals carry the llm-d dropped-reason header and an llm-d TTL may shorten a wait.')} />
 					<SingleTextBox label={t('Bands Configured')} value={shown(effective.bands_configured)} tooltip={t('Whether any band knob in force differs from its default.')} />
-					<SingleTextBox label={t('Fallback Reason')} value={named(FALLBACK_REASONS, reason)} tooltip={t('Why the gate runs other band settings than configured, if it does.')} />
+					<SingleTextBox label={t('Fallback Reason')} value={named(reason, fallbackReason)} tooltip={t('Why the gate runs other band settings than configured, if it does.')} />
 					<SingleTextBox
 						label={t('Critical Reserve')}
 						value={bands?.critical_reserve_pct === undefined && bands?.critical_reserve_units === undefined
@@ -209,7 +216,7 @@ export function ReservationReadBack({effective}: {effective: IFcEffective}) {
 							<TableBody>
 								{held.map((row, index) => (
 									<TableRow key={`${row.kind ?? ''}|${row.bucket ?? ''}|${index}`}>
-										<TableCell component="th" scope="row">{named(RESERVATION_KINDS, row.kind)}</TableCell>
+										<TableCell component="th" scope="row">{named(row.kind, reservationKind)}</TableCell>
 										<TableCell sx={{overflowWrap: 'anywhere'}}>{shown(row.bucket)}</TableCell>
 										<TableCell align="right">{shown(row.tokens)}</TableCell>
 									</TableRow>
@@ -247,7 +254,7 @@ export function ClassConfigSourceReadBack({effective}: {effective: IFcEffective}
 					<Alert severity="warning">{t('The key store did not answer the latest read. The configuration read earlier stays in force.')}</Alert>
 				)}
 				<Grid2 container spacing={2}>
-					<SingleTextBox label={t('Applied From')} value={named(CONFIG_SOURCES, configSource)} tooltip={t('Where the objectives and the tenant and key classes in force came from. The same on every rule. Nothing read means every request is standard; it does not say the store is healthy.')} />
+					<SingleTextBox label={t('Applied From')} value={named(configSource, configSourceName)} tooltip={t('Where the objectives and the tenant and key classes in force came from. The same on every rule. Nothing read means every request is standard; it does not say the store is healthy.')} />
 					<SingleTextBox label={t('Key Store Reachable')} value={shown(reachable)} tooltip={t('Whether the key store answered the gateway\'s latest read. Not reported when no key store is configured.')} />
 					<SingleTextBox label={t('Last Store Read')} value={localDateTime(lastRead)} tooltip={t('When a read of the key store last answered in this process.')} />
 				</Grid2>

@@ -1,13 +1,14 @@
 //---------------------------------------------------------
 // The SA lifetime fields of the tunnel detail name a lifetime in the
-// operator's language.
+// operator's language, and a completed tunnel action is reported in one
+// whole sentence of that language.
 //
 // The IKE and ESP sections each show the SA lifetime in seconds. Under the
 // generic "Lifetime" key they read 누적 / 累積 ("cumulative") in Korean and
 // Japanese, a different meaning.
 //
-// The page and the detail panel are mounted for real; the table, the queries
-// and the connector are stubbed.
+// The page, the detail panel and the shared dialog are mounted for real; the
+// table, the queries and the connector are stubbed.
 //---------------------------------------------------------
 import i18n from 'locales/i18n';
 import jaJSON from 'locales/ja.json';
@@ -20,6 +21,7 @@ import {RecoilRoot} from 'recoil';
 import type {ReactNode} from 'react';
 import {afterEach, describe, expect, it, vi} from 'vitest';
 import {getStableHash} from 'common';
+import PopUp from 'components/modal/PopUp';
 import IPsecTunnelPage from './IPsecTunnelPage';
 
 //---------------------------------------------------------
@@ -27,6 +29,10 @@ import IPsecTunnelPage from './IPsecTunnelPage';
 //---------------------------------------------------------
 const TUNNEL = {name: 'site-b', state: 'up', localIp: '10.0.0.1', remoteIp: '10.0.0.2', ikeLifetime: 28800, espLifetime: 3600};
 
+vi.mock('connector/instance/ipsec', async importOriginal => ({
+	...(await importOriginal<object>()),
+	request_ipsec_tunnel_action: vi.fn(async () => ({status: 'confirmed', code: 'ipsec.ok', localeKey: 'Operation completed successfully.', retryable: false, httpStatus: 204})),
+}));
 vi.mock('hooks/instanceHook', () => ({useInstanceFromURL: () => ({id: 1, name: 'gw'})}));
 vi.mock('hooks/query/oamHooks', () => ({useRole: () => ({can_write_gateway: true})}));
 vi.mock('hooks/query/queryHooks', () => ({
@@ -51,6 +57,7 @@ const CATALOGUES: Record<string, Record<string, string>> = {ko: koJSON, ja: jaJS
 
 afterEach(async () => {
 	cleanup();
+	TUNNEL.state = 'up';
 	await i18n.changeLanguage('en');
 });
 
@@ -60,6 +67,7 @@ async function openDetail() {
 			<QueryClientProvider client={new QueryClient()}>
 				<MemoryRouter>
 					<IPsecTunnelPage />
+					<PopUp />
 				</MemoryRouter>
 			</QueryClientProvider>
 		</RecoilRoot>,
@@ -89,5 +97,32 @@ describe('SA lifetime fields of the tunnel detail', () => {
 		await openDetail();
 		expect(labelOf('28800s')).toBe('SA Lifetime');
 		expect(labelOf('3600s')).toBe('SA Lifetime');
+	});
+});
+
+describe('a completed tunnel action', () => {
+	// Every action button is enabled in a state that is neither up nor down.
+	const DONE: [string, string][] = [
+		['Initiate', 'The initiate command for this tunnel completed. This does not show that the peer is connected.'],
+		['Terminate', 'The terminate command for this tunnel completed.'],
+		['Restart', 'The restart command for this tunnel completed. This does not show that the peer is connected.'],
+	];
+
+	it.each(['ko', 'ja'].flatMap(lng => DONE.map(([button, sentence]) => [lng, button, sentence])))('is one sentence in %s after %s', async (lng, button, sentence) => {
+		await i18n.changeLanguage(lng);
+		TUNNEL.state = 'connecting';
+		const catalogue = CATALOGUES[lng];
+		expect(catalogue).toHaveProperty([sentence]);
+		expect(catalogue[sentence]).not.toBe(sentence);
+		await openDetail();
+		await userEvent.click(screen.getByRole('button', {name: catalogue[button]}));
+		expect(await screen.findByText(catalogue[sentence])).toBeTruthy();
+	});
+
+	it.each(DONE)('reads in English after %s', async (button, sentence) => {
+		TUNNEL.state = 'connecting';
+		await openDetail();
+		await userEvent.click(screen.getByRole('button', {name: button}));
+		expect(await screen.findByText(sentence)).toBeTruthy();
 	});
 });
