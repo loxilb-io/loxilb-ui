@@ -18,6 +18,7 @@ import {QueryClient, QueryClientProvider} from '@tanstack/react-query';
 import {MemoryRouter} from 'react-router-dom';
 import {RecoilRoot} from 'recoil';
 import {afterEach, beforeEach, describe, expect, it, vi} from 'vitest';
+import {getStableHash} from 'common';
 import PopUp from 'components/modal/PopUp';
 import {OpResult} from 'connector/fetcher/opResult';
 import * as routes from 'connector/instance/route_attr';
@@ -57,16 +58,27 @@ vi.mock('components/state/pageState', async importOriginal => ({
 vi.mock('connector/instance/route_attr', async importOriginal => ({
 	...(await importOriginal<object>()),
 	request_create_route: vi.fn(),
+	request_delete_route: vi.fn(),
 }));
 vi.mock('components/table/networks/RouteTable', () => ({
-	default: (props: {onAdd?: () => void}) => (
-		<button type="button" onClick={() => props.onAdd?.()}>
-			table-add
-		</button>
+	// Row ids as the page derives them.
+	default: (props: {onAdd?: () => void; onDelete?: () => void; onChangeSelectedRows: (ids: any[]) => void; data: {routeAttr: any[]}}) => (
+		<>
+			<button type="button" onClick={() => props.onAdd?.()}>
+				table-add
+			</button>
+			<button type="button" onClick={() => props.onChangeSelectedRows(props.data.routeAttr.map(row => getStableHash(`${row.destinationIPNet || ''}`)))}>
+				table-select-all
+			</button>
+			<button type="button" onClick={() => props.onDelete?.()}>
+				table-delete
+			</button>
+		</>
 	),
 }));
 
 const create = vi.mocked(routes.request_create_route);
+const remove = vi.mocked(routes.request_delete_route);
 
 //---------------------------------------------------------
 // Fixtures
@@ -141,6 +153,7 @@ beforeEach(async () => {
 	env.rows = [{destinationIPNet: '203.0.113.0/24', gateway: '192.0.2.1', protocol: 'static', flags: '', hardwareMark: 0, sync: 0}];
 	env.refetch = vi.fn(async () => ({data: env.rows, isError: false}));
 	create.mockReset();
+	remove.mockReset();
 });
 
 afterEach(cleanup);
@@ -207,5 +220,65 @@ describe('route add', () => {
 		expect(body(0)).toMatchObject(SENT);
 		expect(screen.queryByLabelText(/^Gateway/)).toBeNull();
 		expect(errorDialog()).toBeNull();
+	});
+});
+
+//---------------------------------------------------------
+// Delete
+//---------------------------------------------------------
+// The delete runs from the table's own confirm. A precondition refusal shows
+// the gateway's own sentence and a refusal that names a wait shows the wait,
+// for one route and for a selection where the other route went.
+const DELETE_PRECONDITION_TEXT = 'This gateway is not configured to accept this request. The request is valid; its deployment must change.';
+const DELETE_GATEWAY_SENTENCE = 'the gateway names what blocks this delete';
+const DELETE_REFUSALS: [string, OpResult, string][] = [
+	['a precondition refusal (412)', {status: 'failed', code: 'route.delete.precondition_failed', localeKey: DELETE_PRECONDITION_TEXT, retryable: false, httpStatus: 412, rawDetail: DELETE_GATEWAY_SENTENCE}, DELETE_GATEWAY_SENTENCE],
+	['unavailable, with a wait (503)', {status: 'unavailable', code: 'route.delete.unavailable', localeKey: 'The service is temporarily unavailable. Please try again later.', retryable: true, httpStatus: 503, retryAfterSeconds: 5}, 'Try again in 5 s.'],
+];
+const deleteHeadline = () => i18n.t('Failed to delete {{resourceType}}.', {resourceType: i18n.t('route')});
+
+/** Select every listed route, delete, and return what the error says. */
+async function deleteSelected(user: ReturnType<typeof userEvent.setup>) {
+	await user.click(screen.getByRole('button', {name: 'table-select-all'}));
+	await user.click(screen.getByRole('button', {name: 'table-delete'}));
+	await waitFor(() => expect(errorDialog()).not.toBeNull());
+	return errorDialog()!.textContent ?? '';
+}
+
+describe('route delete', () => {
+	it.each(DELETE_REFUSALS)('a delete refused with %s shows the mapped text and what the server added', async (_name, answer, added) => {
+		const user = userEvent.setup();
+		mount();
+		remove.mockResolvedValueOnce(answer);
+
+		const text = await deleteSelected(user);
+		expect(text).toContain(deleteHeadline());
+		expect(text).toContain(i18n.t(answer.localeKey));
+		expect(text).toContain(added);
+	});
+
+	it.each(DELETE_REFUSALS)('a delete of two routes with one refused with %s counts both and shows what the server added', async (_name, answer, added) => {
+		env.rows = [...env.rows, {...env.rows[0], destinationIPNet: '198.51.100.0/24'}];
+		const user = userEvent.setup();
+		mount();
+		remove.mockResolvedValueOnce({status: 'confirmed', code: 'route.delete.ok', localeKey: 'Operation completed successfully.', retryable: false, httpStatus: 200}).mockResolvedValueOnce(answer);
+
+		const text = await deleteSelected(user);
+		expect(remove).toHaveBeenCalledTimes(2);
+		expect(text).toContain(deleteHeadline());
+		expect(text).toContain('1 succeeded, 1 failed.');
+		expect(text).toContain(i18n.t(answer.localeKey));
+		expect(text).toContain(added);
+	});
+
+	it('pin: a delete refused as invalid shows the mapped text and not the server prose', async () => {
+		const user = userEvent.setup();
+		mount();
+		remove.mockResolvedValueOnce({status: 'invalid', code: 'route.delete.rejected', localeKey: 'The request was rejected as invalid.', retryable: false, httpStatus: 400, rawDetail: 'internal server prose'});
+
+		const text = await deleteSelected(user);
+		expect(text).toContain(deleteHeadline());
+		expect(text).toContain('The request was rejected as invalid.');
+		expect(text).not.toContain('internal server prose');
 	});
 });

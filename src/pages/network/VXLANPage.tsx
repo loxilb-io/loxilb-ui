@@ -40,15 +40,19 @@ function PeerPanel(props: {name: string; vxlanID: number; data: string[]; refetc
 		if (res.status === 'confirmed') {
 			openPopUp(t('Success'), t('Deleted successfully.'), t('OK'));
 			refetch();
-		} else showDeleteError('VXLAN peer', t(res.localeKey));
+		} else showDeleteError('VXLAN peer', opErrorText(res));
 	};
 
 	const peerRef = useRef<string>('');
 	const handleAdd = () => {
 		if (!inst) return;
 
+		// Each open starts empty: a peer typed into a cancelled form is not
+		// offered again.
+		peerRef.current = '';
 		const input_form = (
 			<VxlanPeerInputForm
+				key={Date.now()}
 				value={peerRef.current}
 				onChange={data => {
 					peerRef.current = data;
@@ -135,9 +139,9 @@ export default function VxLANPage() {
 		if (failures.length === 0) {
 			openPopUp(t('Success'), t('Deleted {{count}} item(s) successfully.', {count: results.length}), t('OK'));
 		} else if (failures.length < results.length) {
-			showDeleteError('VXLAN', t('{{succeeded}} succeeded, {{failed}} failed. {{error}}', {succeeded: results.length - failures.length, failed: failures.length, error: t(failures[0].localeKey)}));
+			showDeleteError('VXLAN', t('{{succeeded}} succeeded, {{failed}} failed. {{error}}', {succeeded: results.length - failures.length, failed: failures.length, error: opErrorText(failures[0])}));
 		} else {
-			showDeleteError('VXLAN', t(failures[0].localeKey));
+			showDeleteError('VXLAN', opErrorText(failures[0]));
 			return;
 		}
 		set_selected_rows([]);

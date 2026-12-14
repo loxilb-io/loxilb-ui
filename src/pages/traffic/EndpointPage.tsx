@@ -103,12 +103,12 @@ export default function EndpointPage() {
 		}
 		if (failures.length < results.length) {
 			// The error popup already states the partial outcome; reconcile quietly.
-			showDeleteError('endpoint', t('{{succeeded}} succeeded, {{failed}} failed. {{error}}', {succeeded: results.length - failures.length, failed: failures.length, error: t(failures[0].localeKey)}));
+			showDeleteError('endpoint', t('{{succeeded}} succeeded, {{failed}} failed. {{error}}', {succeeded: results.length - failures.length, failed: failures.length, error: opErrorText(failures[0])}));
 			set_selected_rows([]);
 			await reconcile({refetch: fromQueryRefetch(refetch), confirm: endpointsGone(deleted)});
 			return;
 		}
-		showDeleteError('endpoint', t(failures[0].localeKey));
+		showDeleteError('endpoint', opErrorText(failures[0]));
 	};
 
 	const instanceRef = useRef<IEndpointInput | null>(null);

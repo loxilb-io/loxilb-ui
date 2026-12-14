@@ -105,9 +105,9 @@ export default function IPPage(props: {family?: 'ipv4' | 'ipv6'}) {
 		if (failures.length === 0) {
 			openPopUp(t('Success'), t('Deleted {{count}} item(s) successfully.', {count: results.length}), t('OK'));
 		} else if (failures.length < results.length) {
-			showDeleteError('IP address', t('{{succeeded}} succeeded, {{failed}} failed. {{error}}', {succeeded: results.length - failures.length, failed: failures.length, error: t(failures[0].localeKey)}));
+			showDeleteError('IP address', t('{{succeeded}} succeeded, {{failed}} failed. {{error}}', {succeeded: results.length - failures.length, failed: failures.length, error: opErrorText(failures[0])}));
 		} else {
-			showDeleteError('IP address', t(failures[0].localeKey));
+			showDeleteError('IP address', opErrorText(failures[0]));
 			return;
 		}
 		set_selected_rows([]);

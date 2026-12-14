@@ -31,34 +31,48 @@ const env = vi.hoisted(() => ({
 	refetchCerts: undefined as any,
 	refetchCAs: undefined as any,
 	none: [] as never[],
+	certs: [] as any[],
+	cas: [] as any[],
 }));
 
 vi.mock('hooks/instanceHook', () => ({useInstanceFromURL: () => ({id: 1, name: 'gw'})}));
 vi.mock('hooks/query/oamHooks', () => ({useRole: () => ({can_write_gateway: true})}));
 vi.mock('hooks/query/queryHooks', () => ({
-	useIPsecCertificates: () => ({data: env.none, refetch: env.refetchCerts, dataUpdatedAt: 0, error: null}),
-	useIPsecCACertificates: () => ({data: env.none, refetch: env.refetchCAs, dataUpdatedAt: 0, error: null}),
+	useIPsecCertificates: () => ({data: env.certs, refetch: env.refetchCerts, dataUpdatedAt: 0, error: null}),
+	useIPsecCACertificates: () => ({data: env.cas, refetch: env.refetchCAs, dataUpdatedAt: 0, error: null}),
 }));
 vi.mock('connector/instance/ipsec', async importOriginal => ({
 	...(await importOriginal<object>()),
 	request_upload_ipsec_certificate: vi.fn(),
 	request_upload_ipsec_ca_certificate: vi.fn(),
+	request_delete_ipsec_certificate: vi.fn(),
+	request_delete_ipsec_ca_certificate: vi.fn(),
 }));
+// The page picks a row by its index in the list.
+function tableStub(prefix: string) {
+	return (props: {onAdd?: () => void; onDelete?: () => void; onChangeSelectedRows: (ids: number[]) => void}) => (
+		<div>
+			<button type="button" onClick={() => props.onAdd?.()}>
+				{`${prefix}-add`}
+			</button>
+			<button type="button" onClick={() => props.onChangeSelectedRows([0])}>
+				{`${prefix}-select`}
+			</button>
+			<button type="button" onClick={() => props.onDelete?.()}>
+				{`${prefix}-delete`}
+			</button>
+		</div>
+	);
+}
 vi.mock('components/table/ipsec/IPsecCertTable', () => ({
-	IPsecCertTable: (props: {onAdd?: () => void}) => (
-		<button type="button" onClick={() => props.onAdd?.()}>
-			cert-add
-		</button>
-	),
-	IPsecCACertTable: (props: {onAdd?: () => void}) => (
-		<button type="button" onClick={() => props.onAdd?.()}>
-			ca-add
-		</button>
-	),
+	IPsecCertTable: tableStub('cert'),
+	IPsecCACertTable: tableStub('ca'),
 }));
 
 const uploadCert = vi.mocked(ipsec.request_upload_ipsec_certificate);
 const uploadCA = vi.mocked(ipsec.request_upload_ipsec_ca_certificate);
+const removeCert = vi.mocked(ipsec.request_delete_ipsec_certificate);
+const removeCA = vi.mocked(ipsec.request_delete_ipsec_ca_certificate);
 
 //---------------------------------------------------------
 // Fixtures
@@ -152,8 +166,12 @@ beforeEach(async () => {
 	await i18n.changeLanguage('en');
 	env.refetchCerts = vi.fn(async () => ({data: []}));
 	env.refetchCAs = vi.fn(async () => ({data: []}));
+	env.certs = env.none;
+	env.cas = env.none;
 	uploadCert.mockReset();
 	uploadCA.mockReset();
+	removeCert.mockReset();
+	removeCA.mockReset();
 });
 
 afterEach(cleanup);
@@ -205,5 +223,59 @@ describe.each(DIALOGS)('$name', dialog => {
 		expect(send.mock.calls[0][1]).toMatchObject(dialog.body);
 		expect(screen.queryByLabelText(/^Name( \*)?$/)).toBeNull();
 		expect(errorDialog()).toBeNull();
+	});
+});
+
+//---------------------------------------------------------
+// Delete
+//---------------------------------------------------------
+// The deletes run from the tables' own confirm. A precondition refusal shows
+// the gateway's own sentence and a refusal that names a wait shows the wait.
+const DELETE_GATEWAY_SENTENCE = 'the gateway names what blocks this delete';
+const DELETE_REFUSALS: [string, OpResult, string][] = [
+	['a precondition refusal (412)', result('failed', 'ipsec.delete.precondition_failed', 412, 'This gateway is not configured to accept this request. The request is valid; its deployment must change.', DELETE_GATEWAY_SENTENCE), DELETE_GATEWAY_SENTENCE],
+	['unavailable, with a wait (503)', {...result('unavailable', 'ipsec.delete.unavailable', 503, 'The service is temporarily unavailable. Please try again later.'), retryAfterSeconds: 5}, 'Try again in 5 s.'],
+];
+const DELETES = [
+	{name: 'certificate delete', prefix: 'cert', send: () => removeCert, failed: 'Failed to delete IPsec certificate.'},
+	{name: 'CA certificate delete', prefix: 'ca', send: () => removeCA, failed: 'Failed to delete CA certificate.'},
+];
+
+// Named by %s: a $name title would print the name in quotes.
+describe.each(DELETES.map(del => [del.name, del] as const))('%s', (_label, del) => {
+	beforeEach(() => {
+		env.certs = [{name: 'site-a'}];
+		env.cas = [{name: 'root-a'}];
+	});
+
+	/** Select the listed certificate, delete, and return what the error says. */
+	async function deleteSelected(user: ReturnType<typeof userEvent.setup>) {
+		await user.click(screen.getByRole('button', {name: `${del.prefix}-select`}));
+		await user.click(screen.getByRole('button', {name: `${del.prefix}-delete`}));
+		await waitFor(() => expect(errorDialog()).not.toBeNull());
+		return errorDialog()!.textContent ?? '';
+	}
+
+	it.each(DELETE_REFUSALS)('a delete refused with %s shows the mapped text and what the server added', async (_name, answer, added) => {
+		const user = userEvent.setup();
+		mount();
+		del.send().mockResolvedValueOnce(answer);
+
+		const text = await deleteSelected(user);
+		expect(del.send()).toHaveBeenCalledTimes(1);
+		expect(text).toContain(del.failed);
+		expect(text).toContain(i18n.t(answer.localeKey));
+		expect(text).toContain(added);
+	});
+
+	it('pin: a delete refused as invalid shows the mapped text and not the server prose', async () => {
+		const user = userEvent.setup();
+		mount();
+		del.send().mockResolvedValueOnce(result('invalid', 'ipsec.delete.rejected', 400, 'The request was rejected as invalid.', 'internal server prose'));
+
+		const text = await deleteSelected(user);
+		expect(text).toContain(del.failed);
+		expect(text).toContain('The request was rejected as invalid.');
+		expect(text).not.toContain('internal server prose');
 	});
 });

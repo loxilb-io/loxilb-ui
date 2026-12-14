@@ -60,9 +60,9 @@ export default function RoutePage() {
 		if (failures.length === 0) {
 			openPopUp(t('Success'), t('Deleted {{count}} item(s) successfully.', {count: results.length}), t('OK'));
 		} else if (failures.length < results.length) {
-			showDeleteError('route', t('{{succeeded}} succeeded, {{failed}} failed. {{error}}', {succeeded: results.length - failures.length, failed: failures.length, error: t(failures[0].localeKey)}));
+			showDeleteError('route', t('{{succeeded}} succeeded, {{failed}} failed. {{error}}', {succeeded: results.length - failures.length, failed: failures.length, error: opErrorText(failures[0])}));
 		} else {
-			showDeleteError('route', t(failures[0].localeKey));
+			showDeleteError('route', opErrorText(failures[0]));
 			return;
 		}
 		set_selected_rows([]);

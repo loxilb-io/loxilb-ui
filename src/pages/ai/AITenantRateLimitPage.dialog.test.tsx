@@ -84,11 +84,13 @@ vi.mock('connector/instance/ai', async importOriginal => ({
 	request_set_tenant_ratelimit: vi.fn(),
 	request_set_user_ratelimit: vi.fn(),
 	request_set_ratelimit_defaults: vi.fn(),
+	request_delete_user_ratelimit: vi.fn(),
+	request_delete_ratelimit_defaults: vi.fn(),
 	query_get_user_ratelimit: vi.fn(),
 }));
 
 function tableStub(prefix: string, rowId: (row: any) => string) {
-	return (props: {onAdd?: () => void; onEdit?: () => void; onChangeSelectedRows: (ids: number[]) => void; data: any[]}) => (
+	return (props: {onAdd?: () => void; onEdit?: () => void; onDelete?: () => void; onChangeSelectedRows: (ids: number[]) => void; data: any[]}) => (
 		<div>
 			<button type="button" onClick={() => props.onAdd?.()}>
 				{`${prefix}-add`}
@@ -98,6 +100,9 @@ function tableStub(prefix: string, rowId: (row: any) => string) {
 			</button>
 			<button type="button" onClick={() => props.onEdit?.()}>
 				{`${prefix}-edit`}
+			</button>
+			<button type="button" onClick={() => props.onDelete?.()}>
+				{`${prefix}-delete`}
 			</button>
 		</div>
 	);
@@ -110,6 +115,8 @@ const setTenant = vi.mocked(ai.request_set_tenant_ratelimit);
 const setUser = vi.mocked(ai.request_set_user_ratelimit);
 const setDefaults = vi.mocked(ai.request_set_ratelimit_defaults);
 const readUser = vi.mocked(ai.query_get_user_ratelimit);
+const removeUser = vi.mocked(ai.request_delete_user_ratelimit);
+const removeDefaults = vi.mocked(ai.request_delete_ratelimit_defaults);
 
 //---------------------------------------------------------
 // Fixtures
@@ -197,6 +204,8 @@ beforeEach(async () => {
 	setUser.mockReset();
 	setDefaults.mockReset();
 	readUser.mockReset();
+	removeUser.mockReset();
+	removeDefaults.mockReset();
 	readUser.mockResolvedValue(userRow as any);
 });
 
@@ -305,5 +314,54 @@ describe.each(DIALOGS)('$name', dialog => {
 		expect(send.mock.calls[0][1]).toMatchObject(dialog.body);
 		expect(errorDialog()).toBeNull();
 		await waitFor(() => expect(screen.queryByLabelText(new RegExp(`^${escapeRe(Object.keys(dialog.typed)[0])}( \\*)?$`))).toBeNull());
+	});
+});
+
+//---------------------------------------------------------
+// Delete
+//---------------------------------------------------------
+// The user-limit and defaults deletes run from their tables' own confirm. A
+// refused delete is named as a delete; a precondition refusal shows the
+// gateway's own sentence and a refusal that names a wait shows the wait.
+const DELETE_GATEWAY_SENTENCE = 'the gateway names what blocks this delete';
+const DELETE_REFUSALS: [string, OpResult, string][] = [
+	['a precondition refusal (412)', {...result('failed', 'ai.ratelimit.delete.precondition_failed', 412, 'This gateway is not configured to accept this request. The request is valid; its deployment must change.'), rawDetail: DELETE_GATEWAY_SENTENCE}, DELETE_GATEWAY_SENTENCE],
+	['unavailable, with a wait (503)', {...result('unavailable', 'ai.ratelimit.delete.unavailable', 503, 'The service is temporarily unavailable. Please try again later.'), retryAfterSeconds: 5}, 'Try again in 5 s.'],
+];
+const DELETES = [
+	{name: 'user limit delete', prefix: 'user', send: () => removeUser, failed: 'Failed to delete AI user rate limit.'},
+	{name: 'defaults delete', prefix: 'defaults', send: () => removeDefaults, failed: 'Failed to delete AI rate limit defaults.'},
+];
+
+// Named by %s: a $name title would print the name in quotes.
+describe.each(DELETES.map(del => [del.name, del] as const))('%s', (_label, del) => {
+	/** Select the row, delete, and return what the error says. */
+	async function deleteSelected(user: ReturnType<typeof userEvent.setup>) {
+		await user.click(screen.getByRole('button', {name: `${del.prefix}-select`}));
+		await user.click(screen.getByRole('button', {name: `${del.prefix}-delete`}));
+		await waitFor(() => expect(errorDialog()).not.toBeNull());
+		return errorDialog()!.textContent ?? '';
+	}
+
+	it.each(DELETE_REFUSALS)('a delete refused with %s is named as a delete and shows what the server added', async (_name, answer, added) => {
+		const user = userEvent.setup();
+		mount();
+		del.send().mockResolvedValueOnce(answer);
+
+		const text = await deleteSelected(user);
+		expect(del.send()).toHaveBeenCalledTimes(1);
+		expect(text).toContain(del.failed);
+		expect(text).toContain(i18n.t(answer.localeKey));
+		expect(text).toContain(added);
+	});
+
+	it('pin: a delete refused as invalid shows the mapped text and not the server prose', async () => {
+		const user = userEvent.setup();
+		mount();
+		del.send().mockResolvedValueOnce(result('invalid', 'ai.ratelimit.delete.rejected', 400, 'The request was rejected as invalid.', 'internal server prose'));
+
+		const text = await deleteSelected(user);
+		expect(text).toContain('The request was rejected as invalid.');
+		expect(text).not.toContain('internal server prose');
 	});
 });

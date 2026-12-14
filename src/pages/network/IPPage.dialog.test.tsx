@@ -60,9 +60,10 @@ vi.mock('components/state/pageState', async importOriginal => ({
 vi.mock('connector/instance/ip', async importOriginal => ({
 	...(await importOriginal<object>()),
 	request_create_ipv4: vi.fn(),
+	request_delete_ipv4: vi.fn(),
 }));
 vi.mock('components/table/networks/IPTable', () => ({
-	default: (props: {onChangeSelectedRows: (ids: number[]) => void; onUpdate?: () => void}) => (
+	default: (props: {onChangeSelectedRows: (ids: number[]) => void; onUpdate?: () => void; onDelete?: () => void; data: {ipAttr: any[]}}) => (
 		<>
 			<button type="button" onClick={() => props.onChangeSelectedRows([getStableHash('eth0_192.0.2.5/24')])}>
 				table-select
@@ -70,12 +71,19 @@ vi.mock('components/table/networks/IPTable', () => ({
 			<button type="button" onClick={() => props.onUpdate?.()}>
 				table-add-address
 			</button>
+			<button type="button" onClick={() => props.onChangeSelectedRows(props.data.ipAttr.map(row => getStableHash(`${row.dev || ''}_${row.ipAddress.join(', ') || ''}`)))}>
+				table-select-all
+			</button>
+			<button type="button" onClick={() => props.onDelete?.()}>
+				table-delete
+			</button>
 		</>
 	),
 }));
 vi.mock('components/layout/LowerSection', () => ({default: () => null}));
 
 const create = vi.mocked(ip.request_create_ipv4);
+const remove = vi.mocked(ip.request_delete_ipv4);
 
 //---------------------------------------------------------
 // Fixtures
@@ -171,6 +179,7 @@ beforeEach(async () => {
 	env.readFails = false;
 	env.refetch = vi.fn(async () => (env.readFails ? {data: undefined, isError: true} : {data: env.after ?? env.rows, isError: false}));
 	create.mockReset();
+	remove.mockReset();
 });
 
 afterEach(() => {
@@ -288,5 +297,65 @@ describe('IP add address', () => {
 		expect(body(0)).toEqual(SENT);
 		expect(screen.queryByLabelText(/^IP Address/)).toBeNull();
 		expect(errorDialog()).toBeNull();
+	});
+});
+
+//---------------------------------------------------------
+// Delete
+//---------------------------------------------------------
+// The delete runs from the table's own confirm. A precondition refusal shows
+// the gateway's own sentence and a refusal that names a wait shows the wait,
+// for one address and for a selection where the other address went.
+const DELETE_PRECONDITION_TEXT = 'This gateway is not configured to accept this request. The request is valid; its deployment must change.';
+const DELETE_GATEWAY_SENTENCE = 'the gateway names what blocks this delete';
+const DELETE_REFUSALS: [string, OpResult, string][] = [
+	['a precondition refusal (412)', {status: 'failed', code: 'ip.delete.precondition_failed', localeKey: DELETE_PRECONDITION_TEXT, retryable: false, httpStatus: 412, rawDetail: DELETE_GATEWAY_SENTENCE}, DELETE_GATEWAY_SENTENCE],
+	['unavailable, with a wait (503)', {status: 'unavailable', code: 'ip.delete.unavailable', localeKey: 'The service is temporarily unavailable. Please try again later.', retryable: true, httpStatus: 503, retryAfterSeconds: 5}, 'Try again in 5 s.'],
+];
+const deleteHeadline = () => i18n.t('Failed to delete {{resourceType}}.', {resourceType: i18n.t('IP address')});
+
+/** Select every listed address, delete, and return what the error says. */
+async function deleteSelected(user: ReturnType<typeof userEvent.setup>) {
+	await user.click(screen.getByRole('button', {name: 'table-select-all'}));
+	await user.click(screen.getByRole('button', {name: 'table-delete'}));
+	await waitFor(() => expect(errorDialog()).not.toBeNull());
+	return errorDialog()!.textContent ?? '';
+}
+
+describe('IP address delete', () => {
+	it.each(DELETE_REFUSALS)('a delete refused with %s shows the mapped text and what the server added', async (_name, answer, added) => {
+		const user = userEvent.setup();
+		mount();
+		remove.mockResolvedValueOnce(answer);
+
+		const text = await deleteSelected(user);
+		expect(text).toContain(deleteHeadline());
+		expect(text).toContain(i18n.t(answer.localeKey));
+		expect(text).toContain(added);
+	});
+
+	it.each(DELETE_REFUSALS)('a delete of two addresses with one refused with %s counts both and shows what the server added', async (_name, answer, added) => {
+		env.rows = [ROW, {dev: 'eth1', ipAddress: ['192.0.2.6/24'], sync: 0}];
+		const user = userEvent.setup();
+		mount();
+		remove.mockResolvedValueOnce({status: 'confirmed', code: 'ip.delete.ok', localeKey: 'Operation completed successfully.', retryable: false, httpStatus: 200}).mockResolvedValueOnce(answer);
+
+		const text = await deleteSelected(user);
+		expect(remove).toHaveBeenCalledTimes(2);
+		expect(text).toContain(deleteHeadline());
+		expect(text).toContain('1 succeeded, 1 failed.');
+		expect(text).toContain(i18n.t(answer.localeKey));
+		expect(text).toContain(added);
+	});
+
+	it('pin: a delete refused as invalid shows the mapped text and not the server prose', async () => {
+		const user = userEvent.setup();
+		mount();
+		remove.mockResolvedValueOnce({status: 'invalid', code: 'ip.delete.rejected', localeKey: 'The request was rejected as invalid.', retryable: false, httpStatus: 400, rawDetail: 'internal server prose'});
+
+		const text = await deleteSelected(user);
+		expect(text).toContain(deleteHeadline());
+		expect(text).toContain('The request was rejected as invalid.');
+		expect(text).not.toContain('internal server prose');
 	});
 });

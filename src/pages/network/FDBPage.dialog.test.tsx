@@ -19,6 +19,7 @@ import {MemoryRouter} from 'react-router-dom';
 import {RecoilRoot} from 'recoil';
 import {afterEach, beforeEach, describe, expect, it, vi} from 'vitest';
 import PopUp from 'components/modal/PopUp';
+import {identifyFdbEntries} from 'types/fdb_identity';
 import {OpResult} from 'connector/fetcher/opResult';
 import * as fdb from 'connector/instance/fdb';
 import FDBPage from './FDBPage';
@@ -57,16 +58,27 @@ vi.mock('components/state/pageState', async importOriginal => ({
 vi.mock('connector/instance/fdb', async importOriginal => ({
 	...(await importOriginal<object>()),
 	request_create_fdb: vi.fn(),
+	request_delete_fdb: vi.fn(),
 }));
 vi.mock('components/table/networks/FDBTable', () => ({
-	default: (props: {onAdd?: () => void}) => (
-		<button type="button" onClick={() => props.onAdd?.()}>
-			table-add
-		</button>
+	// Row ids as the table derives them.
+	default: (props: {onAdd?: () => void; onDelete?: () => void; onChangeSelectedRows: (ids: any[]) => void; data: {fdbAttr: any[]}}) => (
+		<>
+			<button type="button" onClick={() => props.onAdd?.()}>
+				table-add
+			</button>
+			<button type="button" onClick={() => props.onChangeSelectedRows(identifyFdbEntries(props.data.fdbAttr).map(item => item.id))}>
+				table-select-all
+			</button>
+			<button type="button" onClick={() => props.onDelete?.()}>
+				table-delete
+			</button>
+		</>
 	),
 }));
 
 const create = vi.mocked(fdb.request_create_fdb);
+const remove = vi.mocked(fdb.request_delete_fdb);
 
 //---------------------------------------------------------
 // Fixtures
@@ -138,6 +150,7 @@ beforeEach(async () => {
 	env.rows = [{dev: 'eth1', macAddress: '02:00:00:00:00:40'}];
 	env.refetch = vi.fn(async () => ({data: env.rows, isError: false}));
 	create.mockReset();
+	remove.mockReset();
 });
 
 afterEach(cleanup);
@@ -187,5 +200,65 @@ describe('FDB add', () => {
 		expect(body(0)).toEqual(SENT);
 		expect(screen.queryByLabelText(/^MAC Address/)).toBeNull();
 		expect(errorDialog()).toBeNull();
+	});
+});
+
+//---------------------------------------------------------
+// Delete
+//---------------------------------------------------------
+// The delete runs from the table's own confirm. A precondition refusal shows
+// the gateway's own sentence and a refusal that names a wait shows the wait,
+// for one entry and for a selection where the other entry went.
+const DELETE_PRECONDITION_TEXT = 'This gateway is not configured to accept this request. The request is valid; its deployment must change.';
+const DELETE_GATEWAY_SENTENCE = 'the gateway names what blocks this delete';
+const DELETE_REFUSALS: [string, OpResult, string][] = [
+	['a precondition refusal (412)', {status: 'failed', code: 'fdb.delete.precondition_failed', localeKey: DELETE_PRECONDITION_TEXT, retryable: false, httpStatus: 412, rawDetail: DELETE_GATEWAY_SENTENCE}, DELETE_GATEWAY_SENTENCE],
+	['unavailable, with a wait (503)', {status: 'unavailable', code: 'fdb.delete.unavailable', localeKey: 'The service is temporarily unavailable. Please try again later.', retryable: true, httpStatus: 503, retryAfterSeconds: 5}, 'Try again in 5 s.'],
+];
+const deleteHeadline = () => i18n.t('Failed to delete {{resourceType}}.', {resourceType: i18n.t('FDB entry')});
+
+/** Select every listed entry, delete, and return what the error says. */
+async function deleteSelected(user: ReturnType<typeof userEvent.setup>) {
+	await user.click(screen.getByRole('button', {name: 'table-select-all'}));
+	await user.click(screen.getByRole('button', {name: 'table-delete'}));
+	await waitFor(() => expect(errorDialog()).not.toBeNull());
+	return errorDialog()!.textContent ?? '';
+}
+
+describe('FDB delete', () => {
+	it.each(DELETE_REFUSALS)('a delete refused with %s shows the mapped text and what the server added', async (_name, answer, added) => {
+		const user = userEvent.setup();
+		mount();
+		remove.mockResolvedValueOnce(answer);
+
+		const text = await deleteSelected(user);
+		expect(text).toContain(deleteHeadline());
+		expect(text).toContain(i18n.t(answer.localeKey));
+		expect(text).toContain(added);
+	});
+
+	it.each(DELETE_REFUSALS)('a delete of two entries with one refused with %s counts both and shows what the server added', async (_name, answer, added) => {
+		env.rows = [...env.rows, {dev: 'eth1', macAddress: '02:00:00:00:00:41'}];
+		const user = userEvent.setup();
+		mount();
+		remove.mockResolvedValueOnce({status: 'confirmed', code: 'fdb.delete.ok', localeKey: 'Operation completed successfully.', retryable: false, httpStatus: 200}).mockResolvedValueOnce(answer);
+
+		const text = await deleteSelected(user);
+		expect(remove).toHaveBeenCalledTimes(2);
+		expect(text).toContain(deleteHeadline());
+		expect(text).toContain('1 succeeded, 1 failed.');
+		expect(text).toContain(i18n.t(answer.localeKey));
+		expect(text).toContain(added);
+	});
+
+	it('pin: a delete refused as invalid shows the mapped text and not the server prose', async () => {
+		const user = userEvent.setup();
+		mount();
+		remove.mockResolvedValueOnce({status: 'invalid', code: 'fdb.delete.rejected', localeKey: 'The request was rejected as invalid.', retryable: false, httpStatus: 400, rawDetail: 'internal server prose'});
+
+		const text = await deleteSelected(user);
+		expect(text).toContain(deleteHeadline());
+		expect(text).toContain('The request was rejected as invalid.');
+		expect(text).not.toContain('internal server prose');
 	});
 });

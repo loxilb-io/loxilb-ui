@@ -163,7 +163,7 @@ export default function AIObjectivesPage() {
 			void refetch();
 			return;
 		}
-		showDeleteError('Objective', t(res.localeKey));
+		showDeleteError('Objective', opErrorText(res));
 		if (res.status === 'unknown') void refetch();
 	};
 

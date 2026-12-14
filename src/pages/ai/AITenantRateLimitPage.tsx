@@ -220,7 +220,7 @@ export default function AITenantRateLimitPage() {
 	const [selected_rows, set_selected_rows] = useState<number[]>([]);
 	const [lookupTenant, setLookupTenant] = useState('');
 	const {openPopUp, enableYes} = usePopUp();
-	const {errorPopup, showAddError, showUpdateError, closeErrorPopup} = useErrorPopup();
+	const {errorPopup, showAddError, showUpdateError, showDeleteError, closeErrorPopup} = useErrorPopup();
 	const {report} = useReconcileReporter();
 
 	const rememberTenant = (tenant_id: string) => {
@@ -388,7 +388,7 @@ export default function AITenantRateLimitPage() {
 		set_selected_user_rows([]);
 		if (res.status === 'confirmed') {
 			await report({refetch: fromQueryRefetch(user_query.refetch), confirm: userRateLimitGone(userId)}, t('Deleted {{count}} item(s) successfully.', {count: 1}));
-		} else showAddError('AI user rate limit', t(res.localeKey));
+		} else showDeleteError('AI user rate limit', opErrorText(res));
 	};
 
 	const defaultsFormRef = useRef<IRateLimitDefaultsMod | null>(null);
@@ -467,7 +467,7 @@ export default function AITenantRateLimitPage() {
 		set_selected_defaults_rows([]);
 		if (res.status === 'confirmed') {
 			await report({refetch: refetchDefaultsRows, confirm: rateLimitDefaultsGone(scope, rule_ident)}, t('Deleted {{count}} item(s) successfully.', {count: 1}));
-		} else showAddError('AI rate limit defaults', t(res.localeKey));
+		} else showDeleteError('AI rate limit defaults', opErrorText(res));
 	};
 
 	const handleRuleLookup = async () => {

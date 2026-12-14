@@ -24,6 +24,7 @@ import {QueryClient, QueryClientProvider} from '@tanstack/react-query';
 import {MemoryRouter} from 'react-router-dom';
 import {RecoilRoot} from 'recoil';
 import {afterEach, beforeEach, describe, expect, it, vi} from 'vitest';
+import {getStableHash} from 'common';
 import PopUp from 'components/modal/PopUp';
 import {OpResult} from 'connector/fetcher/opResult';
 import * as qos from 'connector/instance/qos';
@@ -73,16 +74,27 @@ vi.mock('hooks/query/queryHooks', () => {
 vi.mock('connector/instance/qos', async importOriginal => ({
 	...(await importOriginal<object>()),
 	request_create_qos_policy: vi.fn(),
+	request_delete_qos_policy: vi.fn(),
 }));
 vi.mock('components/table/traffic/QoSTable', () => ({
-	default: (props: {onAdd?: () => void}) => (
-		<button type="button" onClick={() => props.onAdd?.()}>
-			table-add
-		</button>
+	// Row ids as the page derives them.
+	default: (props: {onAdd?: () => void; onDelete?: () => void; onChangeSelectedRows: (ids: number[]) => void; data: {polAttr: any[]}}) => (
+		<>
+			<button type="button" onClick={() => props.onAdd?.()}>
+				table-add
+			</button>
+			<button type="button" onClick={() => props.onChangeSelectedRows(props.data.polAttr.map(item => getStableHash(`${item.policyIdent || ''}_${item.policyInfo.type || ''}_${item.targetObject.attachment || ''}_${item.targetObject.polObjName || ''}`)))}>
+				table-select-all
+			</button>
+			<button type="button" onClick={() => props.onDelete?.()}>
+				table-delete
+			</button>
+		</>
 	),
 }));
 
 const create = vi.mocked(qos.request_create_qos_policy);
+const remove = vi.mocked(qos.request_delete_qos_policy);
 
 //---------------------------------------------------------
 // Fixtures
@@ -160,6 +172,7 @@ beforeEach(async () => {
 	env.rows = [listed];
 	env.refetch = vi.fn(async () => ({data: env.rows, isError: false}));
 	create.mockReset();
+	remove.mockReset();
 });
 
 afterEach(cleanup);
@@ -223,5 +236,65 @@ describe('QoS policy add', () => {
 		expect(body(0)).toMatchObject({policyIdent: 'p-typed', policyInfo: {committedInfoRate: 200}});
 		expect(screen.queryByLabelText(IDENT)).toBeNull();
 		expect(errorDialog()).toBeNull();
+	});
+});
+
+//---------------------------------------------------------
+// Delete
+//---------------------------------------------------------
+// The delete runs from the table's own confirm. A precondition refusal shows
+// the gateway's own sentence and a refusal that names a wait shows the wait,
+// for one policy and for a selection where the other policy went.
+const DELETE_PRECONDITION_TEXT = 'This gateway is not configured to accept this request. The request is valid; its deployment must change.';
+const DELETE_GATEWAY_SENTENCE = 'the gateway names what blocks this delete';
+const DELETE_REFUSALS: [string, OpResult, string][] = [
+	['a precondition refusal (412)', {status: 'failed', code: 'qos.delete.precondition_failed', localeKey: DELETE_PRECONDITION_TEXT, retryable: false, httpStatus: 412, rawDetail: DELETE_GATEWAY_SENTENCE}, DELETE_GATEWAY_SENTENCE],
+	['unavailable, with a wait (503)', {status: 'unavailable', code: 'qos.delete.unavailable', localeKey: 'The service is temporarily unavailable. Please try again later.', retryable: true, httpStatus: 503, retryAfterSeconds: 5}, 'Try again in 5 s.'],
+];
+const deleteHeadline = () => i18n.t('Failed to delete {{resourceType}}.', {resourceType: i18n.t('QoS policy')});
+
+/** Select every listed policy, delete, and return what the error says. */
+async function deleteSelected(user: ReturnType<typeof userEvent.setup>) {
+	await user.click(screen.getByRole('button', {name: 'table-select-all'}));
+	await user.click(screen.getByRole('button', {name: 'table-delete'}));
+	await waitFor(() => expect(errorDialog()).not.toBeNull());
+	return errorDialog()!.textContent ?? '';
+}
+
+describe('QoS policy delete', () => {
+	it.each(DELETE_REFUSALS)('a delete refused with %s shows the mapped text and what the server added', async (_name, answer, added) => {
+		const user = userEvent.setup();
+		mount();
+		remove.mockResolvedValueOnce(answer);
+
+		const text = await deleteSelected(user);
+		expect(text).toContain(deleteHeadline());
+		expect(text).toContain(i18n.t(answer.localeKey));
+		expect(text).toContain(added);
+	});
+
+	it.each(DELETE_REFUSALS)('a delete of two policies with one refused with %s counts both and shows what the server added', async (_name, answer, added) => {
+		env.rows = [listed, {...listed, policyIdent: 'p-second'}];
+		const user = userEvent.setup();
+		mount();
+		remove.mockResolvedValueOnce({status: 'confirmed', code: 'qos.delete.ok', localeKey: 'Operation completed successfully.', retryable: false, httpStatus: 200}).mockResolvedValueOnce(answer);
+
+		const text = await deleteSelected(user);
+		expect(remove).toHaveBeenCalledTimes(2);
+		expect(text).toContain(deleteHeadline());
+		expect(text).toContain('1 succeeded, 1 failed.');
+		expect(text).toContain(i18n.t(answer.localeKey));
+		expect(text).toContain(added);
+	});
+
+	it('pin: a delete refused as invalid shows the mapped text and not the server prose', async () => {
+		const user = userEvent.setup();
+		mount();
+		remove.mockResolvedValueOnce({status: 'invalid', code: 'qos.delete.rejected', localeKey: 'The request was rejected as invalid.', retryable: false, httpStatus: 400, rawDetail: 'internal server prose'});
+
+		const text = await deleteSelected(user);
+		expect(text).toContain(deleteHeadline());
+		expect(text).toContain('The request was rejected as invalid.');
+		expect(text).not.toContain('internal server prose');
 	});
 });
