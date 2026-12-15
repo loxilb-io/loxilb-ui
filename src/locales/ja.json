@@ -2852,5 +2852,20 @@
 	"The request was not confirmed, and the maintenance state could not be read back, so it is not known.": "リクエストは確認されず、メンテナンス状態も読み戻せなかったため、現在の状態は不明です。",
 	"{{ip}} is listed without a remote AS, so no delete was sent for it. Refresh the list and try again.": "{{ip}} はリモートASなしで一覧に表示されているため、削除を送信していません。一覧を更新してから、もう一度お試しください。",
 	"The rotation was not confirmed, and what is stored under \"{{id}}\" could not be confirmed. Check the entry before rotating again.": "ローテーションは確認されず、\"{{id}}\" に保存されている内容も確認できませんでした。もう一度ローテーションする前に、エントリーを確認してください。",
-	"If it was stored, it is not pinned. Check the list and pin it before upgrading.": "保存されていてもピン留めされていません。アップグレードの前に一覧を確認し、ピン留めしてください。"
+	"If it was stored, it is not pinned. Check the list and pin it before upgrading.": "保存されていてもピン留めされていません。アップグレードの前に一覧を確認し、ピン留めしてください。",
+	"Answer with no endpoints": "エンドポイントがないときの応答",
+	"503 Service Unavailable (no_healthy_backend)": "503 Service Unavailable (no_healthy_backend)",
+	"500 Internal Server Error (no_backend)": "500 Internal Server Error (no_backend)",
+	"What this rule answers while it has no endpoints. Its requests go to no other rule. Ignored while it has endpoints.": "このルールにエンドポイントがない間に返す応答です。リクエストは他のルールに渡りません。エンドポイントがある間は適用されません。",
+	"This rule has no endpoints.": "このルールにはエンドポイントがありません。",
+	"This rule has no endpoints. It answers each request with {{status}} and passes none to another rule.": "このルールにはエンドポイントがありません。各リクエストに {{status}} で応答し、他のルールには渡しません。",
+	"Enter an IP for each endpoint row or delete the row.": "各エンドポイント行に IP を入力するか、行を削除してください。",
+	"Only a rule with a host or a path prefix may have no endpoints.": "ホストまたはパスプレフィックスのあるルールだけがエンドポイントなしにできます。",
+	"Only an IPv4 TCP rule may have no endpoints.": "IPv4 TCP のルールだけがエンドポイントなしにできます。",
+	"A rule with a model name cannot be left with no endpoints.": "モデル名のあるルールはエンドポイントなしにできません。",
+	"A P/D disaggregation rule cannot be left with no endpoints.": "P/D 分離のルールはエンドポイントなしにできません。",
+	"A KV-exact rule cannot be left with no endpoints.": "KV-exact のルールはエンドポイントなしにできません。",
+	"A rule with an Endpoint Picker cannot be left with no endpoints.": "エンドポイントピッカーのあるルールはエンドポイントなしにできません。",
+	"An MCP rule cannot be left with no endpoints.": "MCP のルールはエンドポイントなしにできません。",
+	"An n2, chwbl or wrr-hash rule cannot be left with no endpoints.": "n2、chwbl、wrr-hash のルールはエンドポイントなしにできません。"
 }

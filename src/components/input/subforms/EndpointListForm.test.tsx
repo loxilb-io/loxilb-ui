@@ -15,10 +15,12 @@ import {cleanup, render, screen, within} from '@testing-library/react';
 import {IEndpoint, IServiceArguments} from 'types/load_balancer';
 import {afterEach, beforeEach, describe, expect, it, vi} from 'vitest';
 
+const caps = vi.hoisted(() => ({flavor: 'inference-gateway' as 'inference-gateway' | 'loxilb'}));
+
 vi.mock('hooks/query/flavorHook', () => ({
 	useInstanceCapabilities: () => ({
 		resolved: true,
-		flavor: 'inference-gateway',
+		flavor: caps.flavor,
 		hasField: () => true,
 		hasFeature: () => true,
 		allowedEnum: (_site: string, values: unknown[]) => values,
@@ -36,6 +38,7 @@ function Harness({onChange}: {onChange: (values: IEndpoint[]) => void}) {
 
 beforeEach(async () => {
 	await i18n.changeLanguage('en');
+	caps.flavor = 'inference-gateway';
 });
 afterEach(cleanup);
 
@@ -79,5 +82,107 @@ describe('P/D row lifecycle', () => {
 		expect(last).toHaveLength(1);
 		expect(last[0].endpointIP).toBe('198.51.100.9');
 		expect(last[0].ep_role).toBe(2);
+	});
+});
+
+// A row with no IP is not handed to the parent (above), so the list says on
+// its own that one is there; the form keeps its submit off until the row is
+// filled or deleted. Without it a blank row next to a filled one was dropped
+// without a word, and on a rule that may have no endpoints a lone blank row
+// would send an empty rule.
+describe('blank rows', () => {
+	const FILLED: IEndpoint = {endpointIP: '198.51.100.1', targetPort: 8000, weight: 1, state: '', counter: ''};
+
+	async function openWithOneRow(onBlankRowsChange: (blank: boolean) => void, onChange = vi.fn()) {
+		const user = userEvent.setup();
+		render(<EndpointListForm values={[FILLED]} onChange={onChange} params={{}} serviceArguments={{probetype: ''} as IServiceArguments} onServiceArgumentsChange={() => {}} onBlankRowsChange={onBlankRowsChange} />);
+		await user.click(screen.getByRole('heading', {level: 6, name: 'Endpoints'}));
+		return user;
+	}
+
+	it('a blank row beside a filled one is reported, and the parent still gets only the filled one', async () => {
+		const onBlankRowsChange = vi.fn();
+		const onChange = vi.fn();
+		const user = await openWithOneRow(onBlankRowsChange, onChange);
+		await user.click(screen.getByRole('button', {name: /^Add$/}));
+		expect(onBlankRowsChange).toHaveBeenLastCalledWith(true);
+		for (const call of onChange.mock.calls) expect(call[0]).toEqual([FILLED]);
+	});
+
+	it('is no longer reported once its IP is filled', async () => {
+		const onBlankRowsChange = vi.fn();
+		const user = await openWithOneRow(onBlankRowsChange);
+		await user.click(screen.getByRole('button', {name: /^Add$/}));
+		await user.type(screen.getAllByLabelText(/^IP( \*)?$/)[1], '198.51.100.2');
+		expect(onBlankRowsChange).toHaveBeenLastCalledWith(false);
+	});
+
+	it('is no longer reported once it is deleted', async () => {
+		const onBlankRowsChange = vi.fn();
+		const user = await openWithOneRow(onBlankRowsChange);
+		await user.click(screen.getByRole('button', {name: /^Add$/}));
+		// Rows are in order; the blank one is the second.
+		await user.click(screen.getAllByRole('button', {name: 'Delete'})[1]);
+		expect(screen.getAllByLabelText(/^IP( \*)?$/)).toHaveLength(1);
+		expect(onBlankRowsChange).toHaveBeenLastCalledWith(false);
+	});
+
+	it('counts a row whose IP is only spaces as blank, as the filter that keeps it from the parent does', async () => {
+		const onBlankRowsChange = vi.fn();
+		const onChange = vi.fn();
+		const user = await openWithOneRow(onBlankRowsChange, onChange);
+		await user.click(screen.getByRole('button', {name: /^Add$/}));
+		await user.type(screen.getAllByLabelText(/^IP( \*)?$/)[1], '   ');
+		expect(onBlankRowsChange).toHaveBeenLastCalledWith(true);
+		for (const call of onChange.mock.calls) expect(call[0]).toEqual([FILLED]);
+	});
+});
+
+// The answer of a rule with no endpoints: offered where the instance's /meta
+// carries the field and the rule's shape may stand with no endpoints.
+describe('the answer with no endpoints', () => {
+	const ELIGIBLE = {probetype: '', mode: 4, protocol: 'tcp', externalIP: '192.0.2.10', host: 'api.example', sel: 0} as IServiceArguments;
+	const PARAMS = {no_endpoint_status: {type: 'integer', format: 'int32', enum: [503, 500]}};
+
+	async function open(serviceArguments: IServiceArguments, serviceArgumentsParams: Record<string, unknown>, onServiceArgumentsChange = vi.fn()) {
+		const user = userEvent.setup();
+		render(<EndpointListForm values={[]} onChange={vi.fn()} params={{}} serviceArguments={serviceArguments} onServiceArgumentsChange={onServiceArgumentsChange} serviceArgumentsParams={serviceArgumentsParams} />);
+		await user.click(screen.getByRole('heading', {level: 6, name: 'Endpoints'}));
+		return user;
+	}
+
+	it('shows 503 by default on a rule that may have no endpoints', async () => {
+		await open(ELIGIBLE, PARAMS);
+		expect(screen.getByRole('combobox', {name: 'Answer with no endpoints'}).textContent).toBe('503 Service Unavailable (no_healthy_backend)');
+	});
+
+	it('shows the value the rule holds', async () => {
+		await open({...ELIGIBLE, no_endpoint_status: 500} as IServiceArguments, PARAMS);
+		expect(screen.getByRole('combobox', {name: 'Answer with no endpoints'}).textContent).toBe('500 Internal Server Error (no_backend)');
+	});
+
+	it('sends 500 when it is chosen', async () => {
+		const onServiceArgumentsChange = vi.fn();
+		const user = await open(ELIGIBLE, PARAMS, onServiceArgumentsChange);
+		await user.click(screen.getByRole('combobox', {name: 'Answer with no endpoints'}));
+		await user.click(within(await screen.findByRole('listbox')).getByText('500 Internal Server Error (no_backend)'));
+		expect(onServiceArgumentsChange).toHaveBeenLastCalledWith({no_endpoint_status: 500});
+	});
+
+	it('pin: is not offered on a rule that keeps at least one endpoint', async () => {
+		await open({...ELIGIBLE, sel: 8} as IServiceArguments, PARAMS);
+		expect(screen.queryByRole('combobox', {name: 'Answer with no endpoints'})).toBeNull();
+	});
+
+	it('pin: is not offered when the instance does not describe the field', async () => {
+		await open(ELIGIBLE, {});
+		expect(screen.queryByRole('combobox', {name: 'Answer with no endpoints'})).toBeNull();
+	});
+
+	// The same test as the form's, which allows an empty list only on the gateway.
+	it('is not offered on plain loxilb, even where the field is described', async () => {
+		caps.flavor = 'loxilb';
+		await open(ELIGIBLE, PARAMS);
+		expect(screen.queryByRole('combobox', {name: 'Answer with no endpoints'})).toBeNull();
 	});
 });

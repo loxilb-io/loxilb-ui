@@ -26,7 +26,7 @@ import {IServiceConfiguration} from 'types/load_balancer';
 import {lbRuleRowId} from 'types/lb_identity';
 import * as lb from 'connector/instance/load_balancer';
 import * as profiles from 'connector/instance/model_profile';
-import LBRulePage from './LBRulePage';
+import LBRulePage, {lbServiceArgumentsPatch} from './LBRulePage';
 
 //---------------------------------------------------------
 // Stubs
@@ -38,6 +38,10 @@ const env = vi.hoisted(() => ({
 	rowsAfter: undefined as undefined | (() => any[] | undefined),
 	refetch: undefined as any,
 	aiSeed: undefined as undefined | Record<string, unknown>,
+	// The instance's /meta describes `no_endpoint_status`.
+	describesNoEndpointStatus: false,
+	// The endpoint stub fills an empty list at mount, as a create needs.
+	seedEndpoint: true,
 }));
 
 vi.mock('hooks/instanceHook', () => ({useInstanceFromURL: () => ({id: 1, name: 'gw'})}));
@@ -72,6 +76,7 @@ vi.mock('hooks/inputFormHook', () => ({
 				inactiveTimeOut: {type: 'integer', format: 'int32'},
 				host: {type: 'string'},
 				path_prefix: {type: 'string'},
+				...(env.describesNoEndpointStatus ? {no_endpoint_status: {type: 'integer', format: 'int32', enum: [503, 500]}} : {}),
 			},
 			endpoints: {},
 		},
@@ -136,9 +141,9 @@ vi.mock('components/input/subforms/AIGatewaySettingsForm', () => ({
 }));
 // Creates start with no endpoint; the stub supplies one so the form is valid.
 vi.mock('components/input/subforms/EndpointListForm', () => ({
-	default: function EndpointSectionStub(props: {values: unknown[]; onChange: (value: unknown[]) => void}) {
+	default: function EndpointSectionStub(props: {values: unknown[]; onChange: (value: unknown[]) => void; onServiceArgumentsChange?: (delta: Record<string, unknown>) => void}) {
 		useEffect(() => {
-			if (props.values.length > 0) return;
+			if (props.values.length > 0 || !env.seedEndpoint) return;
 			// A profile-bound rule routes KV-exact over a prefill/decode pair.
 			props.onChange(
 				env.aiSeed
@@ -149,9 +154,20 @@ vi.mock('components/input/subforms/EndpointListForm', () => ({
 		}, []);
 		const change = () => props.onChange((props.values as Record<string, unknown>[]).map(endpoint => ({...endpoint, weight: 5})));
 		return (
-			<button type="button" onClick={change}>
-				stub-change-endpoint-weight
-			</button>
+			<>
+				<button type="button" onClick={change}>
+					stub-change-endpoint-weight
+				</button>
+				<button type="button" onClick={() => props.onChange([])}>
+					stub-remove-endpoints
+				</button>
+				<button type="button" onClick={() => props.onChange([...props.values, {endpointIP: '10.0.0.9', targetPort: 9000, weight: 1}])}>
+					stub-add-endpoint
+				</button>
+				<button type="button" onClick={() => props.onServiceArgumentsChange?.({no_endpoint_status: 500})}>
+					stub-answer-500
+				</button>
+			</>
 		);
 	},
 }));
@@ -253,6 +269,8 @@ beforeEach(async () => {
 	env.rows = [rule()];
 	env.rowsAfter = () => env.rows;
 	env.aiSeed = undefined;
+	env.describesNoEndpointStatus = false;
+	env.seedEndpoint = true;
 	env.refetch = vi.fn(async () => {
 		const rows = env.rowsAfter?.();
 		return rows === undefined ? {data: env.rows, isError: true} : {data: rows, isError: false};
@@ -572,6 +590,122 @@ describe('LB rule update on the gateway, fullproxy replace', () => {
 		create.mockResolvedValueOnce(invalid);
 		await clickUpdate(user);
 		await expectFormKept(user, 'Update', {Host: 'other.example'});
+	});
+});
+
+//---------------------------------------------------------
+// A rule with no endpoints (gateway v0.9.9.2)
+//---------------------------------------------------------
+// A fullproxy IPv4 tcp rule with a host may stand with no endpoints where the
+// instance's /meta describes `no_endpoint_status`. Emptying or refilling it,
+// or changing only its answer, the gateway applies in place
+// (rules.go:4935-4945, :5008-5009, :5023): no "Rebuild endpoint pool".
+describe('LB rule with no endpoints, on a gateway that describes the answer', () => {
+	const sentBody = () => JSON.parse(JSON.stringify(create.mock.calls.at(-1)?.[1])) as {serviceArguments: Record<string, unknown>; endpoints: unknown[]};
+	const emptyRule = (over: Record<string, unknown> = {}) => ({...fullproxy({no_endpoint_status: 503, ...over}), endpoints: []}) as unknown as IServiceConfiguration;
+
+	beforeEach(() => {
+		env.describesNoEndpointStatus = true;
+		env.rows = [fullproxy({no_endpoint_status: 503})];
+		env.rowsAfter = () => env.rows;
+		readAll.mockImplementation(async () => env.rows);
+	});
+
+	it('creates a rule with no endpoints', async () => {
+		const user = userEvent.setup();
+		env.seedEndpoint = false;
+		env.aiSeed = {mode: 4, host: 'api.example'};
+		mount();
+		await openCreate(user);
+		create.mockResolvedValueOnce(confirmed);
+		await user.click(within(formDialog()!).getByRole('button', {name: 'Create'}));
+		await screen.findByText('Added successfully.');
+		expect(sentBody().endpoints).toEqual([]);
+	});
+
+	it('sends the removal of the last endpoint with no rebuild confirmation', async () => {
+		const user = userEvent.setup();
+		mount();
+		await openUpdate(user, '');
+		await user.click(within(formDialog()!).getByRole('button', {name: 'stub-remove-endpoints'}));
+		create.mockResolvedValueOnce(confirmed);
+		await clickUpdate(user);
+		await screen.findByText('Load balancer rule updated successfully.');
+		expect(screen.queryByRole('button', {name: 'Rebuild endpoint pool'})).toBeNull();
+		expect(sentBody().endpoints).toEqual([]);
+	});
+
+	it('sends a refill of a rule with no endpoints with no rebuild confirmation', async () => {
+		const user = userEvent.setup();
+		env.seedEndpoint = false;
+		env.rows = [emptyRule()];
+		mount();
+		await openUpdate(user, '');
+		await user.click(within(formDialog()!).getByRole('button', {name: 'stub-add-endpoint'}));
+		create.mockResolvedValueOnce(confirmed);
+		await clickUpdate(user);
+		await screen.findByText('Load balancer rule updated successfully.');
+		expect(screen.queryByRole('button', {name: 'Rebuild endpoint pool'})).toBeNull();
+		expect(sentBody().endpoints).toHaveLength(1);
+	});
+
+	it('sends a change of the answer alone with no rebuild confirmation', async () => {
+		const user = userEvent.setup();
+		env.seedEndpoint = false;
+		env.rows = [emptyRule()];
+		mount();
+		await openUpdate(user, '');
+		await user.click(within(formDialog()!).getByRole('button', {name: 'stub-answer-500'}));
+		create.mockResolvedValueOnce(confirmed);
+		await clickUpdate(user);
+		await screen.findByText('Load balancer rule updated successfully.');
+		expect(screen.queryByRole('button', {name: 'Rebuild endpoint pool'})).toBeNull();
+		expect(sentBody().serviceArguments.no_endpoint_status).toBe(500);
+		expect(sentBody().endpoints).toEqual([]);
+	});
+
+	it('keeps the form after a refused write while the rule with no endpoints reads back as selected', async () => {
+		const user = userEvent.setup();
+		env.seedEndpoint = false;
+		env.rows = [emptyRule()];
+		mount();
+		await openUpdate(user, '');
+		await user.click(within(formDialog()!).getByRole('button', {name: 'stub-answer-500'}));
+		create.mockResolvedValueOnce(serverError);
+		await clickUpdate(user);
+		await expectFormKept(user, 'Update', {});
+	});
+
+	// The gateway refuses 500 on a rule that may not stand empty
+	// (rules_no_endpoint.go:78-81). The replace is built on the fresh read,
+	// which still holds 500; the edit must take it out.
+	it('sends no answer when a rule read with 500 is edited to the chwbl selector', async () => {
+		const user = userEvent.setup();
+		env.rows = [fullproxy({no_endpoint_status: 500})];
+		env.aiSeed = {sel: 8};
+		mount();
+		await openUpdate(user, '');
+		create.mockResolvedValueOnce(confirmed);
+		await clickUpdate(user);
+		await waitFor(() => expect(create).toHaveBeenCalledTimes(1));
+		expect(sentBody().serviceArguments.sel).toBe(8);
+		expect(sentBody().serviceArguments).not.toHaveProperty('no_endpoint_status');
+	});
+});
+
+describe('the serviceArguments an edit changed', () => {
+	// The answer control shows 503 over a read-back that has no value (a
+	// gateway from before the field): that is not an edit.
+	it('does not take 503 over an absent answer for a change', () => {
+		expect(lbServiceArgumentsPatch({no_endpoint_status: 503}, {})).toEqual({});
+	});
+
+	it('pin: takes 500 over an absent answer for a change', () => {
+		expect(lbServiceArgumentsPatch({no_endpoint_status: 500}, {})).toEqual({no_endpoint_status: 500});
+	});
+
+	it('pin: carries a dropped answer as a change', () => {
+		expect(Object.keys(lbServiceArgumentsPatch({no_endpoint_status: undefined}, {no_endpoint_status: 500}))).toEqual(['no_endpoint_status']);
 	});
 });
 

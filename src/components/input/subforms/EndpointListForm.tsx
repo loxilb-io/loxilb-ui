@@ -14,6 +14,7 @@ import {t} from 'i18next';
 import {useCallback, useState} from 'react';
 import {resolveAIEngine} from 'types/ai_gateway';
 import {IEnumItem} from 'types/global';
+import {describesNoEndpointStatus, noEndpointRefusal, noEndpointStatusText} from 'types/lb_no_endpoint';
 import {IEndpoint, IServiceArguments} from 'types/load_balancer';
 
 //---------------------------------------------------------
@@ -26,8 +27,10 @@ export default function EndpointListForm(props: {
 	serviceArguments?: IServiceArguments;
 	onServiceArgumentsChange?: (value: IServiceArguments) => void;
 	serviceArgumentsParams?: any;
+	/** Whether a row without an IP is on the list; such a row is not handed to `onChange`. */
+	onBlankRowsChange?: (blank: boolean) => void;
 }) {
-	const {values, onChange, params, serviceArguments, onServiceArgumentsChange, serviceArgumentsParams} = props;
+	const {values, onChange, params, serviceArguments, onServiceArgumentsChange, serviceArgumentsParams, onBlankRowsChange} = props;
 
 	// Local state to manage endpoints including empty ones for UI.
 	//
@@ -40,33 +43,42 @@ export default function EndpointListForm(props: {
 	// row the operator just added.
 	const [localEndpoints, setLocalEndpoints] = useState<IEndpoint[]>(values);
 
+	// The parent gets only rows with an IP, and is told apart whether a row
+	// without one is on the list, so that it keeps its submit off: a blank row
+	// beside filled ones was dropped without a word, and on a rule that may
+	// stand with no endpoints a lone blank row would send an empty rule.
+	const settle = useCallback(
+		(updated: IEndpoint[]) => {
+			setLocalEndpoints(updated);
+			const blank = (ep: IEndpoint) => ep.endpointIP?.trim() === '';
+			onChange(updated.filter(ep => !blank(ep)));
+			onBlankRowsChange?.(updated.some(blank));
+		},
+		[onBlankRowsChange, onChange],
+	);
+
 	const handleChange = useCallback(
 		(index: number, field: keyof IEndpoint, value: string | number) => {
 			const updated = [...localEndpoints];
 			updated[index] = {...updated[index], [field]: ['weight', 'targetPort', 'ep_role', 'nixl_port'].includes(field) ? Number(value) : value};
-			setLocalEndpoints(updated);
-			// Filter out endpoints with empty endpointIP before passing to parent
-			onChange(updated.filter(ep => ep.endpointIP?.trim() !== ''));
+			settle(updated);
 		},
-		[localEndpoints, onChange],
+		[localEndpoints, settle],
 	);
 
 	const handleAdd = useCallback(() => {
-		// Add empty endpoint to local state without calling onChange (the
-		// parent only receives IP'd rows). ep_role/nixl_port get concrete
-		// defaults (0 = normal / use target port) so the EP Role dropdown
-		// under P/D mode has a matching value and never auto-announces.
-		setLocalEndpoints([...localEndpoints, {endpointIP: '', weight: 1, targetPort: 0, state: '', counter: '', ep_role: 0, nixl_port: 0}]);
-	}, [localEndpoints]);
+		// ep_role/nixl_port get concrete defaults (0 = normal / use target
+		// port) so the EP Role dropdown under P/D mode has a matching value and
+		// never auto-announces. The new row has no IP yet, so the parent's list
+		// is unchanged and only the blank row is reported.
+		settle([...localEndpoints, {endpointIP: '', weight: 1, targetPort: 0, state: '', counter: '', ep_role: 0, nixl_port: 0}]);
+	}, [localEndpoints, settle]);
 
 	const handleDelete = useCallback(
 		(index: number) => {
-			const updated = localEndpoints.filter((_, i) => i !== index);
-			setLocalEndpoints(updated);
-			// Filter out endpoints with empty endpointIP before passing to parent
-			onChange(updated.filter(ep => ep.endpointIP?.trim() !== ''));
+			settle(localEndpoints.filter((_, i) => i !== index));
 		},
-		[localEndpoints, onChange],
+		[localEndpoints, settle],
 	);
 
 	// Delta update — see LBInputForm.handleServiceArguments for why a full
@@ -101,6 +113,16 @@ export default function EndpointListForm(props: {
 
 	const ep_role_list: IEnumItem[] = ep_roles;
 	const aiEngine = resolveAIEngine(serviceArguments?.kvEngineType);
+
+	// The answer of a rule with no endpoints: where the instance takes the
+	// field and the rule's shape may stand with no endpoints.
+	const offersNoEndpointStatus =
+		describesNoEndpointStatus(caps, serviceArgumentsParams)
+		&& serviceArguments !== undefined && noEndpointRefusal(serviceArguments as unknown as Record<string, unknown>) === null;
+	const no_endpoint_status_list: IEnumItem[] = [
+		{id: 1, name: noEndpointStatusText(503), send_value: 503},
+		{id: 2, name: noEndpointStatusText(500), send_value: 500},
+	];
 
 	return (
 		<AccordionBox title={t('Endpoints')} tooltip={t('Define the list of endpoints (IP addresses) for this Load Balancer')}>
@@ -210,6 +232,16 @@ export default function EndpointListForm(props: {
 						</Box>
 					))}
 				</Stack>
+
+				{offersNoEndpointStatus && onServiceArgumentsChange && (
+					<DropDownSelectBox
+						label={t('Answer with no endpoints')}
+						value={serviceArguments?.no_endpoint_status}
+						onChange={handleServiceArgChange('no_endpoint_status')}
+						item_list={no_endpoint_status_list}
+						helperText={t('What this rule answers while it has no endpoints. Its requests go to no other rule. Ignored while it has endpoints.')}
+					/>
+				)}
 
 				<Button
 					variant="outlined"

@@ -35,6 +35,7 @@ import {useSearchParams} from 'react-router-dom';
 import {IEndpoint, ILBData, IServiceConfiguration} from 'types/load_balancer';
 import {lbRuleRowId} from 'types/lb_identity';
 import {buildFullproxyReplaceBody, changedFullproxyIdentity, fullproxyReplaceableChanges, FullproxyReplacePlan, planFullproxyReplace} from 'types/lb_fullproxy_replace';
+import {noEndpointRefusal} from 'types/lb_no_endpoint';
 import {IMirrorConfiguration} from 'types/mirror';
 import {buildQoSRuleTarget, IPolicyConfiguration} from 'types/qos';
 import {toPageState} from 'components/state/pageState';
@@ -82,6 +83,11 @@ const LB_FORM_DEFAULTS: Record<string, unknown> = {
 	path_match_mode: 'disabled',
 	backend_protocol: 'http1',
 	chwbl_prefix_hash_level: 1,
+	// The answer select draws and writes 503 when the rule holds none. The
+	// gateway reads 503 back on every rule that may stand with no endpoints
+	// (rules.go:1368-1371) and nothing on any other shape, so an absent
+	// read-back with the form's 503 is not an edit.
+	no_endpoint_status: 503,
 };
 const isFormDefault = (key: string, value: unknown): boolean => {
 	if (value === LB_FORM_DEFAULTS[key]) return true;
@@ -496,12 +502,22 @@ export default function LBRulePage() {
 					}
 
 					if (editStrategy === 'replace-fullproxy') {
+						// The gateway keeps the running rule when a list goes
+						// from none to some or from some to none on a rule
+						// whose new shape may stand empty (rules.go:4659,
+						// :5008-5009). It compares with the list it holds;
+						// this compares with the list the dialog opened with,
+						// which another writer may have changed since.
+						const zeroEndpointEdge =
+							endpointsChanged && (editableEndpoints.length === 0) !== (serviceConfig.endpoints.length === 0)
+							&& noEndpointRefusal(sa as unknown as Record<string, unknown>) === null;
 						const plan = planFullproxyReplace({
 							changedArguments: Object.keys(saPatch),
 							endpointsChanged,
 							secondaryChanged,
 							allowedChanged,
 							selectors: [osa.sel, sa.sel],
+							zeroEndpointEdge,
 						});
 						if (plan.kind === 'none') return;
 						if (plan.kind === 'refused') {
@@ -736,7 +752,7 @@ export default function LBRulePage() {
 						<SubTabs tabs={tabs} onChange={(index: number) => set_cur_tab_idx(index)} />
 
 						{cur_tab_idx === 0 && <SettingsPanel serviceArguments={selectedItem.serviceArguments} />}
-						{cur_tab_idx === 1 && <EndpointsPanel endpoints={selectedItem.endpoints} />}
+						{cur_tab_idx === 1 && <EndpointsPanel endpoints={selectedItem.endpoints} noEndpointStatus={selectedItem.serviceArguments.no_endpoint_status} />}
 						{cur_tab_idx === 2 && <SecondaryIPsPanel secondaryIPs={selectedItem.secondaryIPs} />}
 						{cur_tab_idx === 3 && <AllowedSourcesPanel allowedSources={selectedItem.allowedSources} />}
 						{cur_tab_idx === 4 && rule_name && <ConntrackTablePanel lb_name={rule_name} />}

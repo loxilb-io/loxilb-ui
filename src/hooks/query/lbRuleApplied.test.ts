@@ -365,3 +365,61 @@ describe('a host read back in lower case (gateway v0.9.9.2)', () => {
 		expect(lbRuleApplied(buildLBCreateBody(draft('Api.Example'), 'inference-gateway'))([served('api.example.org')])).toBe(false);
 	});
 });
+
+// The answer of a rule with no endpoints (gateway v0.9.9.2). The gateway reads
+// it back only on a rule that may stand with no endpoints, as the value in
+// force (503 when none was sent), and leaves it out on any other
+// (rules.go:1363-1372). Which kind of rule it is, is judged on the body as
+// sent.
+describe('no_endpoint_status read-back', () => {
+	const empty = (args: Record<string, unknown> = {}): IServiceConfiguration => rule({name: 'empty', sel: 0, host: 'api.example', ...args}, {endpoints: []});
+	const confirms = (asked: IServiceConfiguration, served: IServiceConfiguration) => lbRuleApplied(buildLBCreateBody(asked, 'inference-gateway'))([served]);
+
+	it('pin: confirms a rule sent without the field and read back with 503', () => {
+		expect(confirms(empty(), empty({no_endpoint_status: 503}))).toBe(true);
+	});
+
+	it('does not confirm a rule sent without the field and read back with 500', () => {
+		expect(confirms(empty(), empty({no_endpoint_status: 500}))).toBe(false);
+	});
+
+	it('pin: confirms 500 sent and read back', () => {
+		expect(confirms(empty({no_endpoint_status: 500}), empty({no_endpoint_status: 500}))).toBe(true);
+	});
+
+	it('does not confirm 500 sent and 503 read back', () => {
+		expect(confirms(empty({no_endpoint_status: 500}), empty({no_endpoint_status: 503}))).toBe(false);
+	});
+
+	it('pin: confirms a rule that may not be empty, read back without the field', () => {
+		const chwbl = (args: Record<string, unknown> = {}) => rule({name: 'hash', sel: 8, host: 'api.example', ...args}, {endpoints: [ep('10.0.0.1', 8000, 1)]});
+		expect(confirms(chwbl(), chwbl())).toBe(true);
+	});
+
+	it('does not confirm a rule that may not be empty, read back with the field', () => {
+		const chwbl = (args: Record<string, unknown> = {}) => rule({name: 'hash', sel: 8, host: 'api.example', ...args}, {endpoints: [ep('10.0.0.1', 8000, 1)]});
+		expect(confirms(chwbl({no_endpoint_status: 503}), chwbl({no_endpoint_status: 503}))).toBe(false);
+	});
+
+	// A gateway from before the field reads nothing back on any rule.
+	it('pin: confirms a rule read before the field existed, absent on both sides', () => {
+		expect(confirms(empty(), empty())).toBe(true);
+	});
+});
+
+describe('a rule with no endpoints', () => {
+	it('pin: is confirmed against an empty list read back as [] or as null', () => {
+		const asked = buildLBCreateBody(rule({name: 'empty', sel: 0, host: 'api.example'}, {endpoints: []}), 'inference-gateway');
+		expect(lbRuleApplied(asked)([rule({name: 'empty', sel: 0, host: 'api.example'}, {endpoints: []})])).toBe(true);
+		expect(lbRuleApplied(asked)([rule({name: 'empty', sel: 0, host: 'api.example'}, {endpoints: null})])).toBe(true);
+	});
+
+	it('pin: is not confirmed against a rule that still has an endpoint', () => {
+		const asked = buildLBCreateBody(rule({name: 'empty', sel: 0, host: 'api.example'}, {endpoints: []}), 'inference-gateway');
+		expect(lbRuleApplied(asked)([rule({name: 'empty', sel: 0, host: 'api.example'}, {endpoints: [ep('10.0.0.1', 8000, 1)]})])).toBe(false);
+	});
+
+	it('pin: is sent with an empty endpoint list', () => {
+		expect(buildLBCreateBody(rule({name: 'empty', sel: 0, host: 'api.example'}, {endpoints: []}), 'inference-gateway').endpoints).toEqual([]);
+	});
+});

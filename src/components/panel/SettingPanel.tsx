@@ -10,6 +10,7 @@ import {t} from 'i18next';
 import {IEnumItem} from 'types/global';
 import {resolveCircuitBreaker} from 'types/ai_gateway';
 import {backendTlsApplies, backendTlsRequested} from 'types/backend_tls';
+import {noEndpointStatusText} from 'types/lb_no_endpoint';
 import {IServiceArguments} from 'types/load_balancer';
 
 //---------------------------------------------------------
@@ -142,6 +143,13 @@ export default function SettingsPanel(props: {serviceArguments: IServiceArgument
 					<SingleTextBox label={t('Inactive Timeout')} value={inactiveTimeOutValue} tooltip={t('Value for inactive timeout seconds')} />
 					{serviceArguments.connectionLimit !== undefined && <SingleTextBox label={t('Concurrent Connection Limit')} value={serviceArguments.connectionLimit ?? 0} />}
 					{serviceArguments.timeoutTcpInspect !== undefined && <SingleTextBox label={t('Header Deadline (ms)')} value={serviceArguments.timeoutTcpInspect || 10000} />}
+					{serviceArguments.no_endpoint_status !== undefined && (
+						<SingleTextBox
+							label={t('Answer with no endpoints')}
+							value={noEndpointStatusText(serviceArguments.no_endpoint_status)}
+							tooltip={t('What this rule answers while it has no endpoints. Its requests go to no other rule. Ignored while it has endpoints.')}
+						/>
+					)}
 				</Grid2>
 			</ValueBunch>
 
