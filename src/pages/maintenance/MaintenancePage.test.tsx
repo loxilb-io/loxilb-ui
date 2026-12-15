@@ -8,6 +8,9 @@
 //     is sent only when an operator confirms it;
 //   - a change is reported from the read-back, and an accepted change whose
 //     read-back fails is not called a success;
+//   - a change that did not go through keeps the dialog, with the error over
+//     it, only while the read-back shows the state unchanged; otherwise the
+//     dialog closes and says what the gateway reports;
 //   - a viewer sees the state and neither control.
 //---------------------------------------------------------
 import 'locales/i18n';
@@ -15,7 +18,7 @@ import {afterEach, describe, expect, it, vi} from 'vitest';
 import {cleanup, fireEvent, render, screen, waitFor} from '@testing-library/react';
 import MaintenancePage from './MaintenancePage';
 
-type Popup = {title: string; contents: unknown; yes?: string; onYes?: () => void | Promise<void>};
+type Popup = {title: string; contents: unknown; yes?: string; onYes?: () => unknown};
 
 const state = vi.hoisted(() => ({
 	query: {} as Record<string, unknown>,
@@ -32,7 +35,7 @@ vi.mock('hooks/instanceHook', () => ({useInstanceFromURL: () => ({id: 5, name: '
 vi.mock('hooks/query/oamHooks', () => ({useRole: () => ({can_write_gateway: state.canWrite})}));
 vi.mock('hooks/popupHook', () => ({
 	usePopUp: () => ({
-		openPopUp: (title: string, contents: unknown, yes?: string, _no?: string, onYes?: () => void | Promise<void>) => {
+		openPopUp: (title: string, contents: unknown, yes?: string, _no?: string, onYes?: () => unknown) => {
 			state.popups.push({title, contents, yes, onYes});
 		},
 	}),
@@ -76,6 +79,22 @@ const DRAINING = {
 const statOf = (label: string) => screen.getByText(label).parentElement?.lastElementChild?.textContent;
 const button = (name: string) => screen.queryByRole('button', {name});
 const lastPopup = () => state.popups[state.popups.length - 1];
+const errorDialog = () => screen.queryAllByRole('dialog').find(dialog => dialog.getAttribute('aria-labelledby') === 'app-error-dialog-title') ?? null;
+/** What the operator is told after the dialog's action: the error popup, and any message opened after the dialog. */
+const shownText = () => [errorDialog()?.textContent ?? '', ...state.popups.slice(1).map(popup => String(popup.contents))].join(' ');
+const WINDOW_NOT_CONFIRMED = 'The gateway is in maintenance, but the requested drain window is not confirmed.';
+const STATE_NOT_KNOWN = 'The request was not confirmed, and the maintenance state could not be read back, so it is not known.';
+const REFUSED_WITH_WAIT = {status: 'unavailable', code: 'maintenance.unavailable', localeKey: 'The service is temporarily unavailable. Please try again later.', retryable: true, httpStatus: 503, retryAfterSeconds: 5};
+const NO_ANSWER = {status: 'unknown', code: 'maintenance.outcome_unknown', localeKey: 'No answer came back, so it is not known whether this change was applied. Check the current state before sending it again.', retryable: false};
+
+/** Open Enter, type the window (if any) into the dialog's form, and confirm. */
+async function enterWith(windowText: string) {
+	fireEvent.click(button('Enter Maintenance')!);
+	const confirm = lastPopup();
+	const form = render(<>{confirm.contents as never}</>);
+	if (windowText) fireEvent.change(form.getByLabelText('Drain window (seconds, optional)'), {target: {value: windowText}});
+	return confirm.onYes!();
+}
 
 afterEach(() => {
 	cleanup();
@@ -195,14 +214,54 @@ describe('MaintenancePage changes', () => {
 		expect(String(lastPopup().contents)).toContain('maintenance');
 	});
 
-	it('reports a refused resume as an error', async () => {
+	it('keeps the resume dialog with the error over it when a refused resume leaves the gateway in maintenance', async () => {
 		state.query = loaded(DRAINING);
-		state.leave.mockResolvedValue({status: 'unavailable', code: 'maintenance.leave.unavailable', localeKey: 'The service is temporarily unavailable.', retryable: true, httpStatus: 503});
+		state.leave.mockResolvedValue(REFUSED_WITH_WAIT);
 		render(<MaintenancePage />);
 		fireEvent.click(button('Resume')!);
-		await lastPopup().onYes!();
-		expect(lastPopup().title).toBe('Error');
-		expect(String(lastPopup().contents)).toContain('Maintenance was not ended');
+		expect(await lastPopup().onYes!()).toBe('keep-open');
+		await waitFor(() => expect(errorDialog()).not.toBeNull());
+		expect(errorDialog()!.textContent).toContain('Maintenance was not ended');
+		expect(errorDialog()!.textContent).toContain('Try again in 5 s.');
+		expect(state.popups).toHaveLength(1);
+	});
+
+	it('closes the resume dialog with the read-back when the gateway is active after a resume that was not confirmed', async () => {
+		state.query = loaded(DRAINING);
+		state.afterRefetch = read(ACTIVE);
+		state.leave.mockResolvedValue(NO_ANSWER);
+		render(<MaintenancePage />);
+		fireEvent.click(button('Resume')!);
+		expect(await lastPopup().onYes!()).not.toBe('keep-open');
+		await waitFor(() => expect(shownText()).toContain('The gateway is active.'));
+		expect(shownText()).not.toContain('Maintenance was not ended');
+	});
+
+	it('closes the resume dialog and says the state is not known when the read-back after a refused resume fails', async () => {
+		state.query = loaded(DRAINING);
+		state.refetchFails = true;
+		state.leave.mockResolvedValue(REFUSED_WITH_WAIT);
+		render(<MaintenancePage />);
+		fireEvent.click(button('Resume')!);
+		expect(await lastPopup().onYes!()).not.toBe('keep-open');
+		await waitFor(() => expect(shownText()).toContain(STATE_NOT_KNOWN));
+		expect(shownText()).not.toContain('was accepted');
+	});
+
+	it.each([
+		['no state', {}, 'Not reported'],
+		['a state this page does not know', {...DRAINING, state: 'paused'}, 'paused'],
+	])('closes the resume dialog and names the state when a resume that was not confirmed reads back %s', async (_name, after, named) => {
+		state.query = loaded(DRAINING);
+		state.afterRefetch = read(after);
+		state.leave.mockResolvedValue(REFUSED_WITH_WAIT);
+		render(<MaintenancePage />);
+		fireEvent.click(button('Resume')!);
+		expect(await lastPopup().onYes!()).not.toBe('keep-open');
+		await waitFor(() => expect(shownText()).toContain(`The gateway reported a maintenance state this UI does not know: ${named}.`));
+		expect(shownText()).toContain('Try again in 5 s.');
+		expect(shownText()).not.toContain('Maintenance was not ended');
+		expect(shownText()).not.toContain('The gateway is active.');
 	});
 
 	it('enters with the declared window and reports the read-back', async () => {
@@ -219,15 +278,63 @@ describe('MaintenancePage changes', () => {
 		expect(lastPopup().title).toBe('Success');
 	});
 
-	it('refuses a window that is not whole seconds, and sends nothing', async () => {
+	it('keeps the form when the window is not whole seconds, and sends nothing', async () => {
 		state.query = loaded(ACTIVE);
 		render(<MaintenancePage />);
-		fireEvent.click(button('Enter Maintenance')!);
-		const confirm = lastPopup();
-		const form = render(<>{confirm.contents as never}</>);
-		fireEvent.change(form.getByLabelText('Drain window (seconds, optional)'), {target: {value: '1.5'}});
-		await confirm.onYes!();
+		expect(await enterWith('1.5')).toBe('keep-open');
 		expect(state.enter).not.toHaveBeenCalled();
-		expect(lastPopup().title).toBe('Error');
+		await waitFor(() => expect(errorDialog()).not.toBeNull());
+		expect(errorDialog()!.textContent).toContain('The drain window must be a whole number of seconds.');
+		expect(state.popups).toHaveLength(1);
+	});
+
+	it('keeps the form with the error over it when the gateway is still active after a refused enter', async () => {
+		state.query = loaded(ACTIVE);
+		state.afterRefetch = read(ACTIVE);
+		state.enter.mockResolvedValue(REFUSED_WITH_WAIT);
+		render(<MaintenancePage />);
+		expect(await enterWith('90')).toBe('keep-open');
+		await waitFor(() => expect(errorDialog()).not.toBeNull());
+		expect(errorDialog()!.textContent).toContain('Maintenance was not entered.');
+		expect(errorDialog()!.textContent).toContain('Try again in 5 s.');
+		expect(state.popups).toHaveLength(1);
+	});
+
+	it.each([
+		['the declared window', '90', 90],
+		['no window', '', undefined],
+	])('closes with the read-back when an enter that was not confirmed finds maintenance with %s', async (_name, typed, reported) => {
+		state.query = loaded(ACTIVE);
+		state.afterRefetch = read({...DRAINING, drain_timeout_seconds: reported});
+		state.enter.mockResolvedValue(NO_ANSWER);
+		render(<MaintenancePage />);
+		expect(await enterWith(typed)).not.toBe('keep-open');
+		await waitFor(() => expect(shownText()).toContain('The gateway is in maintenance.'));
+		expect(shownText()).not.toContain('Maintenance was not entered');
+		expect(shownText()).not.toContain(WINDOW_NOT_CONFIRMED);
+	});
+
+	it.each([
+		['another window', 60],
+		['no window reported', undefined],
+	])('closes and says the requested window is not confirmed when an enter that was not confirmed finds maintenance with %s', async (_name, reported) => {
+		state.query = loaded(ACTIVE);
+		state.afterRefetch = read({...DRAINING, drain_timeout_seconds: reported});
+		state.enter.mockResolvedValue(NO_ANSWER);
+		render(<MaintenancePage />);
+		expect(await enterWith('90')).not.toBe('keep-open');
+		await waitFor(() => expect(shownText()).toContain(WINDOW_NOT_CONFIRMED));
+		expect(shownText()).not.toContain('Maintenance was not entered');
+	});
+
+	it('closes and says the state is not known when the read-back after a refused enter fails', async () => {
+		state.query = loaded(ACTIVE);
+		state.refetchFails = true;
+		state.enter.mockResolvedValue(REFUSED_WITH_WAIT);
+		render(<MaintenancePage />);
+		expect(await enterWith('90')).not.toBe('keep-open');
+		await waitFor(() => expect(shownText()).toContain(STATE_NOT_KNOWN));
+		expect(shownText()).not.toContain('was accepted');
+		expect(shownText()).not.toContain('Maintenance was not entered');
 	});
 });

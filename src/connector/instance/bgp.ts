@@ -23,8 +23,10 @@ export async function request_create_bgp_neighbor(instance: IInstance, param: an
 	return runOp('bgp.create_bgp_neighbor', () => POST_INST(instance, `/config/bgp/neigh`, param));
 }
 
-export async function request_delete_bgp_neighbor(instance: IInstance, ipAddress: string): Promise<OpResult> {
-	return runOp('bgp.delete_bgp_neighbor', () => DELETE_INST(instance, `/config/bgp/neigh/${ipAddress}`));
+// The gateway's handler reads remoteAs although the deletion ignores its value;
+// a delete without it is unsafe in this gateway version, so the caller names it.
+export async function request_delete_bgp_neighbor(instance: IInstance, ipAddress: string, remoteAs: number): Promise<OpResult> {
+	return runOp('bgp.delete_bgp_neighbor', () => DELETE_INST(instance, `/config/bgp/neigh/${ipAddress}?remoteAs=${encodeURIComponent(String(remoteAs))}`));
 }
 
 // Defined Set

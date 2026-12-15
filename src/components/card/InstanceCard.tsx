@@ -21,8 +21,8 @@ import {IInstanceHealth} from 'hooks/query/healthHook';
 //---------------------------------------------------------
 // Functional Component
 //---------------------------------------------------------
-export default function InstanceCard(props: {instance_info: IInstance; ha: IVipAttribute; health?: IInstanceHealth | null; onHealthRefresh?: () => void}) {
-	const {instance_info, ha, health, onHealthRefresh} = props;
+export default function InstanceCard(props: {instance_info: IInstance; ha: IVipAttribute; health?: IInstanceHealth | null; onHealthRefresh?: () => void; showErrorPopup: (mainMessage: string, errorData: any) => void}) {
+	const {instance_info, ha, health, onHealthRefresh, showErrorPopup} = props;
 	const {t} = useTranslation();
 
 	const navigate = useNavigate();
@@ -80,8 +80,8 @@ export default function InstanceCard(props: {instance_info: IInstance; ha: IVipA
 		openPopUp(t('Modify Instance'), content, t('Apply'), t('Cancel'), async () => {
 			if (instanceRef.current) {
 				if (!instanceRef.current.isValid) {
-					openPopUp(t('Error'), t('Please correct the highlighted fields.'), t('OK'));
-					return;
+					showErrorPopup(t('Please correct the highlighted fields.'), '');
+					return 'keep-open';
 				}
 				const {isValid, errors, ...payload} = instanceRef.current;
 				const res = await request_update_instance(instance_info.id, payload);
@@ -93,7 +93,19 @@ export default function InstanceCard(props: {instance_info: IInstance; ha: IVipA
 							onHealthRefresh();
 						}
 					});
-				} else openPopUp(t('Error'), t('Failed to update. {{error}}', {error: t(describe_instance_op_error(res))}), t('OK'));
+					return;
+				}
+				// A refused edit keeps the form as edited, with the error over it.
+				// An instance no longer registered (404), or an edit that got no
+				// answer and may have been applied, closes the form and reads the
+				// list again; the page shows the error, so it stays when that read
+				// removes this card.
+				showErrorPopup(t('Failed to update. {{error}}', {error: t(describe_instance_op_error(res))}), '');
+				if (res.httpStatus === 404 || res.status === 'unknown') {
+					await refetch();
+					return;
+				}
+				return 'keep-open';
 			}
 		});
 	};
@@ -110,7 +122,7 @@ export default function InstanceCard(props: {instance_info: IInstance; ha: IVipA
 					navigate('/instance', { replace: true });
 				});
 			} else {
-				openPopUp(t('Error'), t(describe_instance_op_error(res)), t('OK'));
+				showErrorPopup(t(describe_instance_op_error(res)), '');
 			}
 		});
 	};

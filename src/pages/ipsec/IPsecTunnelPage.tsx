@@ -209,7 +209,7 @@ export default function IPsecTunnelPage() {
 		if (res.status === 'confirmed') {
 			openPopUp(t('Success'), t(TUNNEL_ACTION_DONE[action]), t('OK'));
 			setTimeout(refetchAll, 1000);
-		} else showAddError('IPsec tunnel action', t(res.localeKey));
+		} else showAddError('IPsec tunnel action', opErrorText(res));
 	};
 
 	// Mirrored strongSwan config for the remote peer, saved as a text file.
@@ -263,6 +263,9 @@ export default function IPsecTunnelPage() {
 			/>
 		);
 
+		// A refusal keeps the settings as changed, with the error over them.
+		// Settings sent with no answer may have been applied, so the form
+		// closes and the settings are read again.
 		openPopUp(
 			'',
 			config_form,
@@ -275,7 +278,14 @@ export default function IPsecTunnelPage() {
 				if (res.status === 'confirmed') {
 					openPopUp(t('Success'), t('IPsec settings applied.'), t('OK'));
 					setTimeout(() => refetchConfig(), 1000);
-				} else showAddError('IPsec settings', t(res.localeKey));
+					return;
+				}
+				showUpdateError('IPsec settings', opErrorText(res));
+				if (res.status === 'unknown') {
+					void refetchConfig();
+					return;
+				}
+				return 'keep-open';
 			},
 			true,
 		);

@@ -9,11 +9,14 @@ import IPFilterInputForm from 'components/input/IPFilterInputForm';
 import HorizontalStack from 'components/layout/HorizontalStack';
 import LowerSection from 'components/layout/LowerSection';
 import SubTitlePannel from 'components/layout/SubTitlePannel';
+import ErrorPopUp from 'components/modal/ErrorPopUp';
 import IPFilterTable from 'components/table/traffic/IPFilterTable';
+import {opErrorText} from 'connector/fetcher/opResultText';
 import {request_create_ipfilter_rule, request_delete_ipfilter_rule} from 'connector/instance/ipfilter';
 import {useInstanceFromURL} from 'hooks/instanceHook';
 import {usePopUp} from 'hooks/popupHook';
 import {useIPFilterRules} from 'hooks/query/queryHooks';
+import {useErrorPopup} from 'hooks/useErrorPopup';
 import {t} from 'i18next';
 import {Fragment, useRef, useState, useMemo} from 'react';
 import React from 'react';
@@ -72,6 +75,7 @@ export default function IPFilterPage() {
 
 	const [selected_rows, set_selected_rows] = useState<number[]>([]); // holds hash ids
 	const {openPopUp, enableYes} = usePopUp();
+	const {errorPopup, showErrorPopup, closeErrorPopup} = useErrorPopup();
 	const formRef = useRef<IIPFilterEntry | null>(null);
 
 	// Hash function for IP filter rule
@@ -112,12 +116,12 @@ export default function IPFilterPage() {
 			set_selected_rows([]);
 		} else if (failures.length < results.length) {
 			// Partial success
-			openPopUp(t('Warning'), t('Accepted {{success}} deletion request(s); {{failed}} failed. Refresh to confirm removal.', {success: results.length - failures.length, failed: failures.length}), t('OK'));
+			openPopUp(t('Warning'), `${t('Accepted {{success}} deletion request(s); {{failed}} failed. Refresh to confirm removal.', {success: results.length - failures.length, failed: failures.length})} ${opErrorText(failures[0])}`, t('OK'));
 			set_selected_rows([]);
 			await reconcile({refetch: fromQueryRefetch(refetch), confirm: ipFiltersAbsent(selectedItems.filter((_item, i) => results[i].status === 'confirmed'))});
 		} else {
 			// All failed
-			openPopUp(t('Error'), t('Failed to delete. {{error}}', {error: t(failures[0].localeKey)}), t('OK'));
+			showErrorPopup(t('Failed to delete. {{error}}', {error: opErrorText(failures[0])}), '');
 			await reconcile({refetch: fromQueryRefetch(refetch)});
 		}
 	};
@@ -136,6 +140,9 @@ export default function IPFilterPage() {
 			/>
 		);
 
+		// A refusal keeps the form as typed, with the error over it. An add
+		// with no answer keeps the form too, and the list is read again before
+		// it is sent once more.
 		openPopUp(
 			'',
 			input_form,
@@ -148,9 +155,11 @@ export default function IPFilterPage() {
 				if (res.status === 'confirmed') {
 					set_selected_rows([]);
 					await report({refetch: fromQueryRefetch(refetch), confirm: ipFilterApplied(formRef.current)}, t('IP filter rule added successfully.'));
-				} else {
-					openPopUp(t('Error'), t('Failed to add. {{error}}', {error: t(res.localeKey)}), t('OK'));
+					return;
 				}
+				showErrorPopup(t('Failed to add. {{error}}', {error: opErrorText(res)}), '');
+				if (res.status === 'unknown') void refetch();
+				return 'keep-open';
 			},
 			true,
 		);
@@ -177,6 +186,7 @@ export default function IPFilterPage() {
 					<DetailPanel entry={selectedItem} />
 				</LowerSection>
 			)}
+			<ErrorPopUp isOpen={errorPopup.isOpen} onClose={closeErrorPopup} title={errorPopup.title} mainMessage={errorPopup.mainMessage} errorData={errorPopup.errorData} buttonText={t('OK')} />
 		</Fragment>
 	);
 }

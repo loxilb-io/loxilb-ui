@@ -1,15 +1,21 @@
 //---------------------------------------------------------
-// IPsec tunnel create and update dialogs: what the operator is left with when
-// a save does not go through.
+// IPsec tunnel create and update dialogs and the global settings dialog: what
+// the operator is left with when a save does not go through; and what a
+// refused tunnel action says.
 //
 // A save the gateway answers with a refusal keeps the form as typed, with the
 // error over it: the gateway restores the stored tunnel on every refusal it
 // answers. A create that got no answer keeps the form and reads the list
 // again. An update that got no answer may have changed the tunnel, so the
-// form closes, the list is read again and the operator is told.
+// form closes, the list is read again and the operator is told. The global
+// settings follow the update: a refusal keeps the form as changed, and no
+// answer closes it and reads the settings again. A refused tunnel action
+// shows the gateway's sentence for a precondition failure and the wait the
+// server named.
 //
-// The page, the shared dialog and the tunnel form are mounted for real. The
-// table, the detail panel and the connector are stubbed.
+// The page, the shared dialog, the tunnel form and the settings form are
+// mounted for real. The table, the SA table and the connector are stubbed;
+// the detail panel is mounted only where a tunnel action is sent.
 //---------------------------------------------------------
 import 'locales/i18n';
 import i18n from 'i18next';
@@ -31,6 +37,10 @@ import IPsecTunnelPage from './IPsecTunnelPage';
 const env = vi.hoisted(() => ({
 	rows: [] as any[],
 	refetch: undefined as any,
+	// The settings read: one object, the same on every render.
+	config: {data: undefined, refetch: undefined as any},
+	// Whether the lower section (detail panel with the tunnel actions) is mounted.
+	lower: false,
 }));
 
 vi.mock('hooks/instanceHook', () => ({useInstanceFromURL: () => ({id: 1, name: 'gw'})}));
@@ -39,7 +49,7 @@ vi.mock('hooks/query/queryHooks', () => ({
 	useIPsecTunnels: () => ({data: env.rows, refetch: env.refetch, dataUpdatedAt: 0, error: null}),
 	useIPsecSAs: () => ({data: [], refetch: vi.fn()}),
 	useIPsecStats: () => ({data: undefined, refetch: vi.fn()}),
-	useIPsecConfig: () => ({data: undefined, refetch: vi.fn()}),
+	useIPsecConfig: () => env.config,
 	useIPsecCertificates: () => ({data: []}),
 	useIPsecCACertificates: () => ({data: []}),
 }));
@@ -47,6 +57,8 @@ vi.mock('connector/instance/ipsec', async importOriginal => ({
 	...(await importOriginal<object>()),
 	request_create_ipsec_tunnel: vi.fn(),
 	request_update_ipsec_tunnel: vi.fn(),
+	request_set_ipsec_config: vi.fn(),
+	request_ipsec_tunnel_action: vi.fn(),
 }));
 vi.mock('components/table/ipsec/IPsecTunnelTable', async importOriginal => ({
 	...(await importOriginal<object>()),
@@ -64,10 +76,13 @@ vi.mock('components/table/ipsec/IPsecTunnelTable', async importOriginal => ({
 		</div>
 	),
 }));
-vi.mock('components/layout/LowerSection', () => ({default: () => null}));
+vi.mock('components/layout/LowerSection', () => ({default: (props: {children?: any}) => (env.lower ? <>{props.children}</> : null)}));
+vi.mock('components/table/ipsec/IPsecSATable', () => ({default: () => null}));
 
 const create = vi.mocked(ipsec.request_create_ipsec_tunnel);
 const update = vi.mocked(ipsec.request_update_ipsec_tunnel);
+const setConfig = vi.mocked(ipsec.request_set_ipsec_config);
+const tunnelAction = vi.mocked(ipsec.request_ipsec_tunnel_action);
 
 //---------------------------------------------------------
 // Fixtures
@@ -153,8 +168,12 @@ beforeEach(async () => {
 	await i18n.changeLanguage('en');
 	env.rows = [tunnel];
 	env.refetch = vi.fn(async () => ({data: env.rows, isError: false}));
+	env.config.refetch = vi.fn(async () => ({data: undefined, isError: false}));
+	env.lower = false;
 	create.mockReset();
 	update.mockReset();
+	setConfig.mockReset();
+	tunnelAction.mockReset();
 });
 
 afterEach(cleanup);
@@ -254,5 +273,141 @@ describe('IPsec tunnel update', () => {
 		expect(within(errorDialog()!).getByText(UNKNOWN_TEXT, {exact: false})).toBeTruthy();
 		await waitFor(() => expect(formDialog()).toBeNull());
 		expect(env.refetch).toHaveBeenCalled();
+	});
+});
+
+//---------------------------------------------------------
+// Global settings
+//---------------------------------------------------------
+const antiReplay = () => (formDialog() ? (within(formDialog()!).queryByLabelText('Anti-Replay Protection') as HTMLInputElement | null) : null);
+
+/** Open the settings and switch anti-replay protection off (it starts on). */
+async function openSettings(user: ReturnType<typeof userEvent.setup>) {
+	await user.click(screen.getByRole('button', {name: 'Global Settings'}));
+	await waitFor(() => expect(antiReplay()).not.toBeNull());
+	await user.click(antiReplay()!);
+	await waitFor(() => expect(antiReplay()!.checked).toBe(false));
+	await waitFor(() => expect(within(formDialog()!).getByRole('button', {name: 'Apply'})).toHaveProperty('disabled', false));
+}
+
+/** The settings form is the one the operator changed, with the error over it; OK returns to it. */
+async function expectSettingsKept(user: ReturnType<typeof userEvent.setup>) {
+	await waitFor(() => expect(errorDialog()).not.toBeNull());
+	expect(antiReplay()?.checked).toBe(false);
+
+	await user.click(within(errorDialog()!).getByRole('button', {name: 'OK'}));
+	await waitFor(() => expect(errorDialog()).toBeNull());
+	expect(antiReplay()?.checked).toBe(false);
+	await waitFor(() => expect(within(formDialog()!).getByRole('button', {name: 'Apply'})).toHaveProperty('disabled', false));
+}
+
+describe('IPsec global settings', () => {
+	it.each(REFUSALS)('keeps the settings as changed after %s, with the error over it, and sends them again', async (_name, answer) => {
+		const user = userEvent.setup();
+		mount();
+		await openSettings(user);
+		setConfig.mockResolvedValueOnce(answer);
+
+		await user.click(within(formDialog()!).getByRole('button', {name: 'Apply'}));
+		await waitFor(() => expect(errorDialog()).not.toBeNull());
+		expect(errorDialog()!.textContent).toContain(i18n.t(answer.localeKey));
+		await expectSettingsKept(user);
+
+		setConfig.mockResolvedValueOnce(confirmed);
+		await user.click(within(formDialog()!).getByRole('button', {name: 'Apply'}));
+		await screen.findByText('IPsec settings applied.');
+		expect(setConfig).toHaveBeenCalledTimes(2);
+		expect(setConfig.mock.calls[1][1]).toMatchObject({antiReplayEnabled: false});
+	});
+
+	it('a precondition refusal (412) keeps the settings and shows the gateway sentence', async () => {
+		const user = userEvent.setup();
+		mount();
+		await openSettings(user);
+		setConfig.mockResolvedValueOnce(result('failed', 'ipsec.set_ipsec_config.precondition_failed', 412, PRECONDITION_TEXT, GATEWAY_SENTENCE));
+
+		await user.click(within(formDialog()!).getByRole('button', {name: 'Apply'}));
+		await waitFor(() => expect(errorDialog()).not.toBeNull());
+		expect(errorDialog()!.textContent).toContain(GATEWAY_SENTENCE);
+		await expectSettingsKept(user);
+	});
+
+	it('a refusal that names a wait (503) keeps the settings and shows the wait', async () => {
+		const user = userEvent.setup();
+		mount();
+		await openSettings(user);
+		setConfig.mockResolvedValueOnce({...result('unavailable', 'ipsec.set_ipsec_config.unavailable', 503, 'The service is temporarily unavailable. Please try again later.'), retryable: true, retryAfterSeconds: 5});
+
+		await user.click(within(formDialog()!).getByRole('button', {name: 'Apply'}));
+		await waitFor(() => expect(errorDialog()).not.toBeNull());
+		expect(errorDialog()!.textContent).toContain('Try again in 5 s.');
+		await expectSettingsKept(user);
+	});
+
+	it('settings sent with no answer close the form, are read again, and the outcome is said to be not known', async () => {
+		const user = userEvent.setup();
+		mount();
+		await openSettings(user);
+		setConfig.mockResolvedValueOnce(result('unknown', 'ipsec.set_ipsec_config.outcome_unknown', undefined, UNKNOWN_TEXT));
+
+		await user.click(within(formDialog()!).getByRole('button', {name: 'Apply'}));
+		await waitFor(() => expect(errorDialog()).not.toBeNull());
+		expect(errorDialog()!.textContent).toContain(UNKNOWN_TEXT);
+		await waitFor(() => expect(antiReplay()).toBeNull());
+		await waitFor(() => expect(env.config.refetch).toHaveBeenCalled());
+		expect(setConfig).toHaveBeenCalledTimes(1);
+	});
+
+	it('pin: confirmed settings close the form and report success', async () => {
+		const user = userEvent.setup();
+		mount();
+		await openSettings(user);
+		setConfig.mockResolvedValueOnce(confirmed);
+
+		await user.click(within(formDialog()!).getByRole('button', {name: 'Apply'}));
+		await screen.findByText('IPsec settings applied.');
+		expect(antiReplay()).toBeNull();
+		expect(errorDialog()).toBeNull();
+	});
+});
+
+//---------------------------------------------------------
+// Tunnel action
+//---------------------------------------------------------
+// A precondition refusal and a refusal that names a wait: two separate answers.
+const ACTION_REFUSALS: [string, OpResult, string][] = [
+	['a precondition refusal (412)', result('failed', 'ipsec.tunnel_terminate.precondition_failed', 412, PRECONDITION_TEXT, GATEWAY_SENTENCE), GATEWAY_SENTENCE],
+	['unavailable, with a wait (503)', {...result('unavailable', 'ipsec.tunnel_terminate.unavailable', 503, 'The service is temporarily unavailable. Please try again later.'), retryable: true, retryAfterSeconds: 5}, 'Try again in 5 s.'],
+];
+
+/** Select the tunnel and send Terminate from its detail panel. */
+async function terminate(user: ReturnType<typeof userEvent.setup>) {
+	env.lower = true;
+	mount();
+	await user.click(screen.getByRole('button', {name: 'table-select'}));
+	await user.click(await screen.findByRole('button', {name: 'Terminate'}));
+	await waitFor(() => expect(errorDialog()).not.toBeNull());
+	return errorDialog()!.textContent ?? '';
+}
+
+describe('IPsec tunnel action', () => {
+	it.each(ACTION_REFUSALS)('an action refused with %s shows the mapped text and what the server added', async (_name, answer, added) => {
+		const user = userEvent.setup();
+		tunnelAction.mockResolvedValueOnce(answer);
+
+		const text = await terminate(user);
+		expect(tunnelAction).toHaveBeenCalledWith(expect.anything(), 'tun1', 'terminate');
+		expect(text).toContain(i18n.t(answer.localeKey));
+		expect(text).toContain(added);
+	});
+
+	it('pin: an action refused as invalid keeps its heading and shows the mapped text, not the server prose', async () => {
+		const user = userEvent.setup();
+		tunnelAction.mockResolvedValueOnce(result('invalid', 'ipsec.tunnel_terminate.rejected', 400, 'The request was rejected as invalid.', 'internal server prose'));
+
+		const text = await terminate(user);
+		expect(text).toContain('Failed to add IPsec tunnel action.');
+		expect(text).toContain('The request was rejected as invalid.');
+		expect(text).not.toContain('internal server prose');
 	});
 });

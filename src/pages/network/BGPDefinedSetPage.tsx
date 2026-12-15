@@ -4,12 +4,15 @@
 import {getStableHash} from 'common';
 import BGPDefinedSetInputForm from 'components/input/BGPDefineSetInputForm';
 import BGPDefinedSetTable from 'components/table/networks/BGPDefinedSetTable';
+import ErrorPopUp from 'components/modal/ErrorPopUp';
+import {opErrorText} from 'connector/fetcher/opResultText';
 import {request_create_defined_set, request_delete_defined_set} from 'connector/instance/bgp';
 import {useInstanceFromURL} from 'hooks/instanceHook';
 import {usePopUp} from 'hooks/popupHook';
+import {useErrorPopup} from 'hooks/useErrorPopup';
 import {useBGPDefinedSets} from 'hooks/query/bgpHooks';
 import {t} from 'i18next';
-import {useRef, useState} from 'react';
+import {Fragment, useRef, useState} from 'react';
 import {IBGPDefinedSetInput, IDefinedSetAttribute, IDefinedSetsInfo} from 'types/bgp_defined_set';
 import {toPageState} from 'components/state/pageState';
 
@@ -78,6 +81,7 @@ export default function BGPDefinedSetPage() {
 
 	const [selected_rows, set_selected_rows] = useState<number[]>([]);
 	const {openPopUp, enableYes} = usePopUp();
+	const {errorPopup, showErrorPopup, closeErrorPopup} = useErrorPopup();
 
 	const refetch_data = (type: string) => {
 		switch (type) {
@@ -119,9 +123,9 @@ export default function BGPDefinedSetPage() {
 		if (failures.length === 0) {
 			openPopUp(t('Success'), t('Deleted {{count}} item(s) successfully.', {count: results.length}), t('OK'));
 		} else if (failures.length < results.length) {
-			openPopUp(t('Error'), t('Failed to delete. {{error}}', {error: t('{{succeeded}} succeeded, {{failed}} failed. {{error}}', {succeeded: results.length - failures.length, failed: failures.length, error: t(failures[0].localeKey)})}), t('OK'));
+			showErrorPopup(t('Failed to delete. {{error}}', {error: t('{{succeeded}} succeeded, {{failed}} failed. {{error}}', {succeeded: results.length - failures.length, failed: failures.length, error: opErrorText(failures[0])})}), '');
 		} else {
-			openPopUp(t('Error'), t('Failed to delete. {{error}}', {error: t(failures[0].localeKey)}), t('OK'));
+			showErrorPopup(t('Failed to delete. {{error}}', {error: opErrorText(failures[0])}), '');
 			return;
 		}
 		set_selected_rows([]);
@@ -150,16 +154,28 @@ export default function BGPDefinedSetPage() {
 			async () => {
 				if (!instanceRef.current) return;
 
-				const res = await request_create_defined_set(inst, instanceRef.current);
+				const sent = instanceRef.current;
+				const res = await request_create_defined_set(inst, sent);
 				if (res.status === 'confirmed') {
 					openPopUp(t('Success'), t('Added successfully.'), t('OK'));
 					set_selected_rows([]);
-					refetch_data(instanceRef.current.definedType);
-				} else openPopUp(t('Error'), t('Failed to add. {{error}}', {error: t(res.localeKey)}), t('OK'));
+					refetch_data(sent.definedType);
+					return;
+				}
+				// A save that does not go through keeps the form as typed; one
+				// with no answer also reads the list of its type again.
+				showErrorPopup(t('Failed to add. {{error}}', {error: opErrorText(res)}), '');
+				if (res.status === 'unknown') refetch_data(sent.definedType);
+				return 'keep-open';
 			},
 			true,
 		);
 	};
 
-	return <BGPDefinedSetTable data={set_data} selected_rows={selected_rows} onChangeSelectedRows={set_selected_rows} onAdd={handleAdd} onDelete={handleDelete} state={defined_set_state} />;
+	return (
+		<Fragment>
+			<BGPDefinedSetTable data={set_data} selected_rows={selected_rows} onChangeSelectedRows={set_selected_rows} onAdd={handleAdd} onDelete={handleDelete} state={defined_set_state} />
+			<ErrorPopUp isOpen={errorPopup.isOpen} onClose={closeErrorPopup} title={errorPopup.title} mainMessage={errorPopup.mainMessage} errorData={errorPopup.errorData} buttonText={t('OK')} />
+		</Fragment>
+	);
 }

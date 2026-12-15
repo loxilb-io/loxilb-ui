@@ -5,6 +5,7 @@ import {Alert, Box, Button, Stack, TextField, Typography} from '@mui/material';
 import {useQueryClient} from '@tanstack/react-query';
 import FreshnessBadge from 'components/observability/FreshnessBadge';
 import {PanelPaper, StatRow} from 'components/observability/panelLayout';
+import ErrorPopUp from 'components/modal/ErrorPopUp';
 import QueryStateGate from 'components/state/QueryStateGate';
 import {toPageState} from 'components/state/pageState';
 import {opErrorText} from 'connector/fetcher/opResultText';
@@ -13,6 +14,7 @@ import {useInstanceFromURL} from 'hooks/instanceHook';
 import {usePopUp} from 'hooks/popupHook';
 import {MAINTENANCE_CADENCE_MS, MAINTENANCE_DRAIN_CADENCE_MS, useMaintenance} from 'hooks/query/maintenanceHooks';
 import {useRole} from 'hooks/query/oamHooks';
+import {useErrorPopup} from 'hooks/useErrorPopup';
 import {t} from 'i18next';
 import {useRef} from 'react';
 import {inFlightRequests, maintenancePhase, MaintenancePhase, parseDrainWindow} from 'types/maintenance';
@@ -27,6 +29,10 @@ import {inFlightRequests, maintenancePhase, MaintenancePhase, parseDrainWindow} 
 // What the page says after a change is what the gateway reads back, not what
 // the PUT answered. A change whose read-back fails is reported as sent and
 // unconfirmed, with the state left for the operator to refresh.
+//
+// A change that did not go through is read back too. The dialog stays, with
+// the error over it, only while the gateway still reads as it was before the
+// change; otherwise it closes and says what the gateway reports.
 
 const PHASE_SEVERITY: Record<MaintenancePhase, 'success' | 'info' | 'warning'> = {
 	active: 'success',
@@ -58,6 +64,9 @@ export default function MaintenancePage() {
 	const inst = useInstanceFromURL();
 	const queryClient = useQueryClient();
 	const {openPopUp} = usePopUp();
+	const {errorPopup, showErrorPopup, closeErrorPopup} = useErrorPopup();
+	// The sentence already holds the error; nothing is left for the detail line.
+	const showError = (message: string) => showErrorPopup(message, '');
 	const {can_write_gateway} = useRole();
 	const maintenance_query = useMaintenance(inst);
 	const {refetch} = maintenance_query;
@@ -95,13 +104,26 @@ export default function MaintenancePage() {
 		openPopUp(t('Enter Maintenance'), form, t('Enter Maintenance'), t('Cancel'), async () => {
 			const window = parseDrainWindow(drainWindowRef.current);
 			if (window.error) {
-				openPopUp(t('Error'), t('The drain window must be a whole number of seconds.'), t('OK'));
-				return;
+				showError(t('The drain window must be a whole number of seconds.'));
+				return 'keep-open';
 			}
 			const res = await request_enter_maintenance(inst, window.seconds);
 			if (res.status !== 'confirmed') {
-				await readBack();
-				openPopUp(t('Error'), t('Maintenance was not entered. {{error}}', {error: opErrorText(res)}), t('OK'));
+				const after = await readBack();
+				if (!after) {
+					showError(`${t('The request was not confirmed, and the maintenance state could not be read back, so it is not known.')} ${opErrorText(res)}`);
+				} else if (after.state === 'active') {
+					showError(t('Maintenance was not entered. {{error}}', {error: opErrorText(res)}));
+					return 'keep-open';
+				} else if (after.state !== 'maintenance') {
+					showError(`${t('The gateway reported a maintenance state this UI does not know: {{state}}.', {state: after.state ?? t('Not reported')})} ${opErrorText(res)}`);
+				} else if ((after.drain_timeout_seconds || undefined) === (window.seconds || undefined)) {
+					// No window sent reads back as no window (the field is omitted).
+					openPopUp(t('Success'), t('The gateway is in maintenance.'), t('OK'));
+				} else {
+					// A repeated enter keeps the window of the episode already running.
+					openPopUp(t('Warning'), t('The gateway is in maintenance, but the requested drain window is not confirmed.'), t('OK'));
+				}
 				return;
 			}
 			const now = await readBack();
@@ -121,8 +143,17 @@ export default function MaintenancePage() {
 			async () => {
 				const res = await request_leave_maintenance(inst);
 				if (res.status !== 'confirmed') {
-					await readBack();
-					openPopUp(t('Error'), t('Maintenance was not ended. {{error}}', {error: opErrorText(res)}), t('OK'));
+					const after = await readBack();
+					if (!after) {
+						showError(`${t('The request was not confirmed, and the maintenance state could not be read back, so it is not known.')} ${opErrorText(res)}`);
+					} else if (after.state === 'active') {
+						openPopUp(t('Success'), t('The gateway is active.'), t('OK'));
+					} else if (after.state === 'maintenance') {
+						showError(t('Maintenance was not ended. {{error}}', {error: opErrorText(res)}));
+						return 'keep-open';
+					} else {
+						showError(`${t('The gateway reported a maintenance state this UI does not know: {{state}}.', {state: after.state ?? t('Not reported')})} ${opErrorText(res)}`);
+					}
 					return;
 				}
 				const now = await readBack();
@@ -213,6 +244,7 @@ export default function MaintenancePage() {
 					);
 				}}
 			</QueryStateGate>
+			<ErrorPopUp isOpen={errorPopup.isOpen} onClose={closeErrorPopup} title={errorPopup.title} mainMessage={errorPopup.mainMessage} errorData={errorPopup.errorData} buttonText={t('OK')} />
 		</Stack>
 	);
 }

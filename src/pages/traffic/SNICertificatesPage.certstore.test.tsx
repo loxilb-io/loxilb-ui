@@ -10,14 +10,16 @@
 //     stored; a read that failed has not said so;
 //   - the gateway's refusal to delete a certificate a rule uses is shown with
 //     its own sentence, which is the only thing that names the rule.
+// A refusal is shown in the page's error popup and the dialog stays open, so
+// what was typed can be corrected and sent again.
 //---------------------------------------------------------
 import 'locales/i18n';
 import {afterEach, describe, expect, it, vi} from 'vitest';
-import {cleanup, fireEvent, render, screen, within} from '@testing-library/react';
+import {cleanup, fireEvent, render, screen, waitFor, within} from '@testing-library/react';
 import type {IServiceConfiguration} from 'types/load_balancer';
 import SNICertificatesPage, {rulesUsingCert} from './SNICertificatesPage';
 
-type Popup = {title: string; contents: unknown; onYes?: () => void | Promise<void>};
+type Popup = {title: string; contents: unknown; onYes?: () => unknown};
 
 const state = vi.hoisted(() => ({
 	popups: [] as Popup[],
@@ -37,7 +39,7 @@ vi.mock('hooks/query/oamHooks', () => ({useRole: () => ({can_write_gateway: stat
 vi.mock('hooks/popupHook', () => ({
 	usePopUp: () => ({
 		enableYes: () => undefined,
-		openPopUp: (title: string, contents: unknown, _yes?: string, _no?: string, onYes?: () => void | Promise<void>) => {
+		openPopUp: (title: string, contents: unknown, _yes?: string, _no?: string, onYes?: () => unknown) => {
 			state.popups.push({title, contents, onYes});
 		},
 	}),
@@ -75,23 +77,32 @@ const UNAVAILABLE = {kind: 'error', result: {status: 'unavailable', code: 'cert.
 const last = () => state.popups[state.popups.length - 1];
 const text = (popup: Popup) => String(popup.contents);
 
-/** Open a PEM dialog, hand it the form's state, and confirm. */
+/** The page's error popup, as text, once it is open. */
+async function errorText() {
+	let dialog: HTMLElement | undefined;
+	await waitFor(() => {
+		dialog = screen.queryAllByRole('dialog').find(node => node.getAttribute('aria-labelledby') === 'app-error-dialog-title');
+		expect(dialog).toBeDefined();
+	});
+	return dialog!.textContent ?? '';
+}
+
+/** Open a PEM dialog, hand it the form's state, and confirm; returns what the dialog's action resolved to. */
 async function submitPem(button: 'Upload PEM' | 'Rotate (certId)', data: Record<string, unknown>) {
 	fireEvent.click(screen.getByRole('button', {name: button}));
 	const dialog = last();
 	render(<>{dialog.contents as never}</>);
 	state.pemForm!({isValid: true, certPem: CERT_PEM, keyPem: '', ...data});
-	await dialog.onYes!();
+	return dialog.onYes!();
 }
 
-/** Open the delete dialog, type the ID, and confirm. */
+/** Open the delete dialog, type the ID, and confirm; returns what the dialog's action resolved to. */
 async function submitDelete(certId: string) {
 	fireEvent.click(screen.getByRole('button', {name: 'Delete (certId)'}));
 	const dialog = last();
 	const form = render(<>{dialog.contents as never}</>);
 	fireEvent.change(within(form.container).getByRole('textbox'), {target: {value: certId}});
-	await dialog.onYes!();
-	return form;
+	return dialog.onYes!();
 }
 
 afterEach(() => {
@@ -198,13 +209,26 @@ describe('upload and rotation', () => {
 		expect(text(last())).toContain('cannot be looked up from here');
 	});
 
-	it('reads nothing back after a refused upload, and keeps the certificate out of the message', async () => {
+	it('reads nothing back after a refused upload, keeps the form, and keeps the certificate out of the message', async () => {
 		state.upload.mockResolvedValue({status: 'invalid', code: 'cert.upload_cert_pem.invalid', localeKey: 'The request was rejected as invalid.', retryable: false, httpStatus: 400, rawDetail: `bad pem: ${CERT_PEM}`});
 		render(<SNICertificatesPage />);
-		await submitPem('Upload PEM', {usage: 'ca', certId: 'backend-ca'});
+		expect(await submitPem('Upload PEM', {usage: 'ca', certId: 'backend-ca'})).toBe('keep-open');
 		expect(state.confirm).not.toHaveBeenCalled();
-		expect(last().title).toBe('Error');
-		expect(text(last())).not.toContain('BEGIN CERTIFICATE');
+		const message = await errorText();
+		expect(message).toContain('The request was rejected as invalid.');
+		expect(message).not.toContain('BEGIN CERTIFICATE');
+		expect(document.body.textContent).not.toContain('BEGIN CERTIFICATE');
+	});
+
+	it('keeps the certificate out of the message of a rotation refused with it in the detail', async () => {
+		state.rotate.mockResolvedValue({status: 'invalid', code: 'cert.rotate_cert_pem.rejected', localeKey: 'The request was rejected as invalid.', retryable: false, httpStatus: 400, rawDetail: `bad pem: ${CERT_PEM}`});
+		state.confirm.mockResolvedValue({kind: 'found', cert: SUMMARY, material: 'differs'});
+		render(<SNICertificatesPage />);
+		expect(await submitPem('Rotate (certId)', {usage: 'ca', certId: 'backend-ca'})).toBe('keep-open');
+		const message = await errorText();
+		expect(message).toContain('The request was rejected as invalid.');
+		expect(message).not.toContain('BEGIN CERTIFICATE');
+		expect(document.body.textContent).not.toContain('BEGIN CERTIFICATE');
 	});
 
 	// An upload under an ID already in use answers 409. The gateway has three
@@ -218,38 +242,49 @@ describe('upload and rotation', () => {
 		const reason = 'certId "web" is registered; use PUT to rotate it';
 		state.upload.mockResolvedValue(conflict(reason));
 		render(<SNICertificatesPage />);
-		await submitPem('Upload PEM', {certId: 'web'});
+		expect(await submitPem('Upload PEM', {certId: 'web'})).toBe('keep-open');
 		expect(state.confirm).not.toHaveBeenCalled();
-		expect(last().title).toBe('Error');
-		expect(text(last())).toBe(`Failed. ${CONFLICT} ${reason}\n${ROTATE}`);
+		const message = await errorText();
+		expect(message).toContain(`${CONFLICT} ${reason}`);
+		expect(message).toContain(ROTATE);
+		expect(message.indexOf(reason)).toBeLessThan(message.indexOf(ROTATE));
 	});
 
 	it('keeps the pointer to Rotate conditional when the reason is not a registered ID', async () => {
 		const reason = 'certId "web" has unregistered material on disk; restore a matching snapshot to re-register it, or DELETE the ID before uploading again';
 		state.upload.mockResolvedValue(conflict(reason));
 		render(<SNICertificatesPage />);
-		await submitPem('Upload PEM', {certId: 'web'});
-		expect(text(last())).toBe(`Failed. ${CONFLICT} ${reason}\n${ROTATE}`);
+		expect(await submitPem('Upload PEM', {certId: 'web'})).toBe('keep-open');
+		const message = await errorText();
+		expect(message).toContain(`${CONFLICT} ${reason}`);
+		expect(message).toContain(ROTATE);
 	});
 
 	it('still shows the headline and the pointer to Rotate when a refused upload carries no reason', async () => {
 		state.upload.mockResolvedValue(conflict());
 		render(<SNICertificatesPage />);
-		await submitPem('Upload PEM', {certId: 'web'});
-		expect(text(last())).toBe(`Failed. ${CONFLICT}\n${ROTATE}`);
+		expect(await submitPem('Upload PEM', {certId: 'web'})).toBe('keep-open');
+		const message = await errorText();
+		expect(message).toContain(CONFLICT);
+		expect(message).toContain(ROTATE);
 	});
 
-	it('keeps the text of a refused upload that is not a conflict, and of a refused rotation', async () => {
+	it('keeps the text of a refused upload that is not a conflict, and of a refused rotation that reads back another certificate', async () => {
 		state.upload.mockResolvedValue({status: 'invalid', code: 'cert.upload_cert_pem.invalid', localeKey: 'The request was rejected as invalid.', retryable: false, httpStatus: 400, rawDetail: 'bad pem'});
 		render(<SNICertificatesPage />);
-		await submitPem('Upload PEM', {certId: 'web'});
-		expect(text(last())).toBe('Failed. The request was rejected as invalid.');
+		expect(await submitPem('Upload PEM', {certId: 'web'})).toBe('keep-open');
+		const uploadMessage = await errorText();
+		expect(uploadMessage).toContain('The request was rejected as invalid.');
+		expect(uploadMessage).not.toContain(ROTATE);
 		cleanup();
 
 		state.rotate.mockResolvedValue({status: 'invalid', code: 'cert.rotate_cert_pem.conflict', localeKey: CONFLICT, retryable: false, httpStatus: 409, rawDetail: 'x'});
+		state.confirm.mockResolvedValue({kind: 'found', cert: SUMMARY, material: 'differs'});
 		render(<SNICertificatesPage />);
-		await submitPem('Rotate (certId)', {certId: 'web'});
-		expect(text(last())).toBe(`Failed. ${CONFLICT}`);
+		expect(await submitPem('Rotate (certId)', {certId: 'web'})).toBe('keep-open');
+		const rotateMessage = await errorText();
+		expect(rotateMessage).toContain(CONFLICT);
+		expect(rotateMessage).not.toContain(ROTATE);
 	});
 });
 
@@ -286,9 +321,9 @@ describe('delete by ID', () => {
 		const refusal = 'cert: certId "backend-ca" is used by load-balancer rule 192.0.2.1:443 for its backend leg; remove it from the rule first';
 		state.remove.mockResolvedValue({status: 'invalid', code: 'cert.delete_cert_pem.invalid', localeKey: 'The request was rejected as invalid.', retryable: false, httpStatus: 400, rawDetail: refusal});
 		render(<SNICertificatesPage />);
-		await submitDelete('backend-ca');
-		expect(last().title).toBe('Error');
-		expect(text(last())).toContain(refusal);
+		expect(await submitDelete('backend-ca')).toBe('keep-open');
+		// The error popup sets the part after the first ": " on its own line.
+		expect(await errorText()).toContain(refusal.slice('cert: '.length));
 		expect(state.lookup).not.toHaveBeenCalled();
 	});
 

@@ -48,7 +48,7 @@ afterEach(() => {
 describe('D11: 200 + {result:"fail"} maps to failed in every remaining family', () => {
 	const CASES: Array<[string, () => Promise<any>]> = [
 		['bfd', () => request_delete_bfd(INST, '10.0.0.2')],
-		['bgp', () => request_delete_bgp_neighbor(INST, '10.0.0.2')],
+		['bgp', () => request_delete_bgp_neighbor(INST, '10.0.0.2', 65001)],
 		['cert', () => request_delete_cert_pem(INST, 'c1')],
 		['device_neghbors', () => request_delete_device_neighbor(INST, '10.0.0.2', 'eth0')],
 		['fdb', () => request_delete_fdb(INST, '00:11:22:33:44:55', 'eth0')],

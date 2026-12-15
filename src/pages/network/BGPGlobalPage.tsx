@@ -5,6 +5,7 @@ import {Box, Button, Stack, Typography} from '@mui/material';
 import ParamBox from 'components/element/ParamBox';
 import {evaluateNumericField} from 'components/input/numericField';
 import {isValidPort} from 'common';
+import {opErrorText} from 'connector/fetcher/opResultText';
 import {request_configure_bgp_global} from 'connector/instance/bgp';
 import useFormWithParams from 'hooks/inputFormHook';
 import {useInstanceFromURL} from 'hooks/instanceHook';
@@ -60,7 +61,7 @@ export default function BGPGlobalPage() {
 			const res = await request_configure_bgp_global(inst, payload);
 			if (res.status === 'confirmed') {
 				openPopUp(t('Success'), t('BGP global configuration applied.'), t('OK'));
-			} else openPopUp(t('Error'), t('Failed to update. {{error}}', {error: t(res.localeKey)}), t('OK'));
+			} else openPopUp(t('Error'), t('Failed to update. {{error}}', {error: opErrorText(res)}), t('OK'));
 		});
 	};
 

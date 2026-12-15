@@ -2431,7 +2431,6 @@
 	"SNI Certificate Details": "SNI Certificate Details",
 	"Certificate Information": "Certificate Information",
 	"Deleted {{count}} certificate(s) successfully.": "Deleted {{count}} certificate(s) successfully.",
-	"{{success}} succeeded, {{failed}} failed.": "{{success}} succeeded, {{failed}} failed.",
 	"Failed to unregister. {{error}}": "Failed to unregister. {{error}}",
 	"Register": "Register",
 	"Certificate registered successfully.": "Certificate registered successfully.",
@@ -2844,5 +2843,14 @@
 	"Virtual IP for HA (0.0.0.0 = unset)": "Virtual IP for HA (0.0.0.0 = unset)",
 	"BGP listen port (default 179)": "BGP listen port (default 179)",
 	"Advertise routes with this router as next hop": "Advertise routes with this router as next hop",
-	"Deletes the stored PEM material and unregisters its hostnames": "Deletes the stored PEM material and unregisters its hostnames"
+	"Deletes the stored PEM material and unregisters its hostnames": "Deletes the stored PEM material and unregisters its hostnames",
+	"The datapath may hold part of this configuration, so the configuration shown may not be the one enforced.": "The datapath may hold part of this configuration, so the configuration shown may not be the one enforced.",
+	"The snapshot may have been stored anyway. Sending it again makes a second snapshot.": "The snapshot may have been stored anyway. Sending it again makes a second snapshot.",
+	"The certificate now returned for this ID matches the one submitted, but the rotation was reported as failed. The complete stored material and its use by traffic are not confirmed.": "The certificate now returned for this ID matches the one submitted, but the rotation was reported as failed. The complete stored material and its use by traffic are not confirmed.",
+	"The gateway is in maintenance, but the requested drain window is not confirmed.": "The gateway is in maintenance, but the requested drain window is not confirmed.",
+	"The snapshot list could not be read, so nothing was sent. Refresh the list and try again.": "The snapshot list could not be read, so nothing was sent. Refresh the list and try again.",
+	"The request was not confirmed, and the maintenance state could not be read back, so it is not known.": "The request was not confirmed, and the maintenance state could not be read back, so it is not known.",
+	"{{ip}} is listed without a remote AS, so no delete was sent for it. Refresh the list and try again.": "{{ip}} is listed without a remote AS, so no delete was sent for it. Refresh the list and try again.",
+	"The rotation was not confirmed, and what is stored under \"{{id}}\" could not be confirmed. Check the entry before rotating again.": "The rotation was not confirmed, and what is stored under \"{{id}}\" could not be confirmed. Check the entry before rotating again.",
+	"If it was stored, it is not pinned. Check the list and pin it before upgrading.": "If it was stored, it is not pinned. Check the list and pin it before upgrading."
 }

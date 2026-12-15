@@ -5,11 +5,14 @@ import {Box} from '@mui/material';
 import SubTabs from 'components/element/SubTabs';
 import BGPPolicyInputForm from 'components/input/BGPPolicyInputForm';
 import DropDownMenu from 'components/menu/DropDownMenu';
+import ErrorPopUp from 'components/modal/ErrorPopUp';
 import BGPActionTable from 'components/table/networks/BGPActionTable';
 import BGPConditionTable from 'components/table/networks/BGPConditionTable';
+import {opErrorText} from 'connector/fetcher/opResultText';
 import {request_create_bgp_policy_definition, request_delete_bgp_policy_definition} from 'connector/instance/bgp';
 import {useInstanceFromURL} from 'hooks/instanceHook';
 import {usePopUp} from 'hooks/popupHook';
+import {useErrorPopup} from 'hooks/useErrorPopup';
 import {useBGPPolicyDefs} from 'hooks/query/bgpHooks';
 import {t} from 'i18next';
 import {Fragment, useEffect, useMemo, useRef, useState} from 'react';
@@ -32,6 +35,7 @@ export default function BGPDefinitionPage() {
 	const [cur_tab_idx, set_cur_tab_idx] = useState(0);
 	const [selected_rows, set_selected_rows] = useState<number[]>([]);
 	const {openPopUp, enableYes} = usePopUp();
+	const {errorPopup, showErrorPopup, closeErrorPopup} = useErrorPopup();
 
 	const has_policies = def_info.bgpPolicyAttr.length > 0;
 	const [cur_policy, set_cur_policy] = useState<IBgpPolicy | undefined>(has_policies ? def_info.bgpPolicyAttr[0] : undefined);
@@ -63,7 +67,7 @@ export default function BGPDefinitionPage() {
 		if (res.status === 'confirmed') {
 			openPopUp(t('Success'), t('Deleted "{{name}}" successfully.', {name: cur_policy.name}), t('OK'));
 		} else {
-			openPopUp(t('Error'), t('Failed to delete. {{error}}', {error: t(res.localeKey)}), t('OK'));
+			showErrorPopup(t('Failed to delete. {{error}}', {error: opErrorText(res)}), '');
 			return;
 		}
 		set_selected_rows([]);
@@ -98,7 +102,13 @@ export default function BGPDefinitionPage() {
 					openPopUp(t('Success'), t('Added successfully.'), t('OK'));
 					set_selected_rows([]);
 					refetch();
-				} else openPopUp(t('Error'), t('Failed to add. {{error}}', {error: t(res.localeKey)}), t('OK'));
+					return;
+				}
+				// A save that does not go through keeps the form as typed; one
+				// with no answer also reads the list again.
+				showErrorPopup(t('Failed to add. {{error}}', {error: opErrorText(res)}), '');
+				if (res.status === 'unknown') void refetch();
+				return 'keep-open';
 			},
 			true,
 		);
@@ -131,6 +141,8 @@ export default function BGPDefinitionPage() {
 			{cur_tab_idx === 1 && (
 				<BGPActionTable action_list={action_list} selected_rows={selected_rows} onChangeSelectedRows={set_selected_rows} onAdd={handleAdd} onDelete={handleDelete} state={toPageState(bgp_policy_query, {op: 'bgp_policy.list'})} />
 			)}
+
+			<ErrorPopUp isOpen={errorPopup.isOpen} onClose={closeErrorPopup} title={errorPopup.title} mainMessage={errorPopup.mainMessage} errorData={errorPopup.errorData} buttonText={t('OK')} />
 		</Fragment>
 	);
 }

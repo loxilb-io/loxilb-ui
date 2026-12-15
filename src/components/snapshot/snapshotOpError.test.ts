@@ -41,4 +41,21 @@ describe('snapshotOpErrorText', () => {
 		const text = snapshotOpErrorText({localeKey: 'The operation could not be completed.', rawDetail: '   '});
 		expect(text).toBe('The operation could not be completed.');
 	});
+
+	// The wait the server named (Retry-After) follows the detail: the
+	// management backend passes the gateway's wait on.
+	it('appends the wait the server named after the detail', () => {
+		const res = {localeKey: 'The operation could not be completed.', rawDetail: 'another snapshot operation is in progress', retryAfterSeconds: 5};
+		expect(snapshotOpErrorText(res)).toBe('The operation could not be completed. another snapshot operation is in progress Try again in 5 s.');
+	});
+
+	it('shows the wait when the server sent no detail', () => {
+		const res = {localeKey: 'The service is temporarily unavailable. Please try again later.', retryAfterSeconds: 5};
+		expect(snapshotOpErrorText(res)).toBe('The service is temporarily unavailable. Please try again later. Try again in 5 s.');
+	});
+
+	it('pin: names no wait for a zero wait', () => {
+		const res = {localeKey: 'The operation could not be completed.', rawDetail: 'snapshot not found', retryAfterSeconds: 0};
+		expect(snapshotOpErrorText(res)).toBe('The operation could not be completed. snapshot not found');
+	});
 });
