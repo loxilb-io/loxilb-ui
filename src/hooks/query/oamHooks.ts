@@ -39,7 +39,8 @@ export function useInstanceWithHA() {
 	const queries = useMemo(
 		() =>
 			instance_list.map(instance => ({
-				queryKey: ['ha_state', instance.name],
+				// The id, as useHAState's key: a name can be another instance's id ("3").
+				queryKey: ['ha_state', String(instance.id)],
 				queryFn: () => query_get_ha_state_all(instance),
 				enabled: !!instance.name,
 				refetchOnReconnect: true,
@@ -49,8 +50,12 @@ export function useInstanceWithHA() {
 	);
 
 	const haQueries = useQueries({queries});
-	// eslint-disable-next-line react-hooks/exhaustive-deps -- deps intentionally frozen: widening this list changes refetch/render behavior; verify at runtime before changing
-	const queryData = useMemo(() => haQueries.map(query => query.data), [haQueries.map(q => q.data).join(',')]);
+	// When each answer arrived, not the answers: they are arrays of objects,
+	// which join to "[object Object]" whatever the state, so a MASTER that
+	// became BACKUP was never shown.
+	const answeredAt = haQueries.map(q => q.dataUpdatedAt).join(',');
+	// eslint-disable-next-line react-hooks/exhaustive-deps -- haQueries is a new array on every render; answeredAt changes whenever one of its answers does
+	const queryData = useMemo(() => haQueries.map(query => query.data), [answeredAt]);
 
 	const instance_set = useMemo(() => {
 		return instance_list.map((instance, idx) => {

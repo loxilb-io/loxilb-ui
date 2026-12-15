@@ -60,8 +60,8 @@ const LIVE_TELEMETRY_KEYS: readonly string[] = ['metrics-snapshot', 'worker-metr
 // These do not describe numbers that go stale; they describe WHAT THE REMOTE
 // GATEWAY IS. Each gates whether a control or a whole field set is offered, so
 // remembering one across sessions does not merely show an old value — it makes
-// the UI act on a deployment that may no longer exist. Both entries below were
-// persisted, and in both cases persistence broke an invariant the consuming
+// the UI act on a deployment that may no longer exist. Every entry below was
+// persisted, and in each case persistence broke an invariant the consuming
 // code states in its own comments.
 //
 // `capabilities` — `useCapabilityVerdict` documents: "an UNREAD query (no
@@ -81,7 +81,12 @@ const LIVE_TELEMETRY_KEYS: readonly string[] = ['metrics-snapshot', 'worker-metr
 // inference-gateway keeps the old flavor until someone clears browser storage
 // — which is how AI-gateway fields would appear on an OSS form, the one thing
 // `AIGatewaySettingsForm` says must never happen.
-const DEPLOYMENT_STATE_KEYS: readonly string[] = ['capabilities', 'flavor'];
+//
+// `metadata` — the same trap. `useMetadata` holds /meta (the gateway's form
+// schema) at `staleTime: Infinity` with no refetch on mount, and the app
+// renders only after the restore, so a restored schema is never read again and
+// every save renews it: a gateway upgraded since keeps the old form fields.
+const DEPLOYMENT_STATE_KEYS: readonly string[] = ['capabilities', 'flavor', 'metadata'];
 
 /**
  * Persist predicate. Composes with the library default rather than replacing
@@ -105,5 +110,10 @@ export function shouldPersistQuery(query: Query): boolean {
  * v3: a rule list cached by an earlier build could hold a backend client
  * private key as the gateway returned it. The read path now drops the key;
  * this discards the copies already stored.
+ *
+ * v4: an earlier build stored the HA state under the instance NAME, the form
+ * metadata under no instance and the instance logs under the name. A name can
+ * be another instance's id, and the HA state is now keyed by id, so a
+ * restored entry could be shown for the wrong instance.
  */
-export const PERSIST_BUSTER = 'v3-backend-key-excluded';
+export const PERSIST_BUSTER = 'v4-instance-id-keys';

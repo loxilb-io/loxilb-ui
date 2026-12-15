@@ -32,7 +32,7 @@ import {useQueryInstanceData} from './common';
 // Functions
 //---------------------------------------------------------
 export function useMetadata(instance: IInstance | null, api_endpoint: string) {
-	const {data, isFetched} = useQueryInstanceData(['metadata'], query_get_metadata, instance, true, true);
+	const {data, isFetched} = useQueryInstanceData(['metadata'], query_get_metadata, instance, true);
 
 	// Both returns MUST be referentially stable across renders:
 	// useFormWithParams feeds them into the useMemo that gates its

@@ -13,7 +13,7 @@ export function useBGPNeighbors(instance: IInstance | null) {
 }
 
 export function useBGPDefinedSets(instance: IInstance | null, definesetType: 'prefix' | 'neighbor' | 'aspath' | 'community' | 'extcommunity' | 'largecommunity') {
-	return useQueryInstanceData(['bgp_defined_sets'], async () => query_get_bgp_defined_sets(instance!, definesetType), instance);
+	return useQueryInstanceData(['bgp_defined_sets', definesetType], async () => query_get_bgp_defined_sets(instance!, definesetType), instance);
 }
 
 export function useBGPPolicyDefs(instance: IInstance | null) {

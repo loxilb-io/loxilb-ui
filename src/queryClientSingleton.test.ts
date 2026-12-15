@@ -118,11 +118,20 @@ describe('shouldPersistQuery', () => {
 		expect(shouldPersistQuery(queryOf(['instance', 'flavor', 1]))).toBe(false);
 	});
 
+	it('refuses the form metadata, which persisted would never be read again', () => {
+		// `useMetadata` holds /meta at `staleTime: Infinity` with no refetch on
+		// mount, and the app renders only after the restore. Restored, the
+		// schema is never read again, and every save renews it: a gateway
+		// upgraded since keeps showing the old form fields.
+		expect(shouldPersistQuery(queryOf(['metadata', '1']))).toBe(false);
+		// The key an earlier build wrote, restored once from storage.
+		expect(shouldPersistQuery(queryOf(['metadata']))).toBe(false);
+	});
+
 	it('still persists ordinary configuration reads', () => {
 		// The persister earns its keep on these; the fix must not disable it.
 		expect(shouldPersistQuery(queryOf(['instance', 'lb', 1]))).toBe(true);
 		expect(shouldPersistQuery(queryOf(['ai_model_profiles', 1]))).toBe(true);
-		expect(shouldPersistQuery(queryOf(['metadata']))).toBe(true);
 	});
 
 	it('keeps the library default: only SUCCEEDED queries are written', () => {
@@ -149,8 +158,10 @@ describe('PERSIST_BUSTER', () => {
 	});
 
 	it('is not a value an earlier build stored under', () => {
-		// A cache written under these could hold a backend client private key
-		// inside a cached rule list. Reusing one would hydrate it again.
-		expect(['v2-live-telemetry-excluded']).not.toContain(PERSIST_BUSTER);
+		// A cache written under the first could hold a backend client private key
+		// inside a cached rule list. One written under the second keyed the HA
+		// state by instance name, and a name can be another instance's id.
+		// Reusing either would hydrate it again.
+		expect(['v2-live-telemetry-excluded', 'v3-backend-key-excluded']).not.toContain(PERSIST_BUSTER);
 	});
 });

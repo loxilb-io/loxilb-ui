@@ -35,7 +35,8 @@ export function useInstanceLogs(instance: IInstance | null, options?: {
 	enableAutoRefresh?: boolean;
 }) {
 	return useQuery({
-		queryKey: ['inst_logs', instance?.name, options],
+		// The id, not the name: a name can pass to another instance.
+		queryKey: ['inst_logs', instance?.id, options],
 		queryFn: () => instance ? query_get_inst_logs(instance, options) : Promise.resolve({logs: [], has_more: false}),
 		enabled: !!instance,
 		refetchInterval: options?.enableAutoRefresh ? 5000 : false, // Only auto-refresh if enabled
