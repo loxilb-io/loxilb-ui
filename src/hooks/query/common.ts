@@ -148,10 +148,9 @@ export const useQueryInstanceData = <T>(
 	queryFn: (instance: IInstance) => Promise<T>,
 	instance: IInstance | null,
 	is_infinity?: boolean,
-	is_common_data?: boolean,
 ) => {
 	const instance_id = instance?.id ? instance.id.toString() : '';
-	const queryKey = is_common_data ? queryKeys : queryKeys.concat(instance_id);
+	const queryKey = queryKeys.concat(instance_id);
 	const queryClient = useQueryClient();
 	const result = useQuery({
 		queryKey,

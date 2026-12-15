@@ -39,7 +39,8 @@ export function useInstanceWithHA() {
 	const queries = useMemo(
 		() =>
 			instance_list.map(instance => ({
-				queryKey: ['ha_state', instance.name],
+				// The id, as useHAState's key: a name can be another instance's id ("3").
+				queryKey: ['ha_state', String(instance.id)],
 				queryFn: () => query_get_ha_state_all(instance),
 				enabled: !!instance.name,
 				refetchOnReconnect: true,
