@@ -6,6 +6,7 @@ import {CertUsage, ICert} from 'types/security';
 import {IInstance} from 'types/oam';
 import {DELETE_INST, GET_INST, POST_INST, PUT_INST} from '../fetcher/fetcher_inst';
 import {OpResult} from '../fetcher/opResult';
+import {STATUS_LOCALE_KEYS} from '../fetcher/opResultCodes';
 import {fromNetworkError, fromSimpleResponse, runOp} from '../fetcher/opResultAdapter';
 import {pathRefusal, unsendableInPath} from '../fetcher/pathSegment';
 
@@ -137,7 +138,13 @@ export async function confirm_cert_material(
 	const raw = await read_cert(instance, certId, 'cert.confirm');
 	if (raw.kind !== 'found') return raw;
 	const stored = certBodies(raw.read.certPem);
+	// An answer with no certificate to compare (an empty or unreadable body,
+	// or one without the PEM) is neither the submitted certificate nor another
+	// one: what is stored is not confirmed.
+	if (stored.length === 0) {
+		return {kind: 'error', result: {status: 'failed', code: 'cert.confirm.no_certificate', localeKey: STATUS_LOCALE_KEYS.failed, retryable: false, httpStatus: 200}};
+	}
 	const submitted = certBodies(submittedCertPem);
-	const same = stored.length > 0 && stored.length === submitted.length && stored.every((body, i) => body === submitted[i]);
+	const same = stored.length === submitted.length && stored.every((body, i) => body === submitted[i]);
 	return {kind: 'found', cert: summarizeCert(certId, raw.read), material: same ? 'match' : 'differs'};
 }

@@ -73,6 +73,7 @@ const OPENERS: [string, () => void][] = [
  ['upload', () => {fireEvent.click(screen.getByRole('button',{name:'Upload'}));state.popup.mock.calls[0][1].props.onChange({file:new File(['{}'],'owned.json',{type:'application/json'}),name:'',description:'',isValid:true});}],
  ['schedule', () => {fireEvent.click(screen.getByRole('button',{name:'Schedule'}));state.popup.mock.calls[0][1].props.onChange({enabled:true,interval_hours:12,retain_count:10,isValid:true});}],
  ['typed delete', () => {fireEvent.click(screen.getByRole('button',{name:'Select owned snapshot'}));fireEvent.click(screen.getByRole('button',{name:'Delete'}));state.popup.mock.calls[0][1].props.onChange('owned');}],
+ ['pre-upgrade', () => {fireEvent.click(screen.getByRole('button',{name:'Pre-Upgrade Snapshot'}));}],
 ];
 describe('SnapshotPage dialogs confirmed after the list read failed', () => {
  it.each(OPENERS)('keeps the %s dialog and says why nothing was sent', async (_name, openDialog) => {

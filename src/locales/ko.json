@@ -2851,5 +2851,6 @@
 	"The snapshot list could not be read, so nothing was sent. Refresh the list and try again.": "스냅샷 목록을 읽지 못해 아무것도 전송하지 않았습니다. 목록을 새로 고친 뒤 다시 시도하세요.",
 	"The request was not confirmed, and the maintenance state could not be read back, so it is not known.": "요청이 확인되지 않았고 유지보수 상태도 다시 읽지 못해, 현재 상태를 알 수 없습니다.",
 	"{{ip}} is listed without a remote AS, so no delete was sent for it. Refresh the list and try again.": "{{ip}}은(는) 원격 AS 없이 표시되어 삭제 요청을 보내지 않았습니다. 목록을 새로 고친 뒤 다시 시도하세요.",
-	"The rotation was not confirmed, and what is stored under \"{{id}}\" could not be confirmed. Check the entry before rotating again.": "교체가 확인되지 않았고 \"{{id}}\"에 저장된 내용도 확인하지 못했습니다. 다시 교체하기 전에 항목을 확인하세요."
+	"The rotation was not confirmed, and what is stored under \"{{id}}\" could not be confirmed. Check the entry before rotating again.": "교체가 확인되지 않았고 \"{{id}}\"에 저장된 내용도 확인하지 못했습니다. 다시 교체하기 전에 항목을 확인하세요.",
+	"If it was stored, it is not pinned. Check the list and pin it before upgrading.": "저장되었더라도 고정되지 않았습니다. 업그레이드 전에 목록을 확인하고 고정하세요."
 }

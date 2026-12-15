@@ -248,6 +248,22 @@ describe('MaintenancePage changes', () => {
 		expect(shownText()).not.toContain('was accepted');
 	});
 
+	it.each([
+		['no state', {}, 'Not reported'],
+		['a state this page does not know', {...DRAINING, state: 'paused'}, 'paused'],
+	])('closes the resume dialog and names the state when a resume that was not confirmed reads back %s', async (_name, after, named) => {
+		state.query = loaded(DRAINING);
+		state.afterRefetch = read(after);
+		state.leave.mockResolvedValue(REFUSED_WITH_WAIT);
+		render(<MaintenancePage />);
+		fireEvent.click(button('Resume')!);
+		expect(await lastPopup().onYes!()).not.toBe('keep-open');
+		await waitFor(() => expect(shownText()).toContain(`The gateway reported a maintenance state this UI does not know: ${named}.`));
+		expect(shownText()).toContain('Try again in 5 s.');
+		expect(shownText()).not.toContain('Maintenance was not ended');
+		expect(shownText()).not.toContain('The gateway is active.');
+	});
+
 	it('enters with the declared window and reports the read-back', async () => {
 		state.query = loaded(ACTIVE);
 		state.afterRefetch = read(DRAINING);

@@ -73,6 +73,7 @@ const result = (status: OpResult['status'], code: string, httpStatus: number | u
 const FAILED = 'The operation could not be completed.';
 const UNKNOWN = 'No answer came back, so it is not known whether this change was applied. Check the current state before sending it again.';
 const MAY_BE_STORED = 'The snapshot may have been stored anyway. Sending it again makes a second snapshot.';
+const NOT_PINNED = 'If it was stored, it is not pinned. Check the list and pin it before upgrading.';
 
 const ROW = {id: 'snap-1', name: 'before-upgrade', pinned: false, checksum_ok: true};
 const LIST_OK = {data: {data: [ROW]}, error: null, dataUpdatedAt: 1, isLoading: false, isError: false};
@@ -332,6 +333,39 @@ describe('pre-upgrade snapshot', () => {
 		await user.click(yesButton('Take & Pin'));
 		await waitFor(() => expect(document.body.textContent).toContain('another snapshot operation is in progress'));
 		expect(document.body.textContent).toContain('Try again in 5 s.');
+		expect(document.body.textContent).not.toContain(MAY_BE_STORED);
+		expect(patch).not.toHaveBeenCalled();
+	});
+
+	it('pin: a take answered unavailable (503) shows the wait and does not say a snapshot may have been stored', async () => {
+		const user = userEvent.setup();
+		mount();
+		await user.click(screen.getByRole('button', {name: 'Pre-Upgrade Snapshot'}));
+		await waitFor(() => expect(formDialog()).not.toBeNull());
+		take.mockResolvedValueOnce(result('unavailable', 'snapshot.take.unavailable', 503, 'The service is temporarily unavailable. Please try again later.', {retryable: true, retryAfterSeconds: 5}));
+
+		await user.click(yesButton('Take & Pin'));
+		await waitFor(() => expect(errorDialog()).not.toBeNull());
+		expect(errorDialog()!.textContent).toContain('Try again in 5 s.');
+		expect(document.body.textContent).not.toContain(MAY_BE_STORED);
+		expect(document.body.textContent).not.toContain(NOT_PINNED);
+		expect(patch).not.toHaveBeenCalled();
+	});
+
+	it.each(MAY_HAVE_STORED)('after %s it says a snapshot may have been stored and is not pinned, and reads the list again', async (_name, answer) => {
+		const user = userEvent.setup();
+		mount();
+		await user.click(screen.getByRole('button', {name: 'Pre-Upgrade Snapshot'}));
+		await waitFor(() => expect(formDialog()).not.toBeNull());
+		take.mockResolvedValueOnce(answer);
+
+		await user.click(yesButton('Take & Pin'));
+		await waitFor(() => expect(errorDialog()).not.toBeNull());
+		const text = errorDialog()!.textContent ?? '';
+		expect(text).toContain(i18n.t(answer.localeKey));
+		expect(text).toContain(`${MAY_BE_STORED} ${NOT_PINNED}`);
+		expect(env.invalidate).toHaveBeenCalled();
+		expect(take).toHaveBeenCalledTimes(1);
 		expect(patch).not.toHaveBeenCalled();
 	});
 
@@ -368,7 +402,6 @@ describe('snapshot typed delete', () => {
 
 	it.each([
 		['a conflict (409)', result('invalid', 'snapshot.delete.conflict', 409, 'The request conflicts with an existing item.', {rawDetail: 'snapshot is pinned'})],
-		['a not-found answered by the management backend itself (404)', result('failed', 'snapshot.delete.failed', 404, FAILED, {rawDetail: 'instance route not found', origin: 'oam'})],
 	])('keeps the typed confirmation after %s, with the error over it', async (_name, answer) => {
 		const user = userEvent.setup();
 		mount();
@@ -390,6 +423,18 @@ describe('snapshot typed delete', () => {
 		await user.click(yesButton('Delete'));
 		await waitFor(() => expect(document.body.textContent).toContain('snapshot not found'));
 		expect(formInput()).toBeNull();
+		expect(env.invalidate).toHaveBeenCalled();
+	});
+
+	it('a snapshot not found by the management backend (404) closes the form and reads the list again', async () => {
+		const user = userEvent.setup();
+		mount();
+		await openDelete(user);
+		remove.mockResolvedValueOnce(result('failed', 'snapshot.delete.failed', 404, FAILED, {rawDetail: 'snapshot not found', origin: 'oam'}));
+
+		await user.click(yesButton('Delete'));
+		await waitFor(() => expect(document.body.textContent).toContain('snapshot not found'));
+		await waitFor(() => expect(formInput()).toBeNull());
 		expect(env.invalidate).toHaveBeenCalled();
 	});
 

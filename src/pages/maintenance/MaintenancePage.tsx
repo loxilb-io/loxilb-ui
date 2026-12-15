@@ -148,9 +148,11 @@ export default function MaintenancePage() {
 						showError(`${t('The request was not confirmed, and the maintenance state could not be read back, so it is not known.')} ${opErrorText(res)}`);
 					} else if (after.state === 'active') {
 						openPopUp(t('Success'), t('The gateway is active.'), t('OK'));
-					} else {
+					} else if (after.state === 'maintenance') {
 						showError(t('Maintenance was not ended. {{error}}', {error: opErrorText(res)}));
 						return 'keep-open';
+					} else {
+						showError(`${t('The gateway reported a maintenance state this UI does not know: {{state}}.', {state: after.state ?? t('Not reported')})} ${opErrorText(res)}`);
 					}
 					return;
 				}

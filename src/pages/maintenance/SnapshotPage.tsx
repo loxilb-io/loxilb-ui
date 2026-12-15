@@ -187,13 +187,20 @@ export default function SnapshotPage() {
 			t('Take & Pin'),
 			t('Cancel'),
 			async () => {
-				if (!writesReadyRef.current) return;
+				if (!writesReadyRef.current) return blockedByRead();
 				const res = await request_take_snapshot(instanceId, {
 					name: placeholder,
 					description: t('Automatic pre-upgrade safety snapshot'),
 					trigger_type: 'pre_upgrade',
 				});
 				if (res.status !== 'confirmed') {
+					// As for a take: after anything but a refusal a snapshot may have
+					// been stored, and it was never pinned.
+					if (mayHaveStored(res)) {
+						showError(`${snapshotOpErrorText(res)} ${t('The snapshot may have been stored anyway. Sending it again makes a second snapshot.')} ${t('If it was stored, it is not pinned. Check the list and pin it before upgrading.')}`);
+						refreshAll();
+						return;
+					}
 					showError(snapshotOpErrorText(res));
 					return;
 				}
@@ -347,10 +354,11 @@ export default function SnapshotPage() {
 				return;
 			}
 			showError(snapshotOpErrorText(res));
-			// A 404 the backend did not answer itself means the snapshot is gone;
-			// with no answer the outcome is not known. Either way the list is read
-			// again and the form closes. Any other refusal keeps it.
-			if ((res.httpStatus === 404 && res.origin !== 'oam') || res.status === 'unknown') {
+			// A 404 means the snapshot is gone (the management backend answers a
+			// delete with 404 only for a snapshot it does not hold); with no answer
+			// the outcome is not known. Either way the list is read again and the
+			// form closes. Any other refusal keeps it.
+			if (res.httpStatus === 404 || res.status === 'unknown') {
 				refreshAll();
 				return;
 			}

@@ -8,7 +8,8 @@
 //     read that fails any other way — refused, unavailable, unreachable, or a
 //     404 from the management backend about the instance — has not said so;
 //   - a rotation is confirmed by the stored certificate BEING the submitted
-//     one, not by the entry merely existing.
+//     one, not by the entry merely existing; an answer that holds no
+//     certificate to compare confirms nothing either way.
 //---------------------------------------------------------
 import {afterEach, beforeEach, describe, expect, it, vi, type Mock} from 'vitest';
 import {IInstance} from 'types/oam';
@@ -120,9 +121,15 @@ describe('confirm_cert_material', () => {
 		expect(await confirm_cert_material(INST, 'ca', `${CA_1}\n${CA_2}`)).toMatchObject({material: 'differs'});
 	});
 
-	it('does not match an entry that came back without a certificate', async () => {
-		mockFetch({certId: 'c', usage: 'client'});
-		expect(await confirm_cert_material(INST, 'c', 'not a certificate')).toMatchObject({kind: 'found', material: 'differs'});
+	it.each([
+		['an empty answer', {}],
+		['an answer without the certificate', {certId: 'c', usage: 'client'}],
+	])('calls %s neither a match nor a difference: what is stored is not confirmed', async (_name, body) => {
+		mockFetch(body);
+		const result = await confirm_cert_material(INST, 'c', LEAF);
+		expect(result.kind).toBe('error');
+		expect(result).not.toHaveProperty('material');
+		expect(JSON.stringify(result)).not.toContain('TUlJQ2xlYWY');
 	});
 
 	it('keeps absent and failed apart, and returns no material for either', async () => {

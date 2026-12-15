@@ -2851,5 +2851,6 @@
 	"The snapshot list could not be read, so nothing was sent. Refresh the list and try again.": "The snapshot list could not be read, so nothing was sent. Refresh the list and try again.",
 	"The request was not confirmed, and the maintenance state could not be read back, so it is not known.": "The request was not confirmed, and the maintenance state could not be read back, so it is not known.",
 	"{{ip}} is listed without a remote AS, so no delete was sent for it. Refresh the list and try again.": "{{ip}} is listed without a remote AS, so no delete was sent for it. Refresh the list and try again.",
-	"The rotation was not confirmed, and what is stored under \"{{id}}\" could not be confirmed. Check the entry before rotating again.": "The rotation was not confirmed, and what is stored under \"{{id}}\" could not be confirmed. Check the entry before rotating again."
+	"The rotation was not confirmed, and what is stored under \"{{id}}\" could not be confirmed. Check the entry before rotating again.": "The rotation was not confirmed, and what is stored under \"{{id}}\" could not be confirmed. Check the entry before rotating again.",
+	"If it was stored, it is not pinned. Check the list and pin it before upgrading.": "If it was stored, it is not pinned. Check the list and pin it before upgrading."
 }
