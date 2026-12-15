@@ -110,5 +110,10 @@ export function shouldPersistQuery(query: Query): boolean {
  * v3: a rule list cached by an earlier build could hold a backend client
  * private key as the gateway returned it. The read path now drops the key;
  * this discards the copies already stored.
+ *
+ * v4: an earlier build stored the HA state under the instance NAME, the form
+ * metadata under no instance and the instance logs under the name. A name can
+ * be another instance's id, and the HA state is now keyed by id, so a
+ * restored entry could be shown for the wrong instance.
  */
-export const PERSIST_BUSTER = 'v3-backend-key-excluded';
+export const PERSIST_BUSTER = 'v4-instance-id-keys';

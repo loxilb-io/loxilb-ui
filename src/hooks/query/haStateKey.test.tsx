@@ -9,11 +9,14 @@
 // apart by the instance's id, never by its name: otherwise an instance named
 // "3" and the instance whose id is 3 are given one state.
 //
+// The state changes: a MASTER that becomes BACKUP must show as BACKUP on the
+// instance list after the next read, with the same number of instances.
+//
 // The real hooks, the real query helper and the real connectors run against
 // a real QueryClient; only fetch is stubbed.
 //---------------------------------------------------------
 import {QueryClient, QueryClientProvider} from '@tanstack/react-query';
-import {cleanup, renderHook, waitFor} from '@testing-library/react';
+import {act, cleanup, renderHook, waitFor} from '@testing-library/react';
 import {ReactNode} from 'react';
 import {afterEach, beforeEach, describe, expect, it, vi, type Mock} from 'vitest';
 import type {IInstance} from 'types/oam';
@@ -26,17 +29,18 @@ import {useHAState} from './queryHooks';
 const ID_3 = {id: 3, name: 'edge-a'} as unknown as IInstance;
 const NAMED_3 = {id: 7, name: '3'} as unknown as IInstance;
 
-const STATE: Record<string, unknown> = {
+const STATE_AT_START: Record<string, unknown> = {
 	'/loxilbs/3/netlox/v1/config/cistate/all': {Attr: [{instance: 'default', state: 'MASTER', vip: '192.0.2.3'}]},
 	'/loxilbs/7/netlox/v1/config/cistate/all': {Attr: [{instance: 'default', state: 'BACKUP', vip: '192.0.2.7'}]},
 };
+let state: Record<string, unknown>;
 
 function answer(url: string): Response {
 	const path = new URL(url, 'http://ui.test').pathname;
 	const json = (status: number, body: unknown) => new Response(JSON.stringify(body), {status, statusText: 'x', headers: {'Content-Type': 'application/json'}});
 	if (path.endsWith('/loxilbs')) return json(200, [ID_3, NAMED_3]);
 	const key = path.replace(/^.*(\/loxilbs\/)/, '$1');
-	return STATE[key] ? json(200, STATE[key]) : json(500, {});
+	return state[key] ? json(200, state[key]) : json(500, {});
 }
 const stateReads = () =>
 	(global.fetch as Mock).mock.calls
@@ -56,6 +60,7 @@ const listed = (set: ReturnType<typeof useInstanceWithHA>['instance_set']) => Ob
 
 beforeEach(() => {
 	client = new QueryClient({defaultOptions: {queries: {retry: false}}});
+	state = {...STATE_AT_START};
 	vi.stubGlobal('fetch', vi.fn(async (url: string) => answer(url)));
 	localStorage.clear();
 });
@@ -83,5 +88,17 @@ describe('HA state of an instance named "3" and the instance whose id is 3', () 
 		const page = renderHook(() => useHAState(ID_3), {wrapper});
 		await waitFor(() => expect(page.result.current.data?.[0]?.state).toBe('MASTER'));
 		expect(listed(list.result.current.instance_set)).toEqual({3: 'MASTER', 7: 'BACKUP'});
+	});
+});
+
+describe('HA state that changes between two reads', () => {
+	it('the instance list shows a MASTER that became BACKUP', async () => {
+		const list = renderHook(() => useInstanceWithHA(), {wrapper});
+		await waitFor(() => expect(listed(list.result.current.instance_set)).toEqual({3: 'MASTER', 7: 'BACKUP'}));
+
+		state = {...state, '/loxilbs/3/netlox/v1/config/cistate/all': {Attr: [{instance: 'default', state: 'BACKUP', vip: '192.0.2.3'}]}};
+		await act(() => client.refetchQueries({queryKey: ['ha_state']}));
+
+		await waitFor(() => expect(listed(list.result.current.instance_set)).toEqual({3: 'BACKUP', 7: 'BACKUP'}));
 	});
 });

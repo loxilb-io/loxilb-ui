@@ -68,10 +68,15 @@ export default function BGPDefinedSetPage() {
 	// and the shared mapper reaches `stale`: the rows stay readable, the page
 	// says they may not match the server, and writes are held. Only when
 	// nothing answered at all does it become a hard failure.
+	//
+	// Until every type has answered or finally failed, the page is loading: a
+	// type still on its first read, or retrying it (no error until the last
+	// try), may hold the selected name, and a delete would miss it.
+	const all_settled = defined_set_queries.every(q => q.data !== undefined || q.error);
 	const defined_set_state = toPageState(
 		{
-			data: defined_set_queries.some(q => q.data !== undefined) ? set_data.definedsetsAttr : undefined,
-			error: defined_set_queries.find(q => q.error)?.error,
+			data: all_settled && defined_set_queries.some(q => q.data !== undefined) ? set_data.definedsetsAttr : undefined,
+			error: all_settled ? defined_set_queries.find(q => q.error)?.error : undefined,
 			// The OLDEST successful read, not the newest: the screen as a whole
 			// is only as current as its stalest part.
 			dataUpdatedAt: Math.min(...defined_set_queries.map(q => q.dataUpdatedAt).filter(t => t > 0), Date.now()),

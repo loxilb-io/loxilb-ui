@@ -55,6 +55,23 @@ export function useInstanceLogPaging(inst: IInstance | null) {
 		enableAutoRefresh: false,
 	});
 
+	// Paging and the archive file belong to the instance they were read from.
+	// When another instance is shown in the same mounted card or page, start
+	// again from its live log's newest page, during this render, so its first
+	// read carries no cursor and no archive name of the previous instance.
+	// Keyword, level, time range and live tail are the operator's choices and
+	// stay.
+	const [paged_instance, setPagedInstance] = useState(inst?.id);
+	if (paged_instance !== inst?.id) {
+		setPagedInstance(inst?.id);
+		setRawLogs([]);
+		setNextCursor(undefined);
+		setHasMore(false);
+		setIsLoadingMore(false);
+		setCoverage({totalSize: 0, scannedBytes: 0});
+		setQueryOptions(prev => ({...prev, cursor: undefined, file: undefined}));
+	}
+
 	const log_query = useInstanceLogs(inst, queryOptions);
 	const {data: log_response, isFetching} = log_query;
 
