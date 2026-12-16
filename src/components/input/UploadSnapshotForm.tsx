@@ -48,7 +48,9 @@ export default function UploadSnapshotForm(props: UploadSnapshotFormProps) {
 	return (
 		<NewBox item_name={t('Upload Snapshot')}>
 			<Stack spacing={3}>
-				<Stack direction="row" spacing={2} alignItems="center">
+				<Stack direction="row" spacing={2} sx={{
+					alignItems: 'center'
+				}}>
 					{/* MUI-canonical file button: the input is a child of the label so a
 					    click opens the chooser via native label activation — no
 					    programmatic inputRef.click(), which is more robust across browsers
@@ -63,7 +65,7 @@ export default function UploadSnapshotForm(props: UploadSnapshotFormProps) {
 							onChange={e => update({file: e.target.files?.[0] ?? null})}
 						/>
 					</Button>
-					<Typography variant="body2" color={form.file ? 'text.primary' : 'text.secondary'}>
+					<Typography variant="body2" sx={{color: form.file ? 'text.primary' : 'text.secondary'}}>
 						{form.file ? `${form.file.name} (${formatBytes(form.file.size)})` : t('No file selected')}
 					</Typography>
 				</Stack>

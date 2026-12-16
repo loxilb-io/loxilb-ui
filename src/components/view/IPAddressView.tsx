@@ -47,7 +47,9 @@ export default function IPAddressView(props: {device_name: string}) {
 
 	return (
 		<TabView title={title} tabs={tabs} onChangeTab={set_cur_tab_idx}>
-			<Box id="tab-pannel" marginTop="20px">
+			<Box id="tab-pannel" sx={{
+				marginTop: '20px'
+			}}>
 				{cur_tab_idx === 0 && <FirewallTable data={fw_data_filtered} selected_rows={selected_rows} onChangeSelectedRows={set_selected_rows} />}
 				{cur_tab_idx === 1 && <MirrorTable data={mirror_data_filtered} selected_rows={selected_rows} onChangeSelectedRows={set_selected_rows} />}
 				{cur_tab_idx === 2 && <QoSTable data={qos_data_filtered} selected_rows={selected_rows} onChangeSelectedRows={set_selected_rows} />}

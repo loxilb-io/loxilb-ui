@@ -279,7 +279,13 @@ export default function JWTAuthProfilePage() {
 
 			{healthApplicable && (
 				<Box sx={{mt: 2}}>
-					<Box display="flex" alignItems="center" gap={2} sx={{mb: 1}}>
+					<Box
+						sx={{
+							display: 'flex',
+							alignItems: 'center',
+							gap: 2,
+							mb: 1
+						}}>
 						<Typography variant="subtitle1" sx={{fontWeight: 600}}>
 							{t('Keyset health')}
 						</Typography>

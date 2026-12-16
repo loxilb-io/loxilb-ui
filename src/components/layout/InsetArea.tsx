@@ -14,7 +14,16 @@ export default function InsetArea(props: {fill_top?: boolean; children: ReactNod
 	const inset_top = fill_top ? 0 : 'env(safe-area-inset-top)';
 
 	return (
-		<Box id="inset-area" width="100%" height={is_mobile_device() ? window.innerHeight : '100vh'} display="flex" flexDirection="column" alignItems="center" paddingTop={inset_top} sx={prevent_scroll}>
+		<Box
+			id="inset-area"
+			sx={[{
+				width: '100%',
+				height: is_mobile_device() ? window.innerHeight : '100vh',
+				display: 'flex',
+				flexDirection: 'column',
+				alignItems: 'center',
+				paddingTop: inset_top
+			}, ...(Array.isArray(prevent_scroll) ? prevent_scroll : [prevent_scroll])]}>
 			{children}
 		</Box>
 	);

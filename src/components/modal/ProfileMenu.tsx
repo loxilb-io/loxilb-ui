@@ -29,14 +29,25 @@ export default function ProfileMenu(props: {user_name: string; user_id: string; 
 	};
 
 	return (
-		<Menu anchorEl={anchorEl} open={!!anchorEl} onClose={handleClose} disableEnforceFocus disableAutoFocusItem MenuListProps={{'aria-labelledby': 'basic-button'}}>
-			<Box display="flex" alignItems="center" gap="20px" padding="8px 16px" minWidth="180px">
+		<Menu anchorEl={anchorEl} open={!!anchorEl} onClose={handleClose} disableEnforceFocus disableAutoFocusItem slotProps={{
+			list: {'aria-labelledby': 'basic-button'}
+		}}>
+			<Box
+				sx={{
+					display: 'flex',
+					alignItems: 'center',
+					gap: '20px',
+					padding: '8px 16px',
+					minWidth: '180px'
+				}}>
 				<AccountCircleIcon fontSize="large" sx={{color: 'action.active'}} />
 
 				<Stack>
 					<Typography variant="body1">{user_name}</Typography>
 					<Typography variant="body2">{user_email}</Typography>
-					<Typography variant="body2" color="text.secondary">
+					<Typography variant="body2" sx={{
+						color: 'text.secondary'
+					}}>
 						{t('ID {{user_id}}', {user_id})}
 					</Typography>
 				</Stack>
@@ -46,7 +57,9 @@ export default function ProfileMenu(props: {user_name: string; user_id: string; 
 
 			<MenuItem onClick={handleSignOut}>
 				<LogoutIcon sx={{color: 'grey.700'}} />
-				<Typography variant="body1" marginLeft="8px">
+				<Typography variant="body1" sx={{
+					marginLeft: '8px'
+				}}>
 					{t('Sign out')}
 				</Typography>
 			</MenuItem>

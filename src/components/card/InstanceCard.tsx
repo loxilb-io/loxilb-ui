@@ -154,20 +154,36 @@ export default function InstanceCard(props: {instance_info: IInstance; ha: IVipA
 			onClick={handleCardClick}
 		>
 			<CardContent>
-				<Stack gap="8px">
-					<Box display="flex" justifyContent="space-between">
-						<Typography variant="caption" color="text.secondary">
+				<Stack sx={{
+					gap: '8px'
+				}}>
+					<Box
+						sx={{
+							display: 'flex',
+							justifyContent: 'space-between'
+						}}>
+						<Typography variant="caption" sx={{
+							color: 'text.secondary'
+						}}>
 							{t('Created at')}
 						</Typography>
 
-						<Typography variant="caption" color="text.primary">
+						<Typography variant="caption" sx={{
+							color: 'text.primary'
+						}}>
 							{get_date(instance_info.created_at)}
 						</Typography>
 					</Box>
 
 					<Divider />
 
-					<Box width="100%" display="flex" alignItems="center" justifyContent="flex-start">
+					<Box
+						sx={{
+							width: '100%',
+							display: 'flex',
+							alignItems: 'center',
+							justifyContent: 'flex-start'
+						}}>
 						<Typography variant="subtitle1" color="textSecondary">
 							{instance_info.name}
 						</Typography>
@@ -175,71 +191,118 @@ export default function InstanceCard(props: {instance_info: IInstance; ha: IVipA
 						{can_manage_instances && <SimpleButton type="modify" onClick={handleModify} />}
 					</Box>
 
-					<Box width="100%" display="flex" alignItems="center" justifyContent="space-between">
+					<Box
+						sx={{
+							width: '100%',
+							display: 'flex',
+							alignItems: 'center',
+							justifyContent: 'space-between'
+						}}>
 						<IDBadge id={instance_info.id} />
 						{can_manage_instances && <SimpleButton type="delete_strong" onClick={handleDelete} />}
 					</Box>
 
 					<Divider />
 
-					<Box display="flex" justifyContent="space-between">
-						<Typography variant="caption" color="text.secondary">
+					<Box
+						sx={{
+							display: 'flex',
+							justifyContent: 'space-between'
+						}}>
+						<Typography variant="caption" sx={{
+							color: 'text.secondary'
+						}}>
 							{t('Host')}
 						</Typography>
-						<Typography variant="caption" color="text.primary">
+						<Typography variant="caption" sx={{
+							color: 'text.primary'
+						}}>
 							{`${instance_info.host}:${instance_info.port}`}
 						</Typography>
 					</Box>
 
-					<Box display="flex" justifyContent="space-between">
-						<Typography variant="caption" color="text.secondary">
+					<Box
+						sx={{
+							display: 'flex',
+							justifyContent: 'space-between'
+						}}>
+						<Typography variant="caption" sx={{
+							color: 'text.secondary'
+						}}>
 							{t('Version')}
 						</Typography>
-						<Typography variant="caption" color="text.primary">
+						<Typography variant="caption" sx={{
+							color: 'text.primary'
+						}}>
 							{instance_info.version}
 						</Typography>
 					</Box>
 
-					<Box display="flex" justifyContent="space-between" alignItems="center">
-						<Typography variant="caption" color="text.secondary">
+					<Box
+						sx={{
+							display: 'flex',
+							justifyContent: 'space-between',
+							alignItems: 'center'
+						}}>
+						<Typography variant="caption" sx={{
+							color: 'text.secondary'
+						}}>
 							{t('Type')}
 						</Typography>
 						<FlavorBadge instance={instance_info} />
 					</Box>
 
-					<Box display="flex" justifyContent="space-between">
-						<Typography variant="caption" color="text.secondary">
+					<Box
+						sx={{
+							display: 'flex',
+							justifyContent: 'space-between'
+						}}>
+						<Typography variant="caption" sx={{
+							color: 'text.secondary'
+						}}>
 							{t('HA State')}
 						</Typography>
 
-						<Typography variant="caption" color="text.primary">
+						<Typography variant="caption" sx={{
+							color: 'text.primary'
+						}}>
 							{ha?.state ?? t('Unknown')}
 						</Typography>
 					</Box>
 
-					<Box display="flex" justifyContent="space-between">
-						<Typography variant="caption" color="text.secondary">
+					<Box
+						sx={{
+							display: 'flex',
+							justifyContent: 'space-between'
+						}}>
+						<Typography variant="caption" sx={{
+							color: 'text.secondary'
+						}}>
 							{t('Health Status')}
 						</Typography>
 
 						<Typography
 							variant="caption"
-							color={isHealthy ? 'success.main' : 'error.main'}
-							sx={{ fontWeight: 'bold' }}
+							sx={{ color: isHealthy ? 'success.main' : 'error.main', fontWeight: 'bold' }}
 						>
 							{health === null ? t('Checking...') : (isHealthy ? t('Healthy') : t('Down'))}
 						</Typography>
 					</Box>
 
-					<Box display="flex" justifyContent="space-between">
-						<Typography variant="caption" color="text.secondary">
+					<Box
+						sx={{
+							display: 'flex',
+							justifyContent: 'space-between'
+						}}>
+						<Typography variant="caption" sx={{
+							color: 'text.secondary'
+						}}>
 							{t('Activation Status')}
 						</Typography>
 
 						<Typography 
 							variant="caption" 
-							color={isActive ? 'success.main' : 'error.main'}
-							sx={{ fontWeight: 'bold' }}
+							sx={{ color: isActive ? 'success.main' : 'error.main', fontWeight: 'bold' }}
 						>
 							{health === null ? t('Checking...') : (isActive ? t('Active') : t('Inactive'))}
 						</Typography>
@@ -247,49 +310,80 @@ export default function InstanceCard(props: {instance_info: IInstance; ha: IVipA
 
 					<Divider />
 
-					<Box display="flex" justifyContent="space-between">
-						<Typography variant="caption" color="text.secondary">
+					<Box
+						sx={{
+							display: 'flex',
+							justifyContent: 'space-between'
+						}}>
+						<Typography variant="caption" sx={{
+							color: 'text.secondary'
+						}}>
 							{t('Tag')}
 						</Typography>
-						<Typography variant="caption" color="text.primary">
+						<Typography variant="caption" sx={{
+							color: 'text.primary'
+						}}>
 							{instance_info.ctag}
 						</Typography>
 					</Box>
 
-					<Box display="flex" justifyContent="space-between">
-						<Typography variant="caption" color="text.secondary">
+					<Box
+						sx={{
+							display: 'flex',
+							justifyContent: 'space-between'
+						}}>
+						<Typography variant="caption" sx={{
+							color: 'text.secondary'
+						}}>
 							{t('CImage')}
 						</Typography>
-						<Typography variant="caption" color="text.primary">
+						<Typography variant="caption" sx={{
+							color: 'text.primary'
+						}}>
 							{instance_info.cimage}
 						</Typography>
 					</Box>
 
-					<Box display="flex" justifyContent="space-between">
-						<Typography variant="caption" color="text.secondary">
+					<Box
+						sx={{
+							display: 'flex',
+							justifyContent: 'space-between'
+						}}>
+						<Typography variant="caption" sx={{
+							color: 'text.secondary'
+						}}>
 							{t('API Endpoint')}
 						</Typography>
 					</Box>
-					<Box display="flex" justifyContent="space-between">
-						<Typography variant="caption" color="text.primary">
+					<Box
+						sx={{
+							display: 'flex',
+							justifyContent: 'space-between'
+						}}>
+						<Typography variant="caption" sx={{
+							color: 'text.primary'
+						}}>
 							{instance_info.api_endpoint}
 						</Typography>
 					</Box>
 
 					<Divider />
-					<Box width="100%" overflow="hidden">
+					<Box
+						sx={{
+							width: '100%',
+							overflow: 'hidden'
+						}}>
 						<Typography
 							variant="caption"
-							color="text.primary"
-							overflow="hidden"
-							textOverflow="ellipsis"
 							sx={{
+								color: 'text.primary',
+								overflow: 'hidden',
+								textOverflow: 'ellipsis',
 								display: '-webkit-box',
 								wordBreak: 'break-all',
 								WebkitLineClamp: 2,
-								WebkitBoxOrient: 'vertical',
-							}}
-						>
+								WebkitBoxOrient: 'vertical'
+							}}>
 							{instance_info.description}
 						</Typography>
 					</Box>

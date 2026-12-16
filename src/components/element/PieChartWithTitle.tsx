@@ -2,7 +2,7 @@
 // Imports
 //---------------------------------------------------------
 import {Box, Typography} from '@mui/material';
-import {pieArcLabelClasses, PieChart, PieValueType} from '@mui/x-charts';
+import {pieClasses, PieChart, PieValueType} from '@mui/x-charts';
 import {t} from 'i18next';
 
 //---------------------------------------------------------
@@ -18,7 +18,7 @@ export default function PieChartWithTitle(props: {title?: string; data: PieValue
 	const pie_param = {
 		height: 200,
 		margin: {right: 5},
-		slotProps: {legend: {hidden: true}},
+		hideLegend: true,
 	};
 
 	const totalValue = data.reduce((sum, item) => sum + item.value, 0);
@@ -36,9 +36,20 @@ export default function PieChartWithTitle(props: {title?: string; data: PieValue
 	// const colors = [...chart_color.slice(0, processedData.length - 1), '#E0E0E0'];
 
 	return (
-		<Box flexGrow={1} minWidth={0} width="100%" gap={2} display="flex" flexDirection="column" alignItems="center">
+		<Box
+			sx={{
+				flexGrow: 1,
+				minWidth: 0,
+				width: '100%',
+				gap: 2,
+				display: 'flex',
+				flexDirection: 'column',
+				alignItems: 'center'
+			}}>
 			{title && (
-				<Typography variant="subtitle2" color="text.secondary">
+				<Typography variant="subtitle2" sx={{
+					color: 'text.secondary'
+				}}>
 					{title}
 				</Typography>
 			)}
@@ -56,7 +67,7 @@ export default function PieChartWithTitle(props: {title?: string; data: PieValue
 					},
 				]}
 				sx={{
-					[`& .${pieArcLabelClasses.root}`]: {
+					[`& .${pieClasses.arcLabel}`]: {
 						fontSize: '0.8rem',
 					},
 				}}

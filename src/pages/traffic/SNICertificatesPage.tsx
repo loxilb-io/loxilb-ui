@@ -2,9 +2,9 @@
 // Imports
 //---------------------------------------------------------
 import AutorenewIcon from '@mui/icons-material/Autorenew';
-import DeleteOutlineIcon from '@mui/icons-material/DeleteOutline';
+import DeleteOutlinedIcon from '@mui/icons-material/DeleteOutlined';
 import UploadFileIcon from '@mui/icons-material/UploadFile';
-import {Alert, Button, Stack, Grid2} from '@mui/material';
+import {Alert, Button, Stack, Grid} from '@mui/material';
 import {useQueryClient} from '@tanstack/react-query';
 import {getStableHash} from 'common';
 import ParamBox from 'components/element/ParamBox';
@@ -54,7 +54,7 @@ function DetailPanel(props: {cert: ISNICertificateListItem}) {
 		<SubTitlePannel title={t('SNI Certificate Details')} sub_title={''}>
 			<Stack spacing={2}>
 				<ValueBunch name={t('Certificate Information')}>
-					<Grid2 container spacing={2}>
+					<Grid container spacing={2}>
 						<SingleTextBox label={t('Hostname')} value={cert.hostname} />
 						<SingleTextBox label={t('Certificate Path')} value={cert.certPath} />
 						<SingleTextBox
@@ -62,7 +62,7 @@ function DetailPanel(props: {cert: ISNICertificateListItem}) {
 							value={cert.refCount.toString()}
 							tooltip={t('Number of loadbalancer proxies using this certificate')}
 						/>
-					</Grid2>
+					</Grid>
 				</ValueBunch>
 			</Stack>
 		</SubTitlePannel>
@@ -395,7 +395,7 @@ export default function SNICertificatesPage() {
 					<Button variant="outlined" size="small" startIcon={<AutorenewIcon />} onClick={() => openPemDialog('rotate')}>
 						{t('Rotate (certId)')}
 					</Button>
-					<Button variant="outlined" size="small" color="warning" startIcon={<DeleteOutlineIcon />} onClick={handleDeleteByCertId}>
+					<Button variant="outlined" size="small" color="warning" startIcon={<DeleteOutlinedIcon />} onClick={handleDeleteByCertId}>
 						{t('Delete (certId)')}
 					</Button>
 				</Stack>

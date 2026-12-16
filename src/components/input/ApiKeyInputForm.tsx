@@ -2,8 +2,8 @@
 // Imports
 //---------------------------------------------------------
 import {Visibility, VisibilityOff} from '@mui/icons-material';
-import {Divider, FormControlLabel, FormLabel, Grid2, IconButton, InputAdornment, Radio, RadioGroup, Stack, Switch, TextField} from '@mui/material';
-import {LocalizationProvider} from '@mui/x-date-pickers';
+import {Divider, FormControlLabel, FormLabel, Grid, IconButton, InputAdornment, Radio, RadioGroup, Stack, Switch, TextField} from '@mui/material';
+import {FieldRef, LocalizationProvider} from '@mui/x-date-pickers';
 import {AdapterDayjs} from '@mui/x-date-pickers/AdapterDayjs';
 import {DateTimePicker} from '@mui/x-date-pickers/DateTimePicker';
 import NewBox from 'components/layout/NewBox';
@@ -124,13 +124,32 @@ export default function ApiKeyInputForm(props: ApiKeyInputFormProps) {
 	// invalid, so the field text persists); form.expires_at mirrors it as the
 	// string the request + validation work on.
 	const [expiresAt, setExpiresAt] = React.useState<dayjs.Dayjs | null>(null);
+	const expiryFieldRef = React.useRef<FieldRef<dayjs.Dayjs | null>>(null);
 
 	const handleExpiryChange = (value: dayjs.Dayjs | null) => {
 		setExpiresAt(value);
-		// null = cleared; a valid instant → ISO; an in-progress invalid entry →
-		// a sentinel that expiryError rejects (never call toISOString on it).
-		handleChange('expires_at')(value == null ? '' : value.isValid() ? value.toISOString() : 'invalid');
+		// A valid instant → ISO; an in-progress invalid entry → a sentinel that
+		// expiryError rejects (never call toISOString on it). null is settled by
+		// settleUnreportedExpiry from the field's sections.
+		if (value != null) handleChange('expires_at')(value.isValid() ? value.toISOString() : 'invalid');
 	};
+
+	// The picker reports no date both for an empty field and for a partly typed
+	// one: a partial entry from an empty field is not reported at all, and
+	// deleting one part of a full date reports null. An omitted expiry means the
+	// key never expires, so with no date reported the field's own sections decide:
+	// all empty is "never expires", anything else is the invalid sentinel.
+	const settleUnreportedExpiry = () => {
+		if (expiresAt !== null) return;
+		const sections = expiryFieldRef.current?.getSections() ?? [];
+		const next = sections.some(section => section.value !== '') ? 'invalid' : '';
+		if (form.expires_at !== next) handleChange('expires_at')(next);
+	};
+	// After every render (a reported null lands here), and on each key and on
+	// blur below (a partial entry from an empty field renders nothing here).
+	React.useEffect(() => {
+		settleUnreportedExpiry();
+	});
 
 	const validateForm = (data: IApiKeyFormState): boolean => {
 		if (data.tenant_id.trim().length === 0) return false;
@@ -184,8 +203,8 @@ export default function ApiKeyInputForm(props: ApiKeyInputFormProps) {
 							helperText={form.api_key.length > 0
 								? importedApiKeyError(form.api_key)
 								: t('16–512 printable non-space US-ASCII characters. This secret stays only in this form and the create request.')}
-							inputProps={{minLength: 16, maxLength: 512, autoComplete: 'new-password'}}
-							InputProps={{
+							slotProps={{
+								input: {
 								endAdornment: (
 									<InputAdornment position="end">
 										<IconButton
@@ -197,12 +216,14 @@ export default function ApiKeyInputForm(props: ApiKeyInputFormProps) {
 										</IconButton>
 									</InputAdornment>
 								),
-							}}
-						/>
+								},
+
+								htmlInput: {minLength: 16, maxLength: 512, autoComplete: 'new-password'}
+							}} />
 					)}
 				</Stack>
 
-				<Grid2 container spacing={2}>
+				<Grid container spacing={2}>
 					<ParamBox
 						label={t('Tenant ID')}
 						value={form.tenant_id}
@@ -215,7 +236,7 @@ export default function ApiKeyInputForm(props: ApiKeyInputFormProps) {
 						onChange={handleChange('name')}
 						param_desc={{type: 'string', description: 'Human-readable label for the API key'}}
 					/>
-				</Grid2>
+				</Grid>
 
 				<ParamBox
 					label={t('Allowed Models (comma-separated)')}
@@ -226,7 +247,7 @@ export default function ApiKeyInputForm(props: ApiKeyInputFormProps) {
 
 				<Divider />
 
-				<Grid2 container spacing={2}>
+				<Grid container spacing={2}>
 					<ParamBox
 						label={t('Rate Limit (req/s)')}
 						value={form.rate_limit_rps}
@@ -254,11 +275,13 @@ export default function ApiKeyInputForm(props: ApiKeyInputFormProps) {
 						helperText={evaluateNumericField(form.tokens_per_min, RATE_FIELD_SPEC).error}
 						param_desc={{type: 'integer', description: 'Maximum LLM tokens per minute (0 = unlimited)'}}
 					/>
-				</Grid2>
+				</Grid>
 
 				<Divider />
 
-				<Grid2 container spacing={2} alignItems="center">
+				<Grid container spacing={2} sx={{
+					alignItems: 'center'
+				}}>
 					<LocalizationProvider dateAdapter={AdapterDayjs}>
 						<DateTimePicker
 							label={t('Expires At')}
@@ -266,6 +289,7 @@ export default function ApiKeyInputForm(props: ApiKeyInputFormProps) {
 							onChange={handleExpiryChange}
 							disablePast
 							slotProps={{
+								field: {fieldRef: expiryFieldRef, onKeyUp: settleUnreportedExpiry, onBlur: settleUnreportedExpiry},
 								textField: {
 									error: expiryError(form.expires_at) !== undefined,
 									helperText: expiryError(form.expires_at) ?? t('Leave empty to never expire'),
@@ -278,7 +302,7 @@ export default function ApiKeyInputForm(props: ApiKeyInputFormProps) {
 						control={<Switch checked={form.enabled} onChange={e => handleChange('enabled')(e.target.checked)} />}
 						label={t('Enabled')}
 					/>
-				</Grid2>
+				</Grid>
 
 				<PriorityClassFields
 					scope="key"

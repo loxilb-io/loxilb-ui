@@ -176,7 +176,14 @@ export default function UserEditForm(props: UserEditFormProps) {
 	return (
 		<Box sx={{ width: '100%' }}>
 			<Stack spacing={3}>
-				<Typography variant="h6" component="h2" display="flex" alignItems="center" gap={1}>
+				<Typography
+					variant="h6"
+					component="h2"
+					sx={{
+						display: 'flex',
+						alignItems: 'center',
+						gap: 1
+					}}>
 					<PersonIcon />
 					{isCreateMode ? t('Create New User') : `${t('Edit User')} - ${user?.username}`}
 				</Typography>
@@ -194,14 +201,16 @@ export default function UserEditForm(props: UserEditFormProps) {
 					onChange={handleInputChange('username')}
 					error={!!errors.username}
 					helperText={errors.username || (isCreateMode ? '' : (isCurrentUser && formData.username !== user?.username ? t('Note: Changing your username requires setting a password for re-authentication') : ''))}
-					InputProps={{
+					required
+					slotProps={{
+						input: {
 						startAdornment: (
 							<InputAdornment position="start">
 								<PersonIcon fontSize="small" />
 							</InputAdornment>
 						),
+						}
 					}}
-					required
 				/>
 
 				<TextField
@@ -212,14 +221,16 @@ export default function UserEditForm(props: UserEditFormProps) {
 					onChange={handleInputChange('email')}
 					error={!!errors.email}
 					helperText={errors.email}
-					InputProps={{
+					required
+					slotProps={{
+						input: {
 						startAdornment: (
 							<InputAdornment position="start">
 								<EmailIcon fontSize="small" />
 							</InputAdornment>
 						),
+						}
 					}}
-					required
 				/>
 
 				{isAdmin && (isCreateMode || !isCurrentUser) && (
@@ -243,9 +254,16 @@ export default function UserEditForm(props: UserEditFormProps) {
 				{isCreateMode ? (
 					// Create mode: Always show password fields, no toggle button
 					<Stack spacing={2}>
-						<Box display="flex" alignItems="center" gap={1}>
+						<Box
+							sx={{
+								display: 'flex',
+								alignItems: 'center',
+								gap: 1
+							}}>
 							<LockIcon fontSize="small" color="primary" />
-							<Typography variant="subtitle2" color="primary.main">
+							<Typography variant="subtitle2" sx={{
+								color: 'primary.main'
+							}}>
 								{t('Password Settings')}
 							</Typography>
 							<Tooltip
@@ -284,15 +302,17 @@ export default function UserEditForm(props: UserEditFormProps) {
 							onChange={handleInputChange('password')}
 							error={!!errors.password}
 							helperText={errors.password || t('Minimum 9 characters with letters and numbers')}
-							InputProps={{
+							required
+							placeholder={t('Enter password')}
+							slotProps={{
+								input: {
 								startAdornment: (
 									<InputAdornment position="start">
 										<LockIcon fontSize="small" />
 									</InputAdornment>
 								),
+								}
 							}}
-							required
-							placeholder={t('Enter password')}
 						/>
 
 						<TextField
@@ -303,14 +323,16 @@ export default function UserEditForm(props: UserEditFormProps) {
 							onChange={handleConfirmPasswordChange}
 							error={!!errors.confirmPassword}
 							helperText={errors.confirmPassword}
-							InputProps={{
+							required
+							slotProps={{
+								input: {
 								startAdornment: (
 									<InputAdornment position="start">
 										<LockIcon fontSize="small" />
 									</InputAdornment>
 								),
+								}
 							}}
-							required
 						/>
 					</Stack>
 				) : (
@@ -323,10 +345,21 @@ export default function UserEditForm(props: UserEditFormProps) {
 						backgroundColor: changePassword ? 'primary.50' : 'grey.50',
 						transition: 'all 0.2s ease-in-out'
 					}}>
-						<Box display="flex" alignItems="center" justifyContent="space-between" mb={changePassword ? 2 : 0}>
-							<Box display="flex" alignItems="center" gap={1}>
+						<Box
+							sx={{
+								display: 'flex',
+								alignItems: 'center',
+								justifyContent: 'space-between',
+								mb: changePassword ? 2 : 0
+							}}>
+							<Box
+								sx={{
+									display: 'flex',
+									alignItems: 'center',
+									gap: 1
+								}}>
 								<LockIcon fontSize="small" color={changePassword ? 'primary' : 'disabled'} />
-								<Typography variant="subtitle2" color={changePassword ? 'primary.main' : 'text.secondary'}>
+								<Typography variant="subtitle2" sx={{color: changePassword ? 'primary.main' : 'text.secondary'}}>
 									{t('Password Settings')}
 								</Typography>
 								<Tooltip
@@ -395,14 +428,16 @@ export default function UserEditForm(props: UserEditFormProps) {
 									onChange={handleInputChange('password')}
 									error={!!errors.password}
 									helperText={errors.password || t('Minimum 9 characters with letters and numbers')}
-									InputProps={{
+									placeholder={t('Enter new password')}
+									slotProps={{
+										input: {
 										startAdornment: (
 											<InputAdornment position="start">
 												<LockIcon fontSize="small" />
 											</InputAdornment>
 										),
+										}
 									}}
-									placeholder={t('Enter new password')}
 								/>
 
 								<TextField
@@ -413,14 +448,16 @@ export default function UserEditForm(props: UserEditFormProps) {
 									onChange={handleConfirmPasswordChange}
 									error={!!errors.confirmPassword}
 									helperText={errors.confirmPassword}
-									InputProps={{
+									required
+									slotProps={{
+										input: {
 										startAdornment: (
 											<InputAdornment position="start">
 												<LockIcon fontSize="small" />
 											</InputAdornment>
 										),
+										}
 									}}
-									required
 								/>
 							</Stack>
 						)}

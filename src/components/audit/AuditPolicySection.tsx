@@ -109,11 +109,15 @@ export default function AuditPolicySection({instance, writerAvailable, canWrite}
 									<StatRow key={field} label={auditFieldLabel(field, t)} value={values[field]} />
 								))}
 							</PanelPaper>
-							<Typography variant="body2" color="text.secondary">
+							<Typography variant="body2" sx={{
+								color: 'text.secondary'
+							}}>
 								{t('0 means no limit. The policy is held in memory only: a restart brings back what the gateway starts with, 64 MiB or 24 hours per segment and no retention limit. Apply it again after every start, and read it back.')}
 							</Typography>
 							{canWrite ? (
-								<Stack direction="row" spacing={1} flexWrap="wrap">
+								<Stack direction="row" spacing={1} sx={{
+									flexWrap: 'wrap'
+								}}>
 									<Button variant="contained" onClick={() => setEditing(values)} disabled={stale}>
 										{t('Change')}
 									</Button>

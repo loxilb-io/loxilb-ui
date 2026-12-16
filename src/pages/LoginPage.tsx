@@ -100,7 +100,14 @@ export default function LoginPage() {
 	}, [runPreflight]);
 
 	return is_logged_in() ? null : (
-		<Box width="100%" height="100%" display="flex" justifyContent="center" alignItems="center">
+		<Box
+			sx={{
+				width: '100%',
+				height: '100%',
+				display: 'flex',
+				justifyContent: 'center',
+				alignItems: 'center'
+			}}>
 			<BackBoard bgcolor="black">
 				<Particles
 					particleColors={['#dd932c']}
@@ -117,9 +124,18 @@ export default function LoginPage() {
 			{/* The single <main> landmark lives in Layout's #outlet. */}
 			<Container maxWidth="xs">
 				<StyledPaper elevation={24}>
-					<Box component="img" src={Logo} alt="LoxiLB Logo" width="100px" height="100px" />
+					<Box
+						component="img"
+						src={Logo}
+						alt="LoxiLB Logo"
+						sx={{
+							width: '100px',
+							height: '100px'
+						}} />
 
-					<Typography variant="subtitle2" color="textSecondary" marginTop="8px">
+					<Typography variant="subtitle2" color="textSecondary" sx={{
+						marginTop: '8px'
+					}}>
 						{`v.${APP_VERSION}`}
 					</Typography>
 

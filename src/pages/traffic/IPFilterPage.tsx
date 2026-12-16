@@ -1,7 +1,7 @@
 //---------------------------------------------------------
 // Imports
 //---------------------------------------------------------
-import {Stack, Grid2, Box, Chip} from '@mui/material';
+import {Stack, Grid, Box, Chip} from '@mui/material';
 import {getStableHash} from 'common';
 import SingleTextBox from 'components/element/SingleTextBox';
 import ValueBunch from 'components/element/ValueBunch';
@@ -34,7 +34,13 @@ function DetailPanel(props: {entry: IIPFilterEntry}) {
 
 	return (
 		<SubTitlePannel title={t('IP Filter Rule Details')}>
-			<Box display="flex" gap={1} alignItems="center" mb={2}>
+			<Box
+				sx={{
+					display: 'flex',
+					gap: 1,
+					alignItems: 'center',
+					mb: 2
+				}}>
 				<Chip
 					label={entry.filterType.toUpperCase()}
 					size="small"
@@ -48,13 +54,15 @@ function DetailPanel(props: {entry: IIPFilterEntry}) {
 				/>
 			</Box>
 			<HorizontalStack align="flex-start">
-				<Stack spacing={2} flex={1}>
+				<Stack spacing={2} sx={{
+					flex: 1
+				}}>
 					<ValueBunch name={t('Rule Configuration')}>
-						<Grid2 container spacing={2}>
+						<Grid container spacing={2}>
 							<SingleTextBox label={t('CIDR')} value={entry.cidr} tooltip={t('IP address in CIDR notation')} />
 							<SingleTextBox label={t('Priority')} value={entry.priority?.toString() ?? '100'} tooltip={t('Higher value = more important')} />
 							<SingleTextBox label={t('Security Zone')} value={entry.zone?.toString() ?? '0'} tooltip={t('XDP IP filtering is zone-less; 0 is the only supported value.')} />
-						</Grid2>
+						</Grid>
 					</ValueBunch>
 				</Stack>
 			</HorizontalStack>

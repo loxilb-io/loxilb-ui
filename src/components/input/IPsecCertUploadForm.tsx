@@ -1,7 +1,7 @@
 //---------------------------------------------------------
 // Imports
 //---------------------------------------------------------
-import {Alert, Button, Grid2, Stack} from '@mui/material';
+import {Alert, Button, Grid, Stack} from '@mui/material';
 import FactCheckIcon from '@mui/icons-material/FactCheck';
 import NewBox from 'components/layout/NewBox';
 import ParamBox from 'components/element/ParamBox';
@@ -64,7 +64,7 @@ export default function IPsecCertUploadForm(props: IPsecCertUploadFormProps) {
 	return (
 		<NewBox item_name={t('Upload IPsec Certificate')}>
 			<Stack spacing={2}>
-				<Grid2 container spacing={2}>
+				<Grid container spacing={2}>
 					<ParamBox
 						label={t('Name')}
 						value={form.name}
@@ -77,7 +77,7 @@ export default function IPsecCertUploadForm(props: IPsecCertUploadFormProps) {
 						onChange={handleChange('description')}
 						param_desc={{type: 'string', description: 'Optional description'}}
 					/>
-				</Grid2>
+				</Grid>
 				<ParamBox
 					label={t('Certificate (PEM)')}
 					value={form.certificate}
@@ -101,7 +101,9 @@ export default function IPsecCertUploadForm(props: IPsecCertUploadFormProps) {
 					param_desc={{type: 'string', description: 'Only if the private key is encrypted'}}
 				/>
 
-				<Stack direction="row" spacing={2} alignItems="center">
+				<Stack direction="row" spacing={2} sx={{
+					alignItems: 'center'
+				}}>
 					<Button variant="outlined" size="small" startIcon={<FactCheckIcon />} onClick={handleValidate} disabled={!form.certificate || !form.privateKey}>
 						{t('Validate on Gateway')}
 					</Button>

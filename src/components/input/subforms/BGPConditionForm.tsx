@@ -120,7 +120,9 @@ export default function ConditionSetForm(props: {value: IConditionSet; onChange:
 
 	return (
 		<AccordionBox title={t('BGP Conditions')}>
-			<Stack spacing={2} width="100%">
+			<Stack spacing={2} sx={{
+				width: '100%'
+			}}>
 				<BgpConditionsForm value={value.bgpConditions} onChange={handleBgpConditionsChange} params={params?.bgpConditions} />
 
 				<HorizontalStack>

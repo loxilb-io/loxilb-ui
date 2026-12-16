@@ -45,9 +45,34 @@ export default function Header() {
 	const is_enabled = is_logged_in();
 
 	return (
-		<Box id="header" component="header" width="100%" height="48px" display="flex" alignItems="center" justifyContent="space-between" bgcolor="primary.main" padding="0 16px">
-			<Box id="logo" display="flex" alignItems="center" gap="12px">
-				<Box width="64px" component="img" src={Logo} alt="LoxiLB" onClick={() => move_home()} sx={{cursor: 'pointer'}} />
+		<Box
+			id="header"
+			component="header"
+			sx={{
+				width: '100%',
+				height: '48px',
+				display: 'flex',
+				alignItems: 'center',
+				justifyContent: 'space-between',
+				bgcolor: 'primary.main',
+				padding: '0 16px'
+			}}>
+			<Box
+				id="logo"
+				sx={{
+					display: 'flex',
+					alignItems: 'center',
+					gap: '12px'
+				}}>
+				<Box
+					component="img"
+					src={Logo}
+					alt="LoxiLB"
+					onClick={() => move_home()}
+					sx={{
+						width: '64px',
+						cursor: 'pointer'
+					}} />
 
 				<Typography variant="caption" sx={{color: 'rgba(255, 255, 255, 0.65)'}}>
 					{`v.${version}`}
@@ -55,7 +80,13 @@ export default function Header() {
 			</Box>
 
 			{is_enabled && (
-				<Box id="header-menu" display="flex" gap="20px" alignItems="center">
+				<Box
+					id="header-menu"
+					sx={{
+						display: 'flex',
+						gap: '20px',
+						alignItems: 'center'
+					}}>
 					<InstanceIcon />
 					<UserIcon />
 					<LanguageIcon />

@@ -124,7 +124,7 @@ test.describe('@gw Published Model Profiles — mock contract', () => {
 		await expect(page.getByText(LEGACY_EMPTY_COPY)).toBeVisible({timeout: 20_000});
 		await expect(page.getByText('Generation 0')).toBeVisible();
 		// A healthy empty registry paints no failure surface.
-		await expect(page.locator('.MuiAlert-standardError')).toHaveCount(0);
+		await expect(page.locator('.MuiAlert-colorError.MuiAlert-standard')).toHaveCount(0);
 		await expect(page.getByText(/temporarily unavailable|don't have permission|Couldn't load/)).toHaveCount(0);
 		// The consoleGuard fixture asserts no error-page redirect on teardown.
 	});

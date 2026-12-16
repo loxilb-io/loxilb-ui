@@ -13,13 +13,40 @@ export default function Page404() {
 	const navigate = useNavigate();
 
 	return (
-		<Box width="100%" height="100%" alignItems="center" justifyContent="center" display="flex" flexDirection="column">
-			<Stack width="400px" alignItems="center" spacing={2}>
-				<Box component="img" src={Image404} alt="404" width="100%" maxWidth="250px" />
+		<Box
+			sx={{
+				width: '100%',
+				height: '100%',
+				alignItems: 'center',
+				justifyContent: 'center',
+				display: 'flex',
+				flexDirection: 'column'
+			}}>
+			<Stack
+				spacing={2}
+				sx={{
+					width: '400px',
+					alignItems: 'center'
+				}}>
+				<Box
+					component="img"
+					src={Image404}
+					alt="404"
+					sx={{
+						width: '100%',
+						maxWidth: '250px'
+					}} />
 
 				<Typography variant="h6" component="h2">{t('Page not found')}</Typography>
 
-				<Typography variant="body2" whiteSpace="pre-wrap" textAlign="center" width="100%" maxWidth="400px">
+				<Typography
+					variant="body2"
+					sx={{
+						whiteSpace: 'pre-wrap',
+						textAlign: 'center',
+						width: '100%',
+						maxWidth: '400px'
+					}}>
 					{t('Sorry, but the page you’re looking for doesn’t exist.')}
 				</Typography>
 

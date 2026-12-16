@@ -29,13 +29,30 @@ export default function TopNavMenu() {
 	const depth_2_name = get_menu_name_from_path(MENU_LIST, url, root_url, 2);
 
 	return (
-		<Box width="100%" display="flex" alignItems="center" justifyContent="flex-start" bgcolor="background.paper" borderBottom="1px solid" borderColor="divider" padding="4px 16px">
+		<Box
+			sx={{
+				width: '100%',
+				display: 'flex',
+				alignItems: 'center',
+				justifyContent: 'flex-start',
+				bgcolor: 'background.paper',
+				borderBottom: '1px solid',
+				borderColor: 'divider',
+				padding: '4px 16px'
+			}}>
 			<SimpleButton type="menu" onClick={() => set_is_open(prev => !prev)} />
 
-			<Box id="navigation" paddingLeft="16px">
+			<Box id="navigation" sx={{
+				paddingLeft: '16px'
+			}}>
 				<Breadcrumbs>
 					{instance_name && (
-						<Box display="flex" alignItems="center" gap="6px">
+						<Box
+							sx={{
+								display: 'flex',
+								alignItems: 'center',
+								gap: '6px'
+							}}>
 							<Typography variant="body2" color="primary">
 								{instance_name}
 							</Typography>

@@ -134,7 +134,12 @@ export default function PortPage() {
 		   {selectedItem && (
 			   <LowerSection>
 				   <TabView title={selectedItem.portName} sub_title={t('Details')} tabs={tabs} onChangeTab={set_cur_tab_idx}>
-					   <Box id="sub-menu" marginTop="20px" padding="10px">
+					   <Box
+						   id="sub-menu"
+						   sx={{
+							   marginTop: '20px',
+							   padding: '10px'
+						   }}>
 						   <Box role="tabpanel" hidden={cur_tab_idx !== 0}>
 							   <SoftwarePanel sw_info={selectedItem.portSoftwareInformation} />
 						   </Box>

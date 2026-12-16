@@ -38,7 +38,9 @@ export default function LogTableDashboard(props: {data: ILog[]; selected_rows: n
 					<DataTable name={'Log'} columns={cols} rows={rows} selected_rows={selected_rows} onChangeSelectedRows={onChangeSelectedRows} hideMenuBar hideCheckbox />
 				</div>
 			) : (
-				<Typography variant="body2" color="text.secondary">
+				<Typography variant="body2" sx={{
+					color: 'text.secondary'
+				}}>
 					{t('No logs to display')}
 				</Typography>
 			)}

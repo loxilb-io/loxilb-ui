@@ -116,7 +116,14 @@ export default function BGPDefinitionPage() {
 
 	return (
 		<Fragment>
-			<Box id="head-nav" display="flex" gap="20px" marginBottom="10px" alignItems="flex-end">
+			<Box
+				id="head-nav"
+				sx={{
+					display: 'flex',
+					gap: '20px',
+					marginBottom: '10px',
+					alignItems: 'flex-end'
+				}}>
 				<DropDownMenu label={t('Policy Name')} item_list={policy_list} onMenuChange={(index: number) => set_cur_policy(def_info.bgpPolicyAttr[index])} />
 
 				<SubTabs

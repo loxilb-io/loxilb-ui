@@ -60,7 +60,7 @@ test.describe('@loxilb Dashboard (loxilb-oss)', () => {
 		for (const title of ['System Usage', 'Connection Tracking', 'Endpoint Health', 'Load Balancer Rules']) {
 			await expect(page.getByText(title, {exact: true}).first(), `${title} card`).toBeVisible({timeout: 20_000});
 		}
-		await expect(page.locator('.MuiAlert-standardError'), 'no error banner on a loxilb dashboard').toHaveCount(0);
+		await expect(page.locator('.MuiAlert-colorError.MuiAlert-standard'), 'no error banner on a loxilb dashboard').toHaveCount(0);
 	});
 
 	test('DASH-2: System Usage names its source, and shows no figure nothing reported', async ({page}) => {
@@ -106,7 +106,7 @@ test.describe('@loxilb Dashboard (loxilb-oss)', () => {
 			// invent numbers. This is the testbed's default state, so it is the
 			// branch that actually runs most of the time.
 			test.info().annotations.push({type: 'note', description: 'Prometheus collection disabled on this instance — asserting the no-scrape path'});
-			await expect(page.locator('.MuiAlert-standardError'), 'a missing scrape is not an error state').toHaveCount(0);
+			await expect(page.locator('.MuiAlert-colorError.MuiAlert-standard'), 'a missing scrape is not an error state').toHaveCount(0);
 			return;
 		}
 

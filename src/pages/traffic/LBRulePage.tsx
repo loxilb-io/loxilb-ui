@@ -657,7 +657,9 @@ export default function LBRulePage() {
 									<Typography variant="body2">
 										{t('If the gateway does not accept the change, the rule is read back and what is found is reported.')}
 									</Typography>
-									<Typography variant="body2" color="text.secondary">
+									<Typography variant="body2" sx={{
+										color: 'text.secondary'
+									}}>
 										{t('Changed fields: {{fields}}.', {fields: plan.fields.join(', ')})}
 									</Typography>
 								</Stack>,

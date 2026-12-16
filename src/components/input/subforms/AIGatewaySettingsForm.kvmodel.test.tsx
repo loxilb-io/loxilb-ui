@@ -99,7 +99,7 @@ const settle = (ms = MODEL_VERDICT_DEBOUNCE_MS) => act(() => void vi.advanceTime
 function warnings(container: HTMLElement): string[] {
 	return Array.from(container.querySelectorAll('.MuiAlert-root'))
 		.filter(el => OUR_LINE.test(el.textContent ?? ''))
-		.map(el => /MuiAlert-(?:standard|filled|outlined)(\w+)/.exec(el.className)?.[1]?.toLowerCase() ?? 'unknown');
+		.map(el => /MuiAlert-color(\w+)/.exec(el.className)?.[1]?.toLowerCase() ?? 'unknown');
 }
 
 beforeEach(async () => {

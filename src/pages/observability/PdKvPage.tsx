@@ -94,7 +94,13 @@ export default function PdKvPage() {
 
 	return (
 		<Box sx={{p: 2}}>
-			<Box display="flex" alignItems="center" gap={2} sx={{mb: 2}}>
+			<Box
+				sx={{
+					display: 'flex',
+					alignItems: 'center',
+					gap: 2,
+					mb: 2
+				}}>
 				<Typography variant="h5" component="h2">{t('P/D & KV Cache')}</Typography>
 				{snapshot && !snapshot.failure && <FreshnessBadge receivedAtMs={snapshot.receivedAtMs} cadenceMs={cadenceMs} />}
 				<CadenceSelector />
@@ -102,13 +108,13 @@ export default function PdKvPage() {
 
 			<ObservabilityStateFrame state={state} absence={absence} name={t('P/D & KV Cache')} onRetry={refetchAll}>
 				<Grid container spacing={2}>
-					<Grid item xs={12}>
+					<Grid size={12}>
 						<PanelPaper title={t('Prefill routing tier mix')}>
 							<PDTierMixPanel report={tierMix} gates={gates} />
 						</PanelPaper>
 					</Grid>
 
-					<Grid item xs={12}>
+					<Grid size={12}>
 						<PanelPaper title={t('Admission pressure')}>
 							{/* ⚠️ Drops read as ONE lifetime quantity across
 							    both valves: the plain-shed counter alone is
@@ -117,7 +123,11 @@ export default function PdKvPage() {
 						</PanelPaper>
 					</Grid>
 
-					<Grid item xs={12} md={4}>
+					<Grid
+						size={{
+							xs: 12,
+							md: 4
+						}}>
 						<PanelPaper title={t('Sessions and routing')}>
 							<StatRow label={t('P/D sessions active')} value={snapshot ? (selectScalar(snapshot, 'loxilb_pd_sessions_active') ?? t('No data')) : t('No data')} />
 							<StatRow label={t('Fallbacks to normal routing')} value={formatRate(familySumRate(history, 'loxilb_pd_fallback_to_normal_total', maxGap), t)} />
@@ -125,15 +135,23 @@ export default function PdKvPage() {
 						</PanelPaper>
 					</Grid>
 
-					<Grid item xs={12} md={4}>
+					<Grid
+						size={{
+							xs: 12,
+							md: 4
+						}}>
 						<PanelPaper title={t('KV attestation')}>
 							{attestation.kind === 'unavailable' && (
-								<Typography variant="body2" color="text.secondary">
+								<Typography variant="body2" sx={{
+									color: 'text.secondary'
+								}}>
 									{t('No data')}
 								</Typography>
 							)}
 							{attestation.kind === 'not-running' && (
-								<Typography variant="body2" color="text.secondary">
+								<Typography variant="body2" sx={{
+									color: 'text.secondary'
+								}}>
 									{t('No rule reports a KV attestation state: none is configured for strict KV-exact attestation, or its data-plane contract has not installed yet.')}
 								</Typography>
 							)}
@@ -167,15 +185,23 @@ export default function PdKvPage() {
 						</PanelPaper>
 					</Grid>
 
-					<Grid item xs={12} md={4}>
+					<Grid
+						size={{
+							xs: 12,
+							md: 4
+						}}>
 						<PanelPaper title={t('KV subscriber freshness')}>
 							{subscribers.kind === 'unavailable' && (
-								<Typography variant="body2" color="text.secondary">
+								<Typography variant="body2" sx={{
+									color: 'text.secondary'
+								}}>
 									{t('No data')}
 								</Typography>
 							)}
 							{subscribers.kind === 'none' && (
-								<Typography variant="body2" color="text.secondary">
+								<Typography variant="body2" sx={{
+									color: 'text.secondary'
+								}}>
 									{t('No KV subscriber is running: no KV-exact rule has started one.')}
 								</Typography>
 							)}

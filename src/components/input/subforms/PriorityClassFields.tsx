@@ -8,7 +8,7 @@
 // Warnings never block a write — the gateway decides what is valid.
 //---------------------------------------------------------
 import {ExpandLess, ExpandMore} from '@mui/icons-material';
-import {Alert, Button, Collapse, Grid2, MenuItem, Stack, TextField, Typography} from '@mui/material';
+import {Alert, Button, Collapse, Grid, MenuItem, Stack, TextField, Typography} from '@mui/material';
 import ParamBox from 'components/element/ParamBox';
 import {t} from 'i18next';
 import React from 'react';
@@ -68,7 +68,7 @@ export default function PriorityClassFields({scope, value, onChange, objectives,
 			</Button>
 			<Collapse in={open} unmountOnExit>
 				<Stack spacing={2}>
-					<Grid2 container spacing={2}>
+					<Grid container spacing={2}>
 						<TextField
 							select
 							label={t('Priority Class')}
@@ -84,7 +84,7 @@ export default function PriorityClassFields({scope, value, onChange, objectives,
 								<MenuItem key={option} value={option}>{t(option)}</MenuItem>
 							))}
 						</TextField>
-					</Grid2>
+					</Grid>
 					{scope !== 'jwt' && (
 						<>
 							<ParamBox
@@ -100,14 +100,18 @@ export default function PriorityClassFields({scope, value, onChange, objectives,
 								param_desc={{type: 'string', description: t(ALLOWED_HELP[scope])}}
 							/>
 							{known !== undefined && (
-								<Typography variant="caption" color="text.secondary">
+								<Typography variant="caption" sx={{
+									color: 'text.secondary'
+								}}>
 									{known.length > 0 ? t('Objectives now: {{list}}', {list: known}) : t('No objectives are defined yet.')}
 								</Typography>
 							)}
 						</>
 					)}
 					{isEdit && (
-						<Typography variant="caption" color="text.secondary">
+						<Typography variant="caption" sx={{
+							color: 'text.secondary'
+						}}>
 							{t('Only changed priority fields are sent. Emptying one clears it; leaving it as it is keeps the stored value.')}
 						</Typography>
 					)}

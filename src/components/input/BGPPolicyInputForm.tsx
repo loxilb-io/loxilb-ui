@@ -63,8 +63,20 @@ export default function BGPPolicyInputForm(props: {onChange: (data: IBgpPolicy) 
 		<NewBox item_name={t('BGP Policy')}>
 			<ParamBox label={t('Policy Name')} value={form.name} onChange={handleNameChange} param_desc={params?.name} />
 
-			<Stack width="100%" maxHeight="400px" spacing={2}>
-				<Stack width="100%" height="100%" padding="15px 5px" spacing={3} sx={{overflowY: 'auto'}}>
+			<Stack
+				spacing={2}
+				sx={{
+					width: '100%',
+					maxHeight: '400px'
+				}}>
+				<Stack
+					spacing={3}
+					sx={{
+						width: '100%',
+						height: '100%',
+						padding: '15px 5px',
+						overflowY: 'auto'
+					}}>
 					<Typography variant="subtitle2" color="textSecondary">
 						{t('Statements')}
 					</Typography>
@@ -84,7 +96,9 @@ export default function BGPPolicyInputForm(props: {onChange: (data: IBgpPolicy) 
 							</HorizontalStack>
 
 							{is_open && (
-								<Stack spacing={2} marginTop="10px">
+								<Stack spacing={2} sx={{
+									marginTop: '10px'
+								}}>
 									<ConditionSetForm
 										value={stmt.conditions}
 										onChange={update => handleStatementChange(idx, prev => ({...prev, conditions: update(prev.conditions)}))}
@@ -101,7 +115,9 @@ export default function BGPPolicyInputForm(props: {onChange: (data: IBgpPolicy) 
 						</Stack>
 					))}
 
-					<Stack direction="row" alignItems="center" spacing={2}>
+					<Stack direction="row" spacing={2} sx={{
+						alignItems: 'center'
+					}}>
 						<Button
 							variant="outlined"
 							startIcon={<Add />}

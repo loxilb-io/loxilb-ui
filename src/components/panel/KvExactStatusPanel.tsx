@@ -21,11 +21,11 @@
 //   verbatim and compared to nothing.
 //---------------------------------------------------------
 import BlockIcon from '@mui/icons-material/Block';
-import CheckCircleOutlineIcon from '@mui/icons-material/CheckCircleOutline';
-import ErrorOutlineIcon from '@mui/icons-material/ErrorOutline';
+import CheckCircleOutlinedIcon from '@mui/icons-material/CheckCircleOutlined';
+import ErrorOutlinedIcon from '@mui/icons-material/ErrorOutlined';
 import HourglassEmptyIcon from '@mui/icons-material/HourglassEmpty';
 import WarningAmberIcon from '@mui/icons-material/WarningAmber';
-import {Alert, Box, Button, Chip, CircularProgress, Divider, Grid2, Link, Stack, Typography} from '@mui/material';
+import {Alert, Box, Button, Chip, CircularProgress, Divider, Grid, Link, Stack, Typography} from '@mui/material';
 import {Link as RouterLink} from 'react-router-dom';
 import SingleTextBox from 'components/element/SingleTextBox';
 import ValueBunch from 'components/element/ValueBunch';
@@ -47,7 +47,7 @@ export function readinessHeadline(readiness: KvExactReadiness): {severity: 'succ
 	switch (readiness.kind) {
 		case 'ready':
 			return readiness.ready
-				? {severity: 'success', icon: <CheckCircleOutlineIcon fontSize="small" />, text: t('Ready — fully attested and enforced')}
+				? {severity: 'success', icon: <CheckCircleOutlinedIcon fontSize="small" />, text: t('Ready — fully attested and enforced')}
 				: {severity: 'warning', icon: <BlockIcon fontSize="small" />, text: readiness.fenced === true ? t('READY reported but the fence is closed — exact routing is denied') : t('READY reported but the fence state is not reported — not treated as ready')};
 		case 'ready-functional-only':
 			return readiness.ready
@@ -60,7 +60,7 @@ export function readinessHeadline(readiness: KvExactReadiness): {severity: 'succ
 		case 'degraded':
 			return {severity: 'error', icon: <BlockIcon fontSize="small" />, text: t('Degraded — fenced after a confirmed degradation; exact routing denied')};
 		case 'fault':
-			return {severity: 'error', icon: <ErrorOutlineIcon fontSize="small" />, text: t('Enforcement fault — fenced, not silently downgraded to legacy')};
+			return {severity: 'error', icon: <ErrorOutlinedIcon fontSize="small" />, text: t('Enforcement fault — fenced, not silently downgraded to legacy')};
 		case 'requires-migration':
 			return {severity: 'warning', icon: <BlockIcon fontSize="small" />, text: t('Requires migration — restored profile-less rule; exact routing fenced until a profile is attached')};
 		case 'legacy':
@@ -83,17 +83,17 @@ function EntryStatus({entry}: {entry: IKvExactStatusEntry}) {
 			</Alert>
 
 			<ValueBunch name={t('Rule Identity')}>
-				<Grid2 container spacing={2}>
+				<Grid container spacing={2}>
 					<SingleTextBox label={t('Rule')} value={entry.ruleIdentity} tooltip={t('Stable opaque id of the load-balancer rule.')} />
 					<SingleTextBox label={t('Model')} value={entry.modelName} />
 					<SingleTextBox label={t('Engine Family')} value={entry.engineFamily} />
 					<SingleTextBox label={t('API Surface')} value={entry.apiMode} tooltip={t('Effective KV-exact API surface declaration.')} />
-				</Grid2>
+				</Grid>
 			</ValueBunch>
 
 			{!isLegacy && (
 				<ValueBunch name={t('Binding Identity')}>
-					<Grid2 container spacing={2}>
+					<Grid container spacing={2}>
 						<SingleTextBox label={t('Model Profile')} value={entry.modelProfileId} tooltip={t('Bound profile and the registry generation it was bound at.')} />
 						<SingleTextBox label={t('Profile Generation')} value={entry.modelProfileGen} />
 						<SingleTextBox label={t('Engine Contract')} value={entry.engineContractId ?? t('Not yet served')} />
@@ -104,15 +104,15 @@ function EntryStatus({entry}: {entry: IKvExactStatusEntry}) {
 						<SingleTextBox label={t('Wire Schema')} value={entry.wireSchemaId ?? t('Not yet served')} />
 						<SingleTextBox label={t('P/D Dialect')} value={entry.pdDialectId ?? t('Not yet served')} />
 						<SingleTextBox label={t('Required Evidence Level')} value={entry.requiredEvidenceLevel} tooltip={t('What the binding REQUIRES of its engine tuple — a requirement, not an achieved validation.')} />
-					</Grid2>
+					</Grid>
 				</ValueBunch>
 			)}
 
 			<ValueBunch name={t('Attestation Ladder')}>
-				<Grid2 container spacing={2}>
+				<Grid container spacing={2}>
 					<SingleTextBox label={t('Desired State')} value={entry.desiredState} />
 					<SingleTextBox label={t('Enforced State')} value={entry.enforcedState} tooltip={t('What the data plane actually enforces — pending machinery reports honestly.')} />
-				</Grid2>
+				</Grid>
 				{(entry.reasonCodes ?? []).length > 0 ? (
 					<Box sx={{display: 'flex', flexWrap: 'wrap', gap: 0.5, mt: 1}}>
 						{entry.reasonCodes.map(reason => (
@@ -120,19 +120,21 @@ function EntryStatus({entry}: {entry: IKvExactStatusEntry}) {
 						))}
 					</Box>
 				) : (
-					<Typography variant="caption" color="text.secondary">{t('No qualifying reason reported.')}</Typography>
+					<Typography variant="caption" sx={{
+						color: 'text.secondary'
+					}}>{t('No qualifying reason reported.')}</Typography>
 				)}
 			</ValueBunch>
 
 			{!isLegacy && enforcement && (
 				<ValueBunch name={t('Data-plane Enforcement')}>
-					<Grid2 container spacing={2}>
+					<Grid container spacing={2}>
 						<SingleTextBox label={t('Desired')} value={enforcement.desired} />
 						<SingleTextBox label={t('Enforced')} value={enforcement.enforced} />
 						<SingleTextBox label={t('Fence')} value={fenceLabel(enforcement.goFenced)} tooltip={t('Fail-closed tokenize-bridge deny-set. A lifted fence (false) is distinct from an unreported one.')} />
 						<SingleTextBox label={t('Last Full ACK')} value={enforcement.lastAckAt ?? t('None since registration/restart')} />
 						{enforcement.fault && <SingleTextBox label={t('Fault')} value={enforcement.fault} />}
-					</Grid2>
+					</Grid>
 				</ValueBunch>
 			)}
 		</Stack>
@@ -171,7 +173,9 @@ export default function KvExactStatusPanel({serviceArguments}: {serviceArguments
 		<Stack spacing={2}>
 			<Divider />
 			<Typography variant="subtitle1">{t('KV Exact Enforcement Status')}</Typography>
-			<Typography variant="caption" color="text.secondary">
+			<Typography variant="caption" sx={{
+				color: 'text.secondary'
+			}}>
 				{t('Live enforcement position resolved from the gateway — separate from the declared configuration above. A saved rule is not ready until the data plane attests it.')}{' '}
 				<Link component={RouterLink} to={`/instance/observability/pdkv${inst?.name ? `?name=${encodeURIComponent(inst.name)}` : ''}`}>
 					{t('Open P/D & KV Cache')}
@@ -179,15 +183,19 @@ export default function KvExactStatusPanel({serviceArguments}: {serviceArguments
 			</Typography>
 
 			{isPending && (
-				<Stack direction="row" spacing={1} alignItems="center">
+				<Stack direction="row" spacing={1} sx={{
+					alignItems: 'center'
+				}}>
 					<CircularProgress size={18} aria-label={t('Loading enforcement status...')} />
-					<Typography variant="body2" color="text.secondary">{t('Reading enforcement status...')}</Typography>
+					<Typography variant="body2" sx={{
+						color: 'text.secondary'
+					}}>{t('Reading enforcement status...')}</Typography>
 				</Stack>
 			)}
 
 			{!isPending && error != null && (
 				status === 422 ? (
-					<Alert severity="error" icon={<ErrorOutlineIcon fontSize="small" />}>
+					<Alert severity="error" icon={<ErrorOutlinedIcon fontSize="small" />}>
 						{t('The gateway rejected the status query as malformed (422). Retrying will not help; this indicates a rule-key defect.')}
 					</Alert>
 				) : status === 401 || status === 403 ? (

@@ -136,7 +136,9 @@ export default function ParamBox(props: ParamBoxProps) {
 
    return (
       <Tooltip title={description} describeChild arrow placement="top" leaveDelay={0} disableInteractive>
-         <Box width={width || '100%'}>{renderInput()}</Box>
+         <Box sx={{
+             width: width || '100%'
+         }}>{renderInput()}</Box>
       </Tooltip>
    );
 }

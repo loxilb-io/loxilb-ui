@@ -28,7 +28,12 @@ export default function RateTooltip(props: {
 	const tooltipContent = (
 		<Box>
 			{title && (
-				<Typography variant="subtitle2" fontWeight="bold" mb={0.5}>
+				<Typography
+					variant="subtitle2"
+					sx={{
+						fontWeight: 'bold',
+						mb: 0.5
+					}}>
 					{title}
 				</Typography>
 			)}

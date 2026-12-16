@@ -99,7 +99,9 @@ export default function PolicerAttachmentPanel({report}: PolicerAttachmentPanelP
 							{/* A series outlasting a delete: say so, or the operator
 							    goes looking for a policer that no longer exists. */}
 							{row.listedInRest === false && (
-								<Typography component="span" variant="caption" color="text.secondary">
+								<Typography component="span" variant="caption" sx={{
+									color: 'text.secondary'
+								}}>
 									{' '}
 									{t('(no longer configured)')}
 								</Typography>

@@ -168,3 +168,15 @@ describe('Typography variant mapping', () => {
 		}
 	});
 });
+
+describe('data grid header', () => {
+	it('is the page background band, read from the palette entry the grid uses', () => {
+		// The grid paints its column header from palette.DataGrid.headerBg and,
+		// without it, from its own white base, which loses the band.
+		const theme = createTheme(theme_config);
+		// The grid's type augmentation covers PaletteOptions and the CSS-variables
+		// palette only, so the created palette is read as the grid reads it.
+		const palette = theme.palette as typeof theme.palette & {DataGrid?: {headerBg?: string}};
+		expect(palette.DataGrid?.headerBg).toBe(theme.palette.background.default);
+	});
+});

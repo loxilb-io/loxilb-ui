@@ -42,7 +42,11 @@ export default function ArchivedLogCard(props: {
 
 	return (
 		<Paper>
-			<Box width="400px" padding="20px">
+			<Box
+				sx={{
+					width: '400px',
+					padding: '20px'
+				}}>
 				{!log_file_list || log_file_list.length === 0 ? (
 					<Typography variant="body2">{t('No archived logs available.')}</Typography>
 				) : (
@@ -66,8 +70,12 @@ export default function ArchivedLogCard(props: {
 				)}
 
 				{active && (
-					<Box marginTop="12px">
-						<Typography variant="caption" display="block" gutterBottom>
+					<Box sx={{
+						marginTop: '12px'
+					}}>
+						<Typography variant="caption" gutterBottom sx={{
+							display: 'block'
+						}}>
 							{t('Downloading {{filename}}…', {filename: active.filename})}{' '}
 							{active.totalBytes
 								? `${formatBytes(active.receivedBytes)} / ${formatBytes(active.totalBytes)} (${percent}%)`

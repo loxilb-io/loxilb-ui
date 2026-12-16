@@ -99,7 +99,13 @@ export default function SecurityPage() {
 
 	return (
 		<Box sx={{p: 2}}>
-			<Box display="flex" alignItems="center" gap={2} sx={{mb: 2}}>
+			<Box
+				sx={{
+					display: 'flex',
+					alignItems: 'center',
+					gap: 2,
+					mb: 2
+				}}>
 				<Typography variant="h5" component="h2">{t('Security')}</Typography>
 				{snapshot && !snapshot.failure && <FreshnessBadge receivedAtMs={snapshot.receivedAtMs} cadenceMs={cadenceMs} />}
 				<CadenceSelector />
@@ -107,7 +113,11 @@ export default function SecurityPage() {
 
 			<ObservabilityStateFrame state={state} absence={absence} name={t('Security')} onRetry={refetch}>
 				<Grid container spacing={2}>
-					<Grid item xs={12} md={6}>
+					<Grid
+						size={{
+							xs: 12,
+							md: 6
+						}}>
 						<PanelPaper title={t('Connection protection')}>
 							<StatRow label={t('SYN blocked')} value={formatRate(rate('loxilb_security_syn_blocked_total'), t)} />
 							<StatRow label={t('Connections blocked')} value={formatRate(rate('loxilb_security_conn_blocked_total'), t)} />
@@ -115,7 +125,11 @@ export default function SecurityPage() {
 						</PanelPaper>
 					</Grid>
 
-					<Grid item xs={12} md={6}>
+					<Grid
+						size={{
+							xs: 12,
+							md: 6
+						}}>
 						<PanelPaper title={t('Firewall and IP filter')}>
 							<StatRow label={t('Firewall rules active')} value={gauge('loxilb_firewall_rules')} />
 							<StatRow label={t('Packets dropped (all rules)')} value={formatRate(rate('loxilb_fw_drop_packets_total'), t)} />
@@ -124,7 +138,11 @@ export default function SecurityPage() {
 						</PanelPaper>
 					</Grid>
 
-					<Grid item xs={12} md={6}>
+					<Grid
+						size={{
+							xs: 12,
+							md: 6
+						}}>
 						<PanelPaper title={t('OPA policy engine')}>
 							{cbState === 'open' && (
 								<Alert severity="warning" sx={{mb: 1}}>
@@ -136,7 +154,11 @@ export default function SecurityPage() {
 						</PanelPaper>
 					</Grid>
 
-					<Grid item xs={12} md={6}>
+					<Grid
+						size={{
+							xs: 12,
+							md: 6
+						}}>
 						<PanelPaper title={t('AI security events')}>
 							{refusing && (
 								<Alert severity="error" sx={{mb: 1}}>

@@ -1,7 +1,7 @@
 //---------------------------------------------------------
 // Imports
 //---------------------------------------------------------
-import {Stack, Grid2} from '@mui/material';
+import {Stack, Grid} from '@mui/material';
 import {formatNumberForAxis, formatBytes, getStableHash} from 'common';
 import SingleTextBox from 'components/element/SingleTextBox';
 import ValueBunch from 'components/element/ValueBunch';
@@ -40,28 +40,28 @@ function DetailPanel(props: {entry: ISecurityRateEntry}) {
 		<SubTitlePannel title={t('Security Rate Limiting Details')} sub_title={''}>
 			<Stack spacing={2}>
 				<ValueBunch name={t('SYN Flood Protection')}>
-					<Grid2 container spacing={2}>
+					<Grid container spacing={2}>
 						<SingleTextBox label={t('Enabled')} value={entry.synEnabled ? 'Yes' : 'No'} />
 						<SingleTextBox label={t('SYN Threshold')} value={formatNumberForAxis(entry.synThreshold ?? 0)} tooltip={t('Maximum SYNs per second per IP')} />
 						<SingleTextBox label={t('Cookie Threshold')} value={formatNumberForAxis(entry.cookieThreshold ?? 0)} tooltip={t('SYN threshold telemetry, not a SYN-cookie exchange. Stored zero becomes 50 in the datapath.')} />
 						<SingleTextBox label={t('SYN Blocked')} value={formatNumberForAxis(entry.synBlocked ?? 0)} />
 						<SingleTextBox label={t('SYN Passed')} value={formatNumberForAxis(entry.synPassed ?? 0)} />
 						<SingleTextBox label={t('SYN Threshold Observations')} value={formatNumberForAxis(entry.synCookies ?? 0)} />
-					</Grid2>
+					</Grid>
 				</ValueBunch>
 
 				<ValueBunch name={t('Connection Rate Limiting')}>
-					<Grid2 container spacing={2}>
+					<Grid container spacing={2}>
 						<SingleTextBox label={t('Enabled')} value={entry.connRateEnabled ? 'Yes' : 'No'} />
 						<SingleTextBox label={t('Rate Per Second')} value={formatNumberForAxis(entry.ratePerSec ?? 0)} tooltip={t('Maximum SYN packets per second per source IP, not completed connections.')} />
 						<SingleTextBox label={t('Conn Blocked (Rate)')} value={formatNumberForAxis(entry.connBlocked ?? 0)} />
 						<SingleTextBox label={t('Conn Passed')} value={formatNumberForAxis(entry.connPassed ?? 0)} />
 						<SingleTextBox label={t('Conn Blocked (Concurrent)')} value={formatNumberForAxis(entry.concurrentBlocked ?? 0)} />
-					</Grid2>
+					</Grid>
 				</ValueBunch>
 
 				<ValueBunch name={t('UDP Flood Protection')}>
-					<Grid2 container spacing={2}>
+					<Grid container spacing={2}>
 						<SingleTextBox label={t('Enabled')} value={entry.udpEnabled ? 'Yes' : 'No'} />
 						<SingleTextBox label={t('UDP Packet Threshold')} value={formatNumberForAxis(entry.udpPktThreshold ?? 0)} tooltip={t('Maximum UDP packets per second per IP')} />
 						<SingleTextBox label={t('UDP Bandwidth (MiB/s)')} value={formatNumberForAxis(entry.udpBandwidthMB ?? 0)} tooltip={t('Maximum UDP bandwidth in MiB per second per source IP (1048576 bytes/MiB)')} />
@@ -69,11 +69,11 @@ function DetailPanel(props: {entry: ISecurityRateEntry}) {
 						<SingleTextBox label={t('UDP Passed')} value={formatNumberForAxis(entry.udpPassed ?? 0)} />
 						<SingleTextBox label={t('UDP Bytes Blocked')} value={formatBytes(entry.udpBytesBlocked ?? 0)} />
 						<SingleTextBox label={t('UDP Bytes Passed')} value={formatBytes(entry.udpBytesPassed ?? 0)} />
-					</Grid2>
+					</Grid>
 				</ValueBunch>
 
 				<ValueBunch name={t('Aggregate Budgets and Protection Errors')}>
-					<Grid2 container spacing={2}>
+					<Grid container spacing={2}>
 						{([
 							['aggregateSynThreshold', 'Aggregate SYN Packets/s'],
 							['aggregateConnRatePerSec', 'Aggregate Connection SYN Packets/s'],
@@ -85,13 +85,13 @@ function DetailPanel(props: {entry: ISecurityRateEntry}) {
 							['trackingFailures', 'Source Tracking Failures'],
 							['unsupportedPacketBlocked', 'Unsupported Packets Blocked'],
 						] as const).map(([field, label]) => <SingleTextBox key={field} label={t(label)} value={entry[field] === undefined ? t('Not reported') : formatNumberForAxis(entry[field]!)} />)}
-					</Grid2>
+					</Grid>
 				</ValueBunch>
 				<ValueBunch name={t('General Statistics')}>
-					<Grid2 container spacing={2}>
+					<Grid container spacing={2}>
 						<SingleTextBox label={t('Unique IPs Tracked')} value={formatNumberForAxis(entry.uniqueIps ?? 0)} />
 						<SingleTextBox label={t('Whitelist IPs')} value={(entry.whitelistIps ?? []).join(', ') || 'None'} />
-					</Grid2>
+					</Grid>
 				</ValueBunch>
 			</Stack>
 		</SubTitlePannel>

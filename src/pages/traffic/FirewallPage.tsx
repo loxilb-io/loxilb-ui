@@ -4,7 +4,7 @@ import {firewallIdentity, firewallRowId, firewallApplied, firewallsAbsent} from 
 //---------------------------------------------------------
 // Imports
 //---------------------------------------------------------
-import {Stack, RadioGroup, FormControlLabel, Radio, Grid2} from '@mui/material';
+import {Stack, RadioGroup, FormControlLabel, Radio, Grid} from '@mui/material';
 import protocols from 'assets/json/protocols.json';
 // import SingleTextBox from 'components/element/SingleTextBox';
 import SingleTextBox from 'components/element/SingleTextBox';
@@ -43,7 +43,7 @@ function OptionPannel(props: {rule: IFirewallRule}) {
 		<SubTitlePannel title={t('Details')} sub_title={''}>
 			<Stack spacing={2}>
 				<ValueBunch name={t('Rule Arguments')}>
-					<Grid2 container spacing={2}>
+					<Grid container spacing={2}>
 						<SingleTextBox label={t('Port Name')} value={ruleArguments.portName || ''} />
 						<SingleTextBox label={t('Source IP')} value={ruleArguments.sourceIP || ''} />
 						<SingleTextBox label={t('Destination IP')} value={ruleArguments.destinationIP || ''} />
@@ -53,7 +53,7 @@ function OptionPannel(props: {rule: IFirewallRule}) {
 					<SingleTextBox label={t('Max Destination Port')} value={ruleArguments.maxDestinationPort != null ? ruleArguments.maxDestinationPort.toString() : ''} />
 					<SingleTextBox label={t('Protocol')} value={protocol_name} />
 					<SingleTextBox label={t('Preference')} value={ruleArguments.preference != null ? ruleArguments.preference.toString() : ''} tooltip={t('Rule ordering preference. Verify effective precedence for the target dataplane.')} />
-					</Grid2>
+					</Grid>
 				</ValueBunch>
 
 				<ValueBunch name={t('Traffic Action')}>
@@ -72,26 +72,26 @@ function OptionPannel(props: {rule: IFirewallRule}) {
 				</ValueBunch>
 
 				<ValueBunch name={t('Options')}>
-					<Grid2 container spacing={2}>
+					<Grid container spacing={2}>
 						<SingleTextBox label={t('FW Mark')} value={opts.fwMark != null ? opts.fwMark.toString() : ''} tooltip={t('Set a fw mark for any matching LB rule')}/>
 						<SingleTextBox label={t('On Default')} value={opts.onDefault != null ? opts.onDefault.toString() : 'false'} />
 						<SingleTextBox label={t('Record')} value={opts.record != null ? opts.record.toString() : 'false'} tooltip={t('Record or dump for matching rule')}/>
 						<SingleTextBox label={t('Counter')} value={opts.counter || ''} tooltip={t('Packet:Byte counter for the rule')}/>
-					</Grid2>
+					</Grid>
 				</ValueBunch>
 
 				<ValueBunch name={t('SNAT Options')}>
-					<Grid2 container spacing={2}>
+					<Grid container spacing={2}>
 						<SingleTextBox label={t('Do SNAT')} value={opts.doSnat != null ? opts.doSnat.toString() : 'false'} />
 						<SingleTextBox label={t('To IP')} value={opts.toIP || ''} />
 						<SingleTextBox label={t('To Port')} value={opts.toPort != null ? opts.toPort.toString() : ''} />
-					</Grid2>
+					</Grid>
 				</ValueBunch>
 
 				<ValueBunch name={t('Redirect Options')}>
-					<Grid2 container spacing={2}>
+					<Grid container spacing={2}>
 						<SingleTextBox label={t('Redirect Port Name')} value={opts.redirectPortName || ''} />
-					</Grid2>
+					</Grid>
 				</ValueBunch>
 			</Stack>
 		</SubTitlePannel>

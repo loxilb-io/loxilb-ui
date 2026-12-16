@@ -22,7 +22,15 @@ export default function LogPage() {
 
 	return (
 		<ScrollableBox>
-			<Stack position="relative" id="fixed-container" width="100%" height="100%" spacing={3} padding="16px">
+			<Stack
+				id="fixed-container"
+				spacing={3}
+				sx={{
+					position: 'relative',
+					width: '100%',
+					height: '100%',
+					padding: '16px'
+				}}>
 				<Typography variant="h5" component="h2">{t('Instance Logs')}</Typography>
 				<InstanceLogScopeNote />
 
@@ -32,7 +40,9 @@ export default function LogPage() {
 
 				{/* Downloads stay separate from the console's file picker: one is for
 				    pulling an archive off the box, the other for reading it here. */}
-				<Box maxWidth="480px">
+				<Box sx={{
+					maxWidth: '480px'
+				}}>
 					<ArchivedLogCard
 						log_file_list={log_file_list}
 						onDownload={(filename, onProgress) => download_inst_log_archive(inst, filename, onProgress)}

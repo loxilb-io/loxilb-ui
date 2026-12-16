@@ -1,7 +1,7 @@
 //---------------------------------------------------------
 // Imports
 //---------------------------------------------------------
-import {FormControlLabel, Grid2, Stack, Switch} from '@mui/material';
+import {FormControlLabel, Grid, Stack, Switch} from '@mui/material';
 import NewBox from 'components/layout/NewBox';
 import ParamBox from 'components/element/ParamBox';
 import {t} from 'i18next';
@@ -49,7 +49,7 @@ export default function IPsecConfigForm(props: IPsecConfigFormProps) {
 	return (
 		<NewBox item_name={t('IPsec Global Settings')}>
 			<Stack spacing={2}>
-				<Grid2 container spacing={2}>
+				<Grid container spacing={2}>
 					<FormControlLabel
 						control={<Switch checked={form.fastPathEnabled ?? false} onChange={e => handleChange('fastPathEnabled')(e.target.checked)} />}
 						label={t('eBPF Fast-Path')}
@@ -62,8 +62,8 @@ export default function IPsecConfigForm(props: IPsecConfigFormProps) {
 						control={<Switch checked={form.antiReplayEnabled ?? true} onChange={e => handleChange('antiReplayEnabled')(e.target.checked)} />}
 						label={t('Anti-Replay Protection')}
 					/>
-				</Grid2>
-				<Grid2 container spacing={2}>
+				</Grid>
+				<Grid container spacing={2}>
 					{form.hwOffloadEnabled && (
 						<ParamBox
 							label={t('Offload Type')}
@@ -90,7 +90,7 @@ export default function IPsecConfigForm(props: IPsecConfigFormProps) {
 						onChange={(v: string) => handleChange('mtu')(parseInt(v) || 0)}
 						param_desc={{type: 'integer', description: 'MTU for IPsec packets (default 1400)'}}
 					/>
-				</Grid2>
+				</Grid>
 			</Stack>
 		</NewBox>
 	);

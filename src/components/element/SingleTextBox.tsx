@@ -16,10 +16,24 @@ export default function SingleTextBox(props: {label: string; value?: string | nu
 	const {label, value, tooltip, width = 'normal'} = props;
 
 	return (
-		<Box width={WIDTHS[width]}>
-			<Stack width="100%">
-				<Box display="flex" alignItems="center" gap="5px">
-					<Typography variant="caption" color="text.secondary" sx={{userSelect: 'text'}}>
+		<Box sx={{
+			width: WIDTHS[width]
+		}}>
+			<Stack sx={{
+				width: '100%'
+			}}>
+				<Box
+					sx={{
+						display: 'flex',
+						alignItems: 'center',
+						gap: '5px'
+					}}>
+					<Typography
+						variant="caption"
+						sx={{
+							color: 'text.secondary',
+							userSelect: 'text'
+						}}>
 						{label}
 					</Typography>
 					{tooltip && <TooltipMark content={tooltip} />}

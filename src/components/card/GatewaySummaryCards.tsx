@@ -87,7 +87,13 @@ export function GwAiEventsCard({instance}: GwCardProps) {
 						{/* Recorded at stream completion OR response headers: not streams only. */}
 						<StatRow label={t('Completed requests')} value={formatRate(completed, t)} />
 						<StatRow label={t('Denial events')} value={formatRate(denialTotal, t)} />
-						<Typography variant="caption" color="text.secondary" display="block" sx={{mt: 0.5}}>
+						<Typography
+							variant="caption"
+							sx={{
+								color: 'text.secondary',
+								display: 'block',
+								mt: 0.5
+							}}>
 							{t('Not a total request rate — the gateway counts completed requests and denials separately.')}
 						</Typography>
 					</>
@@ -144,7 +150,13 @@ export function GwWorkerFreshnessCard({instance}: GwCardProps) {
 					value={formatReportedAt(reportedAtFromIso(status?.last_metrics_update), Date.now(), t)}
 				/>
 				{gpu.data && (
-					<Box sx={{mt: 1}} display="flex" gap={1} alignItems="center">
+					<Box
+						sx={{
+							display: 'flex',
+							gap: 1,
+							alignItems: 'center',
+							mt: 1
+						}}>
 						<FreshnessBadge receivedAtMs={gpu.data.receivedAtMs} cadenceMs={GPU_STATUS_CADENCE_MS} />
 						<ObservabilityLink page="workers" label={t('Open Workers')} />
 					</Box>
@@ -169,7 +181,9 @@ export function GwKvExactCard({instance}: GwCardProps) {
 		<CardBase title={t('KV Exact Enforcement')}>
 			<ObservabilityStateFrame state={state} name={t('KV Exact Enforcement')} onRetry={refetch}>
 				{byState.length === 0 ? (
-					<Typography variant="body2" color="text.secondary">
+					<Typography variant="body2" sx={{
+						color: 'text.secondary'
+					}}>
 						{t('No data')}
 					</Typography>
 				) : (

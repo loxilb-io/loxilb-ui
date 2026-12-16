@@ -105,8 +105,17 @@ export default function PublishedProfilesPage() {
 
 	return (
 		<Fragment>
-			<Stack direction="row" spacing={1} alignItems="center" sx={{mb: 1, flexWrap: 'wrap'}}>
-				<Typography variant="body2" color="text.secondary">{t('Registry')}</Typography>
+			<Stack
+				direction="row"
+				spacing={1}
+				sx={{
+					alignItems: 'center',
+					mb: 1,
+					flexWrap: 'wrap'
+				}}>
+				<Typography variant="body2" sx={{
+					color: 'text.secondary'
+				}}>{t('Registry')}</Typography>
 				<Chip size="small" variant="outlined" label={`${t('Generation')} ${registry?.registryGeneration ?? '—'}`} />
 				{registry?.setDigest && (
 					/* Truncated by CSS only — the full digest must stay in the DOM:
@@ -121,14 +130,16 @@ export default function PublishedProfilesPage() {
 					value={search}
 					onChange={event => set_search(event.target.value)}
 					placeholder={t('Search profile, model, or alias')}
-					inputProps={{'aria-label': t('Search profile, model, or alias')}}
-					InputProps={{startAdornment: (
+					sx={{ml: 'auto', width: 280}}
+					slotProps={{
+						input: {startAdornment: (
 						<InputAdornment position="start">
 							<SearchIcon fontSize="small" />
 						</InputAdornment>
-					)}}
-					sx={{ml: 'auto', width: 280}}
-				/>
+						)},
+
+						htmlInput: {'aria-label': t('Search profile, model, or alias')}
+					}} />
 			</Stack>
 
 			{isLegacyEmpty && (

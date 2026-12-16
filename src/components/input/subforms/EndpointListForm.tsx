@@ -185,8 +185,20 @@ export default function EndpointListForm(props: {
 				{/* Endpoint List */}
 				<Stack spacing={2}>
 					{localEndpoints.map((item, index) => (
-						<Box border={'1px solid #ccc'} borderRadius={2} padding={2} key={index}>
-							<Stack spacing={1} direction="row" justifyContent="space-between" alignItems="center">
+						<Box
+							key={index}
+							sx={{
+								border: '1px solid #ccc',
+								borderRadius: 2,
+								padding: 2
+							}}>
+							<Stack
+								spacing={1}
+								direction="row"
+								sx={{
+									justifyContent: 'space-between',
+									alignItems: 'center'
+								}}>
 								<Stack spacing={2}>
 									<HorizontalStack>
 										<ParamBox

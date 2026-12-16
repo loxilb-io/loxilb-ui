@@ -47,7 +47,7 @@ export default function LanguageIcon() {
 				endIcon={<ArrowDropDownIcon sx={{color: 'white'}} fontSize="small" />}
 				sx={{color: 'white', textTransform: 'none', minWidth: 0, padding: '4px 8px'}}
 			>
-				<Typography variant="caption" color="white">
+				<Typography variant="caption" sx={{color: 'white'}}>
 					{lang_name}
 				</Typography>
 			</Button>

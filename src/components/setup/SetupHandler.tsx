@@ -57,7 +57,14 @@ export default function SetupHandler({children}: SetupHandlerProps) {
 	// legible as "loading" instead of "broken".
 	if (!setupChecked) {
 		return (
-			<Box display="flex" alignItems="center" justifyContent="center" height="100vh" width="100%">
+			<Box
+				sx={{
+					display: 'flex',
+					alignItems: 'center',
+					justifyContent: 'center',
+					height: '100vh',
+					width: '100%'
+				}}>
 				<CircularProgress aria-label={t('Loading...')} />
 			</Box>
 		);

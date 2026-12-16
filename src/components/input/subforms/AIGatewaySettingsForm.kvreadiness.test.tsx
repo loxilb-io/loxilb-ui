@@ -102,7 +102,7 @@ async function topologyOptionNames(): Promise<string[]> {
 /** MUI encodes Alert severity in a class; there is no accessible name to match. */
 function alertSeverities(container: HTMLElement): string[] {
 	return Array.from(container.querySelectorAll('.MuiAlert-root')).map(el =>
-		/MuiAlert-(standard|filled|outlined)(\w+)/.exec(el.className)?.[2]?.toLowerCase() ?? 'unknown',
+		/MuiAlert-color(\w+)/.exec(el.className)?.[1]?.toLowerCase() ?? 'unknown',
 	);
 }
 

@@ -146,13 +146,28 @@ export default function SimpleSetupPage() {
 			}}
 		>
 			<StyledPaper elevation={24}>
-				<Box component="img" src={Logo} alt="LoxiLB Logo" width="80px" height="80px" />
+				<Box
+					component="img"
+					src={Logo}
+					alt="LoxiLB Logo"
+					sx={{
+						width: '80px',
+						height: '80px'
+					}} />
 				
-				<Typography variant="h5" component="h1" marginTop={2}>
+				<Typography variant="h5" component="h1" sx={{
+					marginTop: 2
+				}}>
 					{t('Update Admin Credentials')}
 				</Typography>
 				
-				<Typography variant="body2" color="textSecondary" marginTop={1} textAlign="center">
+				<Typography
+					variant="body2"
+					color="textSecondary"
+					sx={{
+						marginTop: 1,
+						textAlign: 'center'
+					}}>
 					{t('Update your admin credentials from the default password')}
 				</Typography>
 
@@ -208,7 +223,12 @@ export default function SimpleSetupPage() {
 						onChange={handleChange('newPassword')}
 						disabled={loading}
 						helperText={
-							<Box display="flex" alignItems="center" gap={0.5}>
+							<Box
+								sx={{
+									display: 'flex',
+									alignItems: 'center',
+									gap: 0.5
+								}}>
 								{t('Minimum 9 characters with complexity requirements')}
 								<Tooltip
 									title={

@@ -250,7 +250,9 @@ export default function JWTAuthProfileInputForm(props: Props) {
 					label={t('Forward verified identity upstream (X-Auth-Tenant / X-Auth-User)')}
 				/>
 				{form.forward_identity && (
-					<Typography variant="caption" color="text.secondary">
+					<Typography variant="caption" sx={{
+						color: 'text.secondary'
+					}}>
 						{t('Not injected on chunked requests — a deliberate, deterministic skip.')}
 					</Typography>
 				)}
@@ -290,14 +292,21 @@ export default function JWTAuthProfileInputForm(props: Props) {
 									onChange={e => set('algs')(typeof e.target.value === 'string' ? e.target.value.split(',') : e.target.value)}
 									input={<OutlinedInput label={t('Signature algorithms')} />}
 									renderValue={selected => (
-										<Stack direction="row" spacing={0.5} flexWrap="wrap">
+										<Stack direction="row" spacing={0.5} sx={{
+											flexWrap: 'wrap'
+										}}>
 											{(selected as string[]).map(v => <Chip key={v} label={v} size="small" />)}
 										</Stack>
 									)}
 								>
 									{JWT_ALG_OPTIONS.map(a => <MenuItem key={a} value={a}>{a}</MenuItem>)}
 								</Select>
-								<Typography variant="caption" color="text.secondary" sx={{mt: 0.5}}>
+								<Typography
+									variant="caption"
+									sx={{
+										color: 'text.secondary',
+										mt: 0.5
+									}}>
 									{t('None selected uses the default ({{value}}). alg=none and HMAC algorithms are rejected by the gateway and cannot be configured.', {value: JWT_PROFILE_DEFAULTS.algs.join(' + ')})}
 								</Typography>
 							</FormControl>

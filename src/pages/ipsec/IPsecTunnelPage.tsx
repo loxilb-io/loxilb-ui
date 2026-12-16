@@ -48,7 +48,9 @@ function DetailPanel(props: {data: IIPsecTunnel; onAction?: (action: IIPsecTunne
 		<SubTitlePannel title={data.name ?? ''} sub_title={t('Tunnel Details')}>
 			<Stack spacing={2}>
 				{(onAction || onDownloadPeerConfig) && (
-					<Stack direction="row" spacing={1} flexWrap="wrap">
+					<Stack direction="row" spacing={1} sx={{
+						flexWrap: 'wrap'
+					}}>
 						{onAction && (
 							<Fragment>
 								<Button variant="outlined" size="small" startIcon={<PlayArrowIcon />} disabled={state === 'up'} onClick={() => onAction('initiate')}>
@@ -313,7 +315,14 @@ export default function IPsecTunnelPage() {
 					</Button>
 				}
 			>
-				<Stack direction="row" spacing={2} alignItems="center" flexWrap="wrap" useFlexGap>
+				<Stack
+					direction="row"
+					spacing={2}
+					useFlexGap
+					sx={{
+						alignItems: 'center',
+						flexWrap: 'wrap'
+					}}>
 					<StatCard label={t('Tunnels Up')} value={stats?.tunnelsUp ?? 0} color={(stats?.tunnelsUp ?? 0) > 0 ? 'success' : undefined} />
 					<StatCard label={t('Tunnels Down')} value={stats?.tunnelsDown ?? 0} color={(stats?.tunnelsDown ?? 0) > 0 ? 'error' : undefined} />
 					<StatCard label={t('Active SAs')} value={stats?.totalSas ?? 0} />

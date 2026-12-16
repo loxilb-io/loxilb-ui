@@ -18,16 +18,25 @@ export default function NewBox(props: {item_name: string; isEdit?: boolean; chil
 	const {item_name, isEdit = false, children} = props;
 
 	return (
-		<Box display="flex" flexDirection="column" gap={4}>
+		<Box
+			sx={{
+				display: 'flex',
+				flexDirection: 'column',
+				gap: 4
+			}}>
 			{/* ⚠️ `component` is load-bearing: this is the heading ten e2e specs
 			    locate a dialog by (`getByRole('heading', {name: 'New …'})`), so it must
 			    stay a heading. h2 rather than the variant's implied h6 — it sits
 			    directly under the layout's h1 (see RouteTitle PageHeading). */}
-			<Typography variant="h6" component="h2" color="text.secondary">
+			<Typography variant="h6" component="h2" sx={{
+				color: 'text.secondary'
+			}}>
 				{isEdit ? t('Edit {{item_name}}', {item_name}) : t('New {{item_name}}', {item_name})}
 			</Typography>
 
-			<Stack spacing={2} width="100%">
+			<Stack spacing={2} sx={{
+				width: '100%'
+			}}>
 				{children}
 			</Stack>
 		</Box>

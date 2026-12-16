@@ -18,7 +18,9 @@ export default function AccessNetworkTunnelForm(props: {value: IAccessNetworkTun
 
 	return (
 		<Stack spacing={2}>
-			<Typography variant="caption" color="textSecondary" paddingLeft="4px">
+			<Typography variant="caption" color="textSecondary" sx={{
+				paddingLeft: '4px'
+			}}>
 				{t('Access Network Tunnel')}
 			</Typography>
 

@@ -96,7 +96,9 @@ export default function ObjectiveInputForm({initial, existingNames, onChange}: P
 					param_desc={{type: 'string', required: true, description: t('A signed whole number. Positive is critical, zero standard, negative sheddable. The order between two objectives of one class is not kept.')}}
 				/>
 				{priority !== undefined && (
-					<Typography variant="caption" color="text.secondary">
+					<Typography variant="caption" sx={{
+						color: 'text.secondary'
+					}}>
 						{t('Class: {{class}}', {class: t(objectiveClass(priority))})}
 					</Typography>
 				)}

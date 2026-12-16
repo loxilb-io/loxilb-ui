@@ -127,8 +127,19 @@ export default function CriticalMetricCard(props: CriticalMetricCardProps) {
 	if (!reported) {
 		return (
 			<CardBase title={title}>
-				<Box display="flex" flexDirection="column" gap={0.5}>
-					<Typography component="p" variant="h4" fontWeight="bold" color="text.disabled">
+				<Box
+					sx={{
+						display: 'flex',
+						flexDirection: 'column',
+						gap: 0.5
+					}}>
+					<Typography
+						component="p"
+						variant="h4"
+						sx={{
+							fontWeight: 'bold',
+							color: 'text.disabled'
+						}}>
 						{t('N/A')}
 					</Typography>
 					<Typography variant="caption" color="textSecondary">
@@ -145,9 +156,19 @@ export default function CriticalMetricCard(props: CriticalMetricCardProps) {
 
 	return (
 		<CardBase title={title}>
-			<Box display="flex" flexDirection="column" gap={1.5}>
+			<Box
+				sx={{
+					display: 'flex',
+					flexDirection: 'column',
+					gap: 1.5
+				}}>
 				{/* Current Value and Status */}
-				<Box display="flex" justifyContent="space-between" alignItems="center">
+				<Box
+					sx={{
+						display: 'flex',
+						justifyContent: 'space-between',
+						alignItems: 'center'
+					}}>
 					<Box>
 						<AnimatedValue component="p" variant="h4" color={value_color} value={currentValue.toLocaleString()} />
 						{description && (
@@ -166,7 +187,9 @@ export default function CriticalMetricCard(props: CriticalMetricCardProps) {
 				
 				{/* Optional Mini Graph */}
 				{showGraph && metricHistory.length > 1 && (
-					<Box height={60}>
+					<Box sx={{
+						height: 60
+					}}>
 						<RateLineGraph data={graphData} unit="count" />
 					</Box>
 				)}

@@ -12,8 +12,19 @@ export default function CardBase(props: {children: ReactNode; title: string; jum
 	const {title, children, jump} = props;
 
 	return (
-		<Stack width="100%" height="100%" padding="20px">
-			<Box display="flex" width="100%" justifyContent="space-between" alignItems="center">
+		<Stack
+			sx={{
+				width: '100%',
+				height: '100%',
+				padding: '20px'
+			}}>
+			<Box
+				sx={{
+					display: 'flex',
+					width: '100%',
+					justifyContent: 'space-between',
+					alignItems: 'center'
+				}}>
 				<Typography variant="subtitle1" color="textSecondary">
 					{title}
 				</Typography>
@@ -27,7 +38,12 @@ export default function CardBase(props: {children: ReactNode; title: string; jum
 				)}
 			</Box>
 
-			<Box className="no-drag" flexGrow={1} marginTop="20px">
+			<Box
+				className="no-drag"
+				sx={{
+					flexGrow: 1,
+					marginTop: '20px'
+				}}>
 				{children}
 			</Box>
 		</Stack>

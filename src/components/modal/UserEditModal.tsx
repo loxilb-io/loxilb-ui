@@ -94,7 +94,9 @@ export default function UserEditModal(props: UserEditModalProps) {
 	return (
 		<Modal open={open} onClose={onClose}>
 			<Paper sx={style}>
-				<Box p={3}>
+				<Box sx={{
+					p: 3
+				}}>
 					<Stack spacing={3}>
 						<UserEditForm
 							user={user || undefined}
@@ -114,9 +116,13 @@ export default function UserEditModal(props: UserEditModalProps) {
 						<Stack
 							direction="row"
 							spacing={2}
-							justifyContent="flex-end"
-							sx={{ mt: 1, pt: 2, borderTop: '1px solid', borderColor: 'divider' }}
-						>
+							sx={{
+								justifyContent: 'flex-end',
+								mt: 1,
+								pt: 2,
+								borderTop: '1px solid',
+								borderColor: 'divider'
+							}}>
 							<Button
 								variant="contained"
 								color="primary"

@@ -318,7 +318,9 @@ export default function AIGatewaySettingsForm(props: {
 							item_list={apiKeyPolicyItems(isEdit)}
 							disabled={!isL7}
 						/>
-						<Typography variant="caption" color="text.secondary">
+						<Typography variant="caption" sx={{
+							color: 'text.secondary'
+						}}>
 							{isEdit
 								? t('Leave unchanged omits the field, which preserves the declared policy — it is not a way back to unmanaged. To stop enforcing, declare Disabled. Disabled admits keyless traffic but strips X-Api-Key. Required validates the key and strips it. Valid cached keys can continue during a policy-store outage until their cache entry expires. A validation that needs the unavailable store fails closed with 503.')
 								: t('Unmanaged omits the field and leaves backend X-Api-Key headers untouched. Disabled admits keyless traffic but strips that header. Required validates the key and strips it. Valid cached keys can continue during a policy-store outage until their cache entry expires. A validation that needs the unavailable store fails closed with 503.')}
@@ -389,7 +391,9 @@ export default function AIGatewaySettingsForm(props: {
 					</Alert>
 				)}
 				{isEdit && (
-					<Typography variant="caption" color="warning.main">
+					<Typography variant="caption" sx={{
+						color: 'warning.main'
+					}}>
 						{t('The AI engine is immutable. Delete and recreate the rule to change it.')}
 					</Typography>
 				)}
@@ -500,7 +504,9 @@ export default function AIGatewaySettingsForm(props: {
 							<ParamBox label={t('KV DP Rank Count')} value={value.kvDpRankCount ?? 1} onChange={handleChange('kvDpRankCount')} param_desc={{...params?.kvDpRankCount, type: 'integer'}} />
 						)}
 						{engine === 'trtllm' && (
-							<Typography variant="caption" color="text.secondary">
+							<Typography variant="caption" sx={{
+								color: 'text.secondary'
+							}}>
 								{t('TensorRT-LLM events are drained over each endpoint serving port; no ZMQ or client DP-rank setting is sent.')}
 							</Typography>
 						)}
@@ -515,7 +521,9 @@ export default function AIGatewaySettingsForm(props: {
 										<DropDownSelectBox label={t('Model Profile')} value={value.kvModelProfile} onChange={() => {}} item_list={[{id: 0, name: value.kvModelProfile, send_value: value.kvModelProfile}]} disabled />
 										<DropDownSelectBox label={t('API Surface')} value={value.kvExactApiMode ?? ''} onChange={() => {}} item_list={[{id: 0, name: value.kvExactApiMode ?? t('Profile default'), send_value: value.kvExactApiMode ?? ''}]} disabled />
 									</HorizontalStack>
-									<Typography variant="caption" color="warning.main">
+									<Typography variant="caption" sx={{
+										color: 'warning.main'
+									}}>
 										{t('The model profile and API surface are immutable. Delete and recreate the rule to change them.')}
 									</Typography>
 								</Stack>
@@ -545,11 +553,15 @@ export default function AIGatewaySettingsForm(props: {
 										/>
 									)}
 								</HorizontalStack>
-								<Typography variant="caption" color="text.secondary">
+								<Typography variant="caption" sx={{
+									color: 'text.secondary'
+								}}>
 									{t('Binding a published profile makes this a strict rule: the gateway verifies the pinned tokenizer artifacts and attests enforcement before exact routing serves. Profile and API surface are immutable after create.')}
 								</Typography>
 								{registry !== undefined && modelName && selectableProfiles.length === 0 && profiles.length > 0 && (
-									<Typography variant="caption" color="warning.main">
+									<Typography variant="caption" sx={{
+										color: 'warning.main'
+									}}>
 										{t('No published profile serves this model name (base model or allowed alias). Legacy profile-less routing remains available.')}
 									</Typography>
 								)}

@@ -18,7 +18,13 @@ export default function FirewallOptionsForm(props: {value: IOptions; onChange: (
 	const handleChange = useCallback((field: keyof IOptions) => (newValue: any) => onChange({[field]: newValue}), [onChange]);
 
 	return (
-		<Box display="flex" flexDirection="column" gap={2} width="100%">
+		<Box
+			sx={{
+				display: 'flex',
+				flexDirection: 'column',
+				gap: 2,
+				width: '100%'
+			}}>
 			<Typography variant="subtitle1" color="textSecondary">
 				{t('Rule Behavior')}
 			</Typography>

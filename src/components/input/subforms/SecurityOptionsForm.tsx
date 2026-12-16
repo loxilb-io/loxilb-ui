@@ -24,7 +24,9 @@ export default function SecurityOptionsForm(props: {value: IServiceArguments; on
 	return (
 		<AccordionBox title={t('Behavioral & Security Options')}>
 			<Stack spacing={2}>
-				<Stack spacing={1} direction="row" alignItems="center">
+				<Stack spacing={1} direction="row" sx={{
+					alignItems: 'center'
+				}}>
    					<ParamBox label={t('BGP')} value={value?.bgp ?? ''} onChange={handleChange('bgp')} param_desc={params?.bgp} />
    					{/* <ParamBox label={t('SNAT')} value={value?.snat ?? ''} onChange={handleChange('snat')} param_desc={params?.snat} /> */}
 				</Stack>

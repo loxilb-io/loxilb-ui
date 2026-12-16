@@ -168,7 +168,9 @@ function SinkAndAccess({rest, losses}: {rest?: AuditRestSignals; losses: IAuditS
 			))}
 			{rest?.kind === 'unknown' && <Alert severity="warning">{t("The audit sink state is unknown: the gateway's audit status could not be read.")}</Alert>}
 			{rest?.kind === 'forbidden' && (
-				<Typography variant="body2" color="text.secondary">
+				<Typography variant="body2" sx={{
+					color: 'text.secondary'
+				}}>
 					{t('Audit sink and orphan details need gateway administrator rights.')}
 				</Typography>
 			)}
@@ -196,7 +198,9 @@ export function AuditWriterPanel({report, liveness, rest}: AuditWriterPanelProps
 	if (report.kind === 'unavailable' || report.kind === 'not-exported') {
 		return (
 			<Stack spacing={1.5}>
-				<Typography variant="body2" color="text.secondary">
+				<Typography variant="body2" sx={{
+					color: 'text.secondary'
+				}}>
 					{report.kind === 'unavailable'
 						? t('Audit writer health is unavailable: the metrics scrape did not answer.')
 						: t('This gateway does not export audit writer metrics.')}
@@ -304,16 +308,32 @@ function PickedInstance({instance}: {instance: IInstance}) {
 	const {t} = useTranslation();
 	const resolution = useInstanceFlavorResolution(instance);
 	if (resolution.state === 'loading') {
-		return <Typography variant="body2" color="text.secondary">{t('Checking the instance flavor…')}</Typography>;
+		return (
+			<Typography variant="body2" sx={{
+				color: 'text.secondary'
+			}}>{t('Checking the instance flavor…')}</Typography>
+		);
 	}
 	if (resolution.state === 'denied') {
-		return <Typography variant="body2" color="text.secondary">{t('Access to this instance was denied.')}</Typography>;
+		return (
+			<Typography variant="body2" sx={{
+				color: 'text.secondary'
+			}}>{t('Access to this instance was denied.')}</Typography>
+		);
 	}
 	if (resolution.state === 'unavailable') {
-		return <Typography variant="body2" color="text.secondary">{t('This instance did not answer, so its flavor is unknown.')}</Typography>;
+		return (
+			<Typography variant="body2" sx={{
+				color: 'text.secondary'
+			}}>{t('This instance did not answer, so its flavor is unknown.')}</Typography>
+		);
 	}
 	if (!isEntryApplicable('panel.auditWriter', resolution.flavor)) {
-		return <Typography variant="body2" color="text.secondary">{t('This instance is plain loxilb, which keeps no audit trail. Pick an inference gateway instance.')}</Typography>;
+		return (
+			<Typography variant="body2" sx={{
+				color: 'text.secondary'
+			}}>{t('This instance is plain loxilb, which keeps no audit trail. Pick an inference gateway instance.')}</Typography>
+		);
 	}
 	return <GatewayAuditWriter instance={instance} />;
 }
@@ -328,7 +348,13 @@ export default function AuditWriterSection() {
 
 	return (
 		<Stack spacing={1.5}>
-			<Box display="flex" alignItems="center" gap={2} flexWrap="wrap">
+			<Box
+				sx={{
+					display: 'flex',
+					alignItems: 'center',
+					gap: 2,
+					flexWrap: 'wrap'
+				}}>
 				<Typography variant="h6" component="h2">{t('Gateway audit writer')}</Typography>
 				{instance_list.length > 0 && (
 					<TextField
@@ -350,7 +376,9 @@ export default function AuditWriterSection() {
 			{picked ? (
 				<PickedInstance instance={picked} />
 			) : (
-				<Typography variant="body2" color="text.secondary">
+				<Typography variant="body2" sx={{
+					color: 'text.secondary'
+				}}>
 					{instance_list.length === 0 ? t('No instance is registered.') : t('Pick an inference gateway instance to see its audit writer.')}
 				</Typography>
 			)}

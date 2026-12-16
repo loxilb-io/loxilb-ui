@@ -131,7 +131,12 @@ export default function ErrorPopUp({
 			<Box sx={style} role="dialog" aria-modal="true" aria-labelledby={ERROR_TITLE_ID} aria-describedby={ERROR_BODY_ID}>
 				<Stack spacing={3}>
 					{/* Header with icon */}
-					<Box display="flex" alignItems="center" gap="12px">
+					<Box
+						sx={{
+							display: 'flex',
+							alignItems: 'center',
+							gap: '12px'
+						}}>
 						<span style={{ fontSize: '24px' }}>⚠️</span>
 						<Typography 
 							id={ERROR_TITLE_ID}
@@ -202,8 +207,15 @@ export default function ErrorPopUp({
 					</Box>
 
 					{/* Button */}
-					<Box display="flex" justifyContent="flex-end" paddingTop="8px">
-						<Box width="100px">
+					<Box
+						sx={{
+							display: 'flex',
+							justifyContent: 'flex-end',
+							paddingTop: '8px'
+						}}>
+						<Box sx={{
+							width: '100px'
+						}}>
 							{/* `color="error"` rather than a hand-rolled red: the palette
 							    token is the one that is contrast-checked, and MUI derives
 							    the hover and the label color from it. */}

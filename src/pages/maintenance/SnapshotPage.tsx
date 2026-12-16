@@ -382,9 +382,16 @@ export default function SnapshotPage() {
 		<Fragment>
 			{/* Tracks the now-uncapped DataTable width so the action strip and
 			    schedule alert stay aligned with the table below. */}
-			<Stack spacing={1} sx={{mb: 1}} width="100%">
+			<Stack
+				spacing={1}
+				sx={{
+					width: '100%',
+					mb: 1
+				}}>
 				{can_manage_config && (
-					<Stack direction="row" spacing={1} useFlexGap flexWrap="wrap">
+					<Stack direction="row" spacing={1} useFlexGap sx={{
+						flexWrap: 'wrap'
+					}}>
 						<Button variant="outlined" size="small" startIcon={<AddAPhotoIcon />} disabled={!writesReady} onClick={handleTake}>
 							{t('Take Snapshot')}
 						</Button>
@@ -403,11 +410,22 @@ export default function SnapshotPage() {
 				{scheduleStrip}
 
 				{can_manage_config && (
-					<Stack direction="row" spacing={1} useFlexGap flexWrap="wrap" alignItems="center">
-						<Typography variant="caption" color="text.secondary">
+					<Stack
+						direction="row"
+						spacing={1}
+						useFlexGap
+						sx={{
+							flexWrap: 'wrap',
+							alignItems: 'center'
+						}}>
+						<Typography variant="caption" sx={{
+							color: 'text.secondary'
+						}}>
 							{t('Selected snapshot')}:
 						</Typography>
-						{selected ? <Chip size="small" label={selected.name} sx={{borderRadius: '4px'}} /> : <Typography variant="caption" color="text.disabled">{t('none')}</Typography>}
+						{selected ? <Chip size="small" label={selected.name} sx={{borderRadius: '4px'}} /> : <Typography variant="caption" sx={{
+							color: 'text.disabled'
+						}}>{t('none')}</Typography>}
 						<Button
 							variant="contained"
 							size="small"
@@ -466,7 +484,9 @@ export default function SnapshotPage() {
 			/>
 
 			<Box sx={{mt: 1}}>
-				<Typography variant="caption" color="text.secondary">
+				<Typography variant="caption" sx={{
+					color: 'text.secondary'
+				}}>
 					{t('Snapshots contain supported configuration domains and may contain IPsec secrets. External stores require separate backups; download and restore are admin-only.')}
 				</Typography>
 			</Box>

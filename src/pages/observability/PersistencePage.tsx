@@ -60,7 +60,13 @@ export default function PersistencePage() {
 
 	return (
 		<Box sx={{p: 2}}>
-			<Box display="flex" alignItems="center" gap={2} sx={{mb: 2}}>
+			<Box
+				sx={{
+					display: 'flex',
+					alignItems: 'center',
+					gap: 2,
+					mb: 2
+				}}>
 				<Typography variant="h5" component="h2">{t('Persistence')}</Typography>
 				{snapshot && !snapshot.failure && <FreshnessBadge receivedAtMs={snapshot.receivedAtMs} cadenceMs={cadenceMs} />}
 				<CadenceSelector />
@@ -68,7 +74,11 @@ export default function PersistencePage() {
 
 			<ObservabilityStateFrame state={state} absence={absence} name={t('Persistence')} onRetry={refetch}>
 				<Grid container spacing={2}>
-					<Grid item xs={12} md={6}>
+					<Grid
+						size={{
+							xs: 12,
+							md: 6
+						}}>
 						<PanelPaper title={t('Configuration state')}>
 							{autopersistFailures !== undefined && autopersistFailures > 0 && (
 								<Alert severity="warning" sx={{mb: 1}}>
@@ -89,7 +99,11 @@ export default function PersistencePage() {
 						</PanelPaper>
 					</Grid>
 
-					<Grid item xs={12} md={6}>
+					<Grid
+						size={{
+							xs: 12,
+							md: 6
+						}}>
 						<PanelPaper title={t('Boot')}>
 							{boot.kind === 'degraded' && (
 								<Alert severity="error">
@@ -119,30 +133,44 @@ export default function PersistencePage() {
 								</Alert>
 							)}
 							{boot.kind === 'unknown' && (
-								<Typography variant="body2" color="text.secondary">
+								<Typography variant="body2" sx={{
+									color: 'text.secondary'
+								}}>
 									{t('No data')}
 								</Typography>
 							)}
 						</PanelPaper>
 					</Grid>
 
-					<Grid item xs={12}>
+					<Grid size={12}>
 						<PanelPaper title={t('Last persist and restore (from diagnostics)')}>
 							{diagnostics.error ? (
-								<Typography variant="body2" color="text.secondary">
+								<Typography variant="body2" sx={{
+									color: 'text.secondary'
+								}}>
 									{t('Diagnostics are unavailable right now; the metric panels above are still current.')}
 								</Typography>
 							) : !diag ? (
-								<Typography variant="body2" color="text.secondary">
+								<Typography variant="body2" sx={{
+									color: 'text.secondary'
+								}}>
 									{t('No data')}
 								</Typography>
 							) : (
 								<>
-									<Box display="flex" alignItems="center" gap={1} sx={{mb: 1}}>
+									<Box
+										sx={{
+											display: 'flex',
+											alignItems: 'center',
+											gap: 1,
+											mb: 1
+										}}>
 										{diagnostics.data && (
 											<FreshnessBadge receivedAtMs={diagnostics.data.receivedAtMs} cadenceMs={DIAGNOSTICS_CADENCE_MS} />
 										)}
-										<Typography variant="caption" color="text.secondary">
+										<Typography variant="caption" sx={{
+											color: 'text.secondary'
+										}}>
 											{t('This REST read has its own timing and is not synchronized with the metric snapshot above.')}
 										</Typography>
 									</Box>

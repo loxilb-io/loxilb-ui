@@ -42,7 +42,9 @@ export default function TextBoxArray(props: {
 
 			{value &&
 				value.map((val, index) => (
-					<Stack key={index} direction="row" spacing={1} alignItems="center">
+					<Stack key={index} direction="row" spacing={1} sx={{
+						alignItems: 'center'
+					}}>
 						<TextField fullWidth value={val} onChange={e => handleChange(index, e.target.value)} size="small" slotProps={{inputLabel: {shrink: true}}} />
 						<SimpleButton type="delete" onClick={() => handleDelete(index)} />
 					</Stack>

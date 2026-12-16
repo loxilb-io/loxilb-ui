@@ -51,7 +51,9 @@ function Tenants({tenants}: {tenants: readonly string[]}) {
 	const named = tenants.filter(x => x !== JWT_LABEL_ABSENT);
 	if (named.length === 0) {
 		return (
-			<Typography variant="body2" color="text.secondary" component="span">
+			<Typography variant="body2" component="span" sx={{
+				color: 'text.secondary'
+			}}>
 				{t('Unattributed (denied before verification)')}
 			</Typography>
 		);
@@ -64,7 +66,9 @@ export default function BearerAdmissionPanel({admission}: {admission: BearerAdmi
 
 	if (admission.kind !== 'ok') {
 		return (
-			<Typography variant="body2" color="text.secondary">
+			<Typography variant="body2" sx={{
+				color: 'text.secondary'
+			}}>
 				{admission.kind === 'not-exported'
 					? t('No bearer verdicts recorded. This fills once an LB rule selects the JWT arm and a request carrying an Authorization header reaches it.')
 					: t('N/A')}

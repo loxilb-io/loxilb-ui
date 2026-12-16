@@ -1,4 +1,4 @@
-import {Alert, Grid2, Stack, Typography} from '@mui/material';
+import {Alert, Grid, Stack, Typography} from '@mui/material';
 import SingleTextBox from 'components/element/SingleTextBox';
 import ValueBunch from 'components/element/ValueBunch';
 import AdmissionBandsReadBack from 'components/panel/AdmissionBandsReadBack';
@@ -49,7 +49,9 @@ function AdmissionReadBack({effective, declared, pd, readAtMs}: {effective?: IFc
 		// can read the pool state, so say what we know.
 		return (
 			<ValueBunch name={t('Admission Control')}>
-				<Typography variant="body2" color="text.secondary">{t('Not reported by this gateway.')}</Typography>
+				<Typography variant="body2" sx={{
+					color: 'text.secondary'
+				}}>{t('Not reported by this gateway.')}</Typography>
 				{declared && <Alert severity="warning">{t('The rule declares admission settings, but the gateway has not reported their runtime state. Whether these settings are in force is not known. Check the rule routing and gateway status, then refresh.')}</Alert>}
 			</ValueBunch>
 		);
@@ -81,7 +83,7 @@ function AdmissionReadBack({effective, declared, pd, readAtMs}: {effective?: IFc
 				{queued > 0 && (
 					<Alert severity="info">{t('{{count}} requests are waiting for capacity.', {count: queued})}</Alert>
 				)}
-				<Grid2 container spacing={2}>
+				<Grid container spacing={2}>
 					<SingleTextBox label={t('Admission Mode')} value={withSource(effective.mode, source.mode)} tooltip={t('The gate mode in force on the pool, and where it came from: the rule, the gateway environment, or the default.')} />
 					<SingleTextBox label={t('Ceiling in Force')} value={withSource(ceiling(inForce), source.max_outstanding)} tooltip={t('Executing inference requests the pool admits now. Below the declared ceiling while an adaptive pool is tightened.')} />
 					<SingleTextBox label={t('Executing Now')} value={base(effective, 'inflight')} tooltip={t('Inference requests executing on the pool when the rule list was read.')} />
@@ -98,12 +100,14 @@ function AdmissionReadBack({effective, declared, pd, readAtMs}: {effective?: IFc
 					{share !== undefined && share !== 0 && share !== 100 && (
 						<SingleTextBox label={t('Tenant Max Share (%)')} value={withSource(share, source.tenant_max_share_pct)} tooltip={t('The most of the ceiling and of the queue one tenant may hold.')} />
 					)}
-				</Grid2>
+				</Grid>
 				{/* The counts are one read of a pool that moves with traffic, and
 				    this list is not polled: say when. A read that failed since is
 				    the page's "Out of date" banner to report. */}
 				{readAt && (
-					<Typography variant="caption" color="text.secondary">
+					<Typography variant="caption" sx={{
+						color: 'text.secondary'
+					}}>
 						{t('Executing and waiting are as read at {{time}} and move with traffic. Refresh the list to read them again.', {time: readAt})}
 					</Typography>
 				)}
@@ -149,7 +153,7 @@ function EppConnectionState({serviceArguments, readAtMs}: {serviceArguments: ISe
 						: t('As read, the connection to the picker is down. This rule uses FailClose: requests the picker cannot answer are answered with 503.')}
 				</Alert>
 			)}
-			<Grid2 container spacing={2}>
+			<Grid container spacing={2}>
 				<SingleTextBox
 					label={t('EPP Connection State')}
 					value={state ? (documented ? t(documented.word) : state) : t('Not reported by this gateway.')}
@@ -170,9 +174,11 @@ function EppConnectionState({serviceArguments, readAtMs}: {serviceArguments: ISe
 						tooltip={t('The last error the gateway recorded for this picker, from a request or from its own probe. It can be older than the current state; it is cleared when the connection comes up again.')}
 					/>
 				)}
-			</Grid2>
+			</Grid>
 			{state && readAtMs && (
-				<Typography variant="caption" color="text.secondary">
+				<Typography variant="caption" sx={{
+					color: 'text.secondary'
+				}}>
 					{t('The connection state is as read at {{time}}. The gateway samples it every 5 seconds; refresh the list to read it again.', {time: new Date(readAtMs).toLocaleTimeString()})}
 				</Typography>
 			)}
@@ -224,7 +230,9 @@ export default function AIGatewayPanel({serviceArguments, readAtMs}: {serviceArg
 
 	if (!aiValues.some(isSet) && !ringTuningReported) {
 		return (
-			<Typography variant="body2" color="text.secondary">
+			<Typography variant="body2" sx={{
+				color: 'text.secondary'
+			}}>
 				{t('No AI Gateway features are configured for this rule.')}
 			</Typography>
 		);
@@ -253,25 +261,25 @@ export default function AIGatewayPanel({serviceArguments, readAtMs}: {serviceArg
 			    the value is `jwt`. (Neither old string was a locale key either, so
 			    they rendered untranslated.) */}
 			<ValueBunch name={t('Data-plane Credential Policy')}>
-				<Grid2 container spacing={2}>
+				<Grid container spacing={2}>
 					<SingleTextBox
 						label={t('Declared Policy')}
 						value={serviceArguments.api_key_auth ?? t('Unmanaged (no policy)')}
 						tooltip={t('This is the declaration returned by the Gateway. Omission is distinct from explicit disabled.')}
 					/>
-				</Grid2>
+				</Grid>
 			</ValueBunch>
 
 			<ValueBunch name={t('Engine & Topology')}>
-				<Grid2 container spacing={2}>
+				<Grid container spacing={2}>
 					<SingleTextBox label={t('AI Engine')} value={engine} tooltip={t('The engine type is immutable after rule creation.')} />
 					<SingleTextBox label={t('Topology')} value={topology} tooltip={t('Plain, prefill/decode, or single-role KV-exact routing.')} />
 					<SingleTextBox label={t('Event Transport')} value={eventTransport} tooltip={t('TRT-LLM uses the endpoint HTTP drain; vLLM and SGLang use ZMQ for exact routing.')} />
-				</Grid2>
+				</Grid>
 			</ValueBunch>
 
 			<ValueBunch name={t('Model Routing & Session')}>
-				<Grid2 container spacing={2}>
+				<Grid container spacing={2}>
 					<SingleTextBox label={t('Model Name')} value={serviceArguments.model_name} tooltip={t('Endpoint-pool selector for AI model routing.')} />
 					<SingleTextBox label={t('Trace Type')} value={serviceArguments.trace_type} tooltip={t('Tracing catalog name for deep inspection.')} />
 					<SingleTextBox label={t('Session Header Name')} value={serviceArguments.session_header_name} tooltip={t('Header carrying the persistent-routing session key.')} />
@@ -297,15 +305,15 @@ export default function AIGatewayPanel({serviceArguments, readAtMs}: {serviceArg
 							tooltip={t('When required, a request without a valid cache_salt is refused with HTTP 400 before it reaches a backend.')}
 						/>
 					)}
-				</Grid2>
+				</Grid>
 			</ValueBunch>
 
 			<ValueBunch name={t('SSE Streaming')}>
-				<Grid2 container spacing={2}>
+				<Grid container spacing={2}>
 					<SingleTextBox label={t('SSE Mode')} value={flag(serviceArguments.sse_mode)} tooltip={t('Suppresses idle timeout during active streams.')} />
 					<SingleTextBox label={t('Max Stream Duration (s)')} value={serviceArguments.max_stream_duration_sec} tooltip={t('Absolute cap for SSE streams.')} />
 					<SingleTextBox label={t('Backend Keepalive Interval (s)')} value={serviceArguments.backend_keepalive_interval_sec} tooltip={t('Backend socket keepalive interval.')} />
-				</Grid2>
+				</Grid>
 			</ValueBunch>
 
 			{/* Read-only: the fields are unset on a rule without eppEndpoint and
@@ -314,12 +322,12 @@ export default function AIGatewayPanel({serviceArguments, readAtMs}: {serviceArg
 			{serviceArguments.eppEndpoint && (
 				<ValueBunch name={t('Endpoint Picker (EPP)')}>
 					<Stack spacing={1}>
-						<Grid2 container spacing={2}>
+						<Grid container spacing={2}>
 							<SingleTextBox label={t('EPP Endpoint')} value={serviceArguments.eppEndpoint} tooltip={t('Endpoint Picker that chooses the backend for each request of this rule. Candidates it names must still be endpoints of this rule and pass local health checks.')} />
 							<SingleTextBox label={t('EPP Failure Mode')} value={serviceArguments.eppFailureMode || 'FailClose'} tooltip={t('FailClose answers 503 when the picker cannot answer. FailOpen falls back to the selection method of this rule.')} />
 							<SingleTextBox label={t('EPP Decision Timeout (ms)')} value={serviceArguments.eppTimeoutMs || 3000} tooltip={t('Longest wait for the decision of the picker. 0 or omitted resolves to 3000.')} />
 							<SingleTextBox label={t('EPP Connection')} value={serviceArguments.eppPlaintext ? t('Plaintext') : t('TLS (certificate not verified)')} />
-						</Grid2>
+						</Grid>
 						<EppConnectionState serviceArguments={serviceArguments} readAtMs={readAtMs} />
 					</Stack>
 				</ValueBunch>
@@ -332,7 +340,7 @@ export default function AIGatewayPanel({serviceArguments, readAtMs}: {serviceArg
 
 			{topology === 'pd' && (
 				<ValueBunch name={t('Prefill / Decode Disaggregation')}>
-					<Grid2 container spacing={2}>
+					<Grid container spacing={2}>
 						<SingleTextBox label={t('P/D Disaggregation Mode')} value={flag(serviceArguments.pd_disagg_mode)} tooltip={t('Prefill/decode orchestration for the selected engine.')} />
 						<SingleTextBox label={t('P/D Cache-Aware Mode')} value={flag(serviceArguments.pd_cache_aware_mode)} tooltip={t('P/D cache-aware routing.')} />
 						<SingleTextBox label={t('P/D Session TTL (s)')} value={serviceArguments.pd_session_ttl_sec} tooltip={t('Session stickiness TTL for P/D routing.')} />
@@ -340,13 +348,13 @@ export default function AIGatewayPanel({serviceArguments, readAtMs}: {serviceArg
 						<SingleTextBox label={t('P/D Cache Threshold')} value={serviceArguments.pd_cache_threshold} tooltip={t('Cache match threshold.')} />
 						<SingleTextBox label={t('P/D Balance Abs Threshold')} value={serviceArguments.pd_balance_abs_threshold} tooltip={t('Load-imbalance bypass threshold.')} />
 						{engine === 'sglang' && <SingleTextBox label={t('P/D Bootstrap Port')} value={serviceArguments.pdBootstrapPort || 8998} tooltip={t('0 or omitted resolves to SGLang default 8998.')} />}
-					</Grid2>
+					</Grid>
 				</ValueBunch>
 			)}
 
 			{engine !== 'llamacpp' && (exactMode !== 0 || [serviceArguments.kvBlockSize, serviceArguments.kvHashAlgo, serviceArguments.kvZmqPort].some(isSet)) && (
 				<ValueBunch name={t('KV-Cache Routing')}>
-					<Grid2 container spacing={2}>
+					<Grid container spacing={2}>
 						<SingleTextBox label={t('KV Exact Mode')} value={exactModeValue} tooltip={t('Mode 1 is P/D exact; mode 3 is single-role exact. Mode 2 is reserved.')} />
 						<SingleTextBox label={t('KV Block/Page Size')} value={serviceArguments.kvBlockSize} tooltip={t('Must match the live engine block/page size.')} />
 						<SingleTextBox label={t('KV Hash Algorithm')} value={hashValue} tooltip={t('Omitted values use the coherent engine default.')} />
@@ -357,7 +365,7 @@ export default function AIGatewayPanel({serviceArguments, readAtMs}: {serviceArg
 						    separate enforcement-status section below, never merged here. */}
 						<SingleTextBox label={t('Model Profile (declared)')} value={serviceArguments.kvModelProfile ?? t('None — legacy profile-less rule')} tooltip={t('Bound ModelPromptProfile ID as declared on the rule. Immutable after create.')} />
 						{serviceArguments.kvModelProfile && <SingleTextBox label={t('API Surface (declared)')} value={serviceArguments.kvExactApiMode ?? t('Profile default')} tooltip={t('Declared KV-exact API surface. Immutable after create.')} />}
-					</Grid2>
+					</Grid>
 				</ValueBunch>
 			)}
 

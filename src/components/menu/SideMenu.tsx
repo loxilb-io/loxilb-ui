@@ -81,11 +81,21 @@ export default function SideMenu(props: {open: boolean; mobile?: boolean; onClos
 					subheader={
 						<ListSubheader component="div">
 							<Link to={instance_url} style={{textDecoration: 'none'}}>
-								<Box display="flex" alignItems="center" justifyContent="space-between" padding="14px 0" borderBottom="1px solid" borderColor="divider">
+								<Box
+									sx={{
+										display: 'flex',
+										alignItems: 'center',
+										justifyContent: 'space-between',
+										padding: '14px 0',
+										borderBottom: '1px solid',
+										borderColor: 'divider'
+									}}>
 									{/* A label for the nav group, not a document heading —
 									    see SlideMenuItem. `component` keeps it out of the
 									    heading outline while the variant keeps its size. */}
-									<Typography variant="h6" component="div" color="text.primary" noWrap>
+									<Typography variant="h6" component="div" noWrap sx={{
+										color: 'text.primary'
+									}}>
 										{inst_name}
 									</Typography>
 
@@ -100,7 +110,16 @@ export default function SideMenu(props: {open: boolean; mobile?: boolean; onClos
 					))}
 				</List>
 			) : (
-				<Box component="nav" aria-label={t('Main menu')} display="flex" flexDirection="column" alignItems="center" paddingTop="8px" gap="4px">
+				<Box
+					component="nav"
+					aria-label={t('Main menu')}
+					sx={{
+						display: 'flex',
+						flexDirection: 'column',
+						alignItems: 'center',
+						paddingTop: '8px',
+						gap: '4px'
+					}}>
 					<Tooltip title={t('Dashboard')} placement="right" arrow>
 						<IconButton component={Link} to={instance_url}>
 							<BarChartIcon />

@@ -1,4 +1,5 @@
 import {ThemeOptions} from '@mui/material';
+import type {} from '@mui/x-data-grid/themeAugmentation';
 
 //---------------------------------------------------------
 // Design tokens
@@ -69,6 +70,11 @@ export const theme_config: ThemeOptions = {
 		background: {
 			default: '#F6F8FA',
 			paper: '#FFFFFF',
+		},
+		// The data grid paints its column header from here; without it the
+		// header takes the grid's white base and loses its band.
+		DataGrid: {
+			headerBg: '#F6F8FA',
 		},
 		divider: '#E4E9EF',
 		text: {

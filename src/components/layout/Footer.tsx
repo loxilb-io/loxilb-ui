@@ -21,27 +21,34 @@ export default function Footer(props: {variant?: 'light' | 'dark'}) {
 		<Box
 			id="footer"
 			component="footer"
-			width="100%"
-			height="32px"
-			display="flex"
-			alignItems="center"
-			justifyContent="space-between"
-			padding="0 16px"
-			{...(variant === 'dark'
-				? {bgcolor: 'black'}
-				: {bgcolor: 'background.paper', borderTop: '1px solid', borderColor: 'divider'})}
-		>
+			sx={{
+				...(variant === 'dark'
+					? {bgcolor: 'black'}
+					: {bgcolor: 'background.paper', borderTop: '1px solid', borderColor: 'divider'}),
+				width: '100%',
+				height: '32px',
+				display: 'flex',
+				alignItems: 'center',
+				justifyContent: 'space-between',
+				padding: '0 16px'
+			}}>
 			{variant === 'dark' ? (
 				<Link href="https://netlox.io" target="_blank" rel="noopener noreferrer" underline="none">
-					<Box component="img" src={Logo} alt="NetLOX" height="14px" />
+					<Box component="img" src={Logo} alt="NetLOX" sx={{
+						height: '14px'
+					}} />
 				</Link>
 			) : (
 				<Box />
 			)}
 
-			<Box display="flex" gap="20px">
+			<Box
+				sx={{
+					display: 'flex',
+					gap: '20px'
+				}}>
 				<Link href="https://netlox.io" target="_blank" rel="noopener noreferrer" underline="none">
-					<Typography variant="caption" color={text_color}>
+					<Typography variant="caption" sx={{color: text_color}}>
 						{copyright}
 					</Typography>
 				</Link>

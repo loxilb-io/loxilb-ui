@@ -39,7 +39,9 @@ function FirmwareAvailablePannel(props: {handleUpdate: () => void}) {
 					</Typography>
 				</ValueBunch>
 
-				<Typography variant="body2" whiteSpace="pre-wrap">
+				<Typography variant="body2" sx={{
+					whiteSpace: 'pre-wrap'
+				}}>
 					{desc}
 				</Typography>
 			</Stack>
@@ -66,15 +68,34 @@ function FirmwareAvailablePannel(props: {handleUpdate: () => void}) {
 // eslint-disable-next-line @typescript-eslint/no-unused-vars -- parked feature code kept for re-enablement; remove the disable when it is wired back up or deleted
 function FirmwareUpdatingPannel() {
 	return (
-		<Stack width="100%" height="100%">
+		<Stack
+			sx={{
+				width: '100%',
+				height: '100%'
+			}}>
 			<Typography variant="h6" component="h2">{t('Firmware Update')}</Typography>
 
-			<Stack width="100%" height="100%" justifyContent="center" alignItems="center" spacing={2}>
-				<Box height="60px">
+			<Stack
+				spacing={2}
+				sx={{
+					width: '100%',
+					height: '100%',
+					justifyContent: 'center',
+					alignItems: 'center'
+				}}>
+				<Box sx={{
+					height: '60px'
+				}}>
 					<span className="loader" />
 				</Box>
 
-				<Typography variant="body2" width="100%" textAlign="center" color="text.secondary">
+				<Typography
+					variant="body2"
+					sx={{
+						width: '100%',
+						textAlign: 'center',
+						color: 'text.secondary'
+					}}>
 					{t('Updating...')}
 				</Typography>
 
@@ -94,18 +115,37 @@ function FirmwareResultPannel(props: {is_success: boolean}) {
 	const failure_msg = t('There was an error during the firmware update.\nPlease try the update again.');
 
 	return (
-		<Stack width="100%" height="100%">
+		<Stack
+			sx={{
+				width: '100%',
+				height: '100%'
+			}}>
 			<Typography variant="h6" component="h2">{t('Firmware Update')}</Typography>
 
-			<Stack width="100%" height="100%" justifyContent="center" alignItems="center" spacing={2}>
-				<Stack alignItems="center">
+			<Stack
+				spacing={2}
+				sx={{
+					width: '100%',
+					height: '100%',
+					justifyContent: 'center',
+					alignItems: 'center'
+				}}>
+				<Stack sx={{
+					alignItems: 'center'
+				}}>
 					{is_success ? <CheckCircleIcon color={is_success ? 'success' : 'error'} sx={{fontSize: 24}} /> : <ErrorIcon color="error" sx={{fontSize: 24}} />}
 					<Typography variant="h6" component="p" color={is_success ? 'success' : 'error'}>
 						{is_success ? t('Update Successful') : t('Update Failed')}
 					</Typography>
 				</Stack>
 
-				<Typography variant="body2" width="400px" textAlign="center" whiteSpace="pre-wrap">
+				<Typography
+					variant="body2"
+					sx={{
+						width: '400px',
+						textAlign: 'center',
+						whiteSpace: 'pre-wrap'
+					}}>
 					{is_success ? success_msg : failure_msg}
 				</Typography>
 
@@ -187,7 +227,9 @@ export default function InstanceSettingPage() {
 	};
 
 	return (
-		<Stack spacing={2} height="100%">
+		<Stack spacing={2} sx={{
+			height: '100%'
+		}}>
 			<LogLevelSelector />
 
 			<Divider />

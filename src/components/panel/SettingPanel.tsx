@@ -1,7 +1,7 @@
 //---------------------------------------------------------
 // Imports
 //---------------------------------------------------------
-import {Alert, Grid2, Stack} from '@mui/material';
+import {Alert, Grid, Stack} from '@mui/material';
 import modes from 'assets/json/modes.json';
 import sels from 'assets/json/sels.json';
 import SingleTextBox from 'components/element/SingleTextBox';
@@ -126,7 +126,7 @@ export default function SettingsPanel(props: {serviceArguments: IServiceArgument
 	return (
 		<Stack spacing={2}>
 			<ValueBunch name={t('Service Identity')}>
-				<Grid2 container spacing={2}>
+				<Grid container spacing={2}>
 					<SingleTextBox label={t('Name')} value={serviceArguments.name} />
 					<SingleTextBox label={t('External IP')} value={serviceArguments.externalIP} />
 					<SingleTextBox label={t('Private IP')} value={serviceArguments.privateIP} />
@@ -150,11 +150,11 @@ export default function SettingsPanel(props: {serviceArguments: IServiceArgument
 							tooltip={t('What this rule answers while it has no endpoints. Its requests go to no other rule. Ignored while it has endpoints.')}
 						/>
 					)}
-				</Grid2>
+				</Grid>
 			</ValueBunch>
 
 			<ValueBunch name={t('Probe Information')}>
-				<Grid2 container spacing={2}>
+				<Grid container spacing={2}>
 					<SingleTextBox label={t('Type')} value={serviceArguments.probetype} />
 					<SingleTextBox label={t('Port')} value={serviceArguments.probeport} />
 					<SingleTextBox label={t('Request')} value={serviceArguments.probereq} />
@@ -162,10 +162,10 @@ export default function SettingsPanel(props: {serviceArguments: IServiceArgument
 					<SingleTextBox label={t('Timeout')} value={timeoutValue} />
 					<SingleTextBox label={t('Retries')} value={serviceArguments.probeRetries} />
 					<SingleTextBox label={t('Monitoring')} value={serviceArguments.monitor ?? false} />
-				</Grid2>
+				</Grid>
 			</ValueBunch>
 			<ValueBunch name={t('L7 Proxy Information')}>
-				<Grid2 container spacing={2}>
+				<Grid container spacing={2}>
 					<SingleTextBox label={t('Host')} value={serviceArguments.host} tooltip={t('Ingress specific host URL path')}/>
 					<SingleTextBox label={t('Path Prefix')} value={serviceArguments.path_prefix} tooltip={t('URL path prefix for L7 routing (e.g., /v1/users)')}/>
 					<SingleTextBox label={t('Path Match Mode')} value={serviceArguments.path_match_mode} tooltip={t("Path matching mode ('disabled', 'prefix', or 'exact')")}/>
@@ -217,15 +217,17 @@ export default function SettingsPanel(props: {serviceArguments: IServiceArgument
 					<SingleTextBox label={t('Require Client CN')} value={mtls.require_client_cn} tooltip={t('Additionally require the client certificate CN to match a pattern')} />
 					<SingleTextBox label={t('Client CN Pattern')} value={mtls.client_cn_pattern} width="wide" tooltip={t('CN pattern to match, wildcard supported (used with Require Client CN)')} />
 					<SingleTextBox label={t('Client CRL Path')} value={mtls.client_crl_path} width="wide" tooltip={t('Optional static CRL (PEM) for leaf-certificate revocation')} />
-				</Grid2>
+				</Grid>
 			</ValueBunch>
 			{/* The re-encrypting leg only (fullproxy with e2ehttps): no other rule has
 			    a backend TLS policy, so no other rule gets the section. */}
 			{backendTlsLeg && (
 				<ValueBunch name={t('Installed Backend TLS')}>
-					<Stack spacing={1.5} width="100%">
+					<Stack spacing={1.5} sx={{
+						width: '100%'
+					}}>
 						<Alert severity={installedState.severity}>{installedState.message}</Alert>
-						<Grid2 container spacing={2}>
+						<Grid container spacing={2}>
 							<SingleTextBox
 								label={t('Listener')}
 								value={`${serviceArguments.externalIP}:${serviceArguments.port}/${serviceArguments.protocol}`}
@@ -259,14 +261,14 @@ export default function SettingsPanel(props: {serviceArguments: IServiceArgument
 									/>
 								</>
 							)}
-						</Grid2>
+						</Grid>
 					</Stack>
 				</ValueBunch>
 			)}
 			<ValueBunch name={t('Kubernetes Information')}>
-				<Grid2 container spacing={2}>
+				<Grid container spacing={2}>
 					<SingleTextBox label={t('Managed')} value={serviceArguments.managed ?? false} tooltip={t('Kubernetes Load Balancer externally managed rule or not')} />					
-				</Grid2>
+				</Grid>
 			</ValueBunch>
 		</Stack>
 	);

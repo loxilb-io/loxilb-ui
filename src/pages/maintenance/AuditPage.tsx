@@ -33,7 +33,12 @@ export default function AuditPage() {
 	const read = status.isError ? undefined : status.data;
 	if (read?.kind === 'absent') {
 		return (
-			<Stack spacing={2} padding={2} maxWidth={760}>
+			<Stack
+				spacing={2}
+				sx={{
+					padding: 2,
+					maxWidth: 760
+				}}>
 				<Typography variant="h6" component="h2">
 					{t('Audit Trail')}
 				</Typography>
@@ -56,7 +61,12 @@ export default function AuditPage() {
 		}
 	};
 	return (
-		<Stack spacing={3} padding={2} maxWidth={760}>
+		<Stack
+			spacing={3}
+			sx={{
+				padding: 2,
+				maxWidth: 760
+			}}>
 			<Typography variant="h6" component="h2">
 				{t('Audit Trail')}
 			</Typography>

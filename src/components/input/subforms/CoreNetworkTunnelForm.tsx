@@ -18,7 +18,9 @@ export default function CoreNetworkTunnelForm(props: {value: ICoreNetworkTunnel;
 
 	return (
 		<Stack spacing={2}>
-			<Typography variant="caption" color="textSecondary" paddingLeft="4px">
+			<Typography variant="caption" color="textSecondary" sx={{
+				paddingLeft: '4px'
+			}}>
 				{t('Core Network Tunnel')}
 			</Typography>
 

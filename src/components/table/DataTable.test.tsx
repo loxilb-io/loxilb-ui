@@ -29,8 +29,10 @@ import {PageDataState} from 'components/state/pageState';
 import {QueryClient, QueryClientProvider} from '@tanstack/react-query';
 import {RecoilRoot} from 'recoil';
 import {afterEach, beforeEach, describe, expect, it, vi} from 'vitest';
-import {act, cleanup, render, screen} from '@testing-library/react';
+import {act, cleanup, fireEvent, render, screen} from '@testing-library/react';
 import {IDataTableColumnDef} from 'types/global';
+import {GridRowId} from '@mui/x-data-grid';
+import {useState} from 'react';
 
 // The role probe is a network query of its own; this suite is about page
 // states, so pin an admin (RBAC hiding of the buttons is oamHooks' contract,
@@ -100,6 +102,13 @@ function renderTable(props: Record<string, unknown>) {
 /** The grid body — present only when there is something the grid may honestly show. */
 function grid(): Element | null {
 	return document.querySelector('.MuiDataGrid-root');
+}
+
+/** The table's own live region: the one role="status" outside the grid, whose own region announces only grid actions. */
+function tableStatus(): HTMLElement {
+	const own = screen.getAllByRole('status').filter(el => !el.closest('.MuiDataGrid-root'));
+	expect(own).toHaveLength(1);
+	return own[0];
 }
 
 function button(name: RegExp): HTMLButtonElement {
@@ -186,7 +195,7 @@ describe('stale rows disable every write', () => {
 		// "…out of date." too, and a loose matcher there matches both and
 		// reports an ambiguity rather than the banner's absence.
 		expect(screen.getByText('Out of date')).toBeDefined();
-		expect(screen.getByRole('status').textContent).toMatch(/last read at/i);
+		expect(tableStatus().textContent).toMatch(/last read at/i);
 	});
 
 	it('disables Add, Edit and Delete', () => {
@@ -279,7 +288,7 @@ describe('empty and loading are told apart', () => {
 
 	it('empty is announced, so a screen reader learns the table filled or emptied', () => {
 		renderTable({state: {kind: 'empty', fetchedAt: FETCHED_AT}});
-		expect(screen.getByRole('status')).toBeDefined();
+		expect(tableStatus()).toBeDefined();
 	});
 
 	it('the announcement is NOT a child of the grid — role="grid" forbids it', () => {
@@ -465,6 +474,70 @@ describe('the delete confirmation names every selected row', () => {
 	it('a single row is named in the sentence itself', () => {
 		const text = confirmationText([{id: 1, ipAddress: '203.0.113.30/32', dev: 'enp0s4'}], [1]);
 		expect(text).toContain('"203.0.113.30/32"');
+	});
+});
+
+//---------------------------------------------------------
+// The grid's own selection drives Edit and Delete
+//---------------------------------------------------------
+// Every list page passes its selection to the grid as row ids and reads the
+// grid's selection back as row ids. These cases go through the real grid, so
+// they fail if the ids stop reaching the grid or stop coming back from it.
+describe("the grid's selection drives the row actions", () => {
+	const MANY = Array.from({length: 31}, (_, i) => ({id: `rule-${i + 1}`, name: `rule ${String(i + 1).padStart(2, '0')}`}));
+
+	function Controlled(props: {rows: {id: string; name: string}[]}) {
+		const [selected, setSelected] = useState<GridRowId[]>([]);
+		return <DataTable name="Widget" columns={COLS} rows={props.rows} selected_rows={selected} onChangeSelectedRows={setSelected} onAdd={() => {}} onEdit={() => {}} onDelete={() => {}} onRefresh={() => {}} />;
+	}
+
+	function confirmation(): string {
+		expect(popups).toHaveLength(1);
+		const contents = popups[0].contents;
+		if (typeof contents === 'string') return contents;
+		const {container} = render(<>{contents as any}</>);
+		return container.textContent ?? '';
+	}
+
+	it('select all in the header, then Delete, names all 31 rows, on every page', () => {
+		popups.length = 0;
+		const client = new QueryClient({defaultOptions: {queries: {retry: false}}});
+		render(
+			<QueryClientProvider client={client}>
+				<RecoilRoot>
+					<Controlled rows={MANY} />
+				</RecoilRoot>
+			</QueryClientProvider>,
+		);
+		expect(button(/^Delete Widget$/).disabled).toBe(true);
+		fireEvent.click(screen.getByRole('checkbox', {name: 'Select all rows'}));
+		expect(button(/^Delete Widget$/).disabled).toBe(false);
+		fireEvent.click(button(/^Delete Widget$/));
+		cleanup();
+		const text = confirmation();
+		expect(text).toContain('these 31 items');
+		for (const row of MANY) expect(text).toContain(row.name);
+	});
+
+	it('one selected row enables Edit and is selected in the grid', () => {
+		renderTable({rows: ROWS, selected_rows: ['r1']});
+		expect(button(/^Edit Widget$/).disabled).toBe(false);
+		const selected = screen.getAllByRole('row', {selected: true});
+		expect(selected).toHaveLength(1);
+		expect(selected[0].textContent).toContain('alpha');
+	});
+
+	it('two selected rows disable Edit, and Delete names both', () => {
+		popups.length = 0;
+		renderTable({rows: ROWS, selected_rows: ['r1', 'r2']});
+		expect(button(/^Edit Widget$/).disabled).toBe(true);
+		expect(screen.getAllByRole('row', {selected: true})).toHaveLength(2);
+		fireEvent.click(button(/^Delete Widget$/));
+		cleanup();
+		const text = confirmation();
+		expect(text).toContain('these 2 items');
+		expect(text).toContain('alpha');
+		expect(text).toContain('beta');
 	});
 });
 
