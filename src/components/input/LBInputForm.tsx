@@ -31,7 +31,9 @@ import EndpointListForm from './subforms/EndpointListForm';
 function SourceBudgetNoticeView({notice}: {notice: SourceBudgetNotice}) {
 	if (notice.kind === 'caption') {
 		return (
-			<Typography variant="caption" color="text.secondary">
+			<Typography variant="caption" sx={{
+				color: 'text.secondary'
+			}}>
 				{t('{{free}} of {{limit}} source-check slots free', {free: notice.free, limit: notice.limit})}
 			</Typography>
 		);
@@ -253,12 +255,19 @@ export default function LBInputForm({ initialData, isEdit = false, onChange, onV
 	// fixed. The old 400px inner cap stacked a second scrollbar inside it and
 	// left most of the viewport unused under this six-section form.
 	return (
-		<Stack width="100%" spacing={2}>
+		<Stack spacing={2} sx={{
+			width: '100%'
+		}}>
 			<Typography variant="h6" component="h2">
 				{isEdit ? t('Edit Load Balancer Rule') : t('Add Load Balancer Rule')}
 			</Typography>
 
-			<Stack width="100%" padding="15px 5px" spacing={2}>
+			<Stack
+				spacing={2}
+				sx={{
+					width: '100%',
+					padding: '15px 5px'
+				}}>
 				<BasicSettingsForm
 					value={formData?.serviceArguments ?? {}}
 					onChange={handleServiceArguments}

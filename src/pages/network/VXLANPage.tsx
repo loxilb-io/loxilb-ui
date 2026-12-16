@@ -91,7 +91,11 @@ function PeerPanel(props: {name: string; vxlanID: number; data: string[]; refetc
 			<Stack spacing={2}>
 				<SubTitleBar title={name} sub_title={t('Peer IPs')} />
 
-				<Box display="flex" justifyContent="flex-end">
+				<Box
+					sx={{
+						display: 'flex',
+						justifyContent: 'flex-end'
+					}}>
 					<Button size="small" variant="outlined" onClick={handleAdd}>
 						{t('Add')}
 					</Button>

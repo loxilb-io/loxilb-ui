@@ -16,7 +16,11 @@ export default function ValueBunch(props: {name?: string; children?: ReactNode})
 			    longer implies one (see theme.ts). h2 sits under the layout h1. */}
 			{name && <Typography variant="subtitle2" component="h2">{name}</Typography>}
 
-			<Box display="flex" gap="20px">
+			<Box
+				sx={{
+					display: 'flex',
+					gap: '20px'
+				}}>
 				{children}
 			</Box>
 		</Stack>

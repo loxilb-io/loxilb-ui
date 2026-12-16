@@ -1,7 +1,7 @@
 //---------------------------------------------------------
 // Imports
 //---------------------------------------------------------
-import {Alert, Divider, FormControlLabel, Grid2, Stack, Switch, Typography} from '@mui/material';
+import {Alert, Divider, FormControlLabel, Grid, Stack, Switch, Typography} from '@mui/material';
 import NewBox from 'components/layout/NewBox';
 import ParamBox from 'components/element/ParamBox';
 import {evaluateNumericField} from 'components/input/numericField';
@@ -186,7 +186,9 @@ export default function ApiKeyPatchForm({current, onChange, objectives}: ApiKeyP
 	return (
 		<NewBox item_name={t('AI API Key')} isEdit>
 			<Stack spacing={2}>
-				<Typography variant="body2" color="text.secondary">
+				<Typography variant="body2" sx={{
+					color: 'text.secondary'
+				}}>
 					{t('Key')}: {current.key_id ?? t('Unknown')}
 					{current.tenant_id ? ` · ${t('Tenant')}: ${current.tenant_id}` : ''}
 				</Typography>
@@ -211,7 +213,7 @@ export default function ApiKeyPatchForm({current, onChange, objectives}: ApiKeyP
 
 				<Divider />
 
-				<Grid2 container spacing={2}>
+				<Grid container spacing={2}>
 					<ParamBox
 						label={t('Rate Limit (req/s)')}
 						value={form.rate_limit_rps}
@@ -239,7 +241,7 @@ export default function ApiKeyPatchForm({current, onChange, objectives}: ApiKeyP
 						helperText={numericHelp(form.tokens_per_min)}
 						param_desc={{type: 'integer', description: 'LLM tokens per minute allowed on this key. 0 is an explicit "no per-key token quota". The quota is charged after a response is served, so a charge that puts the bucket in debt denies the NEXT request rather than truncating the one in flight. Lowering it does not re-price spend already charged.'}}
 					/>
-				</Grid2>
+				</Grid>
 
 				<PriorityClassFields
 					scope="key"
@@ -251,7 +253,7 @@ export default function ApiKeyPatchForm({current, onChange, objectives}: ApiKeyP
 				/>
 
 				{/* The honest read-back: exactly what the request will name. */}
-				<Typography variant="body2" color={isValid ? 'text.secondary' : 'text.disabled'}>
+				<Typography variant="body2" sx={{color: isValid ? 'text.secondary' : 'text.disabled'}}>
 					{changed.length > 0
 						? t('Will be sent: {{fields}}', {fields: changed.join(', ')})
 						: t('Nothing has changed yet, so there is nothing to send.')}

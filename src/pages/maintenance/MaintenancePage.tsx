@@ -165,7 +165,12 @@ export default function MaintenancePage() {
 	};
 
 	return (
-		<Stack spacing={2} padding={2} maxWidth={760}>
+		<Stack
+			spacing={2}
+			sx={{
+				padding: 2,
+				maxWidth: 760
+			}}>
 			<Typography variant="h6" component="h2">
 				{t('Operator Maintenance')}
 			</Typography>
@@ -215,7 +220,9 @@ export default function MaintenancePage() {
 									</>
 								)}
 							</PanelPaper>
-							<Typography variant="body2" color="text.secondary">
+							<Typography variant="body2" sx={{
+								color: 'text.secondary'
+							}}>
 								{t('The counters are observations at the time of the read. Executing requests are those the capacity gate counts and are 0 where no pool is gated; streaming sessions cover SSE only. Neither reaching zero proves that traffic has drained.')}
 							</Typography>
 
@@ -236,7 +243,9 @@ export default function MaintenancePage() {
 									)}
 								</Stack>
 							) : (
-								<Typography variant="body2" color="text.secondary">
+								<Typography variant="body2" sx={{
+									color: 'text.secondary'
+								}}>
 									{t('Entering and leaving maintenance needs the operator or administrator role.')}
 								</Typography>
 							)}

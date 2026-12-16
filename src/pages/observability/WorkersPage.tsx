@@ -73,7 +73,13 @@ export default function WorkersPage() {
 
 	return (
 		<Box sx={{p: 2}}>
-			<Box display="flex" alignItems="center" gap={2} sx={{mb: 2}}>
+			<Box
+				sx={{
+					display: 'flex',
+					alignItems: 'center',
+					gap: 2,
+					mb: 2
+				}}>
 				<Typography variant="h5" component="h2">{t('Workers')}</Typography>
 				{gpu.data && <FreshnessBadge receivedAtMs={gpu.data.receivedAtMs} cadenceMs={GPU_STATUS_CADENCE_MS} />}
 			</Box>
@@ -94,7 +100,11 @@ export default function WorkersPage() {
 
 			<ObservabilityStateFrame state={state} name={t('Workers')} onRetry={() => void gpu.refetch()}>
 				<Grid container spacing={2}>
-					<Grid item xs={12} md={4}>
+					<Grid
+						size={{
+							xs: 12,
+							md: 4
+						}}>
 						<PanelPaper title={t('GPU monitoring status')}>
 							{/* "Enabled" is the page state itself: a disabled gateway
 							    renders the disabled frame instead of this panel. */}
@@ -115,7 +125,11 @@ export default function WorkersPage() {
 						</PanelPaper>
 					</Grid>
 
-					<Grid item xs={12} md={8}>
+					<Grid
+						size={{
+							xs: 12,
+							md: 8
+						}}>
 						<PanelPaper title={t('Worker queue and KV cache')}>
 							{ingestionStalled && (
 								<Alert severity="warning" sx={{mb: 1}}>
@@ -123,11 +137,15 @@ export default function WorkersPage() {
 								</Alert>
 							)}
 							{workers.error ? (
-								<Typography variant="body2" color="text.secondary">
+								<Typography variant="body2" sx={{
+									color: 'text.secondary'
+								}}>
 									{t('Worker rows are unavailable right now; the monitoring status above is still current.')}
 								</Typography>
 							) : (workers.data?.data.length ?? 0) === 0 ? (
-								<Typography variant="body2" color="text.secondary">
+								<Typography variant="body2" sx={{
+									color: 'text.secondary'
+								}}>
 									{t('No data')}
 								</Typography>
 							) : (

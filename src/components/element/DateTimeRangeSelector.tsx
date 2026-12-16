@@ -58,7 +58,12 @@ export default function DateTimeRangeSelector(props: {
 
 	return (
 		<LocalizationProvider dateAdapter={AdapterDayjs}>
-			<Box display="flex" gap="10px" alignItems="center">
+			<Box
+				sx={{
+					display: 'flex',
+					gap: '10px',
+					alignItems: 'center'
+				}}>
 				<DateTimePicker
 					name="start_datetime"
 					label={startLabel}

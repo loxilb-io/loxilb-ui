@@ -10,7 +10,7 @@
 // member the gateway does not report is "not reported" (–), never 0. An
 // explicit 0 or false IS reported and is shown as such.
 //---------------------------------------------------------
-import {Alert, Box, Grid2, Stack, Table, TableBody, TableCell, TableContainer, TableHead, TableRow, Typography} from '@mui/material';
+import {Alert, Box, Grid, Stack, Table, TableBody, TableCell, TableContainer, TableHead, TableRow, Typography} from '@mui/material';
 import SingleTextBox from 'components/element/SingleTextBox';
 import ValueBunch from 'components/element/ValueBunch';
 import {t} from 'i18next';
@@ -111,13 +111,15 @@ export function PriorityBandsReadBack({effective}: {effective: IFcEffective}) {
 
 	return (
 		<ValueBunch name={t('Priority Bands')}>
-			<Stack spacing={1} width="100%">
+			<Stack spacing={1} sx={{
+				width: '100%'
+			}}>
 				{fallingBack && (
 					<Alert severity="warning">
 						{t('The gate runs band settings other than the configured ones: {{reason}}', {reason: named(reason, fallbackReason)})}
 					</Alert>
 				)}
-				<Grid2 container spacing={2}>
+				<Grid container spacing={2}>
 					<SingleTextBox
 						label={t('Wake Policy')}
 						value={withSource(configuredVersusEffective(effective.wake_policy, effective.wake_policy_effective), source.wake_policy)}
@@ -144,7 +146,7 @@ export function PriorityBandsReadBack({effective}: {effective: IFcEffective}) {
 							: t('{{pct}}% (units: {{units}})', {pct: shown(bands?.critical_reserve_pct), units: shown(bands?.critical_reserve_units)})}
 						tooltip={t('Units of the ceiling in force no other band may take, even when critical is idle. The only true reservation.')}
 					/>
-				</Grid2>
+				</Grid>
 				{bands && BANDS.some(band => bands[band] !== undefined) && (
 					<TableContainer>
 						<Table size="small" aria-label={t('Priority band state')}>
@@ -169,7 +171,9 @@ export function PriorityBandsReadBack({effective}: {effective: IFcEffective}) {
 						</Table>
 					</TableContainer>
 				)}
-				<Typography variant="caption" color="text.secondary">
+				<Typography variant="caption" sx={{
+					color: 'text.secondary'
+				}}>
 					{t('Band settings are set with loxicmd or the API. Executing and waiting move with traffic; – means not reported.')}
 				</Typography>
 			</Stack>
@@ -191,18 +195,20 @@ export function ReservationReadBack({effective}: {effective: IFcEffective}) {
 
 	return (
 		<ValueBunch name={t('Default Token Reservation')}>
-			<Stack spacing={1} width="100%">
+			<Stack spacing={1} sx={{
+				width: '100%'
+			}}>
 				{effective.reservation_held_truncated === true && (
 					<Alert severity="info">{t('Not every bucket holding a reservation is listed. The claim count covers the tracked buckets.')}</Alert>
 				)}
-				<Grid2 container spacing={2}>
+				<Grid container spacing={2}>
 					<SingleTextBox label={t('Default Reservation')} value={withSource(effective.default_reservation, source.default_reservation)} tooltip={t('Whether a request without a declared max_tokens reserves a default completion budget at admission.')} />
 					<SingleTextBox label={t('Default Max Tokens')} value={withSource(effective.default_max_tokens, source.default_max_tokens)} tooltip={t('The default reservation in tokens in force; 0 while the reservation is off.')} />
 					<SingleTextBox label={t('Clamped (burst)')} value={shown(effective.reservation_clamped_burst)} tooltip={t('Requests admitted with less than the default reserved because it exceeds what a bucket can hold. A configuration to fix. Counted per service since the process started; every model pool of the service shows the same number. Never a refusal.')} />
 					<SingleTextBox label={t('Clamped (budget)')} value={shown(effective.reservation_clamped_budget)} tooltip={t('Requests admitted with less than the default reserved because the bucket budget was already taken. Transient. Counted per service since the process started. Never a refusal.')} />
 					<SingleTextBox label={t('Held Claims')} value={shown(effective.reservation_held_claims)} tooltip={t('Token reservations held now, one per request and bucket.')} />
 					<SingleTextBox label={t('Reading Minute')} value={epochMinute(effective.reservation_epoch)} tooltip={t('The minute the held reservations belong to. A reservation does not outlive its minute.')} />
-				</Grid2>
+				</Grid>
 				{held.length > 0 && (
 					<TableContainer>
 						<Table size="small" aria-label={t('Buckets holding reserved tokens')}>
@@ -246,18 +252,20 @@ export function ClassConfigSourceReadBack({effective}: {effective: IFcEffective}
 
 	return (
 		<ValueBunch name={t('Objectives and Classes Source')}>
-			<Stack spacing={1} width="100%">
+			<Stack spacing={1} sx={{
+				width: '100%'
+			}}>
 				{configSource === 'lkg' && (
 					<Alert severity="warning">{t('The gateway is serving the last-known-good file because the key store has not answered since it started. Objective and class writes are refused meanwhile.')}</Alert>
 				)}
 				{reachable === false && configSource !== 'lkg' && (
 					<Alert severity="warning">{t('The key store did not answer the latest read. The configuration read earlier stays in force.')}</Alert>
 				)}
-				<Grid2 container spacing={2}>
+				<Grid container spacing={2}>
 					<SingleTextBox label={t('Applied From')} value={named(configSource, configSourceName)} tooltip={t('Where the objectives and the tenant and key classes in force came from. The same on every rule. Nothing read means every request is standard; it does not say the store is healthy.')} />
 					<SingleTextBox label={t('Key Store Reachable')} value={shown(reachable)} tooltip={t('Whether the key store answered the gateway\'s latest read. Not reported when no key store is configured.')} />
 					<SingleTextBox label={t('Last Store Read')} value={localDateTime(lastRead)} tooltip={t('When a read of the key store last answered in this process.')} />
-				</Grid2>
+				</Grid>
 			</Stack>
 		</ValueBunch>
 	);
@@ -266,7 +274,12 @@ export function ClassConfigSourceReadBack({effective}: {effective: IFcEffective}
 export default function AdmissionBandsReadBack({effective}: {effective?: IFcEffective}) {
 	if (!effective) return null;
 	return (
-		<Box display="flex" flexDirection="column" gap={2}>
+		<Box
+			sx={{
+				display: 'flex',
+				flexDirection: 'column',
+				gap: 2
+			}}>
 			<PriorityBandsReadBack effective={effective} />
 			<ReservationReadBack effective={effective} />
 			<ClassConfigSourceReadBack effective={effective} />

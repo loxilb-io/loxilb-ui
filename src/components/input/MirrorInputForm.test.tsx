@@ -192,6 +192,8 @@ describe('MirrorInputForm type', () => {
 		expect(listbox.getByRole('option', {name: 'ERSPAN'}).getAttribute('aria-disabled')).toBe('true');
 		fireEvent.click(listbox.getByRole('option', {name: 'ERSPAN'}));
 		expect(lastCall(onChange).mirrorInfo.type).toBe(0);
+		// The menu ignores the click and stays open; its modal hides the control until it closes.
+		fireEvent.keyDown(screen.getByRole('listbox'), {key: 'Escape'});
 
 		fireEvent.mouseDown(combo(/^Type/));
 		fireEvent.click(within(screen.getByRole('listbox')).getByRole('option', {name: 'RSPAN'}));

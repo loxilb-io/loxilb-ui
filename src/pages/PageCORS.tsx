@@ -13,13 +13,40 @@ export default function PageCORS() {
 	const navigate = useNavigate();
 
 	return (
-		<Box width="100%" height="100%" alignItems="center" justifyContent="center" display="flex" flexDirection="column">
-			<Stack width="100%" maxWidth="400px" alignItems="center" spacing={2}>
-				<Box component="img" src={Image503} alt="" width="100%" maxWidth="250px" />
+		<Box
+			sx={{
+				width: '100%',
+				height: '100%',
+				alignItems: 'center',
+				justifyContent: 'center',
+				display: 'flex',
+				flexDirection: 'column'
+			}}>
+			<Stack
+				spacing={2}
+				sx={{
+					width: '100%',
+					maxWidth: '400px',
+					alignItems: 'center'
+				}}>
+				<Box
+					component="img"
+					src={Image503}
+					alt=""
+					sx={{
+						width: '100%',
+						maxWidth: '250px'
+					}} />
 
 				<Typography variant="h6" component="h2">{t('Blocked by CORS')}</Typography>
 
-				<Typography variant="body2" whiteSpace="pre-wrap" textAlign="center" width="100%">
+				<Typography
+					variant="body2"
+					sx={{
+						whiteSpace: 'pre-wrap',
+						textAlign: 'center',
+						width: '100%'
+					}}>
 					{t("Response to preflight request doesn't pass access control check.")}
 				</Typography>
 

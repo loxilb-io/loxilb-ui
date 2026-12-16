@@ -50,7 +50,9 @@ export default class RouteErrorBoundary extends Component<Props, State> {
 				<Box sx={{p: 3}}>
 					<Alert severity="error">
 						<AlertTitle>{t('This page could not be displayed')}</AlertTitle>
-						<Stack spacing={2} alignItems="flex-start">
+						<Stack spacing={2} sx={{
+							alignItems: 'flex-start'
+						}}>
 							<span>{t('An unexpected error occurred while rendering this page. The rest of the console remains available.')}</span>
 							<Button variant="outlined" size="small" onClick={() => this.setState({error: null})}>
 								{t('Retry')}

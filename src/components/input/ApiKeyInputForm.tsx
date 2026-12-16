@@ -2,7 +2,7 @@
 // Imports
 //---------------------------------------------------------
 import {Visibility, VisibilityOff} from '@mui/icons-material';
-import {Divider, FormControlLabel, FormLabel, Grid2, IconButton, InputAdornment, Radio, RadioGroup, Stack, Switch, TextField} from '@mui/material';
+import {Divider, FormControlLabel, FormLabel, Grid, IconButton, InputAdornment, Radio, RadioGroup, Stack, Switch, TextField} from '@mui/material';
 import {LocalizationProvider} from '@mui/x-date-pickers';
 import {AdapterDayjs} from '@mui/x-date-pickers/AdapterDayjs';
 import {DateTimePicker} from '@mui/x-date-pickers/DateTimePicker';
@@ -184,8 +184,8 @@ export default function ApiKeyInputForm(props: ApiKeyInputFormProps) {
 							helperText={form.api_key.length > 0
 								? importedApiKeyError(form.api_key)
 								: t('16–512 printable non-space US-ASCII characters. This secret stays only in this form and the create request.')}
-							inputProps={{minLength: 16, maxLength: 512, autoComplete: 'new-password'}}
-							InputProps={{
+							slotProps={{
+								input: {
 								endAdornment: (
 									<InputAdornment position="end">
 										<IconButton
@@ -197,12 +197,14 @@ export default function ApiKeyInputForm(props: ApiKeyInputFormProps) {
 										</IconButton>
 									</InputAdornment>
 								),
-							}}
-						/>
+								},
+
+								htmlInput: {minLength: 16, maxLength: 512, autoComplete: 'new-password'}
+							}} />
 					)}
 				</Stack>
 
-				<Grid2 container spacing={2}>
+				<Grid container spacing={2}>
 					<ParamBox
 						label={t('Tenant ID')}
 						value={form.tenant_id}
@@ -215,7 +217,7 @@ export default function ApiKeyInputForm(props: ApiKeyInputFormProps) {
 						onChange={handleChange('name')}
 						param_desc={{type: 'string', description: 'Human-readable label for the API key'}}
 					/>
-				</Grid2>
+				</Grid>
 
 				<ParamBox
 					label={t('Allowed Models (comma-separated)')}
@@ -226,7 +228,7 @@ export default function ApiKeyInputForm(props: ApiKeyInputFormProps) {
 
 				<Divider />
 
-				<Grid2 container spacing={2}>
+				<Grid container spacing={2}>
 					<ParamBox
 						label={t('Rate Limit (req/s)')}
 						value={form.rate_limit_rps}
@@ -254,11 +256,13 @@ export default function ApiKeyInputForm(props: ApiKeyInputFormProps) {
 						helperText={evaluateNumericField(form.tokens_per_min, RATE_FIELD_SPEC).error}
 						param_desc={{type: 'integer', description: 'Maximum LLM tokens per minute (0 = unlimited)'}}
 					/>
-				</Grid2>
+				</Grid>
 
 				<Divider />
 
-				<Grid2 container spacing={2} alignItems="center">
+				<Grid container spacing={2} sx={{
+					alignItems: 'center'
+				}}>
 					<LocalizationProvider dateAdapter={AdapterDayjs}>
 						<DateTimePicker
 							label={t('Expires At')}
@@ -278,7 +282,7 @@ export default function ApiKeyInputForm(props: ApiKeyInputFormProps) {
 						control={<Switch checked={form.enabled} onChange={e => handleChange('enabled')(e.target.checked)} />}
 						label={t('Enabled')}
 					/>
-				</Grid2>
+				</Grid>
 
 				<PriorityClassFields
 					scope="key"

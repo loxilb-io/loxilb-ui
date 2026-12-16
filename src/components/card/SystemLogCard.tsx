@@ -27,8 +27,23 @@ export default function SystemLogCard() {
 	if (role === null) return null;
 	if (!can_read_instance_logs) {
 		return (
-			<Stack data-testid="system-log-not-permitted" role="status" width="100%" height="100%" alignItems="center" justifyContent="center" padding="16px" className="no-drag">
-				<Typography variant="body2" color="text.secondary" sx={{textAlign: 'center'}}>
+			<Stack
+				data-testid="system-log-not-permitted"
+				role="status"
+				className="no-drag"
+				sx={{
+					width: '100%',
+					height: '100%',
+					alignItems: 'center',
+					justifyContent: 'center',
+					padding: '16px'
+				}}>
+				<Typography
+					variant="body2"
+					sx={{
+						color: 'text.secondary',
+						textAlign: 'center'
+					}}>
 					{t('Instance logs are available to operators and administrators.')}
 				</Typography>
 			</Stack>
@@ -44,7 +59,15 @@ function SystemLogConsole() {
 
 	return (
 		<ScrollableBox>
-			<Stack position="relative" id="fixed-container" width="100%" height="100%" padding="16px" className="no-drag">
+			<Stack
+				id="fixed-container"
+				className="no-drag"
+				sx={{
+					position: 'relative',
+					width: '100%',
+					height: '100%',
+					padding: '16px'
+				}}>
 				<LogConsole
 					{...paging}
 					archives={log_archives?.archives ?? []}

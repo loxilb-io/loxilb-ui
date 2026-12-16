@@ -154,12 +154,27 @@ export default function DashboardPage() {
 	// Show error state if instance is down
 	if (isInstanceDown) {
 		return (
-			<Box width="100%" height="100%" display="flex" flexDirection="column" alignItems="center" justifyContent="center" padding="40px">
+			<Box
+				sx={{
+					width: '100%',
+					height: '100%',
+					display: 'flex',
+					flexDirection: 'column',
+					alignItems: 'center',
+					justifyContent: 'center',
+					padding: '40px'
+				}}>
 				<Alert severity="error" sx={{ width: '100%', maxWidth: '600px', mb: 3 }}>
 					<AlertTitle>{t('Instance Unavailable')}</AlertTitle>
 					{t('The instance "{{name}}" is currently down or unreachable. Dashboard metrics cannot be loaded.', { name: inst?.name || 'Unknown' })}
 				</Alert>
-				<Typography variant="body2" color="text.secondary" textAlign="center" sx={{ mb: 3 }}>
+				<Typography
+					variant="body2"
+					sx={{
+						color: 'text.secondary',
+						textAlign: 'center',
+						mb: 3
+					}}>
 					{t('Please check the instance status and return to the dashboard once the instance is healthy.')}
 				</Typography>
 				<Button
@@ -177,12 +192,26 @@ export default function DashboardPage() {
 	// Show loading state while checking health
 	if (inst && health === null && healthLoading) {
 		return (
-			<Box width="100%" height="100%" display="flex" flexDirection="column" alignItems="center" justifyContent="center" padding="40px">
+			<Box
+				sx={{
+					width: '100%',
+					height: '100%',
+					display: 'flex',
+					flexDirection: 'column',
+					alignItems: 'center',
+					justifyContent: 'center',
+					padding: '40px'
+				}}>
 				<CircularProgress size={48} sx={{ mb: 3 }} aria-label={t('Checking Instance Status...')} />
 				<Typography variant="h6" component="p" gutterBottom>
 					{t('Checking Instance Status...')}
 				</Typography>
-				<Typography variant="body2" color="text.secondary" textAlign="center">
+				<Typography
+					variant="body2"
+					sx={{
+						color: 'text.secondary',
+						textAlign: 'center'
+					}}>
 					{t('Verifying that "{{name}}" is accessible before loading dashboard.', { name: inst?.name || 'Unknown' })}
 				</Typography>
 			</Box>
@@ -190,8 +219,17 @@ export default function DashboardPage() {
 	}
 
 	return (
-		<Box width="100%" height="100%">
-			<Box display="flex" gap="20px" marginLeft="10px">
+		<Box
+			sx={{
+				width: '100%',
+				height: '100%'
+			}}>
+			<Box
+				sx={{
+					display: 'flex',
+					gap: '20px',
+					marginLeft: '10px'
+				}}>
 				<Typography variant="h5" component="h2">{t('Dashboard')}</Typography>
 				<Button color="secondary" variant="outlined" size="small" onClick={handleClick}>
 					{t('Reset Layout')}

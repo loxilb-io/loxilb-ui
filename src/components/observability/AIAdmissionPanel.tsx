@@ -28,7 +28,9 @@ export function AIAdmissionPanel({report}: {report: AiAdmissionReport}) {
 
 	if (report.kind === 'unavailable') {
 		return (
-			<Typography variant="body2" color="text.secondary">
+			<Typography variant="body2" sx={{
+				color: 'text.secondary'
+			}}>
 				{t('Admission gate state is unavailable: the metrics scrape did not answer.')}
 			</Typography>
 		);
@@ -46,7 +48,9 @@ export function AIAdmissionPanel({report}: {report: AiAdmissionReport}) {
 		return (
 			<Stack spacing={1}>
 				{anomalyAlert}
-				<Typography variant="body2" color="text.secondary">
+				<Typography variant="body2" sx={{
+					color: 'text.secondary'
+				}}>
 					{t('No model pool reports admission-gate state. The gate reports every model pool of an AI-gateway service in every mode, so this gateway has no such pool.')}
 				</Typography>
 			</Stack>
@@ -79,7 +83,9 @@ export function AIAdmissionPanel({report}: {report: AiAdmissionReport}) {
 			<StatRow label={t('Gated pools')} value={t('{{gated}} of {{total}}', {gated: gated.length, total: report.pools.length})} />
 			{anyEnforce && <StatRow label={t('Refusal decisions')} value={formatRate(report.refusing, t)} />}
 			{anyObserve && <StatRow label={t('Would-refuse decisions (observe mode)')} value={formatRate(report.wouldRefuse, t)} />}
-			<Typography variant="caption" color="text.secondary">
+			<Typography variant="caption" sx={{
+				color: 'text.secondary'
+			}}>
 				{t('These count gate decisions, not requests: one request can be counted more than once. Per-pool and per-reason detail is in Grafana.')}
 			</Typography>
 		</Stack>
@@ -91,7 +97,9 @@ export function ProxyOverloadPanel({report}: {report: ProxyOverloadReport}) {
 
 	if (report.kind === 'unavailable') {
 		return (
-			<Typography variant="body2" color="text.secondary">
+			<Typography variant="body2" sx={{
+				color: 'text.secondary'
+			}}>
 				{t('Listener overload counters are unavailable: the metrics scrape did not answer.')}
 			</Typography>
 		);
@@ -115,7 +123,9 @@ export function ProxyOverloadPanel({report}: {report: ProxyOverloadReport}) {
 				value={t('{{drops}} (backlog full: {{overflows}})', {drops: formatRate(report.listenDrops.rate, t), overflows: formatRate(report.listenOverflows.rate, t)})}
 			/>
 			{headerFired && <StatRow label={t('Closed at the header deadline')} value={formatRate(report.headerDeadlineDrops.rate, t)} />}
-			<Typography variant="caption" color="text.secondary">
+			<Typography variant="caption" sx={{
+				color: 'text.secondary'
+			}}>
 				{t('Listen drops already include the backlog-full drops, so the two are not added. These count every listener of the gateway process, not only AI services; a connection dropped here never reaches the admission gate.')}
 			</Typography>
 		</Stack>

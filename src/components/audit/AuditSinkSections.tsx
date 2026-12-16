@@ -144,7 +144,9 @@ export function AuditComplianceSinkSection({instance, canWrite, onChanged}: {ins
 								<Alert severity="info">{t('No compliance sink is configured: no record leaves the gateway in full, and the trail is local only.')}</Alert>
 							)}
 							{enabled && (
-								<Typography variant="body2" color="text.secondary">
+								<Typography variant="body2" sx={{
+									color: 'text.secondary'
+								}}>
 									{t('The counters are since the sink was last saved. Records written to the socket is not a delivery count: the protocol carries no acknowledgement.')}
 								</Typography>
 							)}
@@ -179,15 +181,21 @@ function NamedSinkCard(props: {name: string; query: UseQueryResult<IAuditNamedSi
 		<Stack spacing={1} data-testid={`audit-named-sink-${name}`}>
 			<PanelPaper title={name}>
 				{query.isError ? (
-					<Typography variant="body2" color="text.secondary">
+					<Typography variant="body2" sx={{
+						color: 'text.secondary'
+					}}>
 						{t('This sink could not be read. Its settings are unknown, not empty.')}
 					</Typography>
 				) : sink === null ? (
-					<Typography variant="body2" color="text.secondary">
+					<Typography variant="body2" sx={{
+						color: 'text.secondary'
+					}}>
 						{t('The status lists this sink, but a read by name did not find it. Refresh.')}
 					</Typography>
 				) : sink === undefined ? (
-					<Typography variant="body2" color="text.secondary">
+					<Typography variant="body2" sx={{
+						color: 'text.secondary'
+					}}>
 						{t('Loading…')}
 					</Typography>
 				) : (
@@ -300,7 +308,9 @@ export function AuditNamedSinksSection({instance, names, canWrite, onChanged}: A
 			{names === undefined ? (
 				<Alert severity="warning">{t('The gateway\'s audit status did not list its sinks, so the named sinks are unknown, not none.')}</Alert>
 			) : names.length === 0 ? (
-				<Typography variant="body2" color="text.secondary">
+				<Typography variant="body2" sx={{
+					color: 'text.secondary'
+				}}>
 					{t('No named sink is configured.')}
 				</Typography>
 			) : (

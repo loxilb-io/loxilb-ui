@@ -73,7 +73,13 @@ export default function QosPage() {
 
 	return (
 		<Box sx={{p: 2}}>
-			<Box display="flex" alignItems="center" gap={2} sx={{mb: 2}}>
+			<Box
+				sx={{
+					display: 'flex',
+					alignItems: 'center',
+					gap: 2,
+					mb: 2
+				}}>
 				<Typography variant="h5" component="h2">{t('QoS')}</Typography>
 				{snapshot && !snapshot.failure && <FreshnessBadge receivedAtMs={snapshot.receivedAtMs} cadenceMs={cadenceMs} />}
 				<CadenceSelector />
@@ -87,7 +93,13 @@ export default function QosPage() {
 
 			{/* Not inside the policer frame: each signal has its own absence. */}
 			{snapshot && !snapshot.failure && (
-				<Box display="flex" flexDirection="column" gap={2} sx={{mt: 2}}>
+				<Box
+					sx={{
+						display: 'flex',
+						flexDirection: 'column',
+						gap: 2,
+						mt: 2
+					}}>
 					{bandsApplicable && (
 						<PanelPaper title={t('Admission by priority band')}>
 							<BandOutcomesPanel report={bands} />

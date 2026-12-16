@@ -54,7 +54,13 @@ export default function LangSelMenu(props: {anchorEl: HTMLElement | null; handle
 				'& .MuiMenuItem-root': {padding: '8px'},
 			}}
 		>
-			<Box id="name-box" padding="8px 16px 16px 16px" borderBottom={1} borderColor="grey.300">
+			<Box
+				id="name-box"
+				sx={{
+					padding: '8px 16px 16px 16px',
+					borderBottom: 1,
+					borderColor: 'grey.300'
+				}}>
 				<Typography variant="body1">{t('Select a language')}</Typography>
 			</Box>
 
@@ -65,7 +71,13 @@ export default function LangSelMenu(props: {anchorEl: HTMLElement | null; handle
 					selected={i18n.language === item.code}
 					sx={{cursor: 'pointer'}}
 				>
-					<Box display="flex" gap="12px" alignItems="center" marginLeft="10px">
+					<Box
+						sx={{
+							display: 'flex',
+							gap: '12px',
+							alignItems: 'center',
+							marginLeft: '10px'
+						}}>
 						<Typography variant="body2">{item.name}</Typography>
 					</Box>
 				</MenuItem>

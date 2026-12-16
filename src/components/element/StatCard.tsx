@@ -16,10 +16,27 @@ export default function StatCard(props: {label: string; value: string | number; 
 	const {label, value, tooltip, color} = props;
 
 	return (
-		<Box minWidth="150px" padding="10px 16px" border="1px solid" borderColor="divider" borderRadius="10px" bgcolor="background.paper">
-			<Stack gap="2px">
-				<Box display="flex" alignItems="center" gap="5px">
-					<Typography variant="caption" color="text.secondary" noWrap>
+		<Box
+			sx={{
+				minWidth: '150px',
+				padding: '10px 16px',
+				border: '1px solid',
+				borderColor: 'divider',
+				borderRadius: '10px',
+				bgcolor: 'background.paper'
+			}}>
+			<Stack sx={{
+				gap: '2px'
+			}}>
+				<Box
+					sx={{
+						display: 'flex',
+						alignItems: 'center',
+						gap: '5px'
+					}}>
+					<Typography variant="caption" noWrap sx={{
+						color: 'text.secondary'
+					}}>
 						{label}
 					</Typography>
 					{tooltip && <TooltipMark content={tooltip} />}

@@ -45,7 +45,9 @@ function RawKeyPanel(props: {created: IApiKeyCreateResponse; readback: ApiKeyCre
 		<Stack spacing={2}>
 			<Alert severity="warning">{t('Copy this key now — it is shown only once and cannot be retrieved later.')}</Alert>
 			{created.key_id && <SingleTextField label={t('Key ID')} value={created.key_id} />}
-			<Stack direction="row" spacing={1} alignItems="center">
+			<Stack direction="row" spacing={1} sx={{
+				alignItems: 'center'
+			}}>
 				<Typography sx={{fontFamily: 'monospace', wordBreak: 'break-all', flex: 1}}>{created.raw_key}</Typography>
 				<Tooltip title={copied ? t('Copied!') : t('Copy to clipboard')}>
 					<IconButton onClick={handleCopy} size="small">

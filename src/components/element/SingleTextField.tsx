@@ -14,7 +14,9 @@ export default function SingleTextField(props: {label: string; value?: string; t
 
 	return (
 		<Tooltip title={t(props.tooltip || '')} placement="top" arrow>
-			<Box width={min_width}>
+			<Box sx={{
+				width: min_width
+			}}>
 				<TextField label={label} value={value || 'None'} variant="outlined" fullWidth />
 			</Box>
 		</Tooltip>

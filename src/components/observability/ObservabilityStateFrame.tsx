@@ -90,13 +90,25 @@ export default function ObservabilityStateFrame({state, name, onRetry, absence, 
 			);
 		case 'not-applicable':
 			return (
-				<Typography role="status" variant="body2" color="text.secondary" sx={{p: 2}}>
+				<Typography
+					role="status"
+					variant="body2"
+					sx={{
+						color: 'text.secondary',
+						p: 2
+					}}>
 					{t('Not applicable to this instance')}
 				</Typography>
 			);
 		case 'no-data':
 			return (
-				<Typography role="status" variant="body2" color="text.secondary" sx={{p: 2}}>
+				<Typography
+					role="status"
+					variant="body2"
+					sx={{
+						color: 'text.secondary',
+						p: 2
+					}}>
 					{absence ? absenceText(absence, t) : t('No data')}
 				</Typography>
 			);

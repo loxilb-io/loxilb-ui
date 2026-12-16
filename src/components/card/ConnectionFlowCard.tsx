@@ -44,7 +44,12 @@ export default function ConnectionFlowCard(props: ConnectionFlowCardProps) {
 	if (isLoading) {
 		return (
 			<CardBase title={title}>
-				<Box display="flex" justifyContent="center" p={3}>
+				<Box
+					sx={{
+						display: 'flex',
+						justifyContent: 'center',
+						p: 3
+					}}>
 					<Typography variant="body2" color="textSecondary">Loading...</Typography>
 				</Box>
 			</CardBase>
@@ -53,21 +58,28 @@ export default function ConnectionFlowCard(props: ConnectionFlowCardProps) {
 
 	return (
 		<CardBase title={title}>
-			<Box display="flex" flexDirection="column" gap={2}>
+			<Box
+				sx={{
+					display: 'flex',
+					flexDirection: 'column',
+					gap: 2
+				}}>
 				{/* One explanation for the whole card beats repeating it under six
 				    N/A figures — see MetricFigure. */}
 				{!reporting && (
-					<Typography variant="body2" color="textSecondary" textAlign="center">
+					<Typography variant="body2" color="textSecondary" sx={{
+						textAlign: 'center'
+					}}>
 						{t('Metrics collection is not enabled on this instance')}
 					</Typography>
 				)}
 
 				{/* Main Metrics */}
 				<Grid container spacing={2}>
-					<Grid item xs={6}>
+					<Grid size={6}>
 						<MetricFigure variant="h3" color="primary" value={connectionData.totalTracked} label={t('Total Tracked')} />
 					</Grid>
-					<Grid item xs={6}>
+					<Grid size={6}>
 						<MetricFigure variant="h3" color="success.main" value={connectionData.totalActive} label={t('Active Flows')} />
 					</Grid>
 				</Grid>
@@ -82,13 +94,13 @@ export default function ConnectionFlowCard(props: ConnectionFlowCardProps) {
 						</Typography>
 						
 						<Grid container spacing={1}>
-							<Grid item xs={4}>
+							<Grid size={4}>
 								<MetricFigure color="info.main" value={connectionData.tcp} label="TCP" />
 							</Grid>
-							<Grid item xs={4}>
+							<Grid size={4}>
 								<MetricFigure color="warning.main" value={connectionData.udp} label="UDP" />
 							</Grid>
-							<Grid item xs={4}>
+							<Grid size={4}>
 								<MetricFigure color="secondary.main" value={connectionData.sctp} label="SCTP" />
 							</Grid>
 						</Grid>
@@ -97,14 +109,14 @@ export default function ConnectionFlowCard(props: ConnectionFlowCardProps) {
 						
 						{/* Additional Metrics */}
 						<Grid container spacing={1}>
-							<Grid item xs={6}>
+							<Grid size={6}>
 								<MetricFigure variant="body1" color="primary.main" value={connectionData.newFlows} label={t('New Flows')} />
 							</Grid>
 							{/* Capacity is unknown on a pre-parity loxilb, so the ratio is
 							    genuinely underivable — hide the view rather than show N/A
 							    for a figure that is not a measurement in the first place. */}
 							{connectionData.utilizationPct !== undefined && (
-								<Grid item xs={6}>
+								<Grid size={6}>
 									<MetricFigure
 										variant="body1"
 										color={connectionData.utilizationPct >= 80 ? 'error.main' : 'success.main'}

@@ -11,7 +11,9 @@ import React from 'react';
 
 function Note(props: {testId: string; children: React.ReactNode}) {
 	return (
-		<Typography variant="body2" color="text.secondary" data-testid={props.testId}>
+		<Typography variant="body2" data-testid={props.testId} sx={{
+			color: 'text.secondary'
+		}}>
 			{props.children}
 		</Typography>
 	);

@@ -548,7 +548,13 @@ export default function AITenantRateLimitPage() {
 					{t('Per-user limits are configured, but no loaded service validates a JWT. A user is identified only from a validated token; a request admitted by an API key is charged to its key and tenant, never to a user.')}
 				</Alert>
 			)}
-			<Stack direction="row" spacing={1} sx={{mb: 1}} alignItems="center">
+			<Stack
+				direction="row"
+				spacing={1}
+				sx={{
+					alignItems: 'center',
+					mb: 1
+				}}>
 				<TextField
 					size="small"
 					label={t('Tenant ID lookup')}
@@ -608,7 +614,9 @@ export default function AITenantRateLimitPage() {
 			    enumerates them: there is a list per tenant and nothing above
 			    it. */}
 			<Stack spacing={1} sx={{mt: 3}}>
-				<Stack direction="row" spacing={1} alignItems="center">
+				<Stack direction="row" spacing={1} sx={{
+					alignItems: 'center'
+				}}>
 					<TextField
 						select
 						size="small"
@@ -628,7 +636,9 @@ export default function AITenantRateLimitPage() {
 						))}
 					</TextField>
 					{tenants.length === 0 && (
-						<Typography variant="body2" color="text.secondary">
+						<Typography variant="body2" sx={{
+							color: 'text.secondary'
+						}}>
 							{t('No tenant is known yet. Look one up above, or create an API key for it.')}
 						</Typography>
 					)}
@@ -667,7 +677,9 @@ export default function AITenantRateLimitPage() {
 			    of its own. Placed last because it is what the two tables above
 			    fall through TO. */}
 			<Stack spacing={1} sx={{mt: 3}}>
-				<Stack direction="row" spacing={1} alignItems="center">
+				<Stack direction="row" spacing={1} sx={{
+					alignItems: 'center'
+				}}>
 					<TextField
 						size="small"
 						label={t('Service lookup')}

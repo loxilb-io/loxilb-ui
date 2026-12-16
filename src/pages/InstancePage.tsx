@@ -77,8 +77,21 @@ export default function InstancePage() {
 	const instance_state = toPageState(instance_query, {op: 'instance.list'});
 
 	return (
-		<Stack position="relative" id="fixed-container" width="100%" height="100%" padding="16px 0px 16px 16px">
-			<Box display="flex" alignItems="center" gap="16px" marginBottom="20px">
+		<Stack
+			id="fixed-container"
+			sx={{
+				position: 'relative',
+				width: '100%',
+				height: '100%',
+				padding: '16px 0px 16px 16px'
+			}}>
+			<Box
+				sx={{
+					display: 'flex',
+					alignItems: 'center',
+					gap: '16px',
+					marginBottom: '20px'
+				}}>
 				<Typography id="title" variant="h5" component="h2">
 					{t('Instances')}
 				</Typography>
@@ -96,21 +109,22 @@ export default function InstancePage() {
 			</Box>
 
 			<Box
-				zIndex={10}
 				id="scrollable-box"
-				padding="5px"
-				width="100%"
-				height="1px"
-				minHeight={0}
-				display="flex"
-				flexGrow={1}
-				flexShrink={1}
-				flexBasis="auto"
-				overflow="auto"
-				flexWrap="wrap"
-				gap="24px"
-				alignItems="space-between"
-			>
+				sx={{
+					zIndex: 10,
+					padding: '5px',
+					width: '100%',
+					height: '1px',
+					minHeight: 0,
+					display: 'flex',
+					flexGrow: 1,
+					flexShrink: 1,
+					flexBasis: 'auto',
+					overflow: 'auto',
+					flexWrap: 'wrap',
+					gap: '24px',
+					alignItems: 'space-between'
+				}}>
 				{/* The landing page is the one screen with nothing else to
 				    contradict it: a failed /oam/loxilbs read used to render as
 				    an operator who has registered no instances, next to a

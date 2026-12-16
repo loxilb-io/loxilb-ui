@@ -1,5 +1,5 @@
-import {Add, DeleteOutline} from '@mui/icons-material';
-import {Alert, Button, Grid2, IconButton, Stack, Typography} from '@mui/material';
+import {Add, DeleteOutlined} from '@mui/icons-material';
+import {Alert, Button, Grid, IconButton, Stack, Typography} from '@mui/material';
 import ParamBox from 'components/element/ParamBox';
 import NewBox from 'components/layout/NewBox';
 import {t} from 'i18next';
@@ -137,7 +137,7 @@ export default function TenantRateLimitInputForm({onChange, value, objectives}: 
 					disabled={!!value}
 					param_desc={{type: 'string', description: t('Tenant identifier'), required: true}}
 				/>
-				<Grid2 container spacing={2}>
+				<Grid container spacing={2}>
 					<ParamBox
 						label={t('Rate Limit (req/s)')}
 						value={draft.rps}
@@ -159,15 +159,19 @@ export default function TenantRateLimitInputForm({onChange, value, objectives}: 
 						onChange={updateField('burst_pct')}
 						param_desc={{type: 'string', description: t('Enter 0 for the Gateway/process default, or an integer from 1 to 1000 percent of the token-per-minute limit.')}}
 					/>
-				</Grid2>
+				</Grid>
 
 				<Stack spacing={1}>
 					<Typography variant="subtitle2">{t('Per-model token quotas')}</Typography>
-					<Typography variant="caption" color="text.secondary">
+					<Typography variant="caption" sx={{
+						color: 'text.secondary'
+					}}>
 						{t('Model names must be unique. A model value of 0 removes that model-specific quota. A model quota has no default: without a row, only the limits on the tenant as a whole apply to that model.')}
 					</Typography>
 					{draft.model_limits.map((limit, index) => (
-						<Stack key={index} direction="row" spacing={1} alignItems="flex-start">
+						<Stack key={index} direction="row" spacing={1} sx={{
+							alignItems: 'flex-start'
+						}}>
 							<ParamBox
 								label={t('Model')}
 								value={limit.model}
@@ -181,7 +185,7 @@ export default function TenantRateLimitInputForm({onChange, value, objectives}: 
 								param_desc={{type: 'string', required: true, description: t('Enter digits only; 0 removes this model-specific quota.')}}
 							/>
 							<IconButton aria-label={t('Delete model quota')} onClick={() => deleteModel(index)}>
-								<DeleteOutline />
+								<DeleteOutlined />
 							</IconButton>
 						</Stack>
 					))}

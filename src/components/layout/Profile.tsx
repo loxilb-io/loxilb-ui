@@ -26,12 +26,20 @@ export default function Profile() {
 	const [anchor_element, set_anchor_element] = useState<null | HTMLElement>(null);
 
 	return (
-		<Box id="profile" display="flex" alignItems="center" gap="10px" onClick={toggle_menu} sx={{cursor: 'pointer'}}>
+		<Box
+			id="profile"
+			onClick={toggle_menu}
+			sx={{
+				display: 'flex',
+				alignItems: 'center',
+				gap: '10px',
+				cursor: 'pointer'
+			}}>
 			<ProfileMenu anchorEl={anchor_element} handleClose={() => set_anchor_element(null)} user_name={user_name} user_id={user_id} user_email={user_email} />
 
 			<AccountCircleIcon sx={{color: 'white'}} fontSize="small" />
 
-			<Typography variant="subtitle2" color="white">
+			<Typography variant="subtitle2" sx={{color: 'white'}}>
 				{user_name}
 			</Typography>
 

@@ -62,14 +62,30 @@ export default function DeltaTrafficCard(props: {
 
 	return (
 		<CardBase title={title}>
-			<Box display="flex" flexDirection="column" gap={1}>
+			<Box
+				sx={{
+					display: 'flex',
+					flexDirection: 'column',
+					gap: 1
+				}}>
 				{/* Current Rate Display */}
-				<Box display="flex" justifyContent="space-between" alignItems="center">
+				<Box
+					sx={{
+						display: 'flex',
+						justifyContent: 'space-between',
+						alignItems: 'center'
+					}}>
 					<Typography variant="caption" color="textSecondary">
 						{t('Current Rate')}
 					</Typography>
 					<RateTooltip rate={currentRate} unit={unit} title={title}>
-						<Typography variant="body2" fontWeight="bold" color="primary" sx={{cursor: 'help'}}>
+						<Typography
+							variant="body2"
+							color="primary"
+							sx={{
+								fontWeight: 'bold',
+								cursor: 'help'
+							}}>
 							{formatRate(currentRate, unit)}
 						</Typography>
 					</RateTooltip>

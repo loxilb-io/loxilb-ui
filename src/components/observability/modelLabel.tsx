@@ -26,7 +26,9 @@ export function ModelName({model}: {model: string}) {
 	if (model === '') {
 		// An empty cell reads as missing data. This is a real, known value.
 		return (
-			<Typography variant="body2" component="em" color="text.secondary">
+			<Typography variant="body2" component="em" sx={{
+				color: 'text.secondary'
+			}}>
 				{t('No model declared')}
 			</Typography>
 		);
@@ -38,7 +40,9 @@ export function ModelName({model}: {model: string}) {
 			// bucket. The tooltip says so rather than pretending the
 			// ambiguity is not there.
 			<Tooltip title={t('The gateway collapses every model past its 64-model label bound into this bucket, so it may cover several models. A model actually named “other” lands here too.')}>
-				<Typography variant="body2" component="em" color="text.secondary">
+				<Typography variant="body2" component="em" sx={{
+					color: 'text.secondary'
+				}}>
 					{t('Other models (overflow bucket)')}
 				</Typography>
 			</Tooltip>

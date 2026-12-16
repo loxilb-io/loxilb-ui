@@ -50,8 +50,20 @@ export function SecondaryIPListInputForm(props: {values: ISecondaryIP[]; onChang
 		   <Stack spacing={2}>
 			   <Stack spacing={2}>
 				   {ip_list.map((item, index) => (
-					   <Box border={'1px solid #ccc'} borderRadius={2} padding={2} key={index}>
-						   <Stack spacing={1} direction="row" justifyContent="space-between" alignItems="center">
+					   <Box
+						   key={index}
+						   sx={{
+							   border: '1px solid #ccc',
+							   borderRadius: 2,
+							   padding: 2
+						   }}>
+						   <Stack
+							   spacing={1}
+							   direction="row"
+							   sx={{
+								   justifyContent: 'space-between',
+								   alignItems: 'center'
+							   }}>
 							   <ParamBox label={t('IP Address')} value={item ?? ''} onChange={val => handleChange(val, index)} param_desc={{type: 'ipaddress'}} />
 							   <SimpleButton type="delete" onClick={() => handleDelete(index)} />
 						   </Stack>
@@ -105,8 +117,20 @@ export function AllowedSourcesListInputForm(props: {values: IAllowedSource[]; on
 			   {props.notice}
 			   <Stack spacing={2}>
 				   {ip_list.map((item, index) => (
-					   <Box border={'1px solid #ccc'} borderRadius={2} padding={2} key={index}>
-						   <Stack spacing={1} direction="row" justifyContent="space-between" alignItems="center">
+					   <Box
+						   key={index}
+						   sx={{
+							   border: '1px solid #ccc',
+							   borderRadius: 2,
+							   padding: 2
+						   }}>
+						   <Stack
+							   spacing={1}
+							   direction="row"
+							   sx={{
+								   justifyContent: 'space-between',
+								   alignItems: 'center'
+							   }}>
 							   <ParamBox label={t('IP Address')} value={item ?? ''} onChange={val => handleChange(val, index)} param_desc={{type: 'ipaddress_cidr'}} />
 							   <SimpleButton type="delete" onClick={() => handleDelete(index)} />
 						   </Stack>

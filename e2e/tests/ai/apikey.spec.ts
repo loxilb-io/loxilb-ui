@@ -68,13 +68,13 @@ test.describe('@gw AI API Key page', () => {
 		// text to fat-finger into a RangeError (F-AI-2), and disablePast makes past
 		// instants unselectable (F-AI-1). Open the calendar and prove both.
 		await dialog(page).locator('.MuiInputAdornment-root button').click();
-		await expect(page.locator('button.MuiPickersDay-root').first()).toBeVisible();
+		await expect(page.locator('button.MuiPickerDay-root').first()).toBeVisible();
 		// Time-robust disablePast proof: on the 2nd..31st the current view has
 		// disabled past day-cells; on the 1st it has NONE (this assertion's
 		// count>0 form failed every month-start — 2026-09-01 exposed it, the
 		// month-END twin of the bug fixed below), but then the whole previous
 		// month is past, so MUI disables the previous-month arrow instead.
-		const pastDayCount = await page.locator('button.MuiPickersDay-root[disabled]').count();
+		const pastDayCount = await page.locator('button.MuiPickerDay-root[disabled]').count();
 		if (pastDayCount === 0) {
 			await expect(page.getByRole('button', {name: /previous month/i}), 'on the 1st, disablePast must disable the previous-month arrow').toBeDisabled();
 		} else {
@@ -86,7 +86,7 @@ test.describe('@gw AI API Key page', () => {
 		// instant the form rightly rejects (this spec failed every
 		// month-end until 2026-08-31 exposed it).
 		await page.getByRole('button', {name: /next month/i}).click();
-		await page.locator('button.MuiPickersDay-root:not([disabled])').first().click();
+		await page.locator('button.MuiPickerDay-root:not([disabled])').first().click();
 		await expect(add).toBeEnabled();
 		await page.keyboard.press('Escape'); // close the picker popover
 		// The consoleGuard (RangeError NOT allowed) fails this test if the old

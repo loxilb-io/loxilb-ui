@@ -61,7 +61,9 @@ function ProvenanceNote({list}: {list: IObjectiveList}) {
 					{t('The key store did not answer this read. This is the list the gateway applied when it last answered ({{time}}); changes are refused until it answers.', {time: time(list.sourceTimestamp)})}
 				</Alert>
 			)}
-			<Typography variant="caption" color="text.secondary">
+			<Typography variant="caption" sx={{
+				color: 'text.secondary'
+			}}>
 				{t('Source: {{source}} · list as of {{asOf}} · key store reachable: {{reachable}} · last store read: {{lastRead}}', {
 					source: source ? (SOURCES[source] ? t(SOURCES[source]) : t('Unknown ({{value}})', {value: source})) : '–',
 					asOf: time(list.sourceTimestamp),

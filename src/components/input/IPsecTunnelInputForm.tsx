@@ -2,7 +2,7 @@
 // Imports
 //---------------------------------------------------------
 import {Visibility, VisibilityOff} from '@mui/icons-material';
-import {Alert, Box, Divider, FormControlLabel, Grid2, IconButton, InputAdornment, Stack, Switch, TextField, Tooltip, Typography} from '@mui/material';
+import {Alert, Box, Divider, FormControlLabel, Grid, IconButton, InputAdornment, Stack, Switch, TextField, Tooltip, Typography} from '@mui/material';
 import NewBox from 'components/layout/NewBox';
 import ParamBox from 'components/element/ParamBox';
 import {isValidIPAddress, isValidIPAddressCidr} from 'common';
@@ -167,7 +167,7 @@ export default function IPsecTunnelInputForm(props: IPsecTunnelInputFormProps) {
 				)}
 
 				{/* General */}
-				<Grid2 container spacing={2}>
+				<Grid container spacing={2}>
 					<ParamBox
 						label={t('Name')}
 						value={form.name}
@@ -191,12 +191,12 @@ export default function IPsecTunnelInputForm(props: IPsecTunnelInputFormProps) {
 						helperText={ipError(form.remoteIp)}
 						param_desc={{type: 'string', format: 'ipv4', description: 'Remote peer gateway IP address', required: true}}
 					/>
-				</Grid2>
+				</Grid>
 
 				{/* Authentication */}
 				<Divider />
 				<Typography variant="subtitle2">{t('Authentication')}</Typography>
-				<Grid2 container spacing={2}>
+				<Grid container spacing={2}>
 					<ParamBox
 						label={t('Auth Mode')}
 						value={form.authMode}
@@ -218,7 +218,9 @@ export default function IPsecTunnelInputForm(props: IPsecTunnelInputFormProps) {
 							leaveDelay={0}
 							disableInteractive
 						>
-							<Box width="100%">
+							<Box sx={{
+								width: '100%'
+							}}>
 								<TextField
 									label={isEdit ? t('Pre-Shared Key') : `${t('Pre-Shared Key')} *`}
 									size="small"
@@ -265,7 +267,7 @@ export default function IPsecTunnelInputForm(props: IPsecTunnelInputFormProps) {
 							/>
 						</>
 					)}
-				</Grid2>
+				</Grid>
 				{form.authMode === 'cert' && certNames.length === 0 && (
 					<Alert severity="info">{t('No certificates uploaded yet — add them under IPsec VPN → Certificates first.')}</Alert>
 				)}
@@ -273,7 +275,7 @@ export default function IPsecTunnelInputForm(props: IPsecTunnelInputFormProps) {
 				{/* Traffic selectors */}
 				<Divider />
 				<Typography variant="subtitle2">{t('Traffic Selectors')}</Typography>
-				<Grid2 container spacing={2}>
+				<Grid container spacing={2}>
 					<ParamBox
 						label={t('Local Subnet (CIDR)')}
 						value={form.selector?.srcCidr ?? ''}
@@ -290,11 +292,11 @@ export default function IPsecTunnelInputForm(props: IPsecTunnelInputFormProps) {
 						helperText={cidrError(form.selector?.dstCidr)}
 						param_desc={{type: 'string', description: 'Remote traffic selector, e.g. 10.1.0.0/24 (empty = host-to-host)'}}
 					/>
-				</Grid2>
+				</Grid>
 
 				{/* Policy preset */}
 				<Divider />
-				<Grid2 container spacing={2}>
+				<Grid container spacing={2}>
 					<ParamBox
 						label={t('Policy Preset')}
 						value={preset}
@@ -309,14 +311,14 @@ export default function IPsecTunnelInputForm(props: IPsecTunnelInputFormProps) {
 						control={<Switch checked={showAdvanced} onChange={e => setShowAdvanced(e.target.checked)} />}
 						label={t('Show Advanced Settings')}
 					/>
-				</Grid2>
+				</Grid>
 
 				{showAdvanced && (
 					<Stack spacing={3}>
 						{/* IKE */}
 						<Divider />
 						<Typography variant="subtitle2">{t('IKE (Phase 1)')}</Typography>
-						<Grid2 container spacing={2}>
+						<Grid container spacing={2}>
 							<ParamBox
 								label={t('IKE Version')}
 								value={form.ikeVersion ?? 'ikev2'}
@@ -347,12 +349,12 @@ export default function IPsecTunnelInputForm(props: IPsecTunnelInputFormProps) {
 								onChange={(v: string) => handleChange('ikeLifetime')(parseInt(v) || 0)}
 								param_desc={{type: 'integer', description: 'Phase 1 SA lifetime in seconds (default 28800)'}}
 							/>
-						</Grid2>
+						</Grid>
 
 						{/* ESP */}
 						<Divider />
 						<Typography variant="subtitle2">{t('ESP (Phase 2)')}</Typography>
-						<Grid2 container spacing={2}>
+						<Grid container spacing={2}>
 							<ParamBox
 								label={t('Encryption')}
 								value={form.espEncryption ?? 'aes256'}
@@ -377,12 +379,12 @@ export default function IPsecTunnelInputForm(props: IPsecTunnelInputFormProps) {
 								onChange={(v: string) => handleChange('espLifetime')(parseInt(v) || 0)}
 								param_desc={{type: 'integer', description: 'Phase 2 SA lifetime in seconds (default 3600)'}}
 							/>
-						</Grid2>
+						</Grid>
 
 						{/* Identifiers + connection behavior */}
 						<Divider />
 						<Typography variant="subtitle2">{t('Identifiers & Connection')}</Typography>
-						<Grid2 container spacing={2}>
+						<Grid container spacing={2}>
 							<ParamBox
 								label={t('Local ID')}
 								value={form.localId ?? ''}
@@ -413,8 +415,8 @@ export default function IPsecTunnelInputForm(props: IPsecTunnelInputFormProps) {
 								onChange={(v: string) => handleChange('mark')(parseInt(v) || 0)}
 								param_desc={{type: 'integer', description: 'Netfilter mark for VTI routing (0 = no mark)'}}
 							/>
-						</Grid2>
-						<Grid2 container spacing={2}>
+						</Grid>
+						<Grid container spacing={2}>
 							<FormControlLabel
 								control={<Switch checked={form.installPolicy ?? true} onChange={e => handleChange('installPolicy')(e.target.checked)} />}
 								label={t('Install XFRM Policies')}
@@ -439,12 +441,12 @@ export default function IPsecTunnelInputForm(props: IPsecTunnelInputFormProps) {
 								control={<Switch checked={form.compatFallback ?? false} onChange={e => handleChange('compatFallback')(e.target.checked)} />}
 								label={t('Legacy Cipher Fallback')}
 							/>
-						</Grid2>
+						</Grid>
 
 						{/* DPD */}
 						<Divider />
 						<Typography variant="subtitle2">{t('Dead Peer Detection')}</Typography>
-						<Grid2 container spacing={2}>
+						<Grid container spacing={2}>
 							<ParamBox
 								label={t('Action')}
 								value={form.dpd?.action ?? 'restart'}
@@ -463,7 +465,7 @@ export default function IPsecTunnelInputForm(props: IPsecTunnelInputFormProps) {
 								onChange={(v: string) => handleDpdChange('timeout')(parseInt(v) || 0)}
 								param_desc={{type: 'integer', description: 'Declare peer dead after this many seconds (default 150)'}}
 							/>
-						</Grid2>
+						</Grid>
 					</Stack>
 				)}
 			</Stack>

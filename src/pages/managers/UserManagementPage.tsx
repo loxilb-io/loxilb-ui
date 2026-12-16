@@ -67,8 +67,20 @@ function UserProfilePanel(props: {onEditProfile: () => void}) {
 
 	return (
 		<Stack spacing={3}>
-			<Box display="flex" justifyContent="space-between" alignItems="center">
-				<Typography variant="h6" component="h2" display="flex" alignItems="center" gap={1}>
+			<Box
+				sx={{
+					display: 'flex',
+					justifyContent: 'space-between',
+					alignItems: 'center'
+				}}>
+				<Typography
+					variant="h6"
+					component="h2"
+					sx={{
+						display: 'flex',
+						alignItems: 'center',
+						gap: 1
+					}}>
 					<PersonIcon />
 					{t('Profile Information')}
 				</Typography>
@@ -101,12 +113,21 @@ function UserProfilePanel(props: {onEditProfile: () => void}) {
 function PasswordManagementPanel() {
 	return (
 		<Stack spacing={3}>
-			<Typography variant="h6" component="h2" display="flex" alignItems="center" gap={1}>
+			<Typography
+				variant="h6"
+				component="h2"
+				sx={{
+					display: 'flex',
+					alignItems: 'center',
+					gap: 1
+				}}>
 				<LockIcon />
 				{t('Password Management')}
 			</Typography>
 
-			<Typography variant="body2" color="text.secondary">
+			<Typography variant="body2" sx={{
+				color: 'text.secondary'
+			}}>
 				{t('Password management functionality will be available in a future update.')}
 			</Typography>
 
@@ -117,7 +138,9 @@ function PasswordManagementPanel() {
 				border: '1px dashed',
 				borderColor: 'divider'
 			}}>
-				<Typography variant="body2" color="text.secondary" align="center">
+				<Typography variant="body2" align="center" sx={{
+					color: 'text.secondary'
+				}}>
 					{t('Coming Soon: Change Password, Security Settings')}
 				</Typography>
 			</Box>
@@ -212,11 +235,20 @@ function AdminUserManagementPanel(props: {
 	if (isLoading) {
 		return (
 			<Stack spacing={3}>
-				<Typography variant="h6" component="h2" display="flex" alignItems="center" gap={1}>
+				<Typography
+					variant="h6"
+					component="h2"
+					sx={{
+						display: 'flex',
+						alignItems: 'center',
+						gap: 1
+					}}>
 					<AdminPanelSettingsIcon />
 					{t('User Management')}
 				</Typography>
-				<Typography variant="body2" color="text.secondary">
+				<Typography variant="body2" sx={{
+					color: 'text.secondary'
+				}}>
 					{t('Loading users...')}
 				</Typography>
 			</Stack>
@@ -225,7 +257,14 @@ function AdminUserManagementPanel(props: {
 
 	return (
 		<Stack spacing={3}>
-			<Typography variant="h6" component="h2" display="flex" alignItems="center" gap={1}>
+			<Typography
+				variant="h6"
+				component="h2"
+				sx={{
+					display: 'flex',
+					alignItems: 'center',
+					gap: 1
+				}}>
 				<AdminPanelSettingsIcon />
 				{t('User Management')}
 			</Typography>
@@ -426,7 +465,15 @@ export default function UserManagementPage() {
 	return (
 		<>
 			<ScrollableBox>
-				<Stack position="relative" id="fixed-container" width="100%" height="100%" spacing={3} padding="16px">
+				<Stack
+					id="fixed-container"
+					spacing={3}
+					sx={{
+						position: 'relative',
+						width: '100%',
+						height: '100%',
+						padding: '16px'
+					}}>
 					<Box sx={{ borderBottom: 1, borderColor: 'divider' }}>
 						<Tabs 
 							value={tabValue} 

@@ -1,5 +1,5 @@
-import {Add, DeleteOutline} from '@mui/icons-material';
-import {Alert, Button, Grid2, IconButton, Stack, Typography} from '@mui/material';
+import {Add, DeleteOutlined} from '@mui/icons-material';
+import {Alert, Button, Grid, IconButton, Stack, Typography} from '@mui/material';
 import ParamBox from 'components/element/ParamBox';
 import NewBox from 'components/layout/NewBox';
 import {t} from 'i18next';
@@ -147,7 +147,7 @@ export default function UserRateLimitInputForm({onChange, value, identityLocked}
 					{t('A zero does not mean unlimited here: it falls through to the configured defaults, and then to unlimited if none are set. To remove this user\'s limits entirely, delete the entry instead of zeroing it.')}
 				</Alert>
 
-				<Grid2 container spacing={2}>
+				<Grid container spacing={2}>
 					<ParamBox
 						label={t('Tenant ID')}
 						value={draft.tenant_id}
@@ -162,9 +162,9 @@ export default function UserRateLimitInputForm({onChange, value, identityLocked}
 						disabled={identityLocked}
 						param_desc={{type: 'string', description: "The user claim of a validated bearer token: sub, unless the JWT auth profile names another claim. A request admitted by an API key carries no user. Cannot contain \"|\" or begin with a reserved rate-limit scope prefix.", required: true}}
 					/>
-				</Grid2>
+				</Grid>
 
-				<Grid2 container spacing={2}>
+				<Grid container spacing={2}>
 					<ParamBox
 						label={t('Rate Limit (req/s)')}
 						value={draft.rps}
@@ -186,10 +186,16 @@ export default function UserRateLimitInputForm({onChange, value, identityLocked}
 						raw
 						param_desc={{type: 'integer', description: 'LLM tokens per minute for this user. 0 falls through to the configured default.'}}
 					/>
-				</Grid2>
+				</Grid>
 
 				<Stack spacing={1}>
-					<Stack direction="row" spacing={1} alignItems="center" justifyContent="space-between">
+					<Stack
+						direction="row"
+						spacing={1}
+						sx={{
+							alignItems: 'center',
+							justifyContent: 'space-between'
+						}}>
 						<Typography variant="subtitle2">{t('Per-model token quotas')}</Typography>
 						<Button size="small" startIcon={<Add />} onClick={addModel}>
 							{t('Add')}
@@ -201,12 +207,16 @@ export default function UserRateLimitInputForm({onChange, value, identityLocked}
 						{t('These rows replace the user\'s model quotas as a whole set. A model removed from this list is deleted, and saving with no rows clears them all.')}
 					</Alert>
 					{draft.model_limits.length === 0 && (
-						<Typography variant="body2" color="text.secondary">
+						<Typography variant="body2" sx={{
+							color: 'text.secondary'
+						}}>
 							{t('No per-model quota. This user\'s token limit applies across all models.')}
 						</Typography>
 					)}
 					{draft.model_limits.map((limit, index) => (
-						<Stack direction="row" spacing={1} alignItems="flex-start" key={index}>
+						<Stack direction="row" spacing={1} key={index} sx={{
+							alignItems: 'flex-start'
+						}}>
 							<ParamBox
 								label={t('Model')}
 								value={limit.model}
@@ -221,7 +231,7 @@ export default function UserRateLimitInputForm({onChange, value, identityLocked}
 								param_desc={{type: 'integer', description: 'Maximum LLM tokens per minute for this user and model'}}
 							/>
 							<IconButton aria-label={t('Delete')} onClick={() => removeModel(index)}>
-								<DeleteOutline />
+								<DeleteOutlined />
 							</IconButton>
 						</Stack>
 					))}

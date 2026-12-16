@@ -98,7 +98,7 @@ test.describe('@loxilb flavor gating — plain upstream loxilb instance', () => 
 			await waitForLoxilbChip(page);
 			await expect(page.getByText('Not available on this instance'), route).toBeVisible({timeout: 15_000});
 			expect(page.url(), `${route} must keep its URL`).not.toContain('/404');
-			await expect(page.locator('.MuiAlert-standardError'), `${route} must not show an error banner`).toHaveCount(0);
+			await expect(page.locator('.MuiAlert-colorError.MuiAlert-standard'), `${route} must not show an error banner`).toHaveCount(0);
 		}
 		expect(guard.unexpected(), `a direct gated route sent Gateway-only API traffic to loxilb:\n${formatViolations(guard.unexpected())}`).toEqual([]);
 	});

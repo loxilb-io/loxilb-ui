@@ -36,7 +36,11 @@ export default function SimpleButton(props: {type: ButtonType; onClick: () => vo
 	};
 
 	return (
-		<Box display="flex" justifyContent="center">
+		<Box
+			sx={{
+				display: 'flex',
+				justifyContent: 'center'
+			}}>
 			<IconButton size="small" aria-label={t(BUTTON_LABELS[type])} onClick={handleClick} disabled={disabled}>
 				{type === 'delete' && <DeleteIcon fontSize="small" />}
 				{type === 'modify' && <SettingsIcon fontSize="small" />}

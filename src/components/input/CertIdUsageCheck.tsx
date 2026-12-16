@@ -71,7 +71,9 @@ export default function CertIdUsageCheck(props: {certId: string | undefined; exp
 	};
 
 	return (
-		<Stack spacing={1} alignItems="flex-start">
+		<Stack spacing={1} sx={{
+			alignItems: 'flex-start'
+		}}>
 			<Button size="small" variant="outlined" onClick={handleCheck} disabled={disabled || !instance || !isCertId(certId) || busy}>
 				{label}
 			</Button>

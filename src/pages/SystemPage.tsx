@@ -51,9 +51,15 @@ export default function SystemPage() {
 		const state_msg = t(is_up ? 'Up' : 'Down');
 
 		return (
-			<Box height="100%" display="flex" alignItems="center" gap="5px">
+			<Box
+				sx={{
+					height: '100%',
+					display: 'flex',
+					alignItems: 'center',
+					gap: '5px'
+				}}>
 				<CircleIcon color={cur_color} sx={{fontSize: '16px'}} />
-				<Typography variant="body2" color={cur_color}>
+				<Typography variant="body2" sx={{color: `${cur_color}.main`}}>
 					{state_msg}
 				</Typography>
 			</Box>
@@ -72,11 +78,31 @@ export default function SystemPage() {
 
 	return (
 		<ScrollableBox>
-			<Stack position="relative" id="fixed-container" width="100%" height="100%" spacing={3} padding="16px">
+			<Stack
+				id="fixed-container"
+				spacing={3}
+				sx={{
+					position: 'relative',
+					width: '100%',
+					height: '100%',
+					padding: '16px'
+				}}>
 				<Typography variant="h5" component="h2">{t('System')}</Typography>
 
-				<Box width="100%" display="flex" alignItems="center" justifyContent="space-between" gap="20px">
-					<Box display="flex" alignItems="center" gap="20px">
+				<Box
+					sx={{
+						width: '100%',
+						display: 'flex',
+						alignItems: 'center',
+						justifyContent: 'space-between',
+						gap: '20px'
+					}}>
+					<Box
+						sx={{
+							display: 'flex',
+							alignItems: 'center',
+							gap: '20px'
+						}}>
 						<Typography variant="h6" component="h2">{t('Health Status')}</Typography>
 						{is_online !== undefined && renderServerState(is_online)}
 					</Box>

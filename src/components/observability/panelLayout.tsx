@@ -28,8 +28,16 @@ export function PanelPaper({title, children, fillHeight = true}: {title: string;
 
 export function StatRow({label, value}: {label: ReactNode; value: ReactNode}) {
 	return (
-		<Box display="flex" justifyContent="space-between" alignItems="baseline" sx={{py: 0.5}}>
-			<Typography variant="body2" color="text.secondary">
+		<Box
+			sx={{
+				display: 'flex',
+				justifyContent: 'space-between',
+				alignItems: 'baseline',
+				py: 0.5
+			}}>
+			<Typography variant="body2" sx={{
+				color: 'text.secondary'
+			}}>
 				{label}
 			</Typography>
 			<Typography variant="body1" sx={{fontVariantNumeric: 'tabular-nums'}}>

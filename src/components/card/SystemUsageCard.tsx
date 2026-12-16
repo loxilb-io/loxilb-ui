@@ -82,10 +82,21 @@ export default function SystemUsageCard(props: {instance: IInstance | null}) {
 
 		if (data) {
 			return (
-				<Box minWidth={0} display="flex" flexDirection="column" alignItems="center">
+				<Box
+					sx={{
+						minWidth: 0,
+						display: 'flex',
+						flexDirection: 'column',
+						alignItems: 'center'
+					}}>
 					<PieChartWithTitle title={title} data={data} />
 					{derived && derived.source !== 'metrics' && (
-						<Typography variant="caption" color="text.secondary" textAlign="center">
+						<Typography
+							variant="caption"
+							sx={{
+								color: 'text.secondary',
+								textAlign: 'center'
+							}}>
 							{derived.source === 'df'
 								? t('From df ({{mount}})', {mount: derived.detail ?? '/'})
 								: derived.source === 'metrics-loxilb-scope'
@@ -98,15 +109,40 @@ export default function SystemUsageCard(props: {instance: IInstance | null}) {
 		}
 
 		return (
-			<Box minWidth={0} gap={2} display="flex" flexDirection="column" alignItems="center">
-				<Typography variant="subtitle2" color="text.secondary">
+			<Box
+				sx={{
+					minWidth: 0,
+					gap: 2,
+					display: 'flex',
+					flexDirection: 'column',
+					alignItems: 'center'
+				}}>
+				<Typography variant="subtitle2" sx={{
+					color: 'text.secondary'
+				}}>
 					{title}
 				</Typography>
-				<Box width="100%" height={200} display="flex" flexDirection="column" alignItems="center" justifyContent="center" gap={1}>
-					<Typography variant="h6" component="p" color="text.disabled">
+				<Box
+					sx={{
+						width: '100%',
+						height: 200,
+						display: 'flex',
+						flexDirection: 'column',
+						alignItems: 'center',
+						justifyContent: 'center',
+						gap: 1
+					}}>
+					<Typography variant="h6" component="p" sx={{
+						color: 'text.disabled'
+					}}>
 						{t('N/A')}
 					</Typography>
-					<Typography variant="caption" color="text.secondary" textAlign="center">
+					<Typography
+						variant="caption"
+						sx={{
+							color: 'text.secondary',
+							textAlign: 'center'
+						}}>
 						{t('Not reported by this instance')}
 					</Typography>
 				</Box>
@@ -122,7 +158,12 @@ export default function SystemUsageCard(props: {instance: IInstance | null}) {
 	if (isLoading) {
 		return (
 			<CardBase title={t('System Usage')}>
-				<Box display="flex" justifyContent="center" p={3}>
+				<Box
+					sx={{
+						display: 'flex',
+						justifyContent: 'center',
+						p: 3
+					}}>
 					<Typography variant="body2" color="textSecondary">Loading...</Typography>
 				</Box>
 			</CardBase>
@@ -137,15 +178,18 @@ export default function SystemUsageCard(props: {instance: IInstance | null}) {
 		// an empty string in others; both mean "not reported".
 		const reported = value !== undefined && value.trim() !== '';
 		return (
-			<Stack gap="4px" minWidth={0}>
+			<Stack
+				sx={{
+					gap: '4px',
+					minWidth: 0
+				}}>
 				<Typography variant="subtitle2" sx={{userSelect: 'text'}}>
 					{label}
 				</Typography>
 
 				<Typography
 					variant="caption"
-					color={reported ? 'text.primary' : 'text.secondary'}
-					sx={{userSelect: 'text', overflowWrap: 'anywhere'}}
+					sx={{color: reported ? 'text.primary' : 'text.secondary', userSelect: 'text', overflowWrap: 'anywhere'}}
 				>
 					{reported ? value : t('N/A')}
 				</Typography>
@@ -159,26 +203,33 @@ export default function SystemUsageCard(props: {instance: IInstance | null}) {
 			    Information block to the very bottom of whatever height the grid
 			    row happened to have, leaving a variable void under the charts
 			    that read as a rendering fault rather than as spacing. */}
-			<Stack gap="24px">
+			<Stack sx={{
+				gap: '24px'
+			}}>
 				{/* Equal columns that shrink together, so all three figures stay
 				    on screen on a narrow dashboard instead of the last one being
 				    pushed out of the card. */}
 				<Box
-					display="grid"
-					gridTemplateColumns="repeat(3, minmax(0, 1fr))"
-					columnGap="8px"
-					marginTop="20px"
-				>
+					sx={{
+						display: 'grid',
+						gridTemplateColumns: 'repeat(3, minmax(0, 1fr))',
+						columnGap: '8px',
+						marginTop: '20px'
+					}}>
 					{renderUsage(t('CPU Usage'), usage.cpu)}
 					{renderUsage(t('Memory Usage'), usage.memory)}
 					{renderUsage(t('Disk Usage'), usage.disk)}
 				</Box>
 
-				<Stack gap="16px">
+				<Stack sx={{
+					gap: '16px'
+				}}>
 					{/* Left-aligned like the card title above it — it was centered
 					    under the middle pie, which read as a caption for that pie
 					    rather than as a heading for the fields below. */}
-					<Typography variant="subtitle2" color="text.secondary">
+					<Typography variant="subtitle2" sx={{
+						color: 'text.secondary'
+					}}>
 						{t('System Information')}
 					</Typography>
 
@@ -191,12 +242,13 @@ export default function SystemUsageCard(props: {instance: IInstance | null}) {
 					    dashboards instead of overflowing. */}
 					<Box
 						data-testid="system-information"
-						display="grid"
-						gridTemplateColumns="repeat(auto-fit, minmax(150px, 1fr))"
-						columnGap="24px"
-						rowGap="20px"
-						alignItems="start"
-					>
+						sx={{
+							display: 'grid',
+							gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))',
+							columnGap: '24px',
+							rowGap: '20px',
+							alignItems: 'start'
+						}}>
 						{renderTagBox(t('Host Name'), systemInfo?.hostName)}
 						{renderTagBox(t('Boot ID'), systemInfo?.bootID)}
 						{renderTagBox(t('Uptime'), systemInfo?.uptime)}

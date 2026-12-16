@@ -77,7 +77,9 @@ export default function InstanceInputForm(props: {
 
 	return (
 		<Stack spacing={2}>
-			<Typography variant="body1" color="text.secondary">
+			<Typography variant="body1" sx={{
+				color: 'text.secondary'
+			}}>
 				{t('Please enter the instance information')}
 			</Typography>
 
@@ -143,7 +145,12 @@ export default function InstanceInputForm(props: {
 			{/* The endpoint is what OAM actually proxies to, and it is derived —
 			    never entered — so showing it is the only way the operator can
 			    confirm the four fields above combine into the intended target. */}
-			<Typography variant="caption" color="text.secondary" sx={{wordBreak: 'break-all'}}>
+			<Typography
+				variant="caption"
+				sx={{
+					color: 'text.secondary',
+					wordBreak: 'break-all'
+				}}>
 				{t('API endpoint')}: {endpoint_preview}
 			</Typography>
 

@@ -157,10 +157,18 @@ export default function LogConsole(props: LogConsoleProps) {
 	const filtersActive = !!(keyword || selectedLevel || preset !== 'all');
 
 	return (
-		<Stack spacing={1.5} width="100%" className="no-drag">
+		<Stack spacing={1.5} className="no-drag" sx={{
+			width: '100%'
+		}}>
 
 			{/* Toolbar: everything applies on touch */}
-			<Box display="flex" alignItems="center" gap="10px" flexWrap="wrap">
+			<Box
+				sx={{
+					display: 'flex',
+					alignItems: 'center',
+					gap: '10px',
+					flexWrap: 'wrap'
+				}}>
 				{/* describeChild keeps the button's accessible name as its visible text
 				    ("Live") and demotes the hint to a description. Without it MUI
 				    puts the tooltip sentence into aria-label, which overrides the
@@ -244,7 +252,13 @@ export default function LogConsole(props: LogConsoleProps) {
 			</Box>
 
 			{/* Severity strip: answers "how bad is it" and filters on click */}
-			<Box display="flex" alignItems="center" gap="8px" flexWrap="wrap">
+			<Box
+				sx={{
+					display: 'flex',
+					alignItems: 'center',
+					gap: '8px',
+					flexWrap: 'wrap'
+				}}>
 				{levelsToShow.map(level => (
 					<Chip
 						key={level}
@@ -256,10 +270,14 @@ export default function LogConsole(props: LogConsoleProps) {
 					/>
 				))}
 				{levelsToShow.length === 0 && (
-					<Typography variant="caption" color="text.secondary">{t('No log lines loaded yet')}</Typography>
+					<Typography variant="caption" sx={{
+						color: 'text.secondary'
+					}}>{t('No log lines loaded yet')}</Typography>
 				)}
 
-				<Box flexGrow={1} />
+				<Box sx={{
+					flexGrow: 1
+				}} />
 
 				{/* The honesty line, and it has to distinguish two different scopes.
 				    A keyword is executed by the gateway across the whole file, so
@@ -267,7 +285,9 @@ export default function LogConsole(props: LogConsoleProps) {
 				    remain. Level and time range are applied here over the lines
 				    already paged in — that is the case where "there are 3 errors"
 				    would really mean "3 in the part I have read". */}
-				<Typography variant="caption" color="text.secondary">
+				<Typography variant="caption" sx={{
+					color: 'text.secondary'
+				}}>
 					{keywordSearchedWholeFile
 						? hasMore
 							? t('Searched {{scanned}} of {{total}} — more matches remain', {
@@ -309,13 +329,22 @@ export default function LogConsole(props: LogConsoleProps) {
 					hideIdColumn
 				/>
 			) : read_failed ? null : (
-				<Typography variant="body2" color="text.secondary" padding="8px 0">
+				<Typography
+					variant="body2"
+					sx={{
+						color: 'text.secondary',
+						padding: '8px 0'
+					}}>
 					{filtersActive ? t('No lines match the current filters') : t('No logs to display')}
 				</Typography>
 			)}
 
 			{hasMore && (
-				<Box display="flex" justifyContent="center">
+				<Box
+					sx={{
+						display: 'flex',
+						justifyContent: 'center'
+					}}>
 					<Button variant="outlined" onClick={handleLoadMore} disabled={isLoadingMore} size={dense ? 'small' : 'medium'}>
 						{isLoadingMore ? t('Loading...') : t('Load older lines')}
 					</Button>

@@ -1,7 +1,7 @@
 //---------------------------------------------------------
 // Imports
 //---------------------------------------------------------
-import {Alert, Grid2, Stack, Switch, FormControlLabel, Divider} from '@mui/material';
+import {Alert, Grid, Stack, Switch, FormControlLabel, Divider} from '@mui/material';
 import NewBox from 'components/layout/NewBox';
 import ParamBox from 'components/element/ParamBox';
 import {evaluateNumericField, NumericFieldSpec} from 'components/input/numericField';
@@ -179,7 +179,7 @@ export default function SecurityRateInputForm(props: SecurityRateInputFormProps)
 						label={t('Enable SYN Flood Protection')}
 					/>
 					{form.synEnabled && (
-						<Grid2 container spacing={2}>
+						<Grid container spacing={2}>
 							<ParamBox
 								label={t('SYN Threshold')}
 								{...numericFieldProps('synThreshold')}
@@ -190,7 +190,7 @@ export default function SecurityRateInputForm(props: SecurityRateInputFormProps)
 								{...numericFieldProps('cookieThreshold')}
 								param_desc={{type: 'integer', description: 'SYN threshold telemetry, not a SYN-cookie exchange. Must be below SYN Threshold. Explicit zero becomes 50 in the datapath.', required: true}}
 							/>
-						</Grid2>
+						</Grid>
 					)}
 				</Stack>
 
@@ -203,13 +203,13 @@ export default function SecurityRateInputForm(props: SecurityRateInputFormProps)
 						label={t('Enable Connection Rate Limiting')}
 					/>
 					{form.connRateEnabled && (
-						<Grid2 container spacing={2}>
+						<Grid container spacing={2}>
 							<ParamBox
 								label={t('Rate Per Second')}
 								{...numericFieldProps('ratePerSec')}
 								param_desc={{type: 'integer', description: 'Maximum SYN packets per second per source IP, not completed connections.', required: true}}
 							/>
-						</Grid2>
+						</Grid>
 					)}
 				</Stack>
 
@@ -222,7 +222,7 @@ export default function SecurityRateInputForm(props: SecurityRateInputFormProps)
 						label={t('Enable UDP Flood Protection')}
 					/>
 					{form.udpEnabled && (
-						<Grid2 container spacing={2}>
+						<Grid container spacing={2}>
 							<ParamBox
 								label={t('UDP Packet Threshold')}
 								{...numericFieldProps('udpPktThreshold')}
@@ -233,7 +233,7 @@ export default function SecurityRateInputForm(props: SecurityRateInputFormProps)
 								{...numericFieldProps('udpBandwidthMB')}
 								param_desc={{type: 'integer', description: 'Maximum UDP bandwidth in MiB per second per source IP (1 MiB = 1048576 bytes).', required: true}}
 							/>
-						</Grid2>
+						</Grid>
 					)}
 				</Stack>
 
@@ -248,14 +248,14 @@ export default function SecurityRateInputForm(props: SecurityRateInputFormProps)
 				{supportsAggregate && (
 					<Stack spacing={2}>
 						<Alert severity="info">{t('Aggregate budgets apply across listeners and interfaces before authentication. Zero disables that budget. Whitelisted sources bypass rate protection.')}</Alert>
-						<Grid2 container spacing={2}>
+						<Grid container spacing={2}>
 							{([
 								['aggregateSynThreshold', 'Aggregate SYN Packets/s'],
 								['aggregateConnRatePerSec', 'Aggregate Connection SYN Packets/s'],
 								['aggregateUdpPktThreshold', 'Aggregate UDP Packets/s'],
 								['aggregateUdpBandwidthMB', 'Aggregate UDP Bandwidth (MiB/s)'],
 							] as const).map(([field, label]) => <ParamBox key={field} label={t(label)} {...numericFieldProps(field)} param_desc={{type: 'integer', required: true}} />)}
-						</Grid2>
+						</Grid>
 					</Stack>
 				)}
 

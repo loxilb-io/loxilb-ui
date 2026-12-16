@@ -86,7 +86,13 @@ export default function AITrafficPage() {
 
 	return (
 		<Box sx={{p: 2}}>
-			<Box display="flex" alignItems="center" gap={2} sx={{mb: 2}}>
+			<Box
+				sx={{
+					display: 'flex',
+					alignItems: 'center',
+					gap: 2,
+					mb: 2
+				}}>
 				<Typography variant="h5" component="h2">{t('AI Traffic')}</Typography>
 				{snapshot && !snapshot.failure && <FreshnessBadge receivedAtMs={snapshot.receivedAtMs} cadenceMs={cadenceMs} />}
 				<CadenceSelector />
@@ -95,7 +101,11 @@ export default function AITrafficPage() {
 			<ObservabilityStateFrame state={state} absence={absence} name={t('AI Traffic')} onRetry={refetch}>
 				<Grid container spacing={2}>
 					{outcomes.kind === 'partitioned' ? (
-						<Grid item xs={12} md={6}>
+						<Grid
+							size={{
+								xs: 12,
+								md: 6
+							}}>
 							<PanelPaper title={t('Request outcomes (offered load)')}>
 								<StatRow label={t('Total offered')} value={formatRate(outcomes.offered, t)} />
 								<StatRow label={t('Completed (answered by a backend)')} value={formatRate(outcomes.completed, t)} />
@@ -108,18 +118,32 @@ export default function AITrafficPage() {
 						// No offered-load denominator on this gateway: the unfiltered
 						// sum is the completed count, so captioning it "total" would
 						// restate the very falsehood the caption prevents.
-						<Grid item xs={12} md={6}>
+						<Grid
+							size={{
+								xs: 12,
+								md: 6
+							}}>
 							<PanelPaper title={t('Completed requests (not total requests)')}>
 								<StatRow label={t('Completed requests')} value={formatRate(completedTotal, t)} />
 								<StatRow label={t('Denial events')} value={formatRate(denialTotal, t)} />
-								<Typography variant="caption" color="text.secondary" display="block" sx={{mt: 0.5}}>
+								<Typography
+									variant="caption"
+									sx={{
+										color: 'text.secondary',
+										display: 'block',
+										mt: 0.5
+									}}>
 									{t('Completed requests and denial events are separate, partial views. The gateway does not yet expose a complete request denominator, so no total request rate or error ratio can be shown.')}
 								</Typography>
 							</PanelPaper>
 						</Grid>
 					)}
 
-					<Grid item xs={12} md={6}>
+					<Grid
+						size={{
+							xs: 12,
+							md: 6
+						}}>
 						<PanelPaper title={t('Active AI Streams')}>
 							<StatRow label={t('Total (sum over models)')} value={activeStreams.value ?? t('No data')} />
 							<StatRow label={t('Models reporting')} value={activeStreams.finiteSamples} />
@@ -132,14 +156,22 @@ export default function AITrafficPage() {
 					    rule selects the bearer arm AND a request carrying an
 					    Authorization header reaches it. Printing 0/s instead
 					    would assert that bearer auth is configured and idle. */}
-					<Grid item xs={12} md={6}>
+					<Grid
+						size={{
+							xs: 12,
+							md: 6
+						}}>
 						<PanelPaper title={t('Bearer token admission (JWT)')}>
 							<BearerAdmissionPanel admission={bearer} />
 						</PanelPaper>
 					</Grid>
 
 					{admissionApplicable && (
-						<Grid item xs={12} md={6}>
+						<Grid
+							size={{
+								xs: 12,
+								md: 6
+							}}>
 							<PanelPaper title={t('Admission gate (capacity)')}>
 								<AIAdmissionPanel report={admission} />
 							</PanelPaper>
@@ -147,7 +179,11 @@ export default function AITrafficPage() {
 					)}
 
 					{overloadApplicable && (
-						<Grid item xs={12} md={6}>
+						<Grid
+							size={{
+								xs: 12,
+								md: 6
+							}}>
 							<PanelPaper title={t('Listener overload')}>
 								<ProxyOverloadPanel report={overload} />
 							</PanelPaper>

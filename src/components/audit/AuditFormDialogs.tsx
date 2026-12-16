@@ -33,7 +33,9 @@ function Frame(props: {title: string; note?: ReactNode; busy: boolean; onCancel:
 			<DialogContent>
 				<Stack spacing={2} sx={{pt: 1}}>
 					{props.note && (
-						<Typography variant="body2" color="text.secondary">
+						<Typography variant="body2" sx={{
+							color: 'text.secondary'
+						}}>
 							{props.note}
 						</Typography>
 					)}
@@ -158,7 +160,9 @@ export function AuditSinkDialog(props: SinkDialogProps) {
 				<>
 					<Field field="enterprise_number" numeric value={form.enterprise_number} error={errors.enterprise_number} onChange={set('enterprise_number')} />
 					<Typography variant="subtitle2">{t('Filter')}</Typography>
-					<Typography variant="body2" color="text.secondary">
+					<Typography variant="body2" sx={{
+						color: 'text.secondary'
+					}}>
 						{t('A named sink receives every record unless a filter keeps some out. With no stream ticked it receives all three.')}
 					</Typography>
 					<FormGroup row>

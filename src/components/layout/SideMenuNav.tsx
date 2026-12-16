@@ -48,10 +48,22 @@ export default function SideMenuNav(props: {children?: ReactNode}) {
 	const bgcolor = cur_location.pathname.includes('dashboard') ? 'background.default' : 'white';
 
 	return (
-		<Box width="100%" height="100%" display="flex" flexDirection="column">
+		<Box
+			sx={{
+				width: '100%',
+				height: '100%',
+				display: 'flex',
+				flexDirection: 'column'
+			}}>
 			<TopNavMenu />
 
-			<Box position="relative" display="flex" width="100%" flexGrow={1}>
+			<Box
+				sx={{
+					position: 'relative',
+					display: 'flex',
+					width: '100%',
+					flexGrow: 1
+				}}>
 				<SideMenu open={is_open} mobile={mobile} onClose={() => set_open(false)} />
 
 				<Main open={is_open && !mobile}>

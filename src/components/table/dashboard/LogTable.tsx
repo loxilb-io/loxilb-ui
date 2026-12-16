@@ -46,7 +46,12 @@ export default function LogTable(props: {data: ILog[]; selected_rows: number[]; 
 
 	return (
 		<Stack spacing={2}>
-			<Box display="flex" alignItems="center" gap="20px">
+			<Box
+				sx={{
+					display: 'flex',
+					alignItems: 'center',
+					gap: '20px'
+				}}>
 				<Typography variant="h6" component="h2">{t('Logging Period')}</Typography>
 				<DateTimeRangeSelector
 					startLabel="Start Date"
@@ -67,7 +72,9 @@ export default function LogTable(props: {data: ILog[]; selected_rows: number[]; 
 			{rows.length > 0 ? (
 				<DataTable name={'Log'} columns={cols} rows={rows} selected_rows={selected_rows} onChangeSelectedRows={onChangeSelectedRows} state={state} onRefresh={onRefresh} hideMenuBar hideCheckbox />
 			) : read_failed ? null : (
-				<Typography variant="body2" color="text.secondary">
+				<Typography variant="body2" sx={{
+					color: 'text.secondary'
+				}}>
 					{startDatetimeStr || endDatetimeStr ? t('No logs in selected period') : t('No logs to display')}
 				</Typography>
 			)}

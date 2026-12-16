@@ -36,7 +36,7 @@ import {usePopUp} from 'hooks/popupHook';
 import {useRole} from 'hooks/query/oamHooks';
 import {IDataTableColumnDef} from 'types/global';
 import {PageDataState, createEnabled, writesEnabled} from 'components/state/pageState';
-import {ReactNode, useId} from 'react';
+import {ReactNode, useId, useMemo} from 'react';
 import {useTranslation} from 'react-i18next';
 import {TableBase} from './TableBase';
 
@@ -141,10 +141,14 @@ export default function DataTable(props: {
 	const guard_needed = !row_actions_ok || !create_ok;
 	const guard_props = (blocked: boolean) => (blocked ? {'aria-describedby': guard_id} : {});
 
+	// The grid takes its selection as a model of row ids; callers keep a plain
+	// list of ids. Memoised so the grid sees a new model only when the list changes.
+	const selection_model = useMemo<GridRowSelectionModel>(() => ({type: 'include', ids: new Set(selected_rows)}), [selected_rows]);
+
 	const handleRowSelectionChange = (selection: GridRowSelectionModel) => {
 		// Preserve opaque string IDs. Coercing every ID through Number() makes
 		// distinct Gateway rule identities collapse to NaN or a lossy hash.
-		const indices: GridRowId[] = [...selection];
+		const indices: GridRowId[] = [...selection.ids];
 		if (onChangeSelectedRows) onChangeSelectedRows(indices);
 	};
 
@@ -291,14 +295,30 @@ export default function DataTable(props: {
 		// what happened when the rate-limit page grew its third grid.
 		// ⚠️ Keep the two names identical: specs reach a toolbar either as
 		// `[data-table-bar="X"]` or as `[data-table="X"] [data-table-bar]`.
-		<Stack width="100%" data-table={name}>
+		<Stack data-table={name} sx={{
+			width: '100%'
+		}}>
 			{/* Labeled toolbar (AWS-console idiom): visible text + icon. Each
 			    button's aria-label stays resource-qualified ("Add Load Balancer")
 			    so E2E role queries for bare dialog buttons ("Add", exact) never
 			    collide with the toolbar; the icon data-testids remain the
 			    toolbarButton() locator hook. */}
 			{hideMenuBar === true ? null : (
-				<Box data-table-bar={name} width="100%" minHeight="44px" display="flex" flexWrap="wrap" alignItems="center" gap="4px" padding="4px 8px" bgcolor="grey.100" borderRadius="8px 8px 0 0" sx={{justifyContent: {xs: 'flex-start', sm: 'flex-end'}, '& > span': {flexShrink: 0}}}>
+				<Box
+					data-table-bar={name}
+					sx={{
+						width: '100%',
+						minHeight: '44px',
+						display: 'flex',
+						flexWrap: 'wrap',
+						alignItems: 'center',
+						gap: '4px',
+						padding: '4px 8px',
+						bgcolor: 'grey.100',
+						borderRadius: '8px 8px 0 0',
+						justifyContent: {xs: 'flex-start', sm: 'flex-end'},
+						'& > span': {flexShrink: 0}
+					}}>
 					<Tooltip describeChild title={is_compact ? t('Switch to comfortable rows') : t('Switch to compact rows')} placement="top" arrow>
 						<span>
 							<Button
@@ -412,12 +432,16 @@ export default function DataTable(props: {
 			{/* Tall enough for ~10 rows at 44px before internal scroll; the old
 			    400px box left a large blank void under 5-row pages. */}
 			{!hide_grid && (
-				<Box width="100%" height="560px">
+				<Box
+					sx={{
+						width: '100%',
+						height: '560px'
+					}}>
 					<TableBase
 						columns={cols}
 						rows={rows}
 						rowHeight={is_compact ? 36 : 44}
-						rowSelectionModel={selected_rows}
+						rowSelectionModel={selection_model}
 						hideIdColumn={hideIdColumn}
 						hideCheckbox={hideCheckbox}
 						disableSelect={disableSelect}

@@ -1,4 +1,4 @@
-import {Alert, Grid2, MenuItem, Stack, TextField, Typography} from '@mui/material';
+import {Alert, Grid, MenuItem, Stack, TextField, Typography} from '@mui/material';
 import ParamBox from 'components/element/ParamBox';
 import NewBox from 'components/layout/NewBox';
 import {t} from 'i18next';
@@ -144,7 +144,7 @@ export default function RateLimitDefaultsInputForm({onChange, value, identityLoc
 					{t('These six values replace the whole row. A limit left at zero is not left alone — it is cleared, and the identities it governed fall through to the next level.')}
 				</Alert>
 
-				<Grid2 container spacing={2}>
+				<Grid container spacing={2}>
 					<TextField
 						select
 						size="small"
@@ -176,7 +176,7 @@ export default function RateLimitDefaultsInputForm({onChange, value, identityLoc
 							required: isRule,
 						}}
 					/>
-				</Grid2>
+				</Grid>
 
 				<Alert severity="info">
 					{isRule
@@ -186,7 +186,7 @@ export default function RateLimitDefaultsInputForm({onChange, value, identityLoc
 
 				<Stack spacing={1}>
 					<Typography variant="subtitle2">{t('Per-identity defaults')}</Typography>
-					<Grid2 container spacing={2}>
+					<Grid container spacing={2}>
 						<ParamBox
 							label={t('User Requests per Second')}
 							value={draft.default_user_rps}
@@ -201,8 +201,8 @@ export default function RateLimitDefaultsInputForm({onChange, value, identityLoc
 							raw
 							param_desc={{type: 'integer', description: 'LLM tokens per minute for users without an explicit entry of their own.'}}
 						/>
-					</Grid2>
-					<Grid2 container spacing={2}>
+					</Grid>
+					<Grid container spacing={2}>
 						<ParamBox
 							label={t('Tenant Requests per Second')}
 							value={draft.default_tenant_rps}
@@ -217,7 +217,7 @@ export default function RateLimitDefaultsInputForm({onChange, value, identityLoc
 							raw
 							param_desc={{type: 'integer', description: 'LLM tokens per minute for tenants without an explicit entry of their own.'}}
 						/>
-					</Grid2>
+					</Grid>
 				</Stack>
 
 				<Stack spacing={1}>
@@ -228,7 +228,7 @@ export default function RateLimitDefaultsInputForm({onChange, value, identityLoc
 					<Alert severity="info">
 						{t('The two halves of this bucket do not bound the same traffic. The request limit applies to keyless traffic only; the token limit is charged by every token-metered response on the service, credentialed requests included.')}
 					</Alert>
-					<Grid2 container spacing={2}>
+					<Grid container spacing={2}>
 						<ParamBox
 							label={t('Shared Requests per Second (keyless)')}
 							value={draft.vip_shared_rps}
@@ -246,7 +246,7 @@ export default function RateLimitDefaultsInputForm({onChange, value, identityLoc
 								description: "LLM tokens per minute for the service's shared bucket, charged by every token-metered response on the service — credentialed and keyless alike, measured at response settle. Keyless requests carry no pre-admission reservation, so the bucket's debt denies the NEXT keyless admission once spend crosses the bound.",
 							}}
 						/>
-					</Grid2>
+					</Grid>
 				</Stack>
 
 				{/* The all-zero case gets its own wording: it is the one error an

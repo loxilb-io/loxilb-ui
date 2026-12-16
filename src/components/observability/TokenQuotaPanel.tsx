@@ -215,13 +215,25 @@ function QuotaRowView({row}: {row: IQuotaRow}) {
 	return (
 		<TableRow>
 			<TableCell>
-				<Box display="flex" alignItems="center" gap={1} flexWrap="wrap">
+				<Box
+					sx={{
+						display: 'flex',
+						alignItems: 'center',
+						gap: 1,
+						flexWrap: 'wrap'
+					}}>
 					{identityCell(row)}
 					<PressureChip row={row} />
 				</Box>
 			</TableCell>
 			<TableCell align="right">
-				<Box display="flex" alignItems="center" gap={1} justifyContent="flex-end">
+				<Box
+					sx={{
+						display: 'flex',
+						alignItems: 'center',
+						gap: 1,
+						justifyContent: 'flex-end'
+					}}>
 					{/* ⚠️ The BAR is capped at 100 because a progress bar has no
 					    way to draw past full — the NUMBER beside it is not, and
 					    it is the number that carries the reading. */}
@@ -280,7 +292,13 @@ export default function TokenQuotaPanel({report, absenceByScope}: TokenQuotaPane
 								<TableRow key={`h-${s.scope}`}>
 									<TableCell colSpan={4} sx={{bgcolor: 'action.hover'}}>
 										<Typography variant="subtitle2">{scopeTitle(s.scope, t)}</Typography>
-										<Typography variant="caption" color="text.secondary" component="p" sx={{maxWidth: 560}}>
+										<Typography
+											variant="caption"
+											component="p"
+											sx={{
+												color: 'text.secondary',
+												maxWidth: 560
+											}}>
 											{scopeDetail(s.scope, t)}
 										</Typography>
 									</TableCell>
@@ -309,10 +327,22 @@ export default function TokenQuotaPanel({report, absenceByScope}: TokenQuotaPane
 							    the correction that matters: the manifest calls that bucket
 							    "keyless", and an operator who never sees this sentence would
 							    go on believing their credentialed traffic does not fill it. */}
-							<Typography variant="caption" color="text.secondary" component="p" sx={{maxWidth: 560}}>
+							<Typography
+								variant="caption"
+								component="p"
+								sx={{
+									color: 'text.secondary',
+									maxWidth: 560
+								}}>
 								{scopeDetail(s.scope, t)}
 							</Typography>
-							<Typography variant="caption" color="text.secondary" component="p" sx={{maxWidth: 560}}>
+							<Typography
+								variant="caption"
+								component="p"
+								sx={{
+									color: 'text.secondary',
+									maxWidth: 560
+								}}>
 								{reason ? absenceText(reason, t) : t('Whether this scope should have a bucket could not be checked: the gateway offers no way to list the identities configured for it.')}
 							</Typography>
 						</Box>

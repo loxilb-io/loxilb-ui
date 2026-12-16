@@ -41,10 +41,26 @@ export function RequireAdminRoute() {
 // redirect — the URL is valid and the operator should learn why it is empty.
 function RoleDenied() {
 	return (
-		<Stack data-testid="role-denied" role="status" alignItems="center" justifyContent="center" spacing={1} sx={{height: '100%', minHeight: 240, p: 4}}>
+		<Stack
+			data-testid="role-denied"
+			role="status"
+			spacing={1}
+			sx={{
+				alignItems: 'center',
+				justifyContent: 'center',
+				height: '100%',
+				minHeight: 240,
+				p: 4
+			}}>
 			<BlockIcon color="disabled" sx={{fontSize: 48}} />
 			<Typography variant="h6" component="h2">{t('Not available to your role')}</Typography>
-			<Typography variant="body2" color="text.secondary" sx={{maxWidth: 480, textAlign: 'center'}}>
+			<Typography
+				variant="body2"
+				sx={{
+					color: 'text.secondary',
+					maxWidth: 480,
+					textAlign: 'center'
+				}}>
 				{t('This page reads data that your role is not permitted to read. Ask an administrator if you need access.')}
 			</Typography>
 		</Stack>
@@ -69,10 +85,24 @@ export function RequireRoles(props: {roles: readonly TUserRole[]; children: Reac
 // the URL is valid, the instance just doesn't have the feature.
 function NotAvailableOnInstance() {
 	return (
-		<Stack alignItems="center" justifyContent="center" spacing={1} sx={{height: '100%', minHeight: 240, p: 4}}>
+		<Stack
+			spacing={1}
+			sx={{
+				alignItems: 'center',
+				justifyContent: 'center',
+				height: '100%',
+				minHeight: 240,
+				p: 4
+			}}>
 			<BlockIcon color="disabled" sx={{fontSize: 48}} />
 			<Typography variant="h6" component="h2">{t('Not available on this instance')}</Typography>
-			<Typography variant="body2" color="text.secondary" sx={{maxWidth: 480, textAlign: 'center'}}>
+			<Typography
+				variant="body2"
+				sx={{
+					color: 'text.secondary',
+					maxWidth: 480,
+					textAlign: 'center'
+				}}>
 				{t('This page manages a feature of loxilb-inference-gateway. The selected instance runs plain loxilb, which does not serve this API family.')}
 			</Typography>
 		</Stack>
@@ -81,9 +111,20 @@ function NotAvailableOnInstance() {
 
 function DetectingInstanceCapabilities() {
 	return (
-		<Stack data-testid="flavor-loading" alignItems="center" justifyContent="center" spacing={2} sx={{height: '100%', minHeight: 240, p: 4}}>
+		<Stack
+			data-testid="flavor-loading"
+			spacing={2}
+			sx={{
+				alignItems: 'center',
+				justifyContent: 'center',
+				height: '100%',
+				minHeight: 240,
+				p: 4
+			}}>
 			<CircularProgress size={32} aria-label={t('Detecting instance capabilities…')} />
-			<Typography variant="body2" color="text.secondary">{t('Detecting instance capabilities…')}</Typography>
+			<Typography variant="body2" sx={{
+				color: 'text.secondary'
+			}}>{t('Detecting instance capabilities…')}</Typography>
 		</Stack>
 	);
 }
@@ -95,10 +136,25 @@ function DetectingInstanceCapabilities() {
 // arrives with the standardized-page-states task and replaces these.
 function CapabilityDenied() {
 	return (
-		<Stack data-testid="flavor-denied" alignItems="center" justifyContent="center" spacing={1} sx={{height: '100%', minHeight: 240, p: 4}}>
+		<Stack
+			data-testid="flavor-denied"
+			spacing={1}
+			sx={{
+				alignItems: 'center',
+				justifyContent: 'center',
+				height: '100%',
+				minHeight: 240,
+				p: 4
+			}}>
 			<BlockIcon color="error" sx={{fontSize: 48}} />
 			<Typography variant="h6" component="h2">{t('Permission denied')}</Typography>
-			<Typography variant="body2" color="text.secondary" sx={{maxWidth: 480, textAlign: 'center'}}>
+			<Typography
+				variant="body2"
+				sx={{
+					color: 'text.secondary',
+					maxWidth: 480,
+					textAlign: 'center'
+				}}>
 				{t('Your session is not authorized to read this instance. Sign in again or contact an administrator.')}
 			</Typography>
 		</Stack>
@@ -109,10 +165,25 @@ function CapabilityDenied() {
 // all. Distinct from a denial — this one is about reachability.
 function CapabilityUnavailable() {
 	return (
-		<Stack data-testid="flavor-unavailable" alignItems="center" justifyContent="center" spacing={1} sx={{height: '100%', minHeight: 240, p: 4}}>
+		<Stack
+			data-testid="flavor-unavailable"
+			spacing={1}
+			sx={{
+				alignItems: 'center',
+				justifyContent: 'center',
+				height: '100%',
+				minHeight: 240,
+				p: 4
+			}}>
 			<BlockIcon color="disabled" sx={{fontSize: 48}} />
 			<Typography variant="h6" component="h2">{t('Instance unreachable')}</Typography>
-			<Typography variant="body2" color="text.secondary" sx={{maxWidth: 480, textAlign: 'center'}}>
+			<Typography
+				variant="body2"
+				sx={{
+					color: 'text.secondary',
+					maxWidth: 480,
+					textAlign: 'center'
+				}}>
 				{t('The instance did not answer the capability probe. Check that it is running and reachable, then reload.')}
 			</Typography>
 		</Stack>

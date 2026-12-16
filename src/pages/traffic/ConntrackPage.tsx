@@ -116,14 +116,32 @@ function ConntrackPanel(props: {instance: IInstance | null; data: ICtAttribute})
 				    omits `width` so it fills its parent; in a content-sized Stack that
 				    collapsed both graphs to ~80px slivers next to a half-empty row. */}
 				{traffic_data && (
-					<Stack alignItems="center" flex={1} minWidth={0}>
+					<Stack
+						sx={{
+							alignItems: 'center',
+							flex: 1,
+							minWidth: 0
+						}}>
 						{/* Current Rate Display - Same style as DeltaTrafficCard */}
-						<Box display="flex" justifyContent="space-between" alignItems="center" width="100%" mb={1}>
+						<Box
+							sx={{
+								display: 'flex',
+								justifyContent: 'space-between',
+								alignItems: 'center',
+								width: '100%',
+								mb: 1
+							}}>
 							<Typography variant="caption" color="textSecondary">
 								{t('Current Rate')}
 							</Typography>
 							<RateTooltip rate={currentTrafficRate} unit={'bps'} title={t('Traffic Rate')}>
-								<Typography variant="body2" fontWeight="bold" color="primary" sx={{cursor: 'help'}}>
+								<Typography
+									variant="body2"
+									color="primary"
+									sx={{
+										fontWeight: 'bold',
+										cursor: 'help'
+									}}>
 									{formatRate(currentTrafficRate, 'bps')}
 								</Typography>
 							</RateTooltip>
@@ -136,14 +154,32 @@ function ConntrackPanel(props: {instance: IInstance | null; data: ICtAttribute})
 				)}
 
 				{packets_data && (
-					<Stack alignItems="center" flex={1} minWidth={0}>
+					<Stack
+						sx={{
+							alignItems: 'center',
+							flex: 1,
+							minWidth: 0
+						}}>
 						{/* Current Rate Display - Same style as DeltaTrafficCard */}
-						<Box display="flex" justifyContent="space-between" alignItems="center" width="100%" mb={1}>
+						<Box
+							sx={{
+								display: 'flex',
+								justifyContent: 'space-between',
+								alignItems: 'center',
+								width: '100%',
+								mb: 1
+							}}>
 							<Typography variant="caption" color="textSecondary">
 								{t('Current Rate')}
 							</Typography>
 							<RateTooltip rate={currentPacketRate} unit={'pps'} title={t('Packet Rate')}>
-								<Typography variant="body2" fontWeight="bold" color="primary" sx={{cursor: 'help'}}>
+								<Typography
+									variant="body2"
+									color="primary"
+									sx={{
+										fontWeight: 'bold',
+										cursor: 'help'
+									}}>
 									{formatRate(currentPacketRate, 'pps')}
 								</Typography>
 							</RateTooltip>
@@ -263,8 +299,16 @@ export default function ConntrackPage() {
 		   {/* Filter Controls */}
 		   <Box sx={{ p: 2, bgcolor: 'background.paper', borderRadius: 1, mb: 2 }}>
 			   <Stack spacing={2}>
-				   <Stack direction="row" spacing={2} alignItems="center" justifyContent="space-between">
-					   <Stack direction="row" spacing={2} alignItems="center">
+				   <Stack
+					   direction="row"
+					   spacing={2}
+					   sx={{
+						   alignItems: 'center',
+						   justifyContent: 'space-between'
+					   }}>
+					   <Stack direction="row" spacing={2} sx={{
+						   alignItems: 'center'
+					   }}>
 						   <TextField
 							   size="small"
 							   label={t('Service Name')}
@@ -315,7 +359,9 @@ export default function ConntrackPage() {
 
 				   {/* Active Filters Display */}
 				   {activeFilterCount > 0 && (
-					   <Stack direction="row" spacing={1} flexWrap="wrap">
+					   <Stack direction="row" spacing={1} sx={{
+						   flexWrap: 'wrap'
+					   }}>
 						   {servNameFilter && (
 							   <Chip
 								   label={`${t('Service Name')}: ${servNameFilter}`}

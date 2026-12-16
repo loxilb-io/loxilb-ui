@@ -20,9 +20,19 @@ import {gridLocaleText} from './gridLocale';
 // The live region for lives in DataTable instead, outside the grid.
 function EmptyOverlay(props: {label: string}) {
 	return (
-		<Box height="100%" display="flex" flexDirection="column" alignItems="center" justifyContent="center" gap="6px">
+		<Box
+			sx={{
+				height: '100%',
+				display: 'flex',
+				flexDirection: 'column',
+				alignItems: 'center',
+				justifyContent: 'center',
+				gap: '6px'
+			}}>
 			<InboxOutlinedIcon sx={{fontSize: '36px', color: 'grey.400'}} />
-			<Typography variant="body2" color="text.secondary">
+			<Typography variant="body2" sx={{
+				color: 'text.secondary'
+			}}>
 				{props.label}
 			</Typography>
 		</Box>
@@ -62,6 +72,9 @@ export function TableBase(props: {
 			checkboxSelection={onSelectionChange !== undefined && hideCheckbox !== true && disableSelect !== true}
 			onRowSelectionModelChange={onSelectionChange}
 			rowSelectionModel={rowSelectionModel}
+			// Select-all hands back every row id, never "all except these": the
+			// table and its callers work with the list of selected ids.
+			disableRowSelectionExcludeModel
 			disableRowSelectionOnClick={disableSelect === true}
 			sx={{
 				border: 0,

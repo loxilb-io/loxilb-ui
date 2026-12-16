@@ -116,9 +116,18 @@ export default function PopUp() {
 				)}
 			</Box>
 
-			<Box display="flex" justifyContent="flex-end" gap="8px" paddingTop="20px" sx={{flexShrink: 0}}>
+			<Box
+				sx={{
+					display: 'flex',
+					justifyContent: 'flex-end',
+					gap: '8px',
+					paddingTop: '20px',
+					flexShrink: 0
+				}}>
 				{props.no && (
-					<Box width="90px">
+					<Box sx={{
+						width: '90px'
+					}}>
 						{/* eslint-disable-next-line jsx-a11y/no-autofocus -- deliberate: WAI-ARIA dialogs move focus inside on open; the safe (Cancel) action takes it */}
 						<Button fullWidth autoFocus variant="contained" color="primary" onClick={() => finish('no')} disabled={props.busy}>
 							{props.no}
@@ -127,7 +136,9 @@ export default function PopUp() {
 				)}
 
 				{props.yes && (
-					<Box width="90px">
+					<Box sx={{
+						width: '90px'
+					}}>
 						{/* eslint-disable-next-line jsx-a11y/no-autofocus -- deliberate: info dialogs have OK as the only action; focus lands there per the dialog pattern */}
 						<Button fullWidth autoFocus={!props.no} variant="contained" color="secondary" onClick={handleYes} disabled={props.disable_yes || props.busy}>
 							{props.busy ? <CircularProgress size={18} color="inherit" aria-label={t('Loading...')} /> : props.yes}

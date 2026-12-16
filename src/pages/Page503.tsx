@@ -21,18 +21,52 @@ export default function Page503() {
 	}
 
 	return (
-		<Box width="100%" height="100%" alignItems="center" justifyContent="center" display="flex" flexDirection="column">
-			<Stack width="100%" maxWidth="800px" alignItems="center" spacing={2}>
-				<Box component="img" src={Image503} alt="" width="100%" maxWidth="250px" />
+		<Box
+			sx={{
+				width: '100%',
+				height: '100%',
+				alignItems: 'center',
+				justifyContent: 'center',
+				display: 'flex',
+				flexDirection: 'column'
+			}}>
+			<Stack
+				spacing={2}
+				sx={{
+					width: '100%',
+					maxWidth: '800px',
+					alignItems: 'center'
+				}}>
+				<Box
+					component="img"
+					src={Image503}
+					alt=""
+					sx={{
+						width: '100%',
+						maxWidth: '250px'
+					}} />
 
 				<Typography variant="h6" component="h2">{t("LoxiLB's Optional Services(BFD, BGP, etc) are not enabled")}</Typography>
 
-				<Typography variant="body2" whiteSpace="pre-wrap" textAlign="center" width="100%">
+				<Typography
+					variant="body2"
+					sx={{
+						whiteSpace: 'pre-wrap',
+						textAlign: 'center',
+						width: '100%'
+					}}>
 					{t('This can happen when the LoxiLB\'s Service is not available. Please enable service first and try again.')}
 				</Typography>
 
 				{message && (
-					<Typography variant="body2" color="error" textAlign="center" width="100%" sx={{userSelect: 'text'}}>
+					<Typography
+						variant="body2"
+						color="error"
+						sx={{
+							textAlign: 'center',
+							width: '100%',
+							userSelect: 'text'
+						}}>
 						{t('Error Message')}: {message}
 					</Typography>
 				)}

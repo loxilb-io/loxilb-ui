@@ -18,7 +18,11 @@ export default function SubTabs(props: {tabs: string[]; onChange?: (index: numbe
 	};
 
 	return (
-		<Box borderBottom={1} borderColor="divider">
+		<Box
+			sx={{
+				borderBottom: 1,
+				borderColor: 'divider'
+			}}>
 			<Tabs value={value} onChange={handleChange} textColor="secondary" indicatorColor="secondary">
 				{tabs.map((tab, index) => (
 					<Tab key={index} label={tab} id={`tab-${index}`} aria-controls={`tabpanel-${index}`} />

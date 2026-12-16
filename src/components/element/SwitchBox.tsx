@@ -14,7 +14,17 @@ export default function SwitchBox(props: {label: string; value: boolean | undefi
 	};
 
 	return (
-		<Box width="100%" height="100%" minHeight="40px" pl={2} display="flex" alignItems="center" border="1px solid #e0e0e0" borderRadius="4px">
+		<Box
+			sx={{
+				width: '100%',
+				height: '100%',
+				minHeight: '40px',
+				pl: 2,
+				display: 'flex',
+				alignItems: 'center',
+				border: '1px solid #e0e0e0',
+				borderRadius: '4px'
+			}}>
 			<FormControlLabel
 				label={label}
 				labelPlacement="end"

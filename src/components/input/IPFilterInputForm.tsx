@@ -1,7 +1,7 @@
 //---------------------------------------------------------
 // Imports
 //---------------------------------------------------------
-import {Grid2, Stack} from '@mui/material';
+import {Grid, Stack} from '@mui/material';
 import {validIPFilterConfig} from 'types/ipfilter_policy';
 import {networkPrefixKey} from 'types/network_prefix';
 import NewBox from 'components/layout/NewBox';
@@ -65,7 +65,7 @@ export default function IPFilterInputForm(props: IPFilterInputFormProps) {
 	return (
 		<NewBox item_name={t('IP Filter Rule Configuration')}>
 			<Stack spacing={3}>
-				<Grid2 container spacing={2}>
+				<Grid container spacing={2}>
 					<ParamBox
 						label={t('Filter Type')}
 						value={form.filterType}
@@ -90,9 +90,9 @@ export default function IPFilterInputForm(props: IPFilterInputFormProps) {
 							required: true,
 						}}
 					/>
-				</Grid2>
+				</Grid>
 
-				<Grid2 container spacing={2}>
+				<Grid container spacing={2}>
 					<ParamBox
 						label={t('Action')}
 						value={form.action}
@@ -118,7 +118,7 @@ export default function IPFilterInputForm(props: IPFilterInputFormProps) {
 							description: 'Integer 0..65535. Explicit zero is preserved; a new form starts at 100. Higher values win, whitelist wins ties.',
 						}}
 					/>
-				</Grid2>
+				</Grid>
 
 				{/*
 				  * Security Zone is intentionally not exposed: the gateway's XDP

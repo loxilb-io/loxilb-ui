@@ -60,7 +60,12 @@ export default function HealthStatusCard(props: HealthStatusCardProps) {
 	if (isLoading) {
 		return (
 			<CardBase title={title}>
-				<Box display="flex" justifyContent="center" p={3}>
+				<Box
+					sx={{
+						display: 'flex',
+						justifyContent: 'center',
+						p: 3
+					}}>
 					<Typography variant="body2" color="textSecondary">Loading...</Typography>
 				</Box>
 			</CardBase>
@@ -69,10 +74,20 @@ export default function HealthStatusCard(props: HealthStatusCardProps) {
 
 	return (
 		<CardBase title={title}>
-			<Box display="flex" flexDirection="column" gap={2}>
+			<Box
+				sx={{
+					display: 'flex',
+					flexDirection: 'column',
+					gap: 2
+				}}>
 				{/* Health Percentage */}
-				<Box textAlign="center">
-					<Typography component="p" variant="h2" fontWeight="bold" color={reported ? `${currentStatus.color}.main` : 'text.disabled'}>
+				<Box sx={{
+					textAlign: 'center'
+				}}>
+					<Typography component="p" variant="h2" sx={{
+						color: reported ? `${currentStatus.color}.main` : 'text.disabled',
+						fontWeight: 'bold'
+					}}>
 						{reported ? `${healthData.healthPercentage}%` : t('N/A')}
 					</Typography>
 					<Chip
@@ -99,7 +114,11 @@ export default function HealthStatusCard(props: HealthStatusCardProps) {
 				</Box>
 
 				{/* Detailed Counts */}
-				<Box display="flex" justifyContent="space-between">
+				<Box
+					sx={{
+						display: 'flex',
+						justifyContent: 'space-between'
+					}}>
 					<MetricFigure color="success.main" value={healthData.healthy} label={t('Healthy')} />
 					<MetricFigure color="error.main" value={healthData.unhealthy} label={t('Unhealthy')} />
 					<MetricFigure color="primary.main" value={healthData.total} label={t('Total')} />
@@ -107,17 +126,26 @@ export default function HealthStatusCard(props: HealthStatusCardProps) {
 
 				{/* Status Message */}
 				{healthData.status === 'no-endpoints' && (
-					<Typography variant="body2" color="textSecondary" textAlign="center">
+					<Typography variant="body2" color="textSecondary" sx={{
+						textAlign: 'center'
+					}}>
 						{t('No endpoints configured')}
 					</Typography>
 				)}
 				{unprobedCountAsHealthy && (
-					<Typography variant="caption" color="text.secondary" textAlign="center">
+					<Typography
+						variant="caption"
+						sx={{
+							color: 'text.secondary',
+							textAlign: 'center'
+						}}>
 						{t('Hosts without an active health probe count as healthy.')}
 					</Typography>
 				)}
 				{!reported && (
-					<Typography variant="body2" color="textSecondary" textAlign="center">
+					<Typography variant="body2" color="textSecondary" sx={{
+						textAlign: 'center'
+					}}>
 						{t('Metrics collection is not enabled on this instance')}
 					</Typography>
 				)}

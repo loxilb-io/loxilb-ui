@@ -84,7 +84,9 @@ function LastSuccessText({health}: {health: IJWKSHealth}) {
 	if (age.kind === 'clock-skew') {
 		return (
 			<Tooltip title={t('The gateway timestamped its last fetch {{age}} in the future relative to this browser. The same skew affects token exp/nbf validation, so it is worth correcting.', {age: formatAgeSeconds(age.aheadSec, t)})}>
-				<Typography variant="body2" color="warning.main" component="span">
+				<Typography variant="body2" component="span" sx={{
+					color: 'warning.main'
+				}}>
 					{t('Clock skew')}
 				</Typography>
 			</Tooltip>
@@ -126,7 +128,9 @@ export default function JWKSHealthPanel({report, hasProfiles}: JWKSHealthPanelPr
 
 	return (
 		<Stack spacing={1}>
-			<Typography variant="body2" color="text.secondary">
+			<Typography variant="body2" sx={{
+				color: 'text.secondary'
+			}}>
 				{t('Live keyset state read from the gateway. “Admitting” is the gateway’s own verdict on whether it verifies tokens for the profile; the last-success age is context and does not overrule it.')}
 			</Typography>
 			{/* The table is wider than a phone viewport. It scrolls INSIDE this
@@ -154,10 +158,22 @@ export default function JWKSHealthPanel({report, hasProfiles}: JWKSHealthPanelPr
 							<TableRow key={health.profile}>
 								<TableCell sx={{fontFamily: 'monospace'}}>{health.profile}</TableCell>
 								<TableCell>
-									<Box display="flex" alignItems="center" gap={1}>
+									<Box
+										sx={{
+											display: 'flex',
+											alignItems: 'center',
+											gap: 1
+										}}>
 										<Chip size="small" color={verdict.color} variant="outlined" label={verdict.label} />
 									</Box>
-									<Typography variant="caption" color="text.secondary" component="p" sx={{mt: 0.5, maxWidth: 520}}>
+									<Typography
+										variant="caption"
+										component="p"
+										sx={{
+											color: 'text.secondary',
+											mt: 0.5,
+											maxWidth: 520
+										}}>
 										{verdict.detail}
 									</Typography>
 								</TableCell>

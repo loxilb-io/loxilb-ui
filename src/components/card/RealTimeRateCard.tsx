@@ -138,9 +138,19 @@ export default function RealTimeRateCard(props: RealTimeRateCardProps) {
 
 	return (
 		<CardBase title={title}>
-			<Box display="flex" flexDirection="column" gap={1}>
+			<Box
+				sx={{
+					display: 'flex',
+					flexDirection: 'column',
+					gap: 1
+				}}>
 				{/* Current Rate Display */}
-				<Box display="flex" justifyContent="space-between" alignItems="center">
+				<Box
+					sx={{
+						display: 'flex',
+						justifyContent: 'space-between',
+						alignItems: 'center'
+					}}>
 					<Typography variant="caption" color="textSecondary">
 						{t('Current Rate')}
 					</Typography>

@@ -15,7 +15,9 @@ import {formatAbsence, formatRate} from './rateText';
 function IntervalNote({intervalMs}: {intervalMs?: number}) {
 	const {t} = useTranslation();
 	return (
-		<Typography variant="caption" color="text.secondary">
+		<Typography variant="caption" sx={{
+			color: 'text.secondary'
+		}}>
 			{intervalMs === undefined
 				? t('Rates need two snapshots in a row; they appear after the next refresh.')
 				: t('Rates over the measured interval of {{seconds}} s between the last two snapshots.', {seconds: Math.round(intervalMs / 1000)})}
@@ -25,8 +27,16 @@ function IntervalNote({intervalMs}: {intervalMs?: number}) {
 
 function NotReported<T>({report}: {report: Exclude<SignalReport<T>, {kind: 'ok'}>}) {
 	const {t} = useTranslation();
-	if (report.kind === 'no-data') return <Typography variant="body2" color="text.secondary">{t('No data')}</Typography>;
-	return <Typography variant="body2" color="text.secondary">{formatAbsence(report.reading, t)}</Typography>;
+	if (report.kind === 'no-data') return (
+		<Typography variant="body2" sx={{
+			color: 'text.secondary'
+		}}>{t('No data')}</Typography>
+	);
+	return (
+		<Typography variant="body2" sx={{
+			color: 'text.secondary'
+		}}>{formatAbsence(report.reading, t)}</Typography>
+	);
 }
 
 const OUTCOME_LABELS: Record<string, string> = {admitted: 'Admitted', shed: 'Shed', expired: 'Expired', cancelled: 'Cancelled'};
@@ -35,7 +45,11 @@ export function BandOutcomesPanel({report}: {report: SignalReport<{services: IBa
 	const {t} = useTranslation();
 	if (report.kind !== 'ok') return <NotReported report={report} />;
 	if (report.services.length === 0) {
-		return <Typography variant="body2" color="text.secondary">{t('No AI-gateway service with a model pool is reporting bands.')}</Typography>;
+		return (
+			<Typography variant="body2" sx={{
+				color: 'text.secondary'
+			}}>{t('No AI-gateway service with a model pool is reporting bands.')}</Typography>
+		);
 	}
 	const rate = (value: RateResult) => formatRate(value, t);
 	return (
@@ -66,7 +80,9 @@ export function BandOutcomesPanel({report}: {report: SignalReport<{services: IBa
 					</Table>
 				</TableContainer>
 			))}
-			<Typography variant="caption" color="text.secondary">
+			<Typography variant="caption" sx={{
+				color: 'text.secondary'
+			}}>
 				{t('Admitted, shed, expired and cancelled are terminal, one per request. Parks overlap them. Requests refused for other reasons (queue full, tenant share, no capacity) are not counted here.')}
 			</Typography>
 			<IntervalNote intervalMs={report.intervalMs} />
@@ -124,7 +140,9 @@ export function ProxyPoolsPanel({report}: {report: SignalReport<{live: number | 
 			<Typography variant="body2">
 				{t('Freed since start: {{total}} · freeing now: {{rate}}', {total: report.freedTotal ?? '–', rate: formatRate(report.freedRate, t)})}
 			</Typography>
-			<Typography variant="caption" color="text.secondary">
+			<Typography variant="caption" sx={{
+				color: 'text.secondary'
+			}}>
 				{t('One pool per rule, plus each deleted rule\'s pool until its last connection, HTTP/2 session or capacity permit lets go. More pools than rules for a while after deletes is expected; growth alone is not a leak.')}
 			</Typography>
 		</Stack>

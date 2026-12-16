@@ -2,7 +2,7 @@
 // Imports
 //---------------------------------------------------------
 import SearchIcon from '@mui/icons-material/Search';
-import {Alert, Button, Grid2, Stack, TextField, Typography} from '@mui/material';
+import {Alert, Button, Grid, Stack, TextField, Typography} from '@mui/material';
 import SingleTextBox from 'components/element/SingleTextBox';
 import {opErrorText} from 'connector/fetcher/opResultText';
 import {CertLookup, lookup_cert} from 'connector/instance/cert';
@@ -43,7 +43,7 @@ export function CertLookupResult({certId, result}: {certId: string; result: Cert
 	}
 	const {cert} = result;
 	return (
-		<Grid2 container spacing={2}>
+		<Grid container spacing={2}>
 			<SingleTextBox label={t('Cert ID')} value={cert.certId} />
 			<SingleTextBox label={t('Certificate Usage')} value={certUsageName(cert.usage)} />
 			<SingleTextBox label={t('Certificates')} value={cert.certificates} tooltip={t('Certificates in the entry: one for a leaf certificate, one or more for a CA bundle.')} />
@@ -54,7 +54,7 @@ export function CertLookupResult({certId, result}: {certId: string; result: Cert
 				width="wide"
 				tooltip={t('Hostnames registered for SNI from the certificate. A CA bundle or a client certificate registers none.')}
 			/>
-		</Grid2>
+		</Grid>
 	);
 }
 
@@ -92,10 +92,14 @@ export default function CertLookupPanel({instance}: {instance: IInstance | null}
 			<Typography variant="subtitle2" component="h2">
 				{t('Look Up a Certificate by ID')}
 			</Typography>
-			<Typography variant="body2" color="text.secondary">
+			<Typography variant="body2" sx={{
+				color: 'text.secondary'
+			}}>
 				{t('The table below lists SNI hostnames only. A backend CA bundle or client certificate has no row there, and the gateway keeps no list of stored certificates: an entry is found by its ID.')}
 			</Typography>
-			<Stack direction="row" spacing={1} alignItems="flex-start">
+			<Stack direction="row" spacing={1} sx={{
+				alignItems: 'flex-start'
+			}}>
 				<TextField
 					size="small"
 					label={t('Cert ID')}

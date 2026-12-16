@@ -80,7 +80,9 @@ function PlanTable(props: {plan: IGatewayRestoreResult['plan']; choice?: IDomain
 										checked={plan.filter(p => p.domain).every(p => choice.checked.has(p.domain!))}
 										indeterminate={plan.some(p => p.domain && choice.checked.has(p.domain)) && plan.some(p => p.domain && !choice.checked.has(p.domain))}
 										onChange={(_, selected) => choice.onSelectAll!(selected)}
-										inputProps={{'aria-label': t('Select all restore domains')}}
+										slotProps={{
+											input: {'aria-label': t('Select all restore domains')}
+										}}
 									/>
 								) : t('Restore')}
 							</TableCell>
@@ -100,7 +102,9 @@ function PlanTable(props: {plan: IGatewayRestoreResult['plan']; choice?: IDomain
 											size="small"
 											checked={choice.checked.has(p.domain)}
 											onChange={() => choice.onToggle(p.domain!)}
-											inputProps={{'aria-label': t('Restore {{domain}}', {domain: p.domain})}}
+											slotProps={{
+												input: {'aria-label': t('Restore {{domain}}', {domain: p.domain})}
+											}}
 										/>
 									)}
 								</TableCell>
@@ -599,7 +603,12 @@ export default function RestoreWizard(props: RestoreWizardProps) {
 								<Alert severity="info">{t('Undo: this is the pre-restore snapshot taken just before the restore you ran. Restoring it puts back what that restore replaced.')}</Alert>
 							)}
 							{dryRunLoading && (
-								<Stack alignItems="center" spacing={2} sx={{py: 3}}>
+								<Stack
+									spacing={2}
+									sx={{
+										alignItems: 'center',
+										py: 3
+									}}>
 									<CircularProgress aria-label={t('Running dry-run')} />
 									<Typography variant="body2">{t('Running dry-run validation on the gateway…')}</Typography>
 								</Stack>
@@ -614,7 +623,9 @@ export default function RestoreWizard(props: RestoreWizardProps) {
 							)}
 							{dryRunOutcome !== null && <DryRunResult outcome={dryRunOutcome} choice={{checked, onToggle: handleToggle, onSelectAll: selected => setChecked(new Set(selected ? domains : []))}} />}
 							{domains.length > 0 && (
-								<Typography variant="body2" color="text.secondary">
+								<Typography variant="body2" sx={{
+									color: 'text.secondary'
+								}}>
 									{t('Every ticked domain is replaced with what the snapshot holds; it is not merged. Clear a domain to leave it as it is on the instance. A selection gets its own dry-run before it can be restored.')}
 								</Typography>
 							)}
@@ -681,7 +692,9 @@ export default function RestoreWizard(props: RestoreWizardProps) {
 								placeholder={instanceName}
 								autoComplete="off"
 								fullWidth
-								inputProps={{'aria-label': t('Type the instance name to confirm')}}
+								slotProps={{
+									htmlInput: {'aria-label': t('Type the instance name to confirm')}
+								}}
 							/>
 						</Stack>
 					</DialogContent>
@@ -709,7 +722,9 @@ export default function RestoreWizard(props: RestoreWizardProps) {
 						<Stack spacing={2}>
 							<CommitResult outcome={commitOutcome} oamError={commitError} outcomeUnknown={commitUnknown} instanceName={instanceName} sent={sent} />
 							{canUndo && (
-								<Typography variant="body2" color="text.secondary">
+								<Typography variant="body2" sx={{
+									color: 'text.secondary'
+								}}>
 									{sent === undefined
 										? t('To undo, restore the pre-restore snapshot taken just before this restore. Undo starts with a dry-run.')
 										: t('To undo, restore the pre-restore snapshot taken just before this restore, for the same domains ({{domains}}). Undo starts with a dry-run.', {

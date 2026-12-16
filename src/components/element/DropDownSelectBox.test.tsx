@@ -237,6 +237,8 @@ describe('a disabled option', () => {
 		openOptions();
 		fireEvent.click(screen.getByRole('option', {name: 'Rule'}));
 		expect(onChange).not.toHaveBeenCalled();
+		// The menu ignores the click and stays open; its modal hides the control until it closes.
+		fireEvent.keyDown(screen.getByRole('listbox'), {key: 'Escape'});
 		expect(combobox().textContent).toBe('Port');
 	});
 

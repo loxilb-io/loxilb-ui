@@ -15,6 +15,11 @@ import {Box, Tooltip, Typography} from '@mui/material';
 import {TypographyProps} from '@mui/material/Typography';
 import {t} from 'i18next';
 
+// Typography's own `color` prop paints only these palette keys and drops a theme
+// path such as 'error.main' without a type error, so the colour goes through
+// sx, where a key is named with its main shade.
+const PALETTE_KEYS = ['primary', 'secondary', 'success', 'error', 'info', 'warning'];
+
 //---------------------------------------------------------
 // Component Props
 //---------------------------------------------------------
@@ -45,15 +50,22 @@ export default function MetricFigure(props: MetricFigureProps) {
 	// the numbers. Cards that can lose *every* figure at once say it in one
 	// place instead — see the unavailable banner in the cards themselves.
 	const figure = (
-		<Typography component="p" variant={variant} fontWeight="bold" color={reported ? color : 'text.disabled'}>
+		<Typography component="p" variant={variant} sx={{
+			color: reported ? (PALETTE_KEYS.includes(color) ? `${color}.main` : color) : 'text.disabled',
+			fontWeight: 'bold'
+		}}>
 			{reported ? `${value.toLocaleString()}${suffix}` : t('N/A')}
 		</Typography>
 	);
 
 	return (
-		<Box textAlign="center">
+		<Box sx={{
+			textAlign: 'center'
+		}}>
 			{reported ? figure : <Tooltip title={t('Not reported by this instance')}>{figure}</Tooltip>}
-			<Typography variant="caption" color="textSecondary" display="block">
+			<Typography variant="caption" color="textSecondary" sx={{
+				display: 'block'
+			}}>
 				{label}
 			</Typography>
 		</Box>

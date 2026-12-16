@@ -168,7 +168,7 @@ describe('AIGatewayPanel Endpoint Picker connection state', () => {
 
 		const alert = screen.getByRole('alert');
 		expect(alert.textContent).toBe(notice);
-		expect(alert.className).toContain('MuiAlert-standardWarning');
+		expect(alert.className).toContain('MuiAlert-colorWarning');
 		expect(screen.getAllByRole('alert')).toHaveLength(1);
 	});
 

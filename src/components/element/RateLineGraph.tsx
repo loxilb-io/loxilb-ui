@@ -1,7 +1,7 @@
 //---------------------------------------------------------
 // Imports
 //---------------------------------------------------------
-import {CurveType, LineChart} from '@mui/x-charts';
+import {CurveType, LineChart, lineClasses} from '@mui/x-charts';
 import {formatRateForAxis, formatNumberForAxis} from 'common';
 import {chart_color} from 'theme';
 import {ITimelineDataSet} from 'types/global';
@@ -51,7 +51,7 @@ export default function RateLineGraph(props: {
 			data: y_values,
 			showMark: false,
 			color: chart_color[0],
-			yAxisKey: 'left',
+			yAxisId: 'left',
 			// Soft area fill under the line (sparkline idiom) — opacity is
 			// kept low via sx below so the line stays the signal.
 			area: true,
@@ -81,10 +81,9 @@ export default function RateLineGraph(props: {
 			skipAnimation
 			width={width}
 			height={height}
-			margin={{top: 10, bottom: 50, left: 30, right: 20}}
+			margin={{top: 10, bottom: 25, left: 0, right: 20}}
 			series={series}
-			slotProps={{legend: {hidden: true}}}
-			sx={{'& .MuiAreaElement-root': {fillOpacity: 0.12}}}
+			sx={{[`& .${lineClasses.area}`]: {fillOpacity: 0.12}}}
 			xAxis={[{data: x_axis, scaleType: 'time', valueFormatter: x_axis_value_formatter, tickLabelStyle: axis_label_style}]}
 			yAxis={[
 				{
@@ -98,7 +97,7 @@ export default function RateLineGraph(props: {
 					valueFormatter: y_axis_value_formatter,
 				},
 			]}
-			leftAxis="left"
+			hideLegend={true}
 		/>
 	);
 }

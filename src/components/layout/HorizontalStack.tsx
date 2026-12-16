@@ -11,7 +11,13 @@ export default function HorizontalStack(props: {align?: 'flex-start' | 'center' 
 	const {align, children} = props;
 
 	return (
-		<Stack direction="row" width="100%" justifyContent={align ?? 'space-between'} spacing={2}>
+		<Stack
+			direction="row"
+			spacing={2}
+			sx={{
+				width: '100%',
+				justifyContent: align ?? 'space-between'
+			}}>
 			{children}
 		</Stack>
 	);

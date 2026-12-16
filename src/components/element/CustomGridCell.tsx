@@ -25,9 +25,17 @@ export const UsageCell = (params: any) => {
 	const cur_color = percent_number > 80 ? 'error' : percent_number > 50 ? 'warning' : 'success';
 
 	return (
-		<Box width="100%" height="100%" display="flex" alignItems="center" justifyContent="flex-start" gap="5px">
+		<Box
+			sx={{
+				width: '100%',
+				height: '100%',
+				display: 'flex',
+				alignItems: 'center',
+				justifyContent: 'flex-start',
+				gap: '5px'
+			}}>
 			<CircleIcon color={cur_color} sx={{fontSize: '16px'}} />
-			<Typography variant="body2" color={cur_color}>
+			<Typography variant="body2" sx={{color: `${cur_color}.main`}}>
 				{`${amount} (${percent})`}
 			</Typography>
 		</Box>
@@ -46,8 +54,19 @@ export const StatusCell = (params: any) => {
 	const state = params.value as keyof typeof status_map;
 
 	return (
-		<Box height="100%" display="flex" gap="5px" alignItems="center">
-			<Box display="flex" justifyContent="center" alignItems="center">
+		<Box
+			sx={{
+				height: '100%',
+				display: 'flex',
+				gap: '5px',
+				alignItems: 'center'
+			}}>
+			<Box
+				sx={{
+					display: 'flex',
+					justifyContent: 'center',
+					alignItems: 'center'
+				}}>
 				{params.value === 'D' && <HotelIcon sx={{color: 'warning.main', height: '20px'}} />}
 				{params.value === 'S' && <BedtimeIcon sx={{color: 'info.main', height: '16px'}} />}
 				{params.value === 'R' && <PlayArrowIcon sx={{color: 'success.main', height: '22px'}} />}
@@ -93,9 +112,15 @@ export const StateCell = (params: any) => {
 	const state_msg = typeof params.value === 'string' ? params.value.toUpperCase() : t(params.value ? 'OK' : 'Error');
 
 	return (
-		<Box height="100%" display="flex" alignItems="center" gap="5px">
+		<Box
+			sx={{
+				height: '100%',
+				display: 'flex',
+				alignItems: 'center',
+				gap: '5px'
+			}}>
 			<CircleIcon color={cur_color} sx={{fontSize: '16px'}} />
-			<Typography variant="body2" color={cur_color === 'disabled' ? 'text.secondary' : cur_color}>
+			<Typography variant="body2" sx={{color: cur_color === 'disabled' ? 'text.secondary' : `${cur_color}.main`}}>
 				{state_msg}
 			</Typography>
 		</Box>
@@ -107,9 +132,15 @@ export const SyncCell = (params: any) => {
 	const state_msg = params.value === 0 ? t('OK') : t('Error{{code}}', {code: `(${params.value})`});
 
 	return (
-		<Box height="100%" display="flex" alignItems="center" gap="5px">
+		<Box
+			sx={{
+				height: '100%',
+				display: 'flex',
+				alignItems: 'center',
+				gap: '5px'
+			}}>
 			<CircleIcon color={cur_color} sx={{fontSize: '16px'}} />
-			<Typography variant="body2" color={cur_color}>
+			<Typography variant="body2" sx={{color: `${cur_color}.main`}}>
 				{state_msg}
 			</Typography>
 		</Box>
@@ -121,9 +152,15 @@ export const BooleanCell = (params: any) => {
 	const state_msg = typeof params.value === 'string' ? capitalize(t(params.value).toLowerCase()) : t(params.value ? 'True' : 'False');
 
 	return (
-		<Box height="100%" display="flex" alignItems="center" gap="5px">
+		<Box
+			sx={{
+				height: '100%',
+				display: 'flex',
+				alignItems: 'center',
+				gap: '5px'
+			}}>
 			<CircleIcon color={cur_color} sx={{fontSize: '16px'}} />
-			<Typography variant="body2" color={cur_color}>
+			<Typography variant="body2" sx={{color: cur_color === 'success' ? 'success.main' : undefined}}>
 				{state_msg}
 			</Typography>
 		</Box>
@@ -137,9 +174,18 @@ export const StateCellSmall = (params: any) => {
 	const state_msg = typeof params.value === 'string' ? params.value.toUpperCase() : t(params.value ? 'OK' : 'Error');
 
 	return (
-		<Box height="100%" display="flex" alignItems="center" gap="5px">
+		<Box
+			sx={{
+				height: '100%',
+				display: 'flex',
+				alignItems: 'center',
+				gap: '5px'
+			}}>
 			<CircleIcon color={cur_color} sx={{fontSize: '12px'}} />
-			<Typography variant="caption" color={cur_color === 'disabled' ? 'text.secondary' : cur_color} paddingTop="2px">
+			<Typography variant="caption" sx={{
+				color: cur_color === 'disabled' ? 'text.secondary' : `${cur_color}.main`,
+				paddingTop: '2px'
+			}}>
 				{state_msg}
 			</Typography>
 		</Box>
@@ -151,7 +197,13 @@ export const OnOffCell = (params: any) => {
 	const cur_color = reported ? (params.value ? 'success' : 'error') : 'disabled';
 	const label = t(reported ? (params.value ? 'Enabled' : 'Disabled') : 'Not reported');
 	return (
-		<Box height="100%" display="flex" alignItems="center" gap="5px">
+		<Box
+			sx={{
+				height: '100%',
+				display: 'flex',
+				alignItems: 'center',
+				gap: '5px'
+			}}>
 			<CircleIcon color={cur_color} sx={{fontSize: '16px'}} />
 			<Typography variant="body2">{label}</Typography>
 		</Box>
@@ -159,8 +211,18 @@ export const OnOffCell = (params: any) => {
 };
 
 export const MultiLineCell = (params: any) => (
-	<Box height="100%" display="flex" alignItems="center">
-		<Typography variant="body2" width="100%" whiteSpace="pre-wrap">
+	<Box
+		sx={{
+			height: '100%',
+			display: 'flex',
+			alignItems: 'center'
+		}}>
+		<Typography
+			variant="body2"
+			sx={{
+				width: '100%',
+				whiteSpace: 'pre-wrap'
+			}}>
 			{params.value}
 		</Typography>
 	</Box>
@@ -171,8 +233,21 @@ export const TextCell = (params: any) => {
 	// bug, a dash reads as "no value" (AWS-console convention).
 	const has_value = params.value !== null && params.value !== undefined && params.value.toString() !== '';
 	return (
-		<Box height="100%" display="flex" alignItems="center">
-			<Typography variant="body2" width="100%" textOverflow="ellipsis" overflow="hidden" whiteSpace="nowrap" color={has_value ? undefined : 'text.secondary'}>
+		<Box
+			sx={{
+				height: '100%',
+				display: 'flex',
+				alignItems: 'center'
+			}}>
+			<Typography
+				variant="body2"
+				sx={{
+					color: has_value ? undefined : 'text.secondary',
+					width: '100%',
+					textOverflow: 'ellipsis',
+					overflow: 'hidden',
+					whiteSpace: 'nowrap'
+				}}>
 				{has_value ? params.value.toString() : '–'}
 			</Typography>
 		</Box>
@@ -184,17 +259,24 @@ export const TextCell = (params: any) => {
 export const MonoCell = (params: any) => {
 	const has_value = params.value !== null && params.value !== undefined && params.value.toString() !== '';
 	return (
-		<Box height="100%" display="flex" alignItems="center">
+		<Box
+			sx={{
+				height: '100%',
+				display: 'flex',
+				alignItems: 'center'
+			}}>
 			<Typography
 				variant="body2"
-				width="100%"
-				textAlign={params.colDef?.align ?? 'left'}
-				textOverflow="ellipsis"
-				overflow="hidden"
-				whiteSpace="nowrap"
-				color={has_value ? undefined : 'text.secondary'}
-				sx={{fontFamily: FONT_MONO, fontVariantNumeric: 'tabular-nums'}}
-			>
+				sx={{
+					color: has_value ? undefined : 'text.secondary',
+					width: '100%',
+					textAlign: params.colDef?.align ?? 'left',
+					textOverflow: 'ellipsis',
+					overflow: 'hidden',
+					whiteSpace: 'nowrap',
+					fontFamily: FONT_MONO,
+					fontVariantNumeric: 'tabular-nums'
+				}}>
 				{has_value ? params.value.toString() : '–'}
 			</Typography>
 		</Box>
@@ -208,14 +290,26 @@ export const TagCell = (params: any) => {
 	const label = params.value !== null && params.value !== undefined ? params.value.toString() : '';
 	if (!label)
 		return (
-			<Box height="100%" display="flex" alignItems="center">
-				<Typography variant="body2" color="text.secondary">
+			<Box
+				sx={{
+					height: '100%',
+					display: 'flex',
+					alignItems: 'center'
+				}}>
+				<Typography variant="body2" sx={{
+					color: 'text.secondary'
+				}}>
 					–
 				</Typography>
 			</Box>
 		);
 	return (
-		<Box height="100%" display="flex" alignItems="center">
+		<Box
+			sx={{
+				height: '100%',
+				display: 'flex',
+				alignItems: 'center'
+			}}>
 			<Chip size="small" variant="outlined" label={label} sx={{borderRadius: '4px', color: 'text.secondary', fontWeight: 500}} />
 		</Box>
 	);
@@ -226,7 +320,12 @@ export const TagCell = (params: any) => {
 export const ChipCell = (params: any) => {
 	if (!params.value?.label) return null;
 	return (
-		<Box height="100%" display="flex" alignItems="center">
+		<Box
+			sx={{
+				height: '100%',
+				display: 'flex',
+				alignItems: 'center'
+			}}>
 			<Chip size="small" label={t(params.value.label)} color={params.value.color ?? 'default'} sx={{borderRadius: '4px'}} />
 		</Box>
 	);
@@ -261,9 +360,15 @@ export const LogLevelCell = (params: any) => {
 	})();
 
 	return (
-		<Box height="100%" display="flex" alignItems="center" gap="5px">
+		<Box
+			sx={{
+				height: '100%',
+				display: 'flex',
+				alignItems: 'center',
+				gap: '5px'
+			}}>
 			<CircleIcon sx={{color, fontSize: '16px'}} />
-			<Typography variant="body2" color={color}>
+			<Typography variant="body2" sx={{color}}>
 				{level?.toUpperCase() || 'UNKNOWN'}
 			</Typography>
 		</Box>
@@ -277,7 +382,13 @@ export const StateAndNameCell = (params: any) => {
 	const cur_color = state ? 'success' : 'disabled';
 
 	return (
-		<Box height="100%" display="flex" alignItems="center" gap="5px">
+		<Box
+			sx={{
+				height: '100%',
+				display: 'flex',
+				alignItems: 'center',
+				gap: '5px'
+			}}>
 			<CircleIcon color={cur_color} sx={{fontSize: '16px'}} />
 			<Typography variant="body2">{name}</Typography>
 		</Box>
@@ -294,7 +405,12 @@ export const LinkCell = (params: any) => {
 	};
 
 	return (
-		<Box height="100%" display="flex" alignItems="center">
+		<Box
+			sx={{
+				height: '100%',
+				display: 'flex',
+				alignItems: 'center'
+			}}>
 			<Typography variant="body2" color="primary">
 				{text}
 			</Typography>
@@ -305,7 +421,12 @@ export const LinkCell = (params: any) => {
 
 export const SublineHeader = (props: {header: string; subheader: string}) => {
 	return (
-		<Box display="flex" alignItems="center" gap="5px">
+		<Box
+			sx={{
+				display: 'flex',
+				alignItems: 'center',
+				gap: '5px'
+			}}>
 			<Typography variant="subtitle2">{props.header}</Typography>
 			<Typography variant="caption">{props.subheader}</Typography>
 		</Box>
@@ -314,7 +435,12 @@ export const SublineHeader = (props: {header: string; subheader: string}) => {
 
 export const ToolTipHeader = (props: {header: string; tooltip: string}) => {
 	return (
-		<Box display="flex" alignItems="center" gap="5px">
+		<Box
+			sx={{
+				display: 'flex',
+				alignItems: 'center',
+				gap: '5px'
+			}}>
 			<Typography variant="subtitle2">{props.header}</Typography>
 			<TooltipMark content={props.tooltip} />
 		</Box>

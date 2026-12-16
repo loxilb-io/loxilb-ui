@@ -93,12 +93,25 @@ export default function InstanceCardAdd(props: {showErrorPopup: (mainMessage: st
 			variant="outlined"
 		>
 			<CardContent sx={{height: '100%'}} onClick={loading ? undefined : handleAdd}>
-				<Box width="100%" height="100%" display="flex" flexDirection="column" justifyContent="center" alignItems="center" gap="20px">
-					<Box component="img" src={ImageInstance} alt="" width="40px" />
+				<Box
+					sx={{
+						width: '100%',
+						height: '100%',
+						display: 'flex',
+						flexDirection: 'column',
+						justifyContent: 'center',
+						alignItems: 'center',
+						gap: '20px'
+					}}>
+					<Box component="img" src={ImageInstance} alt="" sx={{
+						width: '40px'
+					}} />
 
 					{/* Navy, not orange: subtitle1 is below the large-text size where
 						the brand orange clears AA contrast (usage rule). */}
-					<Typography variant="subtitle1" color="primary.main">
+					<Typography variant="subtitle1" sx={{
+						color: 'primary.main'
+					}}>
 						{loading ? t('Creating...') : t('Add New Instance')}
 					</Typography>
 

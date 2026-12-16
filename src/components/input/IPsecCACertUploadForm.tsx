@@ -1,7 +1,7 @@
 //---------------------------------------------------------
 // Imports
 //---------------------------------------------------------
-import {Grid2, Stack} from '@mui/material';
+import {Grid, Stack} from '@mui/material';
 import NewBox from 'components/layout/NewBox';
 import ParamBox from 'components/element/ParamBox';
 import {t} from 'i18next';
@@ -44,7 +44,7 @@ export default function IPsecCACertUploadForm(props: IPsecCACertUploadFormProps)
 	return (
 		<NewBox item_name={t('Upload CA Certificate')}>
 			<Stack spacing={2}>
-				<Grid2 container spacing={2}>
+				<Grid container spacing={2}>
 					<ParamBox
 						label={t('Name')}
 						value={form.name}
@@ -57,7 +57,7 @@ export default function IPsecCACertUploadForm(props: IPsecCACertUploadFormProps)
 						onChange={handleChange('description')}
 						param_desc={{type: 'string', description: 'Optional description'}}
 					/>
-				</Grid2>
+				</Grid>
 				<ParamBox
 					label={t('CA Certificate (PEM)')}
 					value={form.certificate}
