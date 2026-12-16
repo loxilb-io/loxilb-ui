@@ -10,6 +10,7 @@
 // gateway stays the authority.
 //---------------------------------------------------------
 import {t} from 'i18next';
+import {IServiceConfiguration} from './load_balancer';
 
 /**
  * Whether the instance takes `no_endpoint_status`: a resolved gateway whose
@@ -45,6 +46,18 @@ export function noEndpointRefusal(args: Readonly<Record<string, unknown>>): NoEn
 	if (text(args.mcp_protocol_version) !== '') return 'mcp';
 	if (KEEP_ENDPOINT_SELECTORS.has(args.sel)) return 'selector';
 	return null;
+}
+
+/**
+ * The rule as it is sent: without `no_endpoint_status` where its shape may
+ * not stand with no endpoints, because the gateway refuses 500 there
+ * (rules_no_endpoint.go:78-81) and reads nothing back. The form keeps the
+ * answer, so a shape the operator passes through and leaves does not lose it.
+ */
+export function withNoEndpointStatusForShape(config: IServiceConfiguration): IServiceConfiguration {
+	if (noEndpointRefusal(config.serviceArguments as unknown as Record<string, unknown>) === null) return config;
+	const {no_endpoint_status, ...serviceArguments} = config.serviceArguments;
+	return {...config, serviceArguments};
 }
 
 /**

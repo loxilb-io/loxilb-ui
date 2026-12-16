@@ -136,7 +136,16 @@ vi.mock('components/input/subforms/AIGatewaySettingsForm', () => ({
 			}
 			// eslint-disable-next-line react-hooks/exhaustive-deps -- once, at mount
 		}, []);
-		return null;
+		return (
+			<>
+				<button type="button" onClick={() => props.onChange({sel: 8})}>
+					stub-sel-chwbl
+				</button>
+				<button type="button" onClick={() => props.onChange({sel: 0})}>
+					stub-sel-rr
+				</button>
+			</>
+		);
 	},
 }));
 // Creates start with no endpoint; the stub supplies one so the form is valid.
@@ -146,7 +155,7 @@ vi.mock('components/input/subforms/EndpointListForm', () => ({
 			if (props.values.length > 0 || !env.seedEndpoint) return;
 			// A profile-bound rule routes KV-exact over a prefill/decode pair.
 			props.onChange(
-				env.aiSeed
+				env.aiSeed?.pd_disagg_mode
 					? [{endpointIP: '10.0.0.1', targetPort: 9000, weight: 1, ep_role: 1}, {endpointIP: '10.0.0.2', targetPort: 9000, weight: 1, ep_role: 2}]
 					: [{endpointIP: '10.0.0.1', targetPort: 9000, weight: 1}],
 			);
@@ -287,7 +296,18 @@ afterEach(cleanup);
 //---------------------------------------------------------
 // Create
 //---------------------------------------------------------
+// A create on the key of a listed rule would replace that rule, so the list
+// is read before it is sent: the key is address, port (with the range),
+// protocol, host (ASCII case folded), path prefix, match mode and model.
+const SAME_KEY = (name: string) => `A rule with the same address, port, protocol, host, path and model already exists (${name}). Nothing was sent. Edit that rule instead.`;
+const LIST_UNREAD = 'The rule list could not be read, so nothing was sent. Try again.';
+const CREATE_TYPED = {'Rule Name': 'typed-rule', 'External IP': '192.0.2.20', 'Port Min': '8080', 'Inactive Timeout': '45'};
+
 describe('LB rule create', () => {
+	beforeEach(() => {
+		readAll.mockImplementation(async () => env.rows);
+	});
+
 	it.each([
 		['refused as invalid (400)', result('invalid', 'lb.create.rejected', 400, 'The request was rejected as invalid.')],
 		['a conflict (409)', result('invalid', 'lb.create.conflict', 409, 'The request conflicts with an existing item.')],
@@ -376,6 +396,111 @@ describe('LB rule create', () => {
 		await waitFor(() => expect(formDialog()).toBeNull());
 		expect(env.refetch).toHaveBeenCalled();
 		log.mockRestore();
+	});
+
+	it('refuses a create on the key of a listed rule with another name; nothing is sent and the form is kept', async () => {
+		env.rows = [rule(), rule({name: 'serving', externalIP: '192.0.2.20', port: 8080})];
+		const user = userEvent.setup();
+		mount();
+		await openCreate(user);
+		create.mockResolvedValue(confirmed);
+
+		await user.click(within(formDialog()!).getByRole('button', {name: 'Create'}));
+		await waitFor(() => expect(errorDialog()).not.toBeNull());
+		expect(within(errorDialog()!).getByText(SAME_KEY('serving'))).toBeTruthy();
+		await expectFormKept(user, 'Create', CREATE_TYPED);
+		expect(create).not.toHaveBeenCalled();
+	});
+
+	it('refuses a create whose host differs from a listed rule only in ASCII capitals', async () => {
+		env.rows = [rule(), rule({name: 'serving', externalIP: '192.0.2.20', port: 8080, mode: 4, host: 'api.example'})];
+		env.aiSeed = {mode: 4, host: 'API.Example'};
+		const user = userEvent.setup();
+		mount();
+		await openCreate(user);
+		create.mockResolvedValue(confirmed);
+
+		await user.click(within(formDialog()!).getByRole('button', {name: 'Create'}));
+		await waitFor(() => expect(errorDialog()).not.toBeNull());
+		expect(within(errorDialog()!).getByText(SAME_KEY('serving'))).toBeTruthy();
+		await expectFormKept(user, 'Create', CREATE_TYPED);
+		expect(create).not.toHaveBeenCalled();
+	});
+
+	it('pin: sends a create beside a listed rule on the same address and port with another host', async () => {
+		env.rows = [rule(), rule({name: 'serving', externalIP: '192.0.2.20', port: 8080, mode: 4, host: 'other.example'})];
+		env.aiSeed = {mode: 4, host: 'api.example'};
+		const user = userEvent.setup();
+		mount();
+		await openCreate(user);
+		create.mockResolvedValueOnce(confirmed);
+
+		await user.click(within(formDialog()!).getByRole('button', {name: 'Create'}));
+		await screen.findByText('Added successfully.');
+		expect(create).toHaveBeenCalledTimes(1);
+	});
+
+	it('pin: sends a create beside a listed rule on the same address, port and host with a model', async () => {
+		env.rows = [rule(), rule({name: 'serving', externalIP: '192.0.2.20', port: 8080, mode: 4, host: 'api.example', model_name: 'llama'})];
+		env.aiSeed = {mode: 4, host: 'api.example'};
+		const user = userEvent.setup();
+		mount();
+		await openCreate(user);
+		create.mockResolvedValueOnce(confirmed);
+
+		await user.click(within(formDialog()!).getByRole('button', {name: 'Create'}));
+		await screen.findByText('Added successfully.');
+		expect(create).toHaveBeenCalledTimes(1);
+	});
+
+	it('a list that cannot be read before a create keeps the form; nothing is sent', async () => {
+		const user = userEvent.setup();
+		mount();
+		await openCreate(user);
+		readAll.mockRejectedValueOnce(new Error('read failed'));
+		create.mockResolvedValue(confirmed);
+
+		await user.click(within(formDialog()!).getByRole('button', {name: 'Create'}));
+		await waitFor(() => expect(errorDialog()).not.toBeNull());
+		expect(errorDialog()!.textContent).toContain(LIST_UNREAD);
+		await expectFormKept(user, 'Create', CREATE_TYPED);
+		expect(create).not.toHaveBeenCalled();
+	});
+
+	it('refuses a create on the key of a listed rule on plain loxilb too', async () => {
+		env.flavor = 'loxilb';
+		env.rows = [rule(), rule({name: 'serving', externalIP: '192.0.2.20', port: 8080})];
+		const user = userEvent.setup();
+		mount();
+		await openCreate(user);
+		create.mockResolvedValue(confirmed);
+
+		await user.click(within(formDialog()!).getByRole('button', {name: 'Create'}));
+		await waitFor(() => expect(errorDialog()).not.toBeNull());
+		expect(within(errorDialog()!).getByText(SAME_KEY('serving'))).toBeTruthy();
+		await expectFormKept(user, 'Create', CREATE_TYPED);
+		expect(create).not.toHaveBeenCalled();
+	});
+
+	// Plain loxilb keys the host as it was sent, so there a host that differs
+	// only in ASCII case names another rule.
+	it('pin: sends a create on plain loxilb whose host differs from a listed rule only in ASCII case', async () => {
+		env.flavor = 'loxilb';
+		env.rows = [rule(), rule({name: 'serving', externalIP: '192.0.2.20', port: 8080, mode: 4, host: 'api.example'})];
+		const user = userEvent.setup();
+		mount();
+		await openCreate(user);
+		await user.click(within(formDialog()!).getByRole('combobox', {name: 'Mode'}));
+		await user.click(within(await screen.findByRole('listbox')).getByText('fullproxy'));
+		await fill(user, 'Host', 'API.Example');
+		await waitFor(() => expect(within(formDialog()!).getByRole('button', {name: 'Create'})).toHaveProperty('disabled', false));
+		create.mockResolvedValue(confirmed);
+
+		await user.click(within(formDialog()!).getByRole('button', {name: 'Create'}));
+		await screen.findByText('Added successfully.');
+		expect(create).toHaveBeenCalledTimes(1);
+		expect(create.mock.calls[0][1].serviceArguments).toMatchObject({mode: 4, host: 'API.Example'});
+		expect(errorDialog()).toBeNull();
 	});
 });
 
@@ -544,6 +669,22 @@ describe('LB rule update on the gateway, fullproxy replace', () => {
 		});
 	});
 
+	// The plan is judged on the rule read before the write, not on the rule
+	// the dialog opened with.
+	it('asks for the rebuild when another writer set rr after a chwbl rule was opened and the operator changes an endpoint weight; nothing is sent before it', async () => {
+		env.rows = [fullproxy({sel: 8})];
+		const user = userEvent.setup();
+		mount();
+		await openUpdate(user, '');
+		await user.click(within(formDialog()!).getByRole('button', {name: 'stub-change-endpoint-weight'}));
+		readAll.mockResolvedValueOnce([fullproxy({sel: 0})]);
+		create.mockResolvedValue(confirmed);
+
+		await clickUpdate(user);
+		await screen.findByRole('button', {name: 'Rebuild endpoint pool'});
+		expect(create).not.toHaveBeenCalled();
+	});
+
 	describe('after "Rebuild endpoint pool"', () => {
 		it('"Back to the form" reopens the form from the draft', async () => {
 			const user = userEvent.setup();
@@ -590,6 +731,37 @@ describe('LB rule update on the gateway, fullproxy replace', () => {
 		create.mockResolvedValueOnce(invalid);
 		await clickUpdate(user);
 		await expectFormKept(user, 'Update', {Host: 'other.example'});
+	});
+
+	// table-select selects every row of the list, so the other rule is only
+	// in the list read before the write.
+	it('refuses an edit that moves the host onto the key of another listed rule; nothing is sent', async () => {
+		const user = userEvent.setup();
+		mount();
+		await openUpdate(user, '');
+		await fill(user, 'Host', 'other.example');
+		readAll.mockResolvedValueOnce([fullproxy(), fullproxy({name: 'fp2', host: 'other.example'})]);
+		create.mockResolvedValue(confirmed);
+
+		await clickUpdate(user);
+		await waitFor(() => expect(errorDialog()).not.toBeNull());
+		expect(within(errorDialog()!).getByText(SAME_KEY('fp2'))).toBeTruthy();
+		await expectFormKept(user, 'Update', {Host: 'other.example'});
+		expect(create).not.toHaveBeenCalled();
+	});
+
+	// The gateway folds the host's ASCII capitals before it keys the rule, so
+	// this names the rule being edited: there is nothing to change.
+	it('an edit that changes only the ASCII case of the host has no change to send', async () => {
+		const user = userEvent.setup();
+		mount();
+		await openUpdate(user, '');
+		await fill(user, 'Host', 'API.Example');
+		create.mockResolvedValue(confirmed);
+
+		await clickUpdate(user);
+		await screen.findByText('No changes to apply.');
+		expect(create).not.toHaveBeenCalled();
 	});
 });
 
@@ -690,6 +862,116 @@ describe('LB rule with no endpoints, on a gateway that describes the answer', ()
 		await waitFor(() => expect(create).toHaveBeenCalledTimes(1));
 		expect(sentBody().serviceArguments.sel).toBe(8);
 		expect(sentBody().serviceArguments).not.toHaveProperty('no_endpoint_status');
+	});
+
+	it('refuses an empty create on the key of a listed rule that has endpoints; nothing is sent', async () => {
+		env.rows = [fullproxy({externalIP: '192.0.2.20', port: 8080, no_endpoint_status: 503})];
+		env.seedEndpoint = false;
+		env.aiSeed = {mode: 4, host: 'api.example'};
+		const user = userEvent.setup();
+		mount();
+		await openCreate(user);
+		create.mockResolvedValue(confirmed);
+
+		await user.click(within(formDialog()!).getByRole('button', {name: 'Create'}));
+		await waitFor(() => expect(errorDialog()).not.toBeNull());
+		expect(within(errorDialog()!).getByText(SAME_KEY('fp1'))).toBeTruthy();
+		expect(create).not.toHaveBeenCalled();
+	});
+
+	// An endpoint change is judged on the rule the gateway holds when the body
+	// is built, not on the one the dialog opened with. Its endpoints changed
+	// since, or it can no longer be sent with no endpoints (the gateway refuses
+	// that before it changes anything): nothing is sent.
+	const A = {endpointIP: '10.0.0.5', targetPort: 9000, weight: 1};
+	const RULE_MOVED = /^This rule changed since the dialog opened\. Nothing was sent\. The list has been read again; open the rule and make the change again\.$/;
+
+	it('sends nothing when another writer filled the rule after the dialog opened and the operator added an endpoint', async () => {
+		env.seedEndpoint = false;
+		env.rows = [emptyRule()];
+		const user = userEvent.setup();
+		mount();
+		await openUpdate(user, '');
+		await user.click(within(formDialog()!).getByRole('button', {name: 'stub-add-endpoint'}));
+		readAll.mockResolvedValueOnce([{...emptyRule(), endpoints: [A]} as unknown as IServiceConfiguration]);
+		create.mockResolvedValue(confirmed);
+
+		await clickUpdate(user);
+		await expectClosed(RULE_MOVED);
+		expect(create).not.toHaveBeenCalled();
+	});
+
+	it('sends nothing when another writer set chwbl after the dialog opened and the operator removes the endpoints', async () => {
+		const user = userEvent.setup();
+		mount();
+		await openUpdate(user, '');
+		await user.click(within(formDialog()!).getByRole('button', {name: 'stub-remove-endpoints'}));
+		readAll.mockResolvedValueOnce([fullproxy({sel: 8})]);
+		create.mockResolvedValue(confirmed);
+
+		await clickUpdate(user);
+		await expectClosed(RULE_MOVED);
+		expect(screen.queryByRole('button', {name: 'Rebuild endpoint pool'})).toBeNull();
+		expect(create).not.toHaveBeenCalled();
+	});
+
+	it('pin: keeps the plan when the list read before the write holds the same endpoints in another order, with their state', async () => {
+		const B = {endpointIP: '10.0.0.1', targetPort: 9000, weight: 1};
+		env.rows = [{...fullproxy({no_endpoint_status: 503}), endpoints: [B, A]} as unknown as IServiceConfiguration];
+		const user = userEvent.setup();
+		mount();
+		await openUpdate(user, '');
+		await user.click(within(formDialog()!).getByRole('button', {name: 'stub-remove-endpoints'}));
+		readAll.mockResolvedValueOnce([{...fullproxy({no_endpoint_status: 503}), endpoints: [{...A, state: 'active', counter: '0:0'}, {...B, state: 'active', counter: '0:0'}]} as unknown as IServiceConfiguration]);
+		create.mockResolvedValueOnce(confirmed);
+
+		await clickUpdate(user);
+		await screen.findByText('Load balancer rule updated successfully.');
+		expect(screen.queryByRole('button', {name: 'Rebuild endpoint pool'})).toBeNull();
+		expect(sentBody().endpoints).toEqual([]);
+	});
+
+	it('pin: sends a change that leaves the endpoints alone with the list read before the write', async () => {
+		const user = userEvent.setup();
+		mount();
+		await openUpdate(user, '');
+		await user.click(within(formDialog()!).getByRole('button', {name: 'stub-answer-500'}));
+		readAll.mockResolvedValueOnce([{...fullproxy({no_endpoint_status: 503}), endpoints: [{endpointIP: '10.0.0.1', targetPort: 9000, weight: 1}, A]} as unknown as IServiceConfiguration]);
+		create.mockResolvedValueOnce(confirmed);
+
+		await clickUpdate(user);
+		await screen.findByText('Load balancer rule updated successfully.');
+		expect(sentBody().serviceArguments.no_endpoint_status).toBe(500);
+		expect(sentBody().endpoints).toEqual([{endpointIP: '10.0.0.1', targetPort: 9000, weight: 1}, A]);
+	});
+
+	it('pin: a create with the answer 500 chosen and then the chwbl selector sends no answer', async () => {
+		env.aiSeed = {mode: 4, host: 'api.example'};
+		const user = userEvent.setup();
+		mount();
+		await openCreate(user);
+		await user.click(within(formDialog()!).getByRole('button', {name: 'stub-answer-500'}));
+		await user.click(within(formDialog()!).getByRole('button', {name: 'stub-sel-chwbl'}));
+		create.mockResolvedValueOnce(confirmed);
+
+		await user.click(within(formDialog()!).getByRole('button', {name: 'Create'}));
+		await screen.findByText('Added successfully.');
+		expect(sentBody().serviceArguments.sel).toBe(8);
+		expect(sentBody().serviceArguments).not.toHaveProperty('no_endpoint_status');
+	});
+
+	it('an edit of a rule read with 500 whose selector goes to chwbl and back to rr has no change to send', async () => {
+		env.rows = [fullproxy({no_endpoint_status: 500})];
+		const user = userEvent.setup();
+		mount();
+		await openUpdate(user, '');
+		await user.click(within(formDialog()!).getByRole('button', {name: 'stub-sel-chwbl'}));
+		await user.click(within(formDialog()!).getByRole('button', {name: 'stub-sel-rr'}));
+		create.mockResolvedValue(confirmed);
+
+		await clickUpdate(user);
+		await screen.findByText('No changes to apply.');
+		expect(create).not.toHaveBeenCalled();
 	});
 });
 

@@ -391,6 +391,16 @@ describe('no_endpoint_status read-back', () => {
 		expect(confirms(empty({no_endpoint_status: 500}), empty({no_endpoint_status: 503}))).toBe(false);
 	});
 
+	// A gateway that offers the answer reads it back on every rule that may
+	// stand with no endpoints, so an asked value read back absent was not applied.
+	it('does not confirm 503 sent and read back absent', () => {
+		expect(confirms(empty({no_endpoint_status: 503}), empty())).toBe(false);
+	});
+
+	it('pin: does not confirm 500 sent and read back absent', () => {
+		expect(confirms(empty({no_endpoint_status: 500}), empty())).toBe(false);
+	});
+
 	it('pin: confirms a rule that may not be empty, read back without the field', () => {
 		const chwbl = (args: Record<string, unknown> = {}) => rule({name: 'hash', sel: 8, host: 'api.example', ...args}, {endpoints: [ep('10.0.0.1', 8000, 1)]});
 		expect(confirms(chwbl(), chwbl())).toBe(true);

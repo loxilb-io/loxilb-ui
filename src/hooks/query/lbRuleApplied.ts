@@ -31,7 +31,7 @@
 import {canonicalBandTriple} from 'types/ai_gateway';
 import {foldHostCase} from 'types/lb_identity';
 import {noEndpointRefusal} from 'types/lb_no_endpoint';
-import {IServiceConfiguration} from 'types/load_balancer';
+import {IEndpoint, IServiceConfiguration} from 'types/load_balancer';
 
 /** How one `serviceArguments` field takes part in the confirmation. */
 export type LBFieldConfirmation =
@@ -319,13 +319,15 @@ function sameArguments(want: Loose, got: Loose, write: 'post' | 'patch'): boolea
  * The gateway reads `no_endpoint_status` back only on a rule that may stand
  * with no endpoints, as the value in force: 503 when none was sent. On any
  * other rule it is absent, whatever was sent. A gateway from before the field
- * reads nothing back, which equals a request that sent nothing. Judged on a
- * whole rule only: a merge-patch body does not carry the rule's shape.
+ * reads nothing back, which equals a request that sent nothing; an answer that
+ * was sent must read back as sent (the UI offers it only where the gateway
+ * describes the field). Judged on a whole rule only: a merge-patch body does
+ * not carry the rule's shape.
  */
 function sameNoEndpointStatus(want: Loose, got: Loose): boolean {
 	if (noEndpointRefusal(want) !== null) return isZero(got.no_endpoint_status);
-	const settle = (value: unknown) => (isZero(value) ? 503 : value);
-	return settle(want.no_endpoint_status) === settle(got.no_endpoint_status);
+	if (isZero(want.no_endpoint_status)) return isZero(got.no_endpoint_status) || got.no_endpoint_status === 503;
+	return want.no_endpoint_status === got.no_endpoint_status;
 }
 
 /** One backend, as the rule keys it. */
@@ -363,6 +365,12 @@ export function canonicalSourcePrefix(prefix: string): string {
 }
 
 const sortedTexts = (values: readonly string[]): string => JSON.stringify([...values].sort());
+
+/** Two endpoint lists hold the same backends, by address and port, in any order. */
+export function sameEndpointSet(a: readonly Pick<IEndpoint, 'endpointIP' | 'targetPort'>[] | null | undefined, b: readonly Pick<IEndpoint, 'endpointIP' | 'targetPort'>[] | null | undefined): boolean {
+	const keys = (list: typeof a) => sortedTexts([...new Set((list ?? []).map(endpoint => endpointKey(endpoint as unknown as Loose)))]);
+	return keys(a) === keys(b);
+}
 
 const sameSources = (asked: readonly Loose[], served: readonly Loose[] | null | undefined): boolean =>
 	sortedTexts(asked.map(source => canonicalSourcePrefix(text(source.prefix)))) === sortedTexts((served ?? []).map(source => canonicalSourcePrefix(text(source.prefix))));

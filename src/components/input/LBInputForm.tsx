@@ -42,17 +42,6 @@ function SourceBudgetNoticeView({notice}: {notice: SourceBudgetNotice}) {
 	return null;
 }
 
-/**
- * A rule that can no longer stand with no endpoints gives up the answer it
- * held, the form's own 503 included: the gateway refuses 500 there
- * (rules_no_endpoint.go:78-81) and reads nothing back. The key stays, empty,
- * so that an edit carries the removal over the value the rule was read with.
- */
-function withoutStrandedNoEndpointStatus(sa: IServiceConfiguration['serviceArguments']): IServiceConfiguration['serviceArguments'] {
-	if (sa.no_endpoint_status === undefined || noEndpointRefusal(sa as unknown as Record<string, unknown>) === null) return sa;
-	return {...sa, no_endpoint_status: undefined};
-}
-
 interface LBInputFormProps {
 	onChange: (data: IServiceConfiguration & { isValid?: boolean; errors?: any }) => void;
 	onValidation?: (isValid: boolean) => void;
@@ -245,7 +234,7 @@ export default function LBInputForm({ initialData, isEdit = false, onChange, onV
 	// and MUI Select never re-fires onChange for the already-displayed value,
 	// so a clobbered field could never reach the POST payload afterwards.
 	const handleServiceArguments = React.useCallback(
-		(delta: any) => setFormData(prev => ({...prev, serviceArguments: withoutStrandedNoEndpointStatus({...prev.serviceArguments, ...delta})})),
+		(delta: any) => setFormData(prev => ({...prev, serviceArguments: {...prev.serviceArguments, ...delta}})),
 		[],
 	);
 	const handleSecondaryIPs = React.useCallback((value: any) => setFormData(prev => ({...prev, secondaryIPs: value})), []);

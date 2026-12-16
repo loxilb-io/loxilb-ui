@@ -14,6 +14,7 @@
 //---------------------------------------------------------
 import {IEndpoint, IServiceArguments, IServiceConfiguration} from './load_balancer';
 import {isChwblSelector, READ_ONLY_SERVICE_ARGUMENTS} from './ai_gateway';
+import {foldHostCase} from './lb_identity';
 
 /**
  * Applied to the running rule when nothing outside this set changed: the
@@ -65,6 +66,9 @@ function identityValue(field: (typeof FULLPROXY_IDENTITY_FIELDS)[number], args: 
 			return typeof args.portMax === 'number' && typeof args.port === 'number' && args.portMax > args.port ? String(args.portMax) : '';
 		case 'protocol':
 			return text(args.protocol).toLowerCase();
+		case 'host':
+			// The gateway folds ASCII capitals before it keys the rule.
+			return foldHostCase(text(args.host));
 		case 'path_match_mode':
 			// "disabled" is stored as nothing.
 			return text(args.path_match_mode) === 'disabled' ? '' : text(args.path_match_mode);

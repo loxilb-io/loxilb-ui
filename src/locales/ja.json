@@ -2867,5 +2867,8 @@
 	"A KV-exact rule cannot be left with no endpoints.": "KV-exact のルールはエンドポイントなしにできません。",
 	"A rule with an Endpoint Picker cannot be left with no endpoints.": "エンドポイントピッカーのあるルールはエンドポイントなしにできません。",
 	"An MCP rule cannot be left with no endpoints.": "MCP のルールはエンドポイントなしにできません。",
-	"An n2, chwbl or wrr-hash rule cannot be left with no endpoints.": "n2、chwbl、wrr-hash のルールはエンドポイントなしにできません。"
+	"An n2, chwbl or wrr-hash rule cannot be left with no endpoints.": "n2、chwbl、wrr-hash のルールはエンドポイントなしにできません。",
+	"A rule with the same address, port, protocol, host, path and model already exists ({{rule}}). Nothing was sent. Edit that rule instead.": "アドレス、ポート、プロトコル、ホスト、パス、モデルが同じルール「{{rule}}」が既に存在します。何も送信していません。そのルールを編集してください。",
+	"The rule list could not be read, so nothing was sent. Try again.": "ルール一覧を読み取れなかったため、何も送信していません。もう一度お試しください。",
+	"This rule changed since the dialog opened. Nothing was sent. The list has been read again; open the rule and make the change again.": "ダイアログを開いた後にこのルールが変更されました。何も送信していません。一覧を読み直しました。ルールを開いて変更をやり直してください。"
 }

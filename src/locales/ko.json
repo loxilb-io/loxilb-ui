@@ -2867,5 +2867,8 @@
 	"A KV-exact rule cannot be left with no endpoints.": "KV-exact 규칙은 엔드포인트 없이 둘 수 없습니다.",
 	"A rule with an Endpoint Picker cannot be left with no endpoints.": "엔드포인트 피커가 있는 규칙은 엔드포인트 없이 둘 수 없습니다.",
 	"An MCP rule cannot be left with no endpoints.": "MCP 규칙은 엔드포인트 없이 둘 수 없습니다.",
-	"An n2, chwbl or wrr-hash rule cannot be left with no endpoints.": "n2, chwbl, wrr-hash 규칙은 엔드포인트 없이 둘 수 없습니다."
+	"An n2, chwbl or wrr-hash rule cannot be left with no endpoints.": "n2, chwbl, wrr-hash 규칙은 엔드포인트 없이 둘 수 없습니다.",
+	"A rule with the same address, port, protocol, host, path and model already exists ({{rule}}). Nothing was sent. Edit that rule instead.": "주소, 포트, 프로토콜, 호스트, 경로, 모델이 같은 규칙이 이미 있습니다({{rule}}). 아무것도 전송하지 않았습니다. 그 규칙을 수정하세요.",
+	"The rule list could not be read, so nothing was sent. Try again.": "규칙 목록을 읽지 못해 아무것도 전송하지 않았습니다. 다시 시도하세요.",
+	"This rule changed since the dialog opened. Nothing was sent. The list has been read again; open the rule and make the change again.": "대화 상자를 연 뒤 이 규칙이 바뀌었습니다. 아무것도 전송하지 않았습니다. 목록을 다시 읽었습니다. 규칙을 다시 열어 변경하세요."
 }

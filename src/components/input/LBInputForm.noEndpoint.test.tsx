@@ -182,13 +182,15 @@ describe('a blank endpoint row', () => {
 });
 
 // The gateway refuses 500 on a rule that may not stand empty
-// (rules_no_endpoint.go:78-81), so an edit that changes the shape drops it.
+// (rules_no_endpoint.go:78-81). The form keeps the answer while the shape
+// passes through one that may not; the body sent drops it on such a shape.
 describe('an answer held by a rule whose shape changes', () => {
-	it('is dropped when the rule can no longer stand with no endpoints', () => {
+	it('keeps 500 while the selector goes to chwbl and back to rr', () => {
 		const form = mount(rule({no_endpoint_status: 500}, [FILLED]), true);
 		expect(form.sent().no_endpoint_status).toBe(500);
 		act(() => env.aiOnChange?.({sel: 8}));
-		expect(form.sent().no_endpoint_status).toBeUndefined();
+		act(() => env.aiOnChange?.({sel: 0}));
+		expect(form.sent().no_endpoint_status).toBe(500);
 	});
 
 	it('pin: is kept while the shape still allows it', () => {

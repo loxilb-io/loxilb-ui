@@ -2867,5 +2867,8 @@
 	"A KV-exact rule cannot be left with no endpoints.": "A KV-exact rule cannot be left with no endpoints.",
 	"A rule with an Endpoint Picker cannot be left with no endpoints.": "A rule with an Endpoint Picker cannot be left with no endpoints.",
 	"An MCP rule cannot be left with no endpoints.": "An MCP rule cannot be left with no endpoints.",
-	"An n2, chwbl or wrr-hash rule cannot be left with no endpoints.": "An n2, chwbl or wrr-hash rule cannot be left with no endpoints."
+	"An n2, chwbl or wrr-hash rule cannot be left with no endpoints.": "An n2, chwbl or wrr-hash rule cannot be left with no endpoints.",
+	"A rule with the same address, port, protocol, host, path and model already exists ({{rule}}). Nothing was sent. Edit that rule instead.": "A rule with the same address, port, protocol, host, path and model already exists ({{rule}}). Nothing was sent. Edit that rule instead.",
+	"The rule list could not be read, so nothing was sent. Try again.": "The rule list could not be read, so nothing was sent. Try again.",
+	"This rule changed since the dialog opened. Nothing was sent. The list has been read again; open the rule and make the change again.": "This rule changed since the dialog opened. Nothing was sent. The list has been read again; open the rule and make the change again."
 }
