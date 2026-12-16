@@ -2,7 +2,7 @@
 // Imports
 //---------------------------------------------------------
 import {menu_states_atom} from 'atoms';
-import {useRecoilState} from 'recoil';
+import {useStore} from 'store';
 import {IMenuItem, MENU_LIST} from 'types/menu';
 
 type Path = string[];
@@ -11,7 +11,7 @@ type Path = string[];
 // Hook
 //---------------------------------------------------------
 export default function useMenuState() {
-	const [menu_state, set_menu_state] = useRecoilState<Record<string, boolean>>(menu_states_atom);
+	const [menu_state, set_menu_state] = useStore(menu_states_atom);
 
 	const findItemByPath = (path: Path): IMenuItem | undefined => {
 		if (!Array.isArray(path) || path.length === 0) return undefined;

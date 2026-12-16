@@ -19,7 +19,6 @@ import 'locales/i18n';
 import i18n from 'i18next';
 import {cleanup, fireEvent, render, screen, waitFor, within} from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import {RecoilRoot} from 'recoil';
 import {afterEach, beforeEach, describe, expect, it, vi} from 'vitest';
 import {getStableHash} from 'common';
 import PopUp from 'components/modal/PopUp';
@@ -99,10 +98,10 @@ vi.setConfig({testTimeout: 30_000});
 
 function mount() {
 	return render(
-		<RecoilRoot>
+		<>
 			<SnapshotPage />
 			<PopUp />
-		</RecoilRoot>,
+		</>,
 	);
 }
 
@@ -243,10 +242,10 @@ describe('snapshot take', () => {
 		await openTake(user);
 		take.mockResolvedValueOnce(MAY_HAVE_STORED[0][1]);
 		view.rerender(
-			<RecoilRoot>
+			<>
 				<SnapshotPage />
 				<PopUp />
-			</RecoilRoot>,
+			</>,
 		);
 
 		await user.click(yesButton('Take Snapshot'));

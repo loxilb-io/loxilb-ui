@@ -2,7 +2,7 @@
 // Imports
 //---------------------------------------------------------
 import {is_open_popup_atom} from 'atoms';
-import {useRecoilState} from 'recoil';
+import {useStore} from 'store';
 import {useTranslation} from 'react-i18next';
 import {DialogActionResult, PopupCloseReason} from 'types/global';
 
@@ -10,7 +10,7 @@ import {DialogActionResult, PopupCloseReason} from 'types/global';
 // Hooks
 //---------------------------------------------------------
 export function usePopUp() {
-	const [_, set_props] = useRecoilState(is_open_popup_atom);
+	const [_, set_props] = useStore(is_open_popup_atom);
 	const {t} = useTranslation();
 
 	return {
@@ -40,7 +40,7 @@ export function usePopUp() {
 			});
 		},
 		// Idempotent: if disable_yes is already the requested value, return the
-		// SAME atom object so Recoil skips the re-render. A form's onChange→
+		// SAME object so the store skips the re-render. A form's onChange→
 		// enableYes on every render would otherwise churn this atom and re-render
 		// the whole popup subtree, feeding a render loop.
 		enableYes: (enable?: boolean) =>

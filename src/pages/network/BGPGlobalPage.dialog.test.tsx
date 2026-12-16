@@ -13,7 +13,6 @@ import 'locales/i18n';
 import i18n from 'i18next';
 import {cleanup, render, screen, waitFor, within} from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import {RecoilRoot} from 'recoil';
 import {afterEach, beforeEach, describe, expect, it, vi} from 'vitest';
 import PopUp from 'components/modal/PopUp';
 import {OpResult} from 'connector/fetcher/opResult';
@@ -60,10 +59,10 @@ vi.setConfig({testTimeout: 30_000});
 
 function mount() {
 	render(
-		<RecoilRoot>
+		<>
 			<BGPGlobalPage />
 			<PopUp />
-		</RecoilRoot>,
+		</>,
 	);
 }
 

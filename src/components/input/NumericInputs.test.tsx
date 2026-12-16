@@ -16,7 +16,6 @@ import ApiKeyInputForm from 'components/input/ApiKeyInputForm';
 import SecurityRateInputForm from 'components/input/SecurityRateInputForm';
 import BGPGlobalPage from 'pages/network/BGPGlobalPage';
 import PopUp from 'components/modal/PopUp';
-import {RecoilRoot} from 'recoil';
 import userEvent from '@testing-library/user-event';
 import {cleanup, render, screen, waitFor, within} from '@testing-library/react';
 import {afterEach, describe, expect, it, vi} from 'vitest';
@@ -235,10 +234,10 @@ describe('SecurityRate numeric fields', () => {
 describe('BGP numeric fields', () => {
 	function renderPage() {
 		return render(
-			<RecoilRoot>
+			<>
 				<BGPGlobalPage />
 				<PopUp />
-			</RecoilRoot>,
+			</>,
 		);
 	}
 

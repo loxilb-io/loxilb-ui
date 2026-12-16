@@ -8,7 +8,6 @@
 import 'locales/i18n';
 import i18n from 'locales/i18n';
 import {QueryClient, QueryClientProvider} from '@tanstack/react-query';
-import {RecoilRoot} from 'recoil';
 import {afterEach, beforeEach, describe, expect, it, vi} from 'vitest';
 import {cleanup, fireEvent, render, screen, waitFor, within} from '@testing-library/react';
 import {ApiError} from 'connector/fetcher/fetcher_base';
@@ -52,9 +51,9 @@ function renderPage() {
 	const client = new QueryClient({defaultOptions: {queries: {retry: false}}});
 	return render(
 		<QueryClientProvider client={client}>
-			<RecoilRoot>
+			<>
 				<AIObjectivesPage />
-			</RecoilRoot>
+			</>
 		</QueryClientProvider>,
 	);
 }
@@ -130,10 +129,10 @@ describe('an objective stored with a wrong service entry', () => {
 		const client = new QueryClient({defaultOptions: {queries: {retry: false}}});
 		return render(
 			<QueryClientProvider client={client}>
-				<RecoilRoot>
+				<>
 					<AIObjectivesPage />
 					<PopUp />
-				</RecoilRoot>
+				</>
 			</QueryClientProvider>,
 		);
 	}

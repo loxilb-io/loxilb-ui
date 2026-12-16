@@ -6,7 +6,6 @@
 import 'locales/i18n';
 import {QueryClient, QueryClientProvider} from '@tanstack/react-query';
 import {cleanup, render, screen, within} from '@testing-library/react';
-import {RecoilRoot} from 'recoil';
 import {afterEach, describe, expect, it, vi} from 'vitest';
 import BFDTable from './BFDTable';
 
@@ -22,9 +21,9 @@ const ROW = {instance: 'default', remoteIp: '192.0.2.20', sourceIP: '192.0.2.1',
 function renderTable() {
 	return render(
 		<QueryClientProvider client={new QueryClient()}>
-			<RecoilRoot>
+			<>
 				<BFDTable data={{Attr: [ROW]}} selected_rows={[]} onChangeSelectedRows={() => {}} onAdd={() => {}} onDelete={() => {}} state={{kind: 'data'} as any} />
-			</RecoilRoot>
+			</>
 		</QueryClientProvider>,
 	);
 }

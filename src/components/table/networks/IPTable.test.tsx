@@ -5,7 +5,6 @@
 import 'locales/i18n';
 import {QueryClient, QueryClientProvider} from '@tanstack/react-query';
 import {cleanup, render, screen} from '@testing-library/react';
-import {RecoilRoot} from 'recoil';
 import {afterEach, describe, expect, it, vi} from 'vitest';
 import IPTable from './IPTable';
 
@@ -20,9 +19,9 @@ describe('IP Address list toolbar', () => {
 	it('names the row action "Add address" with the Add icon, and offers no Edit', () => {
 		render(
 			<QueryClientProvider client={new QueryClient()}>
-				<RecoilRoot>
+				<>
 					<IPTable data={{ipAttr: [{dev: 'enp0s4', ipAddress: ['192.168.0.10/24'], sync: 0}]}} selected_rows={[]} onChangeSelectedRows={() => {}} onDelete={() => {}} onUpdate={() => {}} state={{kind: 'data'} as any} />
-				</RecoilRoot>
+				</>
 			</QueryClientProvider>,
 		);
 		const action = screen.getByRole('button', {name: "Add an address to the selected row's device"});
