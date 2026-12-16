@@ -1,5 +1,5 @@
 import {describe, expect, it} from 'vitest';
-import {buildLBDeleteKey, buildLBDeletePath, canonicalLBRuleIdentity, foldHostCase, lbRuleRowId} from './lb_identity';
+import {buildLBDeleteKey, buildLBDeletePath, canonicalLBRuleIdentity, foldHostCase, lbRuleRowId, sameLBRuleKey} from './lb_identity';
 import {IServiceConfiguration} from './load_balancer';
 
 const rule = (overrides: Partial<IServiceConfiguration['serviceArguments']> = {}): IServiceConfiguration => ({
@@ -93,5 +93,55 @@ describe('a rule written as API.Example.com and read back in lower case', () => 
 		expect(buildLBDeletePath(buildLBDeleteKey(readBack))).toBe(
 			'/config/loadbalancer/hosturl/api.example.com/externalipaddress/192.0.2.10/port/8000/protocol/tcp?model_name=m',
 		);
+	});
+});
+
+// The key the gateway files a rule under (rules.go ruleKey): a create on the
+// key of a listed rule replaces that rule. Name and id are not part of it.
+describe('the gateway key of a rule', () => {
+	const routed = (overrides: Partial<IServiceConfiguration['serviceArguments']> = {}) => rule({mode: 4, host: 'api.example', ...overrides});
+
+	it('matches a rule that differs only by name', () => {
+		expect(sameLBRuleKey(routed({name: 'a'}), routed({name: 'b'}))).toBe(true);
+	});
+
+	it('matches a rule that differs only by id', () => {
+		expect(sameLBRuleKey(routed({id: 'id-a'}), routed({id: 'id-b'}))).toBe(true);
+	});
+
+	it('folds ASCII capitals of the host, and no other letter', () => {
+		expect(sameLBRuleKey(routed({host: 'API.Example'}), routed({host: 'api.example'}))).toBe(true);
+		expect(sameLBRuleKey(routed({host: 'Äpi.example'}), routed({host: 'äpi.example'}))).toBe(false);
+	});
+
+	it('counts the match mode "disabled" as no match mode', () => {
+		expect(sameLBRuleKey(routed({path_prefix: '/v1', path_match_mode: 'disabled'}), routed({path_prefix: '/v1'}))).toBe(true);
+	});
+
+	it('tells a port range from the single port, and a range that ends at the port is the single port', () => {
+		expect(sameLBRuleKey(routed({portMax: 8010}), routed())).toBe(false);
+		expect(sameLBRuleKey(routed({portMax: 8000}), routed())).toBe(true);
+	});
+
+	it('ignores the case of the protocol', () => {
+		expect(sameLBRuleKey(routed({protocol: 'TCP'}), routed({protocol: 'tcp'}))).toBe(true);
+	});
+
+	it('tells another host apart', () => {
+		expect(sameLBRuleKey(routed({host: 'api.example'}), routed({host: 'other.example'}))).toBe(false);
+	});
+
+	it('tells another model apart', () => {
+		expect(sameLBRuleKey(routed({model_name: 'llama'}), routed())).toBe(false);
+	});
+
+	it('tells another path prefix apart', () => {
+		expect(sameLBRuleKey(routed({path_prefix: '/v1'}), routed({path_prefix: '/v2'}))).toBe(false);
+	});
+
+	// Plain loxilb keys the host as it was sent.
+	it('tells hosts that differ only in ASCII case apart when the host is not folded', () => {
+		expect(sameLBRuleKey(routed({host: 'API.Example'}), routed({host: 'api.example'}), {foldHost: false})).toBe(false);
+		expect(sameLBRuleKey(routed({host: 'api.example'}), routed({host: 'api.example'}), {foldHost: false})).toBe(true);
 	});
 });

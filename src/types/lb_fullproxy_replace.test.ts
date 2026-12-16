@@ -66,6 +66,57 @@ describe('what a fullproxy replace does to the running rule', () => {
 		});
 	});
 
+	// The gateway's in-place group at the supported floor (rules.go:4935-4945)
+	// holds these three as well.
+	it('applies a change of no_endpoint_status alone in place (rules.go:4942)', () => {
+		expect(planFullproxyReplace(change({changedArguments: ['no_endpoint_status']})).kind).toBe('apply');
+	});
+
+	it('applies a change of ai_default_reservation alone in place (rules.go:4940)', () => {
+		expect(planFullproxyReplace(change({changedArguments: ['ai_default_reservation']})).kind).toBe('apply');
+	});
+
+	it('applies a change of ai_objective_strict alone in place (rules.go:4941)', () => {
+		expect(planFullproxyReplace(change({changedArguments: ['ai_objective_strict']})).kind).toBe('apply');
+	});
+
+	// Emptying or refilling a rule that may stand with no endpoints is taken
+	// in place when nothing else that rebuilds the pool rides along
+	// (rules.go:5008-5009, :5023): the in-place fields may, the backend TLS
+	// policy, the allowed sources and every other field may not.
+	describe('a list that goes from no endpoints to some, or from some to none', () => {
+		it('alone is applied in place', () => {
+			expect(planFullproxyReplace(change({endpointsChanged: true, zeroEndpointEdge: true})).kind).toBe('apply');
+		});
+
+		it.each(['no_endpoint_status', 'fc_max_queue_depth', 'half_close_mode', 'ai_objective_strict'])('with %s is applied in place', field => {
+			expect(planFullproxyReplace(change({changedArguments: [field], endpointsChanged: true, zeroEndpointEdge: true})).kind).toBe('apply');
+		});
+
+		it.each(['backend_ca_cert_id', 'backend_client_cert_id', 'backend_tls_server_name', 'mtls_backend'])('pin: with the backend TLS field %s builds the pool again', field => {
+			expect(planFullproxyReplace(change({changedArguments: [field], endpointsChanged: true, zeroEndpointEdge: true})).kind).toBe('recreate');
+		});
+
+		it('pin: with an allowed-source change builds the pool again', () => {
+			expect(planFullproxyReplace(change({endpointsChanged: true, zeroEndpointEdge: true, allowedChanged: true})).kind).toBe('recreate');
+		});
+
+		it('pin: with any other field builds the pool again', () => {
+			expect(planFullproxyReplace(change({changedArguments: ['probetype'], endpointsChanged: true, zeroEndpointEdge: true})).kind).toBe('recreate');
+		});
+
+		it('names the endpoints among the fields', () => {
+			expect(planFullproxyReplace(change({changedArguments: ['no_endpoint_status'], endpointsChanged: true, zeroEndpointEdge: true}))).toEqual({
+				kind: 'apply',
+				fields: ['serviceArguments.no_endpoint_status', 'endpoints'],
+			});
+		});
+	});
+
+	it('pin: an endpoint change that keeps some endpoints builds the pool again', () => {
+		expect(planFullproxyReplace(change({endpointsChanged: true, zeroEndpointEdge: false})).kind).toBe('recreate');
+	});
+
 	// A field renamed in the contract would silently stop matching and turn an
 	// in-place change into an announced re-creation.
 	it('lists only fields the gateway contract declares', () => {

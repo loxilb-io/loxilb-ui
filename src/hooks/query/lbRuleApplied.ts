@@ -30,7 +30,8 @@
 //---------------------------------------------------------
 import {canonicalBandTriple} from 'types/ai_gateway';
 import {foldHostCase} from 'types/lb_identity';
-import {IServiceConfiguration} from 'types/load_balancer';
+import {noEndpointRefusal} from 'types/lb_no_endpoint';
+import {IEndpoint, IServiceConfiguration} from 'types/load_balancer';
 
 /** How one `serviceArguments` field takes part in the confirmation. */
 export type LBFieldConfirmation =
@@ -54,6 +55,12 @@ export type LBFieldConfirmation =
 	 * value 0:0:0 as nothing.
 	 */
 	| {kind: 'triple'}
+	/**
+	 * The answer of a rule with no endpoints. Read back, as the value in force,
+	 * only on a rule that may stand with no endpoints; judged on the body as
+	 * sent, also when the body leaves it out.
+	 */
+	| {kind: 'no-endpoint-status'}
 	/** Never compared; `why` is the reason. */
 	| {kind: 'skip'; why: string};
 
@@ -116,9 +123,8 @@ export const LB_FIELD_CONFIRMATION: Readonly<Record<string, LBFieldConfirmation>
 	eppState: skip(READ_ONLY),
 	eppStateSince: skip(READ_ONLY),
 	eppLastError: skip(READ_ONLY),
-	// Gateway v0.9.9.2: the answer of a rule with no endpoints. The UI does not
-	// set it yet; its read-back rule is decided when the form can set it.
-	no_endpoint_status: skip(UNVERIFIED),
+	// Gateway v0.9.9.2: the answer of a rule with no endpoints (rules.go:1363-1372).
+	no_endpoint_status: {kind: 'no-endpoint-status'},
 	max_stream_duration_sec: echo,
 	backend_keepalive_interval_sec: echo,
 	cb_enable: echo,
@@ -294,6 +300,9 @@ function sameArguments(want: Loose, got: Loose, write: 'post' | 'patch'): boolea
 				return rule.members.every(member => !(member in (asked as Loose)) || sameValue((asked as Loose)[member], (served as Loose | undefined)?.[member]));
 			case 'triple':
 				return canonicalBandTriple(asked) === canonicalBandTriple(served);
+			case 'no-endpoint-status':
+				// Judged once, in sameNoEndpointStatus.
+				return true;
 			case 'echo': {
 				if ('fullproxyOnly' in rule && !fullproxy) return true;
 				if (!('absentAs' in rule)) return sameValue(asked, served);
@@ -304,6 +313,21 @@ function sameArguments(want: Loose, got: Loose, write: 'post' | 'patch'): boolea
 				return true;
 		}
 	});
+}
+
+/**
+ * The gateway reads `no_endpoint_status` back only on a rule that may stand
+ * with no endpoints, as the value in force: 503 when none was sent. On any
+ * other rule it is absent, whatever was sent. A gateway from before the field
+ * reads nothing back, which equals a request that sent nothing; an answer that
+ * was sent must read back as sent (the UI offers it only where the gateway
+ * describes the field). Judged on a whole rule only: a merge-patch body does
+ * not carry the rule's shape.
+ */
+function sameNoEndpointStatus(want: Loose, got: Loose): boolean {
+	if (noEndpointRefusal(want) !== null) return isZero(got.no_endpoint_status);
+	if (isZero(want.no_endpoint_status)) return isZero(got.no_endpoint_status) || got.no_endpoint_status === 503;
+	return want.no_endpoint_status === got.no_endpoint_status;
 }
 
 /** One backend, as the rule keys it. */
@@ -341,6 +365,12 @@ export function canonicalSourcePrefix(prefix: string): string {
 }
 
 const sortedTexts = (values: readonly string[]): string => JSON.stringify([...values].sort());
+
+/** Two endpoint lists hold the same backends, by address and port, in any order. */
+export function sameEndpointSet(a: readonly Pick<IEndpoint, 'endpointIP' | 'targetPort'>[] | null | undefined, b: readonly Pick<IEndpoint, 'endpointIP' | 'targetPort'>[] | null | undefined): boolean {
+	const keys = (list: typeof a) => sortedTexts([...new Set((list ?? []).map(endpoint => endpointKey(endpoint as unknown as Loose)))]);
+	return keys(a) === keys(b);
+}
 
 const sameSources = (asked: readonly Loose[], served: readonly Loose[] | null | undefined): boolean =>
 	sortedTexts(asked.map(source => canonicalSourcePrefix(text(source.prefix)))) === sortedTexts((served ?? []).map(source => canonicalSourcePrefix(text(source.prefix))));
@@ -380,6 +410,7 @@ export const lbRuleApplied =
 			const got = row.serviceArguments as unknown as Loose;
 			if (!sameRule(want, got)) return false;
 			if (!sameArguments(want, got, write)) return false;
+			if (write === 'post' && !sameNoEndpointStatus(want, got)) return false;
 			if (submitted.endpoints !== undefined && !sameEndpoints(submitted.endpoints as unknown as Loose[], row.endpoints as unknown as Loose[] | null)) return false;
 			if (submitted.allowedSources !== undefined && !sameSources(submitted.allowedSources as unknown as Loose[], row.allowedSources as unknown as Loose[] | null)) return false;
 			// Secondary addresses exist on SCTP rules only; on any other

@@ -13,6 +13,7 @@ import {t} from 'i18next';
 import {validateBackendTls} from 'types/backend_tls';
 import {validateListenerLimits} from 'types/listener_limits';
 import {validateInactiveTimeout, validateRoutingFields} from 'types/lb_limits';
+import {describesNoEndpointStatus, noEndpointReasonText, noEndpointRefusal} from 'types/lb_no_endpoint';
 import {circuitBreakerEditSeed, isAIEngineChange, validateAIConfiguration, validateProfileSelection} from 'types/ai_gateway';
 import {lbSourceBudgetNotice, SourceBudgetNotice} from 'types/capability_status';
 import {IServiceConfiguration} from 'types/load_balancer';
@@ -80,6 +81,9 @@ export default function LBInputForm({ initialData, isEdit = false, onChange, onV
 		endpoints: initialData?.endpoints || [],
 	});
 	const [blockSizeConfirmed, setBlockSizeConfirmed] = React.useState(false);
+	// A row without an IP on the endpoint list (EndpointListForm hands over
+	// only rows with one).
+	const [blankEndpointRows, setBlankEndpointRows] = React.useState(false);
 	// Match the form's mount-time seed; parent renders must not reclassify an edit.
 	const originalServiceArguments = React.useRef(initialData?.serviceArguments ? {...initialData.serviceArguments} : undefined).current;
 
@@ -102,9 +106,13 @@ export default function LBInputForm({ initialData, isEdit = false, onChange, onV
 	// an infinite render loop / "Maximum update depth exceeded"). The gateway
 	// LoadbalanceEntry key is externalIP+port+protocol and each endpoint requires
 	// endpointIP+targetPort+weight, so gate on those rather than name/IP alone.
-	const {errors, isValid} = React.useMemo(() => {
+	// Whether this instance lets a rule stand with no endpoints.
+	const takesNoEndpointStatus = describesNoEndpointStatus(caps, params?.serviceArguments);
+
+	const {errors, isValid, endpointIssues, endpointSeverity} = React.useMemo(() => {
 		const e: Record<string, string> = {};
 		const sa = formData.serviceArguments;
+		const gateway = caps.resolved && caps.flavor === 'inference-gateway';
 		const isPort = (n: unknown): n is number => typeof n === 'number' && Number.isInteger(n) && n >= 1 && n <= 65535;
 
 		if (!sa?.name?.trim()) e.name = t('Service Name is required');
@@ -129,12 +137,23 @@ export default function LBInputForm({ initialData, isEdit = false, onChange, onV
 		}
 
 		// At least one endpoint, each with a valid IP, target port and weight.
+		// An instance that takes `no_endpoint_status` lets a rule of the shape
+		// in types/lb_no_endpoint stand with none; on any other fullproxy rule
+		// there the form says why it may not. Each issue is a sentence of the
+		// catalogue, drawn as its own line.
 		const eps = formData.endpoints ?? [];
-		if (eps.length === 0) e.endpoints = t('At least one endpoint is required');
-		else {
+		const refusal = noEndpointRefusal(sa as unknown as Record<string, unknown>);
+		const endpointIssues: string[] = [];
+		if (eps.length === 0) {
+			if (!takesNoEndpointStatus || refusal !== null) endpointIssues.push(t('At least one endpoint is required'));
+			if (takesNoEndpointStatus && refusal !== null && refusal !== 'not-fullproxy') endpointIssues.push(noEndpointReasonText(refusal));
+		} else {
 			const bad = eps.some(ep => !ep.endpointIP?.trim() || !isValidIPAddress(ep.endpointIP.trim()) || !isPort(ep.targetPort) || !(typeof ep.weight === 'number' && ep.weight >= 1));
-			if (bad) e.endpoints = t('Each endpoint needs a valid IP, target port (1-65535) and weight (>= 1)');
+			if (bad) endpointIssues.push(t('Each endpoint needs a valid IP, target port (1-65535) and weight (>= 1)'));
 		}
+		if (blankEndpointRows) endpointIssues.push(t('Enter an IP for each endpoint row or delete the row.'));
+		// An empty list alone is a list not filled in yet; a row that is wrong is an error.
+		const endpointSeverity: 'info' | 'error' = eps.length === 0 && !blankEndpointRows ? 'info' : 'error';
 
 		// The same messages are drawn beside the fields (AdvancedSettingsForm);
 		// this entry keeps the submit button off and says why while that
@@ -147,7 +166,6 @@ export default function LBInputForm({ initialData, isEdit = false, onChange, onV
 		// the inactive timeout; only the gateway's states 86400, the byte limits
 		// of host and path prefix, the routing key and the wildcard form. These
 		// are drawn beside the fields in AdvancedSettingsForm.
-		const gateway = caps.resolved && caps.flavor === 'inference-gateway';
 		const inactiveIssue = validateInactiveTimeout(sa?.inactiveTimeOut, gateway);
 		if (inactiveIssue) e.inactiveTimeOut = t(inactiveIssue);
 		if (gateway) {
@@ -188,8 +206,8 @@ export default function LBInputForm({ initialData, isEdit = false, onChange, onV
 			].filter(Boolean).join(' ');
 		}
 
-		return {errors: e, isValid: Object.keys(e).length === 0};
-	}, [blockSizeConfirmed, caps.flavor, caps.resolved, formData, initialData?.serviceArguments?.kvEngineType, isEdit, originalServiceArguments, publishedProfiles]);
+		return {errors: e, isValid: Object.keys(e).length === 0 && endpointIssues.length === 0, endpointIssues, endpointSeverity};
+	}, [blankEndpointRows, blockSizeConfirmed, caps.flavor, caps.resolved, takesNoEndpointStatus, formData, initialData?.serviceArguments?.kvEngineType, isEdit, originalServiceArguments, publishedProfiles]);
 
 	// Notify the parent via refs so callback identity does not drive the effect
 	// (another loop source). Runs only when the derived state actually changes.
@@ -275,7 +293,15 @@ export default function LBInputForm({ initialData, isEdit = false, onChange, onV
 					serviceArguments={formData?.serviceArguments}
 					onServiceArgumentsChange={handleServiceArguments}
 					serviceArgumentsParams={params?.serviceArguments}
+					onBlankRowsChange={setBlankEndpointRows}
 				/>
+				{endpointIssues.length > 0 && (
+					<Alert severity={endpointSeverity}>
+						{endpointIssues.map(issue => (
+							<div key={issue}>{issue}</div>
+						))}
+					</Alert>
+				)}
 				{/* <HealthCheckForm value={formData?.serviceArguments ?? {}} onChange={handleChange('serviceArguments')} params={params?.serviceArguments} /> */}
 				{/* Health check fields moved to EndpointListForm */}
 			</Stack>

@@ -32,6 +32,29 @@ export function foldHostCase(host: string): string {
 	return host.replace(/[A-Z]/g, letter => String.fromCharCode(letter.charCodeAt(0) + 32));
 }
 
+/**
+ * Two rules on one key of the gateway (rules.go ruleKey): address, port and
+ * range, protocol, host with its ASCII capitals folded, path prefix, match
+ * mode and model. Name and id are not part of it, so a create on the key of
+ * a listed rule replaces that rule. Plain loxilb keys the host as it was
+ * sent (rules.go ruleTuples): compare there with `foldHost: false`.
+ */
+export function sameLBRuleKey(a: IServiceConfiguration, b: IServiceConfiguration, {foldHost = true}: {foldHost?: boolean} = {}): boolean {
+	const key = (args: IServiceArguments) => JSON.stringify([
+		args.externalIP ?? '',
+		args.port ?? '',
+		// A range is one only when it reaches past the port.
+		args.portMax !== undefined && args.portMax > args.port ? args.portMax : '',
+		(args.protocol ?? '').toLowerCase(),
+		foldHost ? foldHostCase(args.host ?? '') : args.host ?? '',
+		args.path_prefix ?? '',
+		// "disabled" is stored as nothing.
+		args.path_match_mode === 'disabled' ? '' : args.path_match_mode ?? '',
+		args.model_name ?? '',
+	]);
+	return key(a.serviceArguments) === key(b.serviceArguments);
+}
+
 export function lbRuleRowId(configuration: IServiceConfiguration): string {
 	const opaqueID = configuration.serviceArguments.id?.trim();
 	return opaqueID ? `id:${opaqueID}` : `key:${canonicalLBRuleIdentity(configuration)}`;

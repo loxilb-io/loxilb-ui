@@ -28,14 +28,16 @@ import {fromQueryRefetch} from 'hooks/query/reconcile';
 import {capabilityQueryPrefix} from 'hooks/query/statusHook';
 import {useReconcileReporter} from 'hooks/query/reconcileReport';
 import {lbRuleAppeared, lbRulesGone} from 'hooks/query/confirmPredicates';
-import {lbRuleApplied, lbRuleIdentityArguments, LBRuleSubmission} from 'hooks/query/lbRuleApplied';
+import {lbRuleApplied, lbRuleIdentityArguments, LBRuleSubmission, sameEndpointSet} from 'hooks/query/lbRuleApplied';
 import {t} from 'i18next';
 import {Fragment, useCallback, useEffect, useMemo, useRef, useState} from 'react';
 import {useSearchParams} from 'react-router-dom';
 import {IEndpoint, ILBData, IServiceConfiguration} from 'types/load_balancer';
-import {lbRuleRowId} from 'types/lb_identity';
+import {foldHostCase, lbRuleRowId, sameLBRuleKey} from 'types/lb_identity';
 import {buildFullproxyReplaceBody, changedFullproxyIdentity, fullproxyReplaceableChanges, FullproxyReplacePlan, planFullproxyReplace} from 'types/lb_fullproxy_replace';
+import {noEndpointRefusal, withNoEndpointStatusForShape} from 'types/lb_no_endpoint';
 import {IMirrorConfiguration} from 'types/mirror';
+import {IInstance} from 'types/oam';
 import {buildQoSRuleTarget, IPolicyConfiguration} from 'types/qos';
 import {toPageState} from 'components/state/pageState';
 import {opErrorText} from 'connector/fetcher/opResultText';
@@ -82,6 +84,11 @@ const LB_FORM_DEFAULTS: Record<string, unknown> = {
 	path_match_mode: 'disabled',
 	backend_protocol: 'http1',
 	chwbl_prefix_hash_level: 1,
+	// The answer select draws and writes 503 when the rule holds none. The
+	// gateway reads 503 back on every rule that may stand with no endpoints
+	// (rules.go:1368-1371) and nothing on any other shape, so an absent
+	// read-back with the form's 503 is not an edit.
+	no_endpoint_status: 503,
 };
 const isFormDefault = (key: string, value: unknown): boolean => {
 	if (value === LB_FORM_DEFAULTS[key]) return true;
@@ -148,6 +155,30 @@ function withUnexpectedFailure(onThrow: () => void, action: () => Promise<Dialog
 			throw error;
 		}
 	};
+}
+
+/**
+ * Why a rule may not be created now: the list cannot be read, or a listed rule
+ * has its key and would be replaced by it (gateway rules.go ruleKey; plain
+ * loxilb keys by host and tuple and changes such a rule in place). Null when
+ * the key is free. The host's ASCII capitals are folded only on the gateway;
+ * plain loxilb keys the host as it was sent. `self` is the rule an edit
+ * started from, which is not compared with itself.
+ */
+async function listedKeyRefusal(inst: IInstance, flavor: InstanceFlavor, rule: IServiceConfiguration, self?: IServiceConfiguration): Promise<string | null> {
+	let listed: IServiceConfiguration[];
+	try {
+		listed = await query_get_load_balancer_config_all(inst);
+	} catch {
+		return t('The rule list could not be read, so nothing was sent. Try again.');
+	}
+	const foldHost = flavor === 'inference-gateway';
+	const holder = listed.find(row => (self === undefined || lbRuleRowId(row) !== lbRuleRowId(self)) && sameLBRuleKey(row, rule, {foldHost}));
+	if (!holder) return null;
+	const args = holder.serviceArguments;
+	return t('A rule with the same address, port, protocol, host, path and model already exists ({{rule}}). Nothing was sent. Edit that rule instead.', {
+		rule: args.name || `${args.externalIP}:${args.port}/${args.protocol}`,
+	});
 }
 
 export function lbServiceArgumentsPatch(edited: Record<string, any>, readBack: Record<string, any>): Record<string, any> {
@@ -293,8 +324,10 @@ export default function LBRulePage() {
 
 		// A create that does not go through keeps the form as the operator
 		// typed it: the action answers 'keep-open' and the error popup opens
-		// over the form. A create removes and changes no other rule, so the
-		// form never stands on a baseline that stopped being true.
+		// over the form. A create on the key of a listed rule would replace
+		// that rule (gateway rules.go:4653), so it is refused before it is
+		// sent; a create then changes no other rule, and the form never
+		// stands on a baseline that stopped being true.
 		openPopUp(
 			'',
 			input_form,
@@ -328,11 +361,18 @@ export default function LBRulePage() {
 					}
 				}
 
-				const res = await request_create_load_balancer_config(inst, submitted, effectiveFlavor);
+				const refusal = await listedKeyRefusal(inst, effectiveFlavor, submitted);
+				if (refusal !== null) {
+					showAddError('load balancer rule', refusal);
+					return 'keep-open';
+				}
+
+				const body = withNoEndpointStatusForShape(submitted);
+				const res = await request_create_load_balancer_config(inst, body, effectiveFlavor);
 				invalidateCapabilities();
 				if (res.status === 'confirmed') {
 					set_selected_rows([]);
-					await report({refetch: fromQueryRefetch(refetch), confirm: confirmRuleWritten(submitted)}, t('Added successfully.'));
+					await report({refetch: fromQueryRefetch(refetch), confirm: confirmRuleWritten(body)}, t('Added successfully.'));
 				} else {
 					// Localized mapped message; raw prose stays in diagnostics —
 					// except on a 412, where the gateway's sentence is the only
@@ -457,15 +497,30 @@ export default function LBRulePage() {
 				let inPlaceIdentityOnly = false;
 				let successText = t('Load balancer rule updated successfully.');
 				if (editStrategy === 'create') {
-					// The write below adds a rule; it removes nothing.
+					// The write below adds a rule; it removes nothing, once no
+					// other listed rule holds the key it is sent under.
+					const created = withNoEndpointStatusForShape(serviceConfig);
+					const refusal = await listedKeyRefusal(inst, effectiveFlavor, created, selectedLB);
+					if (refusal !== null) {
+						showUpdateError('load balancer rule', refusal);
+						return 'keep-open';
+					}
 					if (keyChanged) successText = t('A separate rule was created under the new identity. The rule that was selected is unchanged.');
 					// The VIP/port/proto composite key is immutable under PATCH —
 					// changing it means a different rule, so fall back to re-POST.
-					res = await request_create_load_balancer_config(inst, serviceConfig, effectiveFlavor);
+					res = await request_create_load_balancer_config(inst, created, effectiveFlavor);
+					confirm = confirmRuleWritten(created);
+					written = created;
 				} else {
-					// Change detection shared by both update strategies.
+					// Change detection shared by both update strategies. A
+					// fullproxy replace compares the host as the gateway keys
+					// and stores it, ASCII capitals folded (rules.go:4207): a
+					// change of case alone is no change.
 					const formPatch = lbServiceArgumentsPatch(sa, osa);
-					const saPatch = editStrategy === 'replace-fullproxy' ? fullproxyReplaceableChanges(formPatch) : formPatch;
+					const sameFoldedHost = foldHostCase(sa.host ?? '') === foldHostCase(osa.host ?? '');
+					const saPatch = editStrategy === 'replace-fullproxy'
+						? fullproxyReplaceableChanges(Object.fromEntries(Object.entries(formPatch).filter(([field]) => field !== 'host' || !sameFoldedHost)))
+						: formPatch;
 					const endpointsChanged = JSON.stringify(serviceConfig.endpoints) !== JSON.stringify(editableEndpoints);
 					// Read-back reports empty lists as null; the form emits [] —
 					// normalize both sides so that difference is not a "change".
@@ -496,23 +551,12 @@ export default function LBRulePage() {
 					}
 
 					if (editStrategy === 'replace-fullproxy') {
-						const plan = planFullproxyReplace({
-							changedArguments: Object.keys(saPatch),
-							endpointsChanged,
-							secondaryChanged,
-							allowedChanged,
-							selectors: [osa.sel, sa.sel],
-						});
-						if (plan.kind === 'none') return;
-						if (plan.kind === 'refused') {
-							showUpdateError('load balancer rule', fullproxyRefusalText(plan));
-							return 'keep-open';
-						}
-
 						// The replace carries the WHOLE rule and clears what it
 						// leaves out, so it is built on the rule as it is NOW —
 						// found by its full identity, never by VIP and port, which
-						// a sibling host, path or model rule shares.
+						// a sibling host, path or model rule shares. What it does
+						// is judged on that rule too, as the gateway judges it on
+						// the rule it holds.
 						let fresh: IServiceConfiguration | undefined;
 						try {
 							fresh = (await query_get_load_balancer_config_all(inst)).find(lb => lbRuleRowId(lb) === lbRuleRowId(selectedLB));
@@ -526,12 +570,45 @@ export default function LBRulePage() {
 							return;
 						}
 
-						const upsert = buildFullproxyReplaceBody(fresh, {
+						const upsert = withNoEndpointStatusForShape(buildFullproxyReplaceBody(fresh, {
 							argumentsPatch: saPatch,
 							endpoints: endpointsChanged ? serviceConfig.endpoints : undefined,
 							secondaryIPs: undefined,
 							allowedSources: allowedChanged ? serviceConfig.allowedSources : undefined,
+						}));
+						const freshEndpoints = fresh.endpoints ?? [];
+						const mayStandEmpty = noEndpointRefusal(upsert.serviceArguments as unknown as Record<string, unknown>) === null;
+
+						// An endpoint change was made on the list the dialog
+						// opened with. Another writer changed that list since, or
+						// changed the rule so that it may not be sent with no
+						// endpoints (the gateway refuses that before it changes
+						// anything, rules.go:4657-4664): the change is not sent.
+						if (endpointsChanged && (!sameEndpointSet(freshEndpoints, editableEndpoints) || (serviceConfig.endpoints.length === 0 && !mayStandEmpty))) {
+							showUpdateError('load balancer rule', t('This rule changed since the dialog opened. Nothing was sent. The list has been read again; open the rule and make the change again.'));
+							void refetch();
+							return;
+						}
+
+						// The gateway keeps the running rule when a list goes
+						// from none to some or from some to none on a rule
+						// whose new shape may stand empty (rules.go:4659,
+						// :5008-5009), against the list it holds.
+						const zeroEndpointEdge = endpointsChanged && (freshEndpoints.length === 0) !== (serviceConfig.endpoints.length === 0) && mayStandEmpty;
+						const plan = planFullproxyReplace({
+							changedArguments: Object.keys(saPatch),
+							endpointsChanged,
+							secondaryChanged,
+							allowedChanged,
+							selectors: [fresh.serviceArguments.sel, upsert.serviceArguments.sel],
+							zeroEndpointEdge,
 						});
+						if (plan.kind === 'none') return;
+						if (plan.kind === 'refused') {
+							showUpdateError('load balancer rule', fullproxyRefusalText(plan));
+							return 'keep-open';
+						}
+
 						const applied = confirmRuleWritten(upsert);
 
 						// `keep` is how the form stays when the rule still reads as
@@ -736,7 +813,7 @@ export default function LBRulePage() {
 						<SubTabs tabs={tabs} onChange={(index: number) => set_cur_tab_idx(index)} />
 
 						{cur_tab_idx === 0 && <SettingsPanel serviceArguments={selectedItem.serviceArguments} />}
-						{cur_tab_idx === 1 && <EndpointsPanel endpoints={selectedItem.endpoints} />}
+						{cur_tab_idx === 1 && <EndpointsPanel endpoints={selectedItem.endpoints} noEndpointStatus={selectedItem.serviceArguments.no_endpoint_status} />}
 						{cur_tab_idx === 2 && <SecondaryIPsPanel secondaryIPs={selectedItem.secondaryIPs} />}
 						{cur_tab_idx === 3 && <AllowedSourcesPanel allowedSources={selectedItem.allowedSources} />}
 						{cur_tab_idx === 4 && rule_name && <ConntrackTablePanel lb_name={rule_name} />}

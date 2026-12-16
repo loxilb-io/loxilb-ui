@@ -14,10 +14,13 @@
 //---------------------------------------------------------
 import {IEndpoint, IServiceArguments, IServiceConfiguration} from './load_balancer';
 import {isChwblSelector, READ_ONLY_SERVICE_ARGUMENTS} from './ai_gateway';
+import {foldHostCase} from './lb_identity';
 
 /**
  * Applied to the running rule when nothing outside this set changed: the
- * admission gate, the half-close mode, and the backend TLS policy.
+ * admission gate, the half-close mode, the default reservation, the strict
+ * objective switch, the answer of a rule with no endpoints, and the backend
+ * TLS policy.
  */
 export const FULLPROXY_IN_PLACE_FIELDS: ReadonlySet<string> = new Set([
 	'fc_mode',
@@ -34,6 +37,9 @@ export const FULLPROXY_IN_PLACE_FIELDS: ReadonlySet<string> = new Set([
 	'fc_max_queue_depth',
 	'fc_max_queue_wait_ms',
 	'half_close_mode',
+	'ai_default_reservation',
+	'ai_objective_strict',
+	'no_endpoint_status',
 	'backend_ca_cert_id',
 	'backend_client_cert_id',
 	'backend_tls_server_name',
@@ -60,6 +66,9 @@ function identityValue(field: (typeof FULLPROXY_IDENTITY_FIELDS)[number], args: 
 			return typeof args.portMax === 'number' && typeof args.port === 'number' && args.portMax > args.port ? String(args.portMax) : '';
 		case 'protocol':
 			return text(args.protocol).toLowerCase();
+		case 'host':
+			// The gateway folds ASCII capitals before it keys the rule.
+			return foldHostCase(text(args.host));
 		case 'path_match_mode':
 			// "disabled" is stored as nothing.
 			return text(args.path_match_mode) === 'disabled' ? '' : text(args.path_match_mode);
@@ -91,7 +100,15 @@ export interface FullproxyChangeSet {
 	allowedChanged: boolean;
 	/** The rule's selector before the edit, and after it. */
 	selectors: readonly [unknown, unknown];
+	/**
+	 * The endpoint list goes from none to some, or from some to none, on a
+	 * rule whose edited shape may stand with no endpoints.
+	 */
+	zeroEndpointEdge?: boolean;
 }
+
+/** The backend TLS policy: in place alone, but not beside an endpoint edge. */
+const BACKEND_TLS_FIELDS: ReadonlySet<string> = new Set(['backend_ca_cert_id', 'backend_client_cert_id', 'backend_tls_server_name', 'mtls_backend']);
 
 /**
  * What a replace carrying this change set does, in the order the gateway
@@ -110,9 +127,15 @@ export function planFullproxyReplace(change: FullproxyChangeSet): FullproxyRepla
 	if (change.secondaryChanged) return {kind: 'refused', reason: 'secondary-ips', fields};
 
 	const inPlaceOnly = !change.endpointsChanged && !change.allowedChanged && change.changedArguments.every(field => FULLPROXY_IN_PLACE_FIELDS.has(field));
+	// Emptying or refilling a rule that may stand with no endpoints is taken
+	// in place beside the in-place fields, but not beside the backend TLS
+	// policy, the allowed sources or any other field.
+	const zeroEndpointEdge =
+		change.endpointsChanged && change.zeroEndpointEdge === true && !change.allowedChanged
+		&& change.changedArguments.every(field => FULLPROXY_IN_PLACE_FIELDS.has(field) && !BACKEND_TLS_FIELDS.has(field));
 	// A consistent-hash rule is reconciled without building its pool again.
 	const consistentHash = change.selectors.some(selector => isChwblSelector(selector as IServiceArguments['sel']));
-	return inPlaceOnly || consistentHash ? {kind: 'apply', fields} : {kind: 'recreate', fields};
+	return inPlaceOnly || zeroEndpointEdge || consistentHash ? {kind: 'apply', fields} : {kind: 'recreate', fields};
 }
 
 // Admission members whose "not declared" the gateway spells `inherit`.
