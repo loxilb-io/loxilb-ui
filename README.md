@@ -69,7 +69,7 @@ A modern React-based web dashboard for efficiently managing LoxiLB load balancer
 
 ### Developer Experience
 - **TypeScript**: full type safety; API types generated from the vendored gateway/OAM swagger specs, with a connector↔spec mapping guard in CI
-- **State Management**: Recoil for global state, TanStack React Query for server state
+- **State Management**: a small module store for UI state, TanStack React Query for server state
 - **Hot Reload**: fast development with React Scripts (Create React App)
 - **Testing**: Vitest unit + backend-contract tests, and a Playwright end-to-end browser suite (see [`docs/E2E_RUNNING.md`](docs/E2E_RUNNING.md))
 
@@ -86,7 +86,7 @@ A modern React-based web dashboard for efficiently managing LoxiLB load balancer
 
 ### Tech Stack
 - **Frontend**: React 18, TypeScript 5.9, Material-UI v6
-- **State Management**: Recoil, TanStack React Query v5
+- **State Management**: TanStack React Query v5, and a small module store for UI state
 - **Routing**: React Router v7
 - **Styling**: Emotion, MUI System
 - **Build Tools**: React Scripts (CRA), Docker, Kubernetes

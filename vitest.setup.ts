@@ -1,3 +1,6 @@
+import {afterEach} from 'vitest';
+import {is_open_popup_atom, menu_states_atom} from './src/atoms';
+
 // Neither jsdom 29 (which defers WebStorage to the runtime) nor Node's
 // experimental localStorage (undefined without --localstorage-file) provides a
 // working global localStorage under vitest. Production code uses bare
@@ -40,3 +43,12 @@ if (typeof globalThis.ResizeObserver === 'undefined') {
 		disconnect() {}
 	} as unknown as typeof ResizeObserver;
 }
+
+// The dialog and side-menu state are module stores, shared by every test of a
+// file. Put them back to their defaults after each test, so that a dialog one
+// test left open does not appear in the next. Vitest runs afterEach hooks in
+// reverse order of registration, so this runs after a test file's own cleanup.
+afterEach(() => {
+	is_open_popup_atom.reset();
+	menu_states_atom.reset();
+});

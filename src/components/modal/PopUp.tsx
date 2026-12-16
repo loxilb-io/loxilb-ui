@@ -3,7 +3,7 @@
 //---------------------------------------------------------
 import {Box, Button, CircularProgress, Dialog, Typography} from '@mui/material';
 import {is_open_popup_atom} from 'atoms';
-import {useRecoilState} from 'recoil';
+import {useStore} from 'store';
 import {useTranslation} from 'react-i18next';
 import {useEffect} from 'react';
 import {PopupCloseReason} from 'types/global';
@@ -18,7 +18,7 @@ const BODY_ID = 'app-dialog-body';
 // Functional Component
 //---------------------------------------------------------
 export default function PopUp() {
-	const [props, set_props] = useRecoilState(is_open_popup_atom);
+	const [props, set_props] = useStore(is_open_popup_atom);
 	const {t, i18n} = useTranslation();
 
 	// Force re-render when language changes to update popup content

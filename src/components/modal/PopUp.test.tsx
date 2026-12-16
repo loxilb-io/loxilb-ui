@@ -12,7 +12,6 @@ import i18n from 'locales/i18n';
 import PopUp from 'components/modal/PopUp';
 import userEvent from '@testing-library/user-event';
 import {cleanup, render, screen, waitFor} from '@testing-library/react';
-import {RecoilRoot} from 'recoil';
 import {usePopUp} from 'hooks/popupHook';
 import {afterEach, beforeEach, describe, expect, it, vi} from 'vitest';
 import {useEffect, useState} from 'react';
@@ -36,10 +35,10 @@ function Opener({args}: {args: OpenArgs}) {
 
 function renderPopUp(args: OpenArgs) {
 	return render(
-		<RecoilRoot>
+		<>
 			<Opener args={args} />
 			<PopUp />
-		</RecoilRoot>,
+		</>,
 	);
 }
 
@@ -198,10 +197,10 @@ describe('PopUp busy state', () => {
 		}
 		const user = userEvent.setup();
 		render(
-			<RecoilRoot>
+			<>
 				<ChainedOpener />
 				<PopUp />
-			</RecoilRoot>,
+			</>,
 		);
 		await user.click(screen.getByRole('button', {name: 'opener'}));
 		await user.click(screen.getByRole('button', {name: 'Add'}));
@@ -359,10 +358,10 @@ describe('PopUp size variants', () => {
 			);
 		}
 		render(
-			<RecoilRoot>
+			<>
 				<TwoOpeners />
 				<PopUp />
-			</RecoilRoot>,
+			</>,
 		);
 
 		await user.click(screen.getByRole('button', {name: 'open-wide'}));
@@ -448,10 +447,10 @@ describe('PopUp keep-open', () => {
 			);
 		}
 		render(
-			<RecoilRoot>
+			<>
 				<Disabler />
 				<PopUp />
-			</RecoilRoot>,
+			</>,
 		);
 		await user.click(screen.getByRole('button', {name: 'opener'}));
 		await user.click(screen.getByRole('button', {name: 'Save'}));
@@ -491,10 +490,10 @@ describe('PopUp keep-open', () => {
 		}
 		const user = userEvent.setup();
 		render(
-			<RecoilRoot>
+			<>
 				<ChainedOpener />
 				<PopUp />
-			</RecoilRoot>,
+			</>,
 		);
 		await user.click(screen.getByRole('button', {name: 'opener'}));
 		await user.click(screen.getByRole('button', {name: 'Save'}));
@@ -525,10 +524,10 @@ describe('PopUp keep-open', () => {
 		}
 		const user = userEvent.setup();
 		render(
-			<RecoilRoot>
+			<>
 				<ChainedOpener />
 				<PopUp />
-			</RecoilRoot>,
+			</>,
 		);
 		await user.click(screen.getByRole('button', {name: 'opener'}));
 		await user.click(screen.getByRole('button', {name: 'Go'}));

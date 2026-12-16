@@ -27,7 +27,6 @@ import DataTable from './DataTable';
 import {OpResult} from 'connector/fetcher/opResult';
 import {PageDataState} from 'components/state/pageState';
 import {QueryClient, QueryClientProvider} from '@tanstack/react-query';
-import {RecoilRoot} from 'recoil';
 import {afterEach, beforeEach, describe, expect, it, vi} from 'vitest';
 import {act, cleanup, fireEvent, render, screen} from '@testing-library/react';
 import {IDataTableColumnDef} from 'types/global';
@@ -81,7 +80,7 @@ function renderTable(props: Record<string, unknown>) {
 	const client = new QueryClient({defaultOptions: {queries: {retry: false}}});
 	return render(
 		<QueryClientProvider client={client}>
-			<RecoilRoot>
+			<>
 				<DataTable
 					name="Widget"
 					columns={COLS}
@@ -94,7 +93,7 @@ function renderTable(props: Record<string, unknown>) {
 					onRefresh={() => {}}
 					{...(props as any)}
 				/>
-			</RecoilRoot>
+			</>
 		</QueryClientProvider>,
 	);
 }
@@ -374,10 +373,10 @@ describe('the toolbar names the table it belongs to', () => {
 		const props = {columns: COLS, rows: ROWS, selected_rows: [], onChangeSelectedRows: () => {}, onAdd: () => {}, onDelete: () => {}, onRefresh: () => {}};
 		return render(
 			<QueryClientProvider client={client}>
-				<RecoilRoot>
+				<>
 					<DataTable name="VLAN" {...props} />
 					<DataTable name="VLAN Member" {...props} />
-				</RecoilRoot>
+				</>
 			</QueryClientProvider>,
 		);
 	}
@@ -504,9 +503,9 @@ describe("the grid's selection drives the row actions", () => {
 		const client = new QueryClient({defaultOptions: {queries: {retry: false}}});
 		render(
 			<QueryClientProvider client={client}>
-				<RecoilRoot>
+				<>
 					<Controlled rows={MANY} />
-				</RecoilRoot>
+				</>
 			</QueryClientProvider>,
 		);
 		expect(button(/^Delete Widget$/).disabled).toBe(true);

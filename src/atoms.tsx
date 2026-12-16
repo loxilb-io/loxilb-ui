@@ -1,18 +1,12 @@
 //---------------------------------------------------------
 // Imports
 //---------------------------------------------------------
-import {atom} from 'recoil';
+import {createStore} from 'store';
 import {IPopupState} from 'types/global';
 
 //---------------------------------------------------------
-// Atoms
+// Stores
 //---------------------------------------------------------
-export const is_open_popup_atom = atom<IPopupState>({
-	key: 'is_open_popup',
-	default: {is_open: false, title: '', contents: '', yes: '', no: '', handle_yes: () => {}, handle_no: () => {}, disable_yes: false},
-});
+export const is_open_popup_atom = createStore<IPopupState>({is_open: false, title: '', contents: '', yes: '', no: '', handle_yes: () => {}, handle_no: () => {}, disable_yes: false});
 
-export const menu_states_atom = atom({
-	key: 'menu_states',
-	default: {},
-});
+export const menu_states_atom = createStore<Record<string, boolean>>({});

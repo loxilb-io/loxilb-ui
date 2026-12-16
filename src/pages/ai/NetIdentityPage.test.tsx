@@ -7,7 +7,6 @@
 import 'locales/i18n';
 import i18n from 'locales/i18n';
 import {QueryClient, QueryClientProvider} from '@tanstack/react-query';
-import {RecoilRoot} from 'recoil';
 import {afterEach, beforeEach, describe, expect, it, vi} from 'vitest';
 import {cleanup, render, screen} from '@testing-library/react';
 import {ApiError} from 'connector/fetcher/fetcher_base';
@@ -32,9 +31,9 @@ function renderPage() {
 	const client = new QueryClient({defaultOptions: {queries: {retry: false}}});
 	return render(
 		<QueryClientProvider client={client}>
-			<RecoilRoot>
+			<>
 				<NetIdentityPage />
-			</RecoilRoot>
+			</>
 		</QueryClientProvider>,
 	);
 }

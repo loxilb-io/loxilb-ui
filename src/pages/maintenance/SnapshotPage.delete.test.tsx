@@ -2,7 +2,6 @@ import 'locales/i18n';
 import {afterEach, beforeEach, describe, expect, it, vi} from 'vitest';
 import {cleanup, fireEvent, render, screen, waitFor, within} from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import {RecoilRoot} from 'recoil';
 import SnapshotPage from './SnapshotPage';
 import PopUp from 'components/modal/PopUp';
 import {getStableHash} from 'common';
@@ -21,7 +20,7 @@ vi.mock('connector/oam/snapshotApi', async original => ({...(await original<type
 beforeEach(() => {state.pinned=false;state.remove.mockReset().mockResolvedValue({status:'confirmed'});state.invalidate.mockClear();});
 afterEach(cleanup);
 function open() {
- render(<RecoilRoot><SnapshotPage /><PopUp /></RecoilRoot>);
+ render(<><SnapshotPage /><PopUp /></>);
  fireEvent.click(screen.getByRole('button',{name:'Select owned snapshot'}));
  fireEvent.click(screen.getByRole('button',{name:'Delete'}));
 }

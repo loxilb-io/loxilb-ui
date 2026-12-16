@@ -14,7 +14,6 @@ import {cleanup, render, screen, waitFor} from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import {QueryClient, QueryClientProvider} from '@tanstack/react-query';
 import {MemoryRouter} from 'react-router-dom';
-import {RecoilRoot} from 'recoil';
 import {afterEach, beforeEach, describe, expect, it, vi} from 'vitest';
 import {getStableHash} from 'common';
 import PopUp from 'components/modal/PopUp';
@@ -91,14 +90,14 @@ vi.setConfig({testTimeout: 30_000});
 
 function mount() {
 	render(
-		<RecoilRoot>
+		<>
 			<QueryClientProvider client={new QueryClient({defaultOptions: {queries: {retry: false}}})}>
 				<MemoryRouter>
 					<UserManagementPage />
 					<PopUp />
 				</MemoryRouter>
 			</QueryClientProvider>
-		</RecoilRoot>,
+		</>,
 	);
 }
 

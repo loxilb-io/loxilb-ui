@@ -17,7 +17,6 @@ import {QueryClientProvider} from '@tanstack/react-query';
 import {persistQueryClient, persistQueryClientRestore} from '@tanstack/react-query-persist-client';
 import {useEffect, useState} from 'react';
 import {BrowserRouter, Outlet, Route, Routes} from 'react-router-dom';
-import {RecoilRoot} from 'recoil';
 
 import {get_root_url} from 'common';
 import {theme_config} from 'theme';
@@ -147,114 +146,112 @@ export default function App() {
 	return (
 		<ThemeProvider theme={theme}>
 			<CssBaseline />
-			<RecoilRoot>
-				<QueryClientProvider client={queryClient}>
-					<BrowserRouter basename={root_url}>
-						<ScrollToTop />
-						<RouteTitle />
-						<PopUp />
-						<SetupHandler>
-							<Routes>
-							<Route element={<Layout />}>
-								<Route path="/" element={<LoginPage />} />
+			<QueryClientProvider client={queryClient}>
+				<BrowserRouter basename={root_url}>
+					<ScrollToTop />
+					<RouteTitle />
+					<PopUp />
+					<SetupHandler>
+						<Routes>
+						<Route element={<Layout />}>
+							<Route path="/" element={<LoginPage />} />
 
-								<Route path="/404" element={<Page404 />} />
-								<Route path="/500" element={<Page500 />} />
-								<Route path="/503" element={<Page503 />} />
-								<Route path="/cors" element={<PageCORS />} />
+							<Route path="/404" element={<Page404 />} />
+							<Route path="/500" element={<Page500 />} />
+							<Route path="/503" element={<Page503 />} />
+							<Route path="/cors" element={<PageCORS />} />
 
-								<Route path="/login" element={<LoginPage />} />
-								<Route path="/setup" element={<SimpleSetupPage />} />
+							<Route path="/login" element={<LoginPage />} />
+							<Route path="/setup" element={<SimpleSetupPage />} />
 
-								{/* Authenticated routes (RBAC route guard) */}
-								<Route element={<RequireAuth />}>
-								<Route path="/instance" element={<InstancePage />} />
-								<Route path="/system" element={<SystemPage />} />
-								<Route path="/user" element={<UserManagementPage />} />
+							{/* Authenticated routes (RBAC route guard) */}
+							<Route element={<RequireAuth />}>
+							<Route path="/instance" element={<InstancePage />} />
+							<Route path="/system" element={<SystemPage />} />
+							<Route path="/user" element={<UserManagementPage />} />
 
-								<Route path="/instance/*" element={<NavLayout />}>
-									<Route path="network" element={<Outlet />}>
-										<Route path="bfd" element={<BFDPage />} />
-										<Route path="bgp" element={<Outlet />}>
-											<Route path="set" element={<BGPDefinedSetPage />} />
-											<Route path="def" element={<BGPDefinitionPage />} />
-											<Route path="apply" element={<BGPApplyPage />} />
-											<Route path="neighbor" element={<BGPNeighborPage />} />
-											<Route path="global" element={<BGPGlobalPage />} />
-										</Route>
-										<Route path="fdb" element={<FDBPage />} />
-										<Route path="ip" element={<IPPage />} />
-										<Route path="ip6" element={<RequireFeature feature="ipv6"><IPPage family="ipv6" /></RequireFeature>} />
-										<Route path="port" element={<PortPage />} />
-										<Route path="neighbor" element={<NeighborPage />} />
-										<Route path="route" element={<RoutePage />} />
-										<Route path="vlan" element={<VLANPage />} />
-										<Route path="vxlan" element={<VxLANPage />} />
+							<Route path="/instance/*" element={<NavLayout />}>
+								<Route path="network" element={<Outlet />}>
+									<Route path="bfd" element={<BFDPage />} />
+									<Route path="bgp" element={<Outlet />}>
+										<Route path="set" element={<BGPDefinedSetPage />} />
+										<Route path="def" element={<BGPDefinitionPage />} />
+										<Route path="apply" element={<BGPApplyPage />} />
+										<Route path="neighbor" element={<BGPNeighborPage />} />
+										<Route path="global" element={<BGPGlobalPage />} />
 									</Route>
-
-									<Route path="traffic" element={<Outlet />}>
-										<Route path="ct" element={<ConntrackPage />} />
-										<Route path="endpoint" element={<EndpointPage />} />
-										<Route path="fw" element={<FirewallPage />} />										
-										<Route path="lb" element={<LoadBalancerPage />} />
-										<Route path="mirror" element={<MirrorPage />} />
-										<Route path="qos" element={<QoSPage />} />										
-										<Route path="sni-certs" element={<RequireFeature feature="sniCerts"><SNICertificatesPage /></RequireFeature>} />
-									</Route>
-									<Route path="ai" element={<RequireFeature feature="ai" />}>
-										<Route path="apikey" element={<AIApiKeyPage />} />
-										<Route path="jwtauth" element={<JWTAuthProfilePage />} />
-										<Route path="objectives" element={<AIObjectivesPage />} />
-										<Route path="netidentity" element={<NetIdentityPage />} />
-										<Route path="ratelimit" element={<AITenantRateLimitPage />} />
-										<Route path="profiles" element={<PublishedProfilesPage />} />
-									</Route>
-									<Route path="ipsec" element={<RequireFeature feature="ipsec" />}>
-										<Route path="tunnels" element={<IPsecTunnelPage />} />
-										<Route path="certs" element={<IPsecCertificatePage />} />
-									</Route>
-									<Route path="security" element={<Outlet />}>
-										<Route path="ipfilter" element={<RequireFeature feature="ipfilter"><IPFilterPage /></RequireFeature>} />
-										<Route path="securityrate" element={<RequireFeature feature="securityrate"><SecurityRatePage /></RequireFeature>} />
-									</Route>								
-									<Route path="status" element={<Outlet />}>
-										<Route path="device" element={<DevicePage />} />
-										<Route path="fs" element={<FileSystemPage />} />
-										<Route path="ha" element={<HAPage />} />
-										<Route path="process" element={<ProcessPage />} />
-										<Route path="logs" element={<RequireRoles roles={LOG_READER_ROLES}><LogPage /></RequireRoles>} />
-									</Route>
-									<Route path="maintenance" element={<Outlet />}>
-										<Route path="operator" element={<RequireFeature flavor="inference-gateway"><MaintenancePage /></RequireFeature>} />
-										<Route path="snapshots" element={<RequireFeature flavor="inference-gateway"><SnapshotPage /></RequireFeature>} />
-										<Route path="audit" element={<RequireFeature flavor="inference-gateway"><RequireRoles roles={AUDIT_SINK_READER_ROLES}><AuditPage /></RequireRoles></RequireFeature>} />
-									</Route>
-									{/* Observability pages are metric-fed and gateway-only at
-									    launch: the flavor guard answers loading/denied/
-									    unavailable/N-A terminally on direct OSS URLs, and each
-									    page additionally checks its registry entry. */}
-									<Route path="observability" element={<RequireFeature flavor="inference-gateway" />}>
-										<Route path="ai" element={<AITrafficPage />} />
-										<Route path="workers" element={<WorkersPage />} />
-										<Route path="pdkv" element={<PdKvPage />} />
-										<Route path="security" element={<SecurityObservabilityPage />} />
-										<Route path="qos" element={<QosPage />} />
-										<Route path="persistence" element={<PersistencePage />} />
-									</Route>
-									<Route path="settings" element={<InstanceSettingPage />} />
-									<Route path="dashboard" element={<DashboardPage />} />
-									{/* Unknown instance sub-route → 404 instead of a blank content area */}
-									<Route path="*" element={<Page404 />} />
-								</Route>
+									<Route path="fdb" element={<FDBPage />} />
+									<Route path="ip" element={<IPPage />} />
+									<Route path="ip6" element={<RequireFeature feature="ipv6"><IPPage family="ipv6" /></RequireFeature>} />
+									<Route path="port" element={<PortPage />} />
+									<Route path="neighbor" element={<NeighborPage />} />
+									<Route path="route" element={<RoutePage />} />
+									<Route path="vlan" element={<VLANPage />} />
+									<Route path="vxlan" element={<VxLANPage />} />
 								</Route>
 
-								<Route path="/*" element={<Page404 />} />
+								<Route path="traffic" element={<Outlet />}>
+									<Route path="ct" element={<ConntrackPage />} />
+									<Route path="endpoint" element={<EndpointPage />} />
+									<Route path="fw" element={<FirewallPage />} />										
+									<Route path="lb" element={<LoadBalancerPage />} />
+									<Route path="mirror" element={<MirrorPage />} />
+									<Route path="qos" element={<QoSPage />} />										
+									<Route path="sni-certs" element={<RequireFeature feature="sniCerts"><SNICertificatesPage /></RequireFeature>} />
+								</Route>
+								<Route path="ai" element={<RequireFeature feature="ai" />}>
+									<Route path="apikey" element={<AIApiKeyPage />} />
+									<Route path="jwtauth" element={<JWTAuthProfilePage />} />
+									<Route path="objectives" element={<AIObjectivesPage />} />
+									<Route path="netidentity" element={<NetIdentityPage />} />
+									<Route path="ratelimit" element={<AITenantRateLimitPage />} />
+									<Route path="profiles" element={<PublishedProfilesPage />} />
+								</Route>
+								<Route path="ipsec" element={<RequireFeature feature="ipsec" />}>
+									<Route path="tunnels" element={<IPsecTunnelPage />} />
+									<Route path="certs" element={<IPsecCertificatePage />} />
+								</Route>
+								<Route path="security" element={<Outlet />}>
+									<Route path="ipfilter" element={<RequireFeature feature="ipfilter"><IPFilterPage /></RequireFeature>} />
+									<Route path="securityrate" element={<RequireFeature feature="securityrate"><SecurityRatePage /></RequireFeature>} />
+								</Route>								
+								<Route path="status" element={<Outlet />}>
+									<Route path="device" element={<DevicePage />} />
+									<Route path="fs" element={<FileSystemPage />} />
+									<Route path="ha" element={<HAPage />} />
+									<Route path="process" element={<ProcessPage />} />
+									<Route path="logs" element={<RequireRoles roles={LOG_READER_ROLES}><LogPage /></RequireRoles>} />
+								</Route>
+								<Route path="maintenance" element={<Outlet />}>
+									<Route path="operator" element={<RequireFeature flavor="inference-gateway"><MaintenancePage /></RequireFeature>} />
+									<Route path="snapshots" element={<RequireFeature flavor="inference-gateway"><SnapshotPage /></RequireFeature>} />
+									<Route path="audit" element={<RequireFeature flavor="inference-gateway"><RequireRoles roles={AUDIT_SINK_READER_ROLES}><AuditPage /></RequireRoles></RequireFeature>} />
+								</Route>
+								{/* Observability pages are metric-fed and gateway-only at
+								    launch: the flavor guard answers loading/denied/
+								    unavailable/N-A terminally on direct OSS URLs, and each
+								    page additionally checks its registry entry. */}
+								<Route path="observability" element={<RequireFeature flavor="inference-gateway" />}>
+									<Route path="ai" element={<AITrafficPage />} />
+									<Route path="workers" element={<WorkersPage />} />
+									<Route path="pdkv" element={<PdKvPage />} />
+									<Route path="security" element={<SecurityObservabilityPage />} />
+									<Route path="qos" element={<QosPage />} />
+									<Route path="persistence" element={<PersistencePage />} />
+								</Route>
+								<Route path="settings" element={<InstanceSettingPage />} />
+								<Route path="dashboard" element={<DashboardPage />} />
+								{/* Unknown instance sub-route → 404 instead of a blank content area */}
+								<Route path="*" element={<Page404 />} />
 							</Route>
-						</Routes>
-						</SetupHandler>
-					</BrowserRouter>
-				</QueryClientProvider>
-			</RecoilRoot>
+							</Route>
+
+							<Route path="/*" element={<Page404 />} />
+						</Route>
+					</Routes>
+					</SetupHandler>
+				</BrowserRouter>
+			</QueryClientProvider>
 		</ThemeProvider>
 	);
 }

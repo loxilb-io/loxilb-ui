@@ -18,7 +18,6 @@ import {cleanup, fireEvent, render, screen, waitFor, within} from '@testing-libr
 import userEvent from '@testing-library/user-event';
 import {QueryClient, QueryClientProvider} from '@tanstack/react-query';
 import {MemoryRouter} from 'react-router-dom';
-import {RecoilRoot} from 'recoil';
 import {afterEach, beforeEach, describe, expect, it, vi, type Mock} from 'vitest';
 import PopUp from 'components/modal/PopUp';
 import SNICertificatesPage from './SNICertificatesPage';
@@ -77,14 +76,14 @@ vi.setConfig({testTimeout: 30_000});
 
 function mount() {
 	render(
-		<RecoilRoot>
+		<>
 			<QueryClientProvider client={new QueryClient({defaultOptions: {queries: {retry: false}}})}>
 				<MemoryRouter>
 					<SNICertificatesPage />
 					<PopUp />
 				</MemoryRouter>
 			</QueryClientProvider>
-		</RecoilRoot>,
+		</>,
 	);
 }
 
