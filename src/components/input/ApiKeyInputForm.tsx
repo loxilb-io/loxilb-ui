@@ -3,7 +3,7 @@
 //---------------------------------------------------------
 import {Visibility, VisibilityOff} from '@mui/icons-material';
 import {Divider, FormControlLabel, FormLabel, Grid, IconButton, InputAdornment, Radio, RadioGroup, Stack, Switch, TextField} from '@mui/material';
-import {LocalizationProvider} from '@mui/x-date-pickers';
+import {FieldRef, LocalizationProvider} from '@mui/x-date-pickers';
 import {AdapterDayjs} from '@mui/x-date-pickers/AdapterDayjs';
 import {DateTimePicker} from '@mui/x-date-pickers/DateTimePicker';
 import NewBox from 'components/layout/NewBox';
@@ -124,13 +124,32 @@ export default function ApiKeyInputForm(props: ApiKeyInputFormProps) {
 	// invalid, so the field text persists); form.expires_at mirrors it as the
 	// string the request + validation work on.
 	const [expiresAt, setExpiresAt] = React.useState<dayjs.Dayjs | null>(null);
+	const expiryFieldRef = React.useRef<FieldRef<dayjs.Dayjs | null>>(null);
 
 	const handleExpiryChange = (value: dayjs.Dayjs | null) => {
 		setExpiresAt(value);
-		// null = cleared; a valid instant → ISO; an in-progress invalid entry →
-		// a sentinel that expiryError rejects (never call toISOString on it).
-		handleChange('expires_at')(value == null ? '' : value.isValid() ? value.toISOString() : 'invalid');
+		// A valid instant → ISO; an in-progress invalid entry → a sentinel that
+		// expiryError rejects (never call toISOString on it). null is settled by
+		// settleUnreportedExpiry from the field's sections.
+		if (value != null) handleChange('expires_at')(value.isValid() ? value.toISOString() : 'invalid');
 	};
+
+	// The picker reports no date both for an empty field and for a partly typed
+	// one: a partial entry from an empty field is not reported at all, and
+	// deleting one part of a full date reports null. An omitted expiry means the
+	// key never expires, so with no date reported the field's own sections decide:
+	// all empty is "never expires", anything else is the invalid sentinel.
+	const settleUnreportedExpiry = () => {
+		if (expiresAt !== null) return;
+		const sections = expiryFieldRef.current?.getSections() ?? [];
+		const next = sections.some(section => section.value !== '') ? 'invalid' : '';
+		if (form.expires_at !== next) handleChange('expires_at')(next);
+	};
+	// After every render (a reported null lands here), and on each key and on
+	// blur below (a partial entry from an empty field renders nothing here).
+	React.useEffect(() => {
+		settleUnreportedExpiry();
+	});
 
 	const validateForm = (data: IApiKeyFormState): boolean => {
 		if (data.tenant_id.trim().length === 0) return false;
@@ -270,6 +289,7 @@ export default function ApiKeyInputForm(props: ApiKeyInputFormProps) {
 							onChange={handleExpiryChange}
 							disablePast
 							slotProps={{
+								field: {fieldRef: expiryFieldRef, onKeyUp: settleUnreportedExpiry, onBlur: settleUnreportedExpiry},
 								textField: {
 									error: expiryError(form.expires_at) !== undefined,
 									helperText: expiryError(form.expires_at) ?? t('Leave empty to never expire'),

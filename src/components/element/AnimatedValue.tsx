@@ -11,11 +11,14 @@ import {Box, Typography, TypographyProps} from '@mui/material';
 // parent survive updates); only the inner span remounts — keyed on the
 // display string, so an unchanged reading triggers no animation at all.
 // Callers keep layout stable via tabular-nums; this only eases opacity.
+// Typography's own `color` prop paints only palette keys and drops a theme path
+// such as 'error.main' without a type error, so the colour goes through sx,
+// ahead of the caller's own sx.
 export default function AnimatedValue(props: TypographyProps & {value: string}) {
-	const {value, ...rest} = props;
+	const {value, color, sx, ...rest} = props;
 
 	return (
-		<Typography {...rest}>
+		<Typography {...rest} sx={[color !== undefined && {color}, ...(Array.isArray(sx) ? sx : [sx])]}>
 			<Box
 				component="span"
 				key={value}

@@ -21,10 +21,10 @@ export default function Footer(props: {variant?: 'light' | 'dark'}) {
 		<Box
 			id="footer"
 			component="footer"
-			{...(variant === 'dark'
-				? {bgcolor: 'black'}
-				: {bgcolor: 'background.paper', borderTop: '1px solid', borderColor: 'divider'})}
 			sx={{
+				...(variant === 'dark'
+					? {bgcolor: 'black'}
+					: {bgcolor: 'background.paper', borderTop: '1px solid', borderColor: 'divider'}),
 				width: '100%',
 				height: '32px',
 				display: 'flex',

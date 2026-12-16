@@ -1,9 +1,9 @@
 //---------------------------------------------------------
 // Imports
 //---------------------------------------------------------
-import {useEffect, useState} from 'react';
+import {useEffect, useRef, useState} from 'react';
 
-import {LocalizationProvider} from '@mui/x-date-pickers';
+import {FieldRef, LocalizationProvider} from '@mui/x-date-pickers';
 import {AdapterDayjs} from '@mui/x-date-pickers/AdapterDayjs';
 import {DateTimePicker} from '@mui/x-date-pickers/DateTimePicker';
 
@@ -56,6 +56,35 @@ export default function DateTimeRangeSelector(props: {
 		set_end_datetime_js(parseDateTime(end_datetime));
 	}, [end_datetime]);
 
+	// A picker reports null both when its field is cleared and when one part of a
+	// set date is deleted. Only a field with every section empty removes the
+	// bound; a partly deleted date keeps the last valid range.
+	const startFieldRef = useRef<FieldRef<dayjs.Dayjs | null>>(null);
+	const endFieldRef = useRef<FieldRef<dayjs.Dayjs | null>>(null);
+	const settleBound = (fieldRef: typeof startFieldRef, shown: dayjs.Dayjs | null, bound: string, setBound: Function) => {
+		if (shown !== null || parseDateTime(bound) === null) return;
+		const sections = fieldRef.current?.getSections();
+		if (sections && sections.every(section => section.value === '')) setBound('');
+	};
+	const settleStart = () => settleBound(startFieldRef, start_datetime_js, start_datetime, set_start_datetime_str);
+	const settleEnd = () => settleBound(endFieldRef, end_datetime_js, end_datetime, set_end_datetime_str);
+	// Once the field has rendered a reported null, and on each key and on blur
+	// below (deleting the last part of a date reports nothing). Only after the
+	// picker's own null: a new bound from the caller must not be settled against
+	// the field before it shows it.
+	const startReportedNull = useRef(false);
+	const endReportedNull = useRef(false);
+	useEffect(() => {
+		if (startReportedNull.current) {
+			startReportedNull.current = false;
+			settleStart();
+		}
+		if (endReportedNull.current) {
+			endReportedNull.current = false;
+			settleEnd();
+		}
+	});
+
 	return (
 		<LocalizationProvider dateAdapter={AdapterDayjs}>
 			<Box
@@ -68,13 +97,13 @@ export default function DateTimeRangeSelector(props: {
 					name="start_datetime"
 					label={startLabel}
 					value={start_datetime_js}
-					slotProps={{field: {clearable: true}}}
+					slotProps={{field: {clearable: true, fieldRef: startFieldRef, onKeyUp: settleStart, onBlur: settleStart}}}
 					onChange={newValue => {
-						// A cleared picker reports null. Propagating it as an empty string is
-						// what makes a bound removable: the old guard swallowed null, so once
-						// a range was set there was no way back to "no bound" short of a reload.
+						// null is settled by settleBound from the field's sections: a cleared
+						// field removes the bound (the old guard swallowed null, so once a
+						// range was set there was no way back to "no bound" short of a reload).
 						if (!newValue) {
-							set_start_datetime_str('');
+							startReportedNull.current = true;
 							set_start_datetime_js(null);
 							return;
 						}
@@ -90,10 +119,10 @@ export default function DateTimeRangeSelector(props: {
 					name="end_datetime"
 					label={endLabel}
 					value={end_datetime_js}
-					slotProps={{field: {clearable: true}}}
+					slotProps={{field: {clearable: true, fieldRef: endFieldRef, onKeyUp: settleEnd, onBlur: settleEnd}}}
 					onChange={newValue => {
 						if (!newValue) {
-							set_end_datetime_str('');
+							endReportedNull.current = true;
 							set_end_datetime_js(null);
 							return;
 						}

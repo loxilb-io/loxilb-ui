@@ -79,8 +79,6 @@ export function TableBase(props: {
 			sx={{
 				border: 0,
 				cursor: 'pointer',
-				// Header reads as a band, not a bare text row.
-				'--DataGrid-containerBackground': '#F6F8FA',
 				'& .MuiDataGrid-columnHeaders .MuiDataGrid-columnHeaderTitleContainer': {typography: 'subtitle2'},
 				'& .MuiDataGrid-cell': {typography: 'body2'},
 				'& .MuiDataGrid-row': {transition: 'background-color 150ms ease'},
