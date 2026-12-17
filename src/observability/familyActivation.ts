@@ -5,7 +5,7 @@ import {IMetricsSnapshot} from 'types/observability';
 import {activationKindOf, DatapathGate, getManifestFamily} from './metricManifest';
 
 //---------------------------------------------------------
-// Why a family is absent (Stage 3.5)
+// Why a family is absent
 //---------------------------------------------------------
 // Until now the ten-state classifier reasoned about this by hand, once per
 // panel: is an empty exposition a lazy series that has not been written yet,
@@ -34,8 +34,7 @@ import {activationKindOf, DatapathGate, getManifestFamily} from './metricManifes
 // `loxilb_ai_jwks_*` set is registered at init but emits one series per
 // configured JWT auth profile, so with no profile configured the family is
 // legitimately absent. Reading the activation code first would call that a
-// fault, which is exactly the Stage 3.1 false alarm this campaign already
-// paid for once.
+// fault: the false alarm the JWKS panel once raised.
 
 /** Why a single family is not in the exposition. */
 export type AbsenceReading =

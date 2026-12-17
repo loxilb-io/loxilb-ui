@@ -74,7 +74,7 @@ beforeEach(async () => {
 });
 afterEach(cleanup);
 
-describe('populated inventory (AC-01, AC-12)', () => {
+describe('populated inventory', () => {
 	it('renders rows, registry header, and a Refresh — and not one mutation control', () => {
 		setQuery({data: REGISTRY});
 		renderPage();
@@ -85,7 +85,7 @@ describe('populated inventory (AC-01, AC-12)', () => {
 		expect(screen.getByText(/sha256:feedface0123/)).toBeTruthy();
 		expect(screen.getByRole('button', {name: /refresh/i})).toBeTruthy();
 
-		// AC-12: the inventory offers no mutation affordance of any kind.
+		// The inventory offers no mutation affordance of any kind.
 		// (Anchored: the Refresh button's accessible name is resource-qualified
 		// as "Refresh Published Model Profiles", which contains "publish".)
 		for (const verb of [/^add\b/i, /^delete\b/i, /^edit\b/i, /^upload\b/i, /^activate\b/i, /^publish\b/i]) {
@@ -103,7 +103,7 @@ describe('populated inventory (AC-01, AC-12)', () => {
 	});
 });
 
-describe('gen0 empty registry (AC-03)', () => {
+describe('gen0 empty registry', () => {
 	it('renders the exact legacy copy as a normal state, not an error', () => {
 		setQuery({data: {registryGeneration: 0, profiles: []}});
 		renderPage();
@@ -121,7 +121,7 @@ describe('gen0 empty registry (AC-03)', () => {
 	});
 });
 
-describe('failed reads (FR-05 vocabulary)', () => {
+describe('failed reads (error vocabulary)', () => {
 	it('renders 503 as unavailable — never as an empty registry', () => {
 		setQuery({error: new ApiError('store unavailable', 503)});
 		renderPage();

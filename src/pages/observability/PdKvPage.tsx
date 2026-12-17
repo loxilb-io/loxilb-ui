@@ -1,5 +1,5 @@
 //---------------------------------------------------------
-// P/D & KV observability page (UI-MON-010)
+// P/D & KV observability page
 //---------------------------------------------------------
 // Prefill/decode disaggregation and KV-cache attestation telemetry. Endpoint
 // display rides the STRICT info-metric join: `service + ep_idx` must match
@@ -39,7 +39,7 @@ export default function PdKvPage() {
 	const instance = useInstanceFromURL();
 	const applicable = useObservabilityApplicable('page.pdKv');
 	const {snapshot, history, isLoading, cadenceMs, refetch} = useMetricsSnapshot(applicable ? instance : null);
-	// Stage 3.5: let the no-data state say WHY, from the manifest contract.
+	// Let the no-data state say WHY, from the manifest contract.
 	const absence = useAbsenceExplanation('page.pdKv', snapshot);
 	const maxGap = rateMaxGapMs(cadenceMs);
 
@@ -53,7 +53,7 @@ export default function PdKvPage() {
 
 	// ⚠️ Refresh must refetch EVERY query the page reads, not just the one it
 	// is named after. The sibling defect on the JWT Auth Profiles page (found
-	// live, fixed in J3) was exactly this: a second query left out of the
+	// live, since fixed) was exactly this: a second query left out of the
 	// retry handler made a stale cell permanent, with no operator action able
 	// to correct it.
 	const refetchAll = useCallback(() => {

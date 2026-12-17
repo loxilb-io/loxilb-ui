@@ -278,7 +278,7 @@ export const tenantRateLimitApplied =
 
 /**
  * A patch landed on an API key: every field the operator actually CHANGED now
- * reads back that way (Stage 4.1).
+ * reads back that way.
  *
  * ⚠️⚠️ THE CANONICALIZATION IS THE WHOLE POINT HERE, and it is the "too tight"
  * failure this file's header warns about, in its sharpest form. `ApiKeySummary`
@@ -318,7 +318,7 @@ export const apiKeyPatchApplied =
 	};
 
 //---------------------------------------------------------
-// Per-user rate limits (Stage 4.2)
+// Per-user rate limits
 //---------------------------------------------------------
 // The list is scoped to one tenant and its rows carry NO model limits, so it
 // can prove that an entry is gone but not what an entry holds. An upsert is
@@ -357,7 +357,7 @@ export const userRateLimitGone =
 		!rows.some(r => r.user_id === userId);
 
 //---------------------------------------------------------
-// Rate-limit defaults (Stage 4.2b)
+// Rate-limit defaults
 //---------------------------------------------------------
 // scope+service is the key: the global row and a rule row are different rows,
 // and two rule rows differ only by service.

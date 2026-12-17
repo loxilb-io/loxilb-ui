@@ -1,5 +1,5 @@
 //---------------------------------------------------------
-// Published Model Profiles — hardening layer (MP-E2E-016..018).
+// Published Model Profiles — hardening layer.
 //
 // Hostile-looking registry content must render as inert text, the whole
 // read/select surface must work keyboard-only, and the inventory must
@@ -45,7 +45,7 @@ test.describe('@gw Published Model Profiles — hardening', () => {
 		instName = (await activeInstance()).name;
 	});
 
-	test('MP-E2E-016: hostile-looking registry strings render as inert text', async ({page}) => {
+	test('hostile-looking registry strings render as inert text', async ({page}) => {
 		await mockList(page, HOSTILE_REGISTRY);
 		await page.goto(`instance/ai/profiles?name=${instName}`);
 
@@ -67,7 +67,7 @@ test.describe('@gw Published Model Profiles — hardening', () => {
 		// consoleGuard (auto) fails the test on any console error.
 	});
 
-	test('MP-E2E-017: the read/select surface is fully keyboard-operable', async ({page}) => {
+	test('the read/select surface is fully keyboard-operable', async ({page}) => {
 		await mockList(page, HOSTILE_REGISTRY);
 		await page.goto(`instance/ai/profiles?name=${instName}`);
 		await expect(grid(page)).toBeVisible({timeout: 20_000});
@@ -95,7 +95,7 @@ test.describe('@gw Published Model Profiles — hardening', () => {
 		await expect(page.getByText('Profile Details')).toBeVisible();
 	});
 
-	test('MP-E2E-018: mutation-zero after exercising the whole inventory surface', async ({page}) => {
+	test('mutation-zero after exercising the whole inventory surface', async ({page}) => {
 		const counter = await mockList(page, HOSTILE_REGISTRY);
 		await page.goto(`instance/ai/profiles?name=${instName}`);
 		await expect(grid(page)).toBeVisible({timeout: 20_000});

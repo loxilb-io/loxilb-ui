@@ -140,7 +140,7 @@ describe('tenant per-model quota contract', () => {
 });
 
 //---------------------------------------------------------
-// API key PATCH contract (Stage 4.1)
+// API key PATCH contract
 //---------------------------------------------------------
 
 describe('API key patch contract', () => {
@@ -231,7 +231,7 @@ describe('API key patch contract', () => {
 });
 
 //---------------------------------------------------------
-// Per-user rate limits (Stage 4.2)
+// Per-user rate limits
 //---------------------------------------------------------
 
 describe('per-user rate limit contract', () => {
@@ -349,7 +349,7 @@ describe('per-user rate limit contract', () => {
 	});
 });
 
-describe('rate-limit defaults contract (Stage 4.2b)', () => {
+describe('rate-limit defaults contract', () => {
 	const row = (over: Partial<IRateLimitDefaultsMod> = {}): IRateLimitDefaultsMod => ({
 		scope: 'global',
 		default_user_rps: 0,

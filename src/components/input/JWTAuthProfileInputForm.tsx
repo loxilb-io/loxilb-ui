@@ -1,5 +1,5 @@
 //---------------------------------------------------------
-// JWT auth profile form (J1)
+// JWT auth profile form
 //---------------------------------------------------------
 // A profile is a named issuer configuration — an IdP, its keys, and the claim
 // schema to read identity out of a token.

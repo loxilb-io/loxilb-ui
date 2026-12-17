@@ -1,4 +1,4 @@
-// UC-8 C3: CLI-only invalid expert settings must be refused with no rule mutation.
+// CLI-only invalid expert settings must be refused with no rule mutation.
 import {execFileSync,spawnSync} from 'node:child_process';
 import {expect,test} from '../../fixtures';
 import {activeInstance,fullproxyVip,gw} from '../../helpers/api';
@@ -30,7 +30,7 @@ test.describe('UC8-LIVE-CLI-INVALID: CLI validation and UI readback',()=>{
  test.skip(process.env.UC8_QA_ALLOW_MUTATIONS!=='1'||instance!=='uc8qa-gateway','Requires explicitly authorized dedicated instance.');
  test.beforeAll(async()=>{expect(host).toMatch(/^[a-zA-Z0-9._-]+$/);expect(container).toMatch(/^uc8qa-[a-z0-9-]+$/);for(const x of [vip,backend])expect(x).toMatch(/^\d{1,3}(?:\.\d{1,3}){3}$/);expect((await activeInstance()).name).toBe(instance);attempted=true;execFileSync('ssh',args([]),{encoding:'utf8',timeout:25_000,stdio:['ignore','pipe','pipe']});});
  test.afterAll(async()=>{if(!attempted)return;await cleanupLbByName(name);const r=await gw('GET','/config/loadbalancer/all');expect(r.status).toBe(200);const b=await r.json() as {lbAttr?:{serviceArguments?:{name?:string}}[]};expect((b.lbAttr??[]).some(x=>x.serviceArguments?.name===name)).toBe(false);});
- test('rejects C3 combinations without changing the rule or exposing expert inputs',async({page})=>{
+ test('rejects invalid expert combinations without changing the rule or exposing expert inputs',async({page})=>{
   test.setTimeout(120_000);const before=await read();
   for(const c of cases){const result=spawnSync('ssh',args(c.args),{encoding:'utf8',timeout:25_000,stdio:['ignore','pipe','pipe']});expect(result.status,c.label).toBe(c.exit);const text=`${result.stdout??''}\n${result.stderr??''}`;expect(text.includes(c.field)||text.includes(c.field.replaceAll('_','-')),`${c.label} identifies ${c.field}`).toBe(true);expect(await read(),`${c.label} preserves rule`).toEqual(before);console.log('UC8 CLI rejection:',c.label,'exit',result.status);}
   await page.goto(`instance/traffic/lb?name=${encodeURIComponent(instance!)}`);await selectRowByText(page,name);await openToolbarDialog(page,'Edit','Edit Load Balancer Rule');const ai=await expandSection(page,/^AI Gateway/);await expect(field(page,'Max Outstanding',ai)).toHaveValue('4');

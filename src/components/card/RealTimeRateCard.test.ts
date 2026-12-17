@@ -4,7 +4,7 @@ import {OBSERVABILITY_CADENCE_OPTIONS_MS} from 'preferences';
 
 //---------------------------------------------------------
 // The rate card's warm-up must be stated in terms of the cadence ACTUALLY in
-// force. Before Stage 5.1 the card asked `useLiveMetrics` for a 1000 ms
+// force. Earlier the card asked `useLiveMetrics` for a 1000 ms
 // interval, the hook ignored it, and the wait was reported nowhere — so a
 // silent skeleton sat on screen for two ticks of the real cadence with nothing
 // to distinguish it from a hung card.

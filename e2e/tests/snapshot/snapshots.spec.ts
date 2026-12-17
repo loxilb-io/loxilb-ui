@@ -1,6 +1,6 @@
 //---------------------------------------------------------
 // Instance Snapshots page — codified regression spec
-// (docs/SNAPSHOT_UI_DESIGN.md §9.3, baseline cases 1–8).
+// (baseline cases 1–8).
 //
 // Runs against the live testbed (local dev server → testbed OAM → live
 // gateway) like every other suite. Mutating cases seed and sweep their own

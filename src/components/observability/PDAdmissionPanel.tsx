@@ -1,5 +1,5 @@
 //---------------------------------------------------------
-// P/D admission pressure (Stage 3.4, on the P/D & KV page)
+// P/D admission pressure (on the P/D & KV page)
 //---------------------------------------------------------
 // What the gateway does when every healthy prefill endpoint is at its
 // in-flight cap: hold the request on a FIFO, or drop it with a 429.

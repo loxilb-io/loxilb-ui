@@ -4,7 +4,7 @@ import {apiKeyPatchFormInitialState, apiKeyPatchFromForm} from './ApiKeyPatchFor
 import {apiKeyPatchApplied} from 'hooks/query/confirmPredicates';
 
 //---------------------------------------------------------
-// The patch projection (Stage 4.1)
+// The patch projection
 //---------------------------------------------------------
 // The one rule worth more than the rest: on PATCH, 0 is a VALUE and omission
 // means "unchanged" — the exact opposite of the create form, which expresses 0

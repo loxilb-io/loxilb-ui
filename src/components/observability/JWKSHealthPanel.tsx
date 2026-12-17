@@ -1,5 +1,5 @@
 //---------------------------------------------------------
-// JWKS keyset health (J3, on the JWT Auth Profiles page)
+// JWKS keyset health (on the JWT Auth Profiles page)
 //---------------------------------------------------------
 // The profiles table is desired configuration: it says what an operator asked
 // for, never whether it works. These four families are the only place the

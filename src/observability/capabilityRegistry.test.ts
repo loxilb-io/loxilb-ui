@@ -70,7 +70,7 @@ describe('registry contract against the vendored artifacts', () => {
 	it('pins the per-page family-set sizes from the verified data-source matrix', () => {
 		const size = (id: ObservabilityEntryId) => getObservabilityEntry(id)!.metricFamilies.length;
 		expect(size('dashboard.gwAiEvents')).toBe(4);
-		// 17 since J3: the bearer arm's verdict counter joined the page.
+		// 17 since the bearer panel: the bearer arm's verdict counter joined the page.
 		expect(size('page.aiTraffic')).toBe(11);
 		// 14 since the compact trim: only the families a panel still reads
 		// (breakdowns moved to Grafana). The three admission valves stay
@@ -87,7 +87,7 @@ describe('registry contract against the vendored artifacts', () => {
 		// The four loxilb_ai_jwks_* families, and only those: the validation
 		// counter is traffic and belongs to page.aiTraffic instead.
 		expect(size('panel.jwtKeysetHealth')).toBe(4);
-		// ⭐ 14 since Stage 3.6: twelve quota gauges over SIX identity scopes —
+		// ⭐ 14 since the token-quota panel: twelve quota gauges over SIX identity scopes —
 		// not the eight over five the stage brief carried — plus the denial
 		// counter and the cold-open counter. A scope dropped here would take
 		// its panel section with it silently.

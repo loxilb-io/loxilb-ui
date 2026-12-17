@@ -51,7 +51,7 @@ export async function query_get_device_status(instance: IInstance): Promise<ISys
 		// Boot time must be derived from the RAW uptime seconds (e.g.
 		// "249349.74 …") — once format_uptime() turns it into "2d 21h 14m",
 		// parseFloat sees "2d" as 2 seconds and the boot timestamp collapses to
-		// ~now (F-STATUS-1). So compute it here, before formatting.
+		// ~now. So compute it here, before formatting.
 		const uptime_seconds = parseFloat((system_info.uptime ?? '').trim().split(' ')[0] ?? '');
 		const boot_time = Number.isFinite(uptime_seconds) ? new Date(Date.now() - uptime_seconds * 1000).toLocaleString() : '';
 

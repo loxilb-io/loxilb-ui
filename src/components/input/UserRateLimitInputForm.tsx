@@ -7,7 +7,7 @@ import React from 'react';
 import {IUserRateLimitMod, normalizeUserRateLimit, userRateLimitIsAllZero, validateUserRateLimit} from 'types/ai';
 
 //---------------------------------------------------------
-// Per-user rate limits (Stage 4.2)
+// Per-user rate limits
 //---------------------------------------------------------
 // ⚠️⚠️ THIS IS NOT THE TENANT FORM WITH DIFFERENT LABELS. Two things differ,
 // and both are the kind that lose data quietly.

@@ -8,7 +8,7 @@ import {ISnapshot} from 'types/snapshot';
 import {PageDataState} from 'components/state/pageState';
 
 //---------------------------------------------------------
-// Row shaping (docs/SNAPSHOT_UI_DESIGN.md §4)
+// Row shaping
 //---------------------------------------------------------
 // Chip palettes: every label carries the meaning in text, color is redundant.
 const TRIGGER_CHIP: Record<string, {label: string; color?: string}> = {

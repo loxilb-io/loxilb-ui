@@ -27,7 +27,7 @@ and the differences are the whole point of this suite:
 | `security` | 0–3 | **0–2** |
 | `EndPoint.probeType` | + `tls-hello` | rejects it (`422`) |
 | gateway-only bodies fields | applied | **accepted and silently dropped** |
-| `GET /logs` | cursor pagination | **version-dependent** — absent through v0.9.8.6, same envelope on newer builds (see LX-READ-5) |
+| `GET /logs` | cursor pagination | **version-dependent** — absent through v0.9.8.6, same envelope on newer builds (see the cursor test in `tests/read-surface.spec.ts`) |
 | Prometheus names | `loxilb_*_total`, `system_*` | third naming generation, no `system_*` |
 | endpoint families | ai, ipsec, sni, ipfilter, securityrate, ipv6, trace, l7policy, snapshots | **404** |
 
@@ -85,11 +85,11 @@ E2E_INSTANCE_LOXILB=<oam registration name of the plain loxilb>
 
 | ID | Finding | Status |
 |---|---|---|
-| **LX-EP-DEFAULTS** | `EndpointListForm.handleAdd` seeds every endpoint row with `ep_role: 0, nixl_port: 0`, so both gateway-only fields ship in the POST body on **every** LB create — including to loxilb, which has neither. The controls are correctly gated behind `pd_disagg_mode`; the defaults are not. Upstream silently drops them today, so nothing visibly breaks, but it is the exact "hidden control, field still shipped" class the guard exists to catch. Found by `contract-guard.spec.ts` on its first run. | **Open** — narrowly waived in `LX-CONTRACT-2` with a pointer to this entry. Fix belongs in shared code (project outgoing endpoints through `hasField()`), affects the gateway build too. |
+| **LX-EP-DEFAULTS** | `EndpointListForm.handleAdd` seeds every endpoint row with `ep_role: 0, nixl_port: 0`, so both gateway-only fields ship in the POST body on **every** LB create — including to loxilb, which has neither. The controls are correctly gated behind `pd_disagg_mode`; the defaults are not. Upstream silently drops them today, so nothing visibly breaks, but it is the exact "hidden control, field still shipped" class the guard exists to catch. Found by `contract-guard.spec.ts` on its first run. | **Open** — narrowly waived in `contract-guard.spec.ts` ("the LB create/edit/delete round-trip sends nothing outside the loxilb spec") with a pointer to this entry. Fix belongs in shared code (project outgoing endpoints through `hasField()`), affects the gateway build too. |
 | **LX-N3-UDP** | `sel=n3` (6) passes swagger validation and is then refused by the datapath unless the rule is UDP: `400 non-udp-n3-args`. The form offers n3 for any protocol. Reproduced on **both** products. | Covered by `V-n3-proto` in **both** suites. A client-side block (like the existing UDP+fullproxy one) would be the real fix. |
 | **LX-ROUTE-NEXTHOP** | The route specs derived their on-link nexthop from the "first non-lo device", but the backend returns that list in Go map order — a different order every call. When the draw landed on a per-rule `llb-rule-<vip>` pseudo-device (a `/32`), the route create failed `500 network is unreachable`. | **Fixed in both trees** — candidates are now sorted, `llb-rule-*` skipped, and prefixes narrower than `/30` rejected. |
 | **LX-VLAN-WEDGE** | Upstream can leave a vid permanently wedged: still listed by `GET /config/vlan/all`, but every `DELETE` (member and vlan) answers `404 Link not found`. Vid 3991 is wedged on the current loxilb testbed; 3999 was burned the same way earlier. | **Worked around** — `TEST_VLAN_IDS` is now a pool and the VLAN spec picks free vids at runtime, so one wedge costs a slot instead of every future run. |
-| **LX-METRICS-200** | With Prometheus disabled, upstream answers `GET /metrics` with `200` and the plain string `"Prometheus option is disabled."` — the gateway returns `503`. A status-only check would treat that as a valid exposition. | Covered by `LX-READ-6`; the connector already parses it to an empty snapshot, which is why the cards stay honest. |
+| **LX-METRICS-200** | With Prometheus disabled, upstream answers `GET /metrics` with `200` and the plain string `"Prometheus option is disabled."` — the gateway returns `503`. A status-only check would treat that as a valid exposition. | Covered by `read-surface.spec.ts` ("/metrics answers 200 even when Prometheus is off, so the parser must not trust the status alone"); the connector already parses it to an empty snapshot, which is why the cards stay honest. |
 
 ### Known flake
 

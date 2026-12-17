@@ -45,7 +45,7 @@ const RAW = HAVE_CICD ? fs.readFileSync(CICD, 'utf8') : '';
 
 const FIXED_RECEIVED_AT = Date.UTC(2026, 8, 18, 0, 0, 0);
 
-// The loxilb-igw testbed, re-captured 2026-09-18 for Stage 3.6.
+// The loxilb-igw testbed, re-captured 2026-09-18 for the token-quota panel.
 const RAW_IGW = fs.readFileSync(path.join(__dirname, 'live-metrics-igw.txt'), 'utf8');
 
 /** Ground truth read straight out of the exposition text, independent of the parser. */
@@ -156,12 +156,12 @@ describe.skipIf(!HAVE_CICD)('live gateway parity — AI + KV tier families', () 
 	});
 });
 
-// Stage 3.6 — the quota panel against the real scrape, re-captured 2026-09-18.
+// The quota panel against the real scrape, re-captured 2026-09-18.
 // The live gateway answers 503 ai_key_store_unconfigured on EVERY quota-config
 // endpoint (/config/ai/ratelimit/defaults/{global,rule},
 // /config/ai/tenant/ratelimit/{id}, /config/ai/user/ratelimit/{id}), so this
 // pins the verdict the panel must reach on a gateway in that state.
-describe('live gateway parity — token quota (Stage 3.6)', () => {
+describe('live gateway parity — token quota', () => {
 	const parsed = parseExposition(RAW_IGW);
 	const igwSeriesCount = (name: string) => (RAW_IGW.match(new RegExp('^' + name + '(?:\\{[^}]*\\})? ', 'gm')) || []).length;
 	const igwSum = (name: string) => {

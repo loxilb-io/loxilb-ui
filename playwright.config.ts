@@ -55,7 +55,7 @@ export default defineConfig({
 		// leading '/' would resolve outside the /netlox base.
 		baseURL: `http://localhost:${UI_PORT}/netlox/`,
 		// IPsec/LB dialogs clip their action buttons below ~741px viewport
-		// height (plan §11.1) — keep the test viewport tall enough.
+		// height — keep the test viewport tall enough.
 		viewport: {width: 1280, height: 900},
 		actionTimeout: 15_000,
 		navigationTimeout: 30_000,

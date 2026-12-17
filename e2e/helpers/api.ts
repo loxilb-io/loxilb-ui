@@ -853,7 +853,7 @@ export async function gatewayJwtAuthReadiness(): Promise<AIManagementReadiness> 
 }
 
 /**
- * Whether the gateway exports the scrape-time JWKS keyset gauges (J3).
+ * Whether the gateway exports the scrape-time JWKS keyset gauges.
  *
  * ⚠️ Probed on `loxilb_ai_jwks_usable`, NOT on `loxilb_ai_jwks_refresh_total`.
  * The refresh counter is a promauto vector whose children survive for the
@@ -1049,7 +1049,7 @@ export async function sweepLbRules(): Promise<number> {
 }
 
 //---------------------------------------------------------
-// OAM instance snapshots (docs/SNAPSHOT_UI_DESIGN.md §9.3).
+// OAM instance snapshots.
 //---------------------------------------------------------
 export interface SnapshotMeta {
 	id: string;

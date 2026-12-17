@@ -1,7 +1,7 @@
 //---------------------------------------------------------
 // cicd source: cicd/vllm-httpproxy, cicd/vllm-fullproxy, cicd/mcp-e2ehttps —
-// AI proxy security modes (collapsed to the config surface each demonstrates,
-// plan §8). All fullproxy + host; they differ only by TLS security:
+// AI proxy security modes (collapsed to the config surface each demonstrates).
+// All fullproxy + host; they differ only by TLS security:
 //   • vllm-httpproxy   → Plain (HTTP, security omitted)
 //   • vllm-fullproxy   → https (TLS terminate)
 //   • mcp-e2ehttps     → e2ehttps (end-to-end TLS)

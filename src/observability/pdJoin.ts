@@ -5,7 +5,7 @@ import {IMetricsSnapshot} from 'types/observability';
 import {selectSamples} from './selectors';
 
 //---------------------------------------------------------
-// Strict P/D endpoint join (UI-MON-010)
+// Strict P/D endpoint join
 //---------------------------------------------------------
 // `ep_idx` is NOT an endpoint address. The only sanctioned way to display an
 // endpoint for a P/D series is the info-metric join: `service + ep_idx` must

@@ -82,7 +82,7 @@ Run a subset while iterating:
 npx playwright test e2e/tests/traffic          # one group (folder)
 npx playwright test e2e/tests/network/vlan.spec.ts
 npx playwright test e2e/tests/status/fs.spec.ts:24    # a single test by line
-npx playwright test -g "F-NET-1"               # by title substring
+npx playwright test -g "Boot Up"               # by title substring
 npx playwright test --debug e2e/tests/ipsec    # step through with Inspector
 ```
 

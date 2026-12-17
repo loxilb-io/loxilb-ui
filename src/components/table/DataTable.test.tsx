@@ -172,7 +172,7 @@ describe('a failed read is not an empty table', () => {
 });
 
 //---------------------------------------------------------
-// 2. Stale rows may be read, never acted on (§2.3)
+// 2. Stale rows may be read, never acted on
 //---------------------------------------------------------
 describe('stale rows disable every write', () => {
 	const staleState: PageDataState<unknown> = {

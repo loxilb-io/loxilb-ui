@@ -1,5 +1,5 @@
 //---------------------------------------------------------
-// Observability responsive gate (UI-MON-015): 4 viewports × 6 pages.
+// Observability responsive gate: 4 viewports × 6 pages.
 //
 // Two invariants per page/viewport pair:
 //   1. the page heading renders (the route actually mounted, not a blank
@@ -60,7 +60,7 @@ for (const vp of VIEWPORTS) {
 
 				// ⚠️ This waits for the PAGE'S OWN title, and it must keep doing
 				// so: the assertion's job is to prove the page content mounted
-				// before the overflow below is measured. Stage 5.2 moved the
+				// before the overflow below is measured. The route's <h1> now lives in the
 				// route's <h1> into the LAYOUT, so matching a level-1 heading
 				// here would pass on a page that rendered nothing at all.
 				//

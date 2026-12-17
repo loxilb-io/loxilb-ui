@@ -6,7 +6,7 @@ import {Layout} from 'react-grid-layout';
 import {isEntryApplicable, ObservabilityEntryId} from 'observability/capabilityRegistry';
 
 //---------------------------------------------------------
-// Registry-driven dashboard composition (UI-MON-007)
+// Registry-driven dashboard composition
 //---------------------------------------------------------
 // The gateway summary panels exist on the dashboard only when their registry
 // entries are applicable — never because data happened to arrive. Card keys
@@ -113,7 +113,7 @@ export function defaultLayoutFor(base: readonly Layout[], flavor: InstanceFlavor
 }
 
 //---------------------------------------------------------
-// Dashboard layout reconciliation (UI-MON-006, layout v2→v3)
+// Dashboard layout reconciliation (layout v2→v3)
 //---------------------------------------------------------
 // Replaces the v2 length-equality validity check (`saved.length !==
 // DEFAULT_LAYOUT.length` → discard) that silently reset every operator's

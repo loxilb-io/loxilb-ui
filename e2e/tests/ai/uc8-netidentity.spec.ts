@@ -1,4 +1,4 @@
-// UC-8 C5: a CLI-created binding is shown by the read-only UI.
+// A CLI-created network identity binding is shown by the read-only UI.
 // This validates configuration visibility, not packet attribution/isolation.
 import {execFileSync} from 'node:child_process';
 import {expect, test} from '../../fixtures';

@@ -4,7 +4,7 @@
 import {IMetricFamily, IMetricSample, IMetricsSnapshot} from 'types/observability';
 
 //---------------------------------------------------------
-// Selector layer (UI-MON-003)
+// Selector layer
 //---------------------------------------------------------
 // The ONLY place aggregation happens. The snapshot's raw layer keeps every
 // label; a widget that needs a total goes through an explicit selector so a
@@ -69,7 +69,7 @@ export function selectScalar(
 }
 
 //---------------------------------------------------------
-// Legacy flat projection (UI-MON-006 compatibility)
+// Legacy flat projection (dashboard-card compatibility)
 //---------------------------------------------------------
 // Reproduces the legacy dashboard parser's flat semantics as an explicit
 // selector over the snapshot: every SAMPLE name (histogram suffixes stay

@@ -9,7 +9,7 @@ import {ADMISSION_FAMILIES, PROXY_OVERLOAD_FAMILIES} from './aiAdmission';
 import {AUDIT_FAMILIES} from './auditWriter';
 
 //---------------------------------------------------------
-// Observability capability registry (UI-MON-001, UI-MON-011a)
+// Observability capability registry
 //---------------------------------------------------------
 // Deny-by-default registry of every observability page and dashboard panel.
 // An entry is applicable only when EVERY requirement it declares is proven by
@@ -104,7 +104,7 @@ const AI_TRAFFIC_FAMILIES = [
 	'loxilb_ai_token_quota_limit_tokens',
 	'loxilb_ai_token_quota_model_utilization',
 	'loxilb_ai_token_quota_model_limit_tokens',
-	// The bearer arm's verdict counter (J3). The keyset families are NOT here:
+	// The bearer arm's verdict counter. The keyset families are NOT here:
 	// they answer "is this profile working?", which belongs beside the profile
 	// that defines it — see panel.jwtKeysetHealth.
 	'loxilb_ai_jwt_validation_total',
@@ -121,7 +121,7 @@ const PD_KV_FAMILIES = [
 	// reconnects) are in Grafana's `loxilb-ai` dashboard, and a family
 	// listed here that no panel reads would still decide applicability.
 	//
-	// ⚠️ Stage 3.4. The three admission families are ONE mechanism with a
+	// ⚠️ P/D admission. The three admission families are ONE mechanism with a
 	// two-way fork: `LLB_PD_QUEUE_DEPTH_PER_EP` decides whether a capped pool
 	// sheds immediately (`_shed_total`) or parks and then overflows
 	// (`_queued_total` / `_overflow_shed_total`). The fork is process-global
@@ -134,7 +134,7 @@ const PD_KV_FAMILIES = [
 	'loxilb_pd_sessions_active',
 	'loxilb_pd_fallback_to_normal_total',
 	'loxilb_pd_connect_failover_total',
-	// The terminal prefill routing-tier decision (Stage 3.2). Its Tier-0 child
+	// The terminal prefill routing-tier decision. Its Tier-0 child
 	// must reconcile with the session-hit counter, which the tier mix panel
 	// checks in page.
 	'loxilb_ai_pd_tier_selected_total',
@@ -211,7 +211,7 @@ const HA_SYNC_FAMILIES = [
 // Registry
 //---------------------------------------------------------
 
-// Keyset health for the JWT Auth Profiles page (J3). All four are
+// Keyset health for the JWT Auth Profiles page. All four are
 // `conditional-with-proven-writer`: they appear once a profile exists, so an
 // empty exposition is a precondition and never a failure. The refresh counter
 // is what separates "still admitting on last-known-good keys" from an outage.
@@ -224,7 +224,7 @@ const JWKS_HEALTH_FAMILIES = [
 
 const entries: readonly IObservabilityEntry[] = [
 	{
-		// Existing common dashboard cards; served through the UI-MON-006
+		// Existing common dashboard cards; served through the dashboard-card
 		// compatibility adapter. No gateway-only requirement.
 		id: 'dashboard.commonCards',
 		kind: 'panel', flavor: 'common',
@@ -267,7 +267,7 @@ const entries: readonly IObservabilityEntry[] = [
 		metricFamilies: JWKS_HEALTH_FAMILIES, restPaths: ['/config/ai/jwtauthprofile'],
 	},
 	{
-		// Lives on the AI Tenant Rate Limits page (Stage 3.6). ⭐ The REST path
+		// Lives on the AI Tenant Rate Limits page. ⭐ The REST path
 		// is a REAL requirement and not decoration: this panel's whole finding
 		// is whether the quota STORE is answering, and only
 		// `/config/ai/ratelimit/defaults/{scope}` can say. Without it the panel
@@ -405,7 +405,7 @@ export function isEntryApplicable(
 }
 
 // The applicable entry set for a flavor — what the dashboard composer and
-// the layout key-set reconciliation (UI-MON-006) key off.
+// the layout key-set reconciliation key off.
 export function applicableEntries(
 	flavor: InstanceFlavor | undefined,
 	topology?: ITopologyInput,

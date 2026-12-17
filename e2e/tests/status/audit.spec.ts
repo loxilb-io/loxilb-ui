@@ -1,5 +1,5 @@
 //---------------------------------------------------------
-// System page — audit REST signals against the live gateway (AUD-E2E-07).
+// System page — audit REST signals against the live gateway.
 //---------------------------------------------------------
 // The page must say what the gateway says: writer running or not, each sink
 // that is not sending, an orphaned intent. The UI's own /audit/status read
@@ -12,7 +12,7 @@ import {activeInstance, gw} from '../../helpers/api';
 const STATUS_RE = /\/netlox\/v1\/audit\/status$/;
 
 test.describe('@gw System page — audit REST signals (live)', () => {
-	test('AUD-E2E-07: the section agrees with the gateway\'s /audit answer', async ({page}) => {
+	test('the section agrees with the gateway\'s /audit answer', async ({page}) => {
 		const probe = await gw('GET', '/audit/status');
 		test.skip(probe.status === 404, 'this gateway predates the audit API (/audit/status answered 404)');
 		expect(probe.status, '/audit/status as the E2E admin').toBe(200);

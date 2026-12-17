@@ -1,5 +1,5 @@
 //---------------------------------------------------------
-// Observability request-discipline negatives (UI-MON-011a / UI-MON-004)
+// Observability request-discipline negatives
 //---------------------------------------------------------
 // Two contracts under test, both against mocked transports:
 // - ZERO gateway-only telemetry requests leave for an instance that has not
@@ -97,7 +97,7 @@ describe('gateway-only telemetry request discipline', () => {
 	});
 });
 
-describe('one shared snapshot query per cadence (UI-MON-004)', () => {
+describe('one shared snapshot query per cadence', () => {
 	it('N consumers produce exactly ONE /metrics request', async () => {
 		probe.mockResolvedValue({product: 'loxilb-inference-gateway'});
 		const {result} = renderHook(

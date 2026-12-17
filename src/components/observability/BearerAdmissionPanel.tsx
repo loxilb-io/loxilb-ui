@@ -1,5 +1,5 @@
 //---------------------------------------------------------
-// Bearer (JWT) admission verdicts — J3, on the AI Traffic page
+// Bearer (JWT) admission verdicts, on the AI Traffic page
 //---------------------------------------------------------
 // `loxilb_ai_jwt_validation_total{tenant,reason}` counts one verdict per call
 // into the bearer gate. Before it existed, a bearer denial was visible only as

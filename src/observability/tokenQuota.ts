@@ -5,7 +5,7 @@ import {IMetricsSnapshot, IMetricSample} from 'types/observability';
 import {selectSamples} from './selectors';
 
 //---------------------------------------------------------
-// Token-quota utilization across six identity scopes (Stage 3.6)
+// Token-quota utilization across six identity scopes
 //---------------------------------------------------------
 // The gateway meters LLM tokens per minute against a ladder of buckets. A
 // request's spend lands on EVERY bucket whose limit resolves, and
@@ -63,7 +63,7 @@ import {selectSamples} from './selectors';
 //     two are correctly absent forever and nothing an operator does to the
 //     quota configuration will make them appear.
 //
-// ⭐ Pattern 4 ("build the row set from REST configuration, not from
+// ⭐ "Build the row set from REST configuration, not from
 // accumulated labels") does NOT apply here, and the reason is structural. It
 // existed because a `promauto` counter's children live for the process
 // lifetime, so a deleted profile keeps exporting. These twelve are `desc`
@@ -72,7 +72,7 @@ import {selectSamples} from './selectors';
 // collector carries no dead children by construction, so the rows ARE the
 // current truth and reading them off the exposition is correct.
 //
-// ⚠️ Pattern 5 ("ask REST what a zero is supposed to look like") applies only
+// ⚠️ "Ask REST what a zero is supposed to look like" applies only
 // HALFWAY, in a shape neither 3.2 nor 3.4 met. The gate values are reachable —
 // unlike 3.4's `getenv`-only depth — but the collection endpoints are
 // POST-only (`GET /config/ai/tenant/ratelimit` answers 405), so there is no
@@ -524,7 +524,7 @@ export interface IQuotaReportInput {
  * BEFORE the exposition, because the dangerous case is precisely the one
  * where the exposition is empty and looks fine. Reading the metric first and
  * only explaining an empty result afterwards is how a fail-open gets reported
- * as "no quotas configured" — the same ordering defect Stage 3.5 fixed when
+ * as "no quotas configured" — the same ordering defect that was fixed when
  * it put the precondition check ahead of the activation code.
  *
  * The one exception is `active`: series on the wire prove the store answered
@@ -587,7 +587,7 @@ export function coldOpenApplies(report: Pick<IQuotaReport, 'coldOpened' | 'verdi
 /**
  * Why one scope has no rows, given the report.
  *
- * ⭐ Stage 3.5's `absenceReading` already answers "is absence expected?" from
+ * ⭐ `absenceReading` already answers "is absence expected?" from
  * the manifest for all twelve families — they are activation `Q` with a
  * precondition, so it returns `conditional` carrying the gateway's own prose.
  * This adds only what the manifest cannot know: which of the SIX scopes the

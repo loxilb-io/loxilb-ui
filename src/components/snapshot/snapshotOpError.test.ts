@@ -2,7 +2,7 @@
 // follow-up — snapshot inline-error convention regression
 // (npm test src/components/snapshot/snapshotOpError.test.ts)
 //
-// The snapshot family's design (§5.3 / do-not-regress list) surfaces the
+// The snapshot family's design (do-not-regress list) surfaces the
 // server's verbatim detail INLINE under the localized headline — proven by the
 // pre-existing E2E spec snapshots.spec.ts "9. stale row … surfaces the
 // verbatim 404 inline". The OpResult migration kept the convention in

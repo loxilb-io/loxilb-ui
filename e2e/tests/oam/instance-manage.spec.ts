@@ -219,7 +219,7 @@ test.describe.serial('Instances — multi-instance management', () => {
 		await expect(dialog(page)).toBeHidden();
 	});
 
-	test('Modify keeps the protocol it was opened with (F-INSTANCE-2)', async ({page, consoleGuard}) => {
+	test('Modify keeps the protocol it was opened with', async ({page, consoleGuard}) => {
 		allowDeadHostNoise(consoleGuard);
 
 		// An http instance whose only edit is the description must stay http:

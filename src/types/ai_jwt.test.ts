@@ -1,5 +1,5 @@
 //---------------------------------------------------------
-// JWT auth profile contract logic (J1/J2)
+// JWT auth profile contract logic
 //---------------------------------------------------------
 // Every assertion here corresponds to a rule the gateway enforces, taken from
 // the vendored spec text or from pkg/loxinet/rules_jwtprofile_test.go. They

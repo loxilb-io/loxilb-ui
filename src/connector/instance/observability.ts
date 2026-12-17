@@ -10,7 +10,7 @@ import {fromSimpleResponse} from '../fetcher/opResultAdapter';
 import {STATUS_LOCALE_KEYS} from '../fetcher/opResultCodes';
 
 //---------------------------------------------------------
-// Raw metrics-snapshot connector (UI-MON-002/004)
+// Raw metrics-snapshot connector
 //---------------------------------------------------------
 // One scrape → one label-preserving snapshot. Shares the exposition endpoint
 // and the HTTP→status mapping with the legacy flat read (`metrics.ts`), which

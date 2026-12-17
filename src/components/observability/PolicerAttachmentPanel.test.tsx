@@ -1,5 +1,5 @@
 //---------------------------------------------------------
-// Policer attachment panel — what an operator is TOLD (Stage 3.3)
+// Policer attachment panel — what an operator is TOLD
 //---------------------------------------------------------
 // The derivation is pinned in observability/policerAttachment.test.ts. This
 // file pins the half derivation cannot: the words.

@@ -2,7 +2,7 @@
 // High Availability page spec.
 // Table + VIP edit dialog. Covers:
 //  - render matches /config/cistate/all
-//  - F-STATUS-3: VIP edit form now validates the IP (a garbage VIP disables
+//  - the VIP edit form validates the IP (a garbage VIP disables
 //    Update + shows an error); previously any string enabled Update.
 //  - E-edit round-trip: a doc-range VIP with state kept NOT_DEFINED (no HA
 //    activation, mgmt path untouched) POSTs a clean payload and persists;
@@ -63,7 +63,7 @@ test.describe('High Availability page', () => {
 		await expect(grid(page).locator('.MuiDataGrid-cell', {hasText: vip!.state}).first()).toBeVisible();
 	});
 
-	test('F-STATUS-3: a malformed VIP disables Update and shows an error', async ({page}) => {
+	test('a malformed VIP disables Update and shows an error', async ({page}) => {
 		await openEdit(page);
 		const update = dialogButton(page, 'Update');
 		// Opens pre-filled with the current (valid) VIP → Update enabled.

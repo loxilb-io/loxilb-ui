@@ -70,8 +70,8 @@ export default function InstanceCard(props: {instance_info: IInstance; ha: IVipA
 				onChange={data => {
 					instanceRef.current = data;
 					// Gate Apply on validity — otherwise an invalid edit (bad port,
-					// empty host) would be submitted against the live instance
-					// (F-INSTANCE-1). enableYes is idempotent, so this is loop-safe.
+					// empty host) would be submitted against the live instance.
+					// enableYes is idempotent, so this is loop-safe.
 					enableYes(data.isValid);
 				}}
 			/>

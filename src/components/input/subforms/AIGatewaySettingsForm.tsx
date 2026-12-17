@@ -137,7 +137,7 @@ export default function AIGatewaySettingsForm(props: {
 			.map((item, index) => ({id: index + 1, name: item, send_value: item})),
 	];
 	// Leading "Not set" maps to '' so the dropdown's default-announce lands on
-	// "unselected" instead of injecting level 1 into every draft (F-CHWBL —
+	// "unselected" instead of injecting level 1 into every draft (the
 	// the fields only apply under the chwbl selector, and the serializer
 	// strips the placeholder). Same pattern as the API-surface placeholder.
 	const chwblLevelItems: IEnumItem[] = [

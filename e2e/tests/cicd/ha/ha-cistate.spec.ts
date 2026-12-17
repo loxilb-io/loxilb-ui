@@ -97,7 +97,7 @@ test.describe('cicd/ha1 + cluster* — HA config slice (fullnat LB + cistate rou
 		const update = dialogButton(page, 'Update');
 		await expect(update).toBeEnabled();
 
-		// F-STATUS-3 sibling guard: a malformed VIP must block the round-trip.
+		// Sibling of the HA page guard: a malformed VIP must block the round-trip.
 		await field(page, 'VIP Address').fill('999.999.999.999');
 		expect(await isEventuallyDisabled(update), 'garbage VIP blocks Update').toBe(true);
 

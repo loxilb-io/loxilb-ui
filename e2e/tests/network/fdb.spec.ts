@@ -1,7 +1,7 @@
 //---------------------------------------------------------
 // FDB (forwarding database) page spec.
 //
-// GW-6 (gateway bug, OPEN): POST /config/fdb returns 200 but
+// Gateway defect (open): POST /config/fdb returns 200 but
 // GET /config/fdb/all always returns an empty fdbAttr[] on this testbed
 // (tried eth0, llb0, docker0; a real bridge port 404s). Created FDB entries
 // are never listed, so the page shows no rows and its select→delete flow has
@@ -28,7 +28,7 @@ test.describe('FDB page', () => {
 		await expect(page.locator('.MuiDataGrid-root').first()).toBeVisible();
 	});
 
-	// GW-6: gateway does not list FDB entries, so a created entry never
+	// Gateway does not list FDB entries, so a created entry never
 	// appears and cannot be selected for deletion. Re-enable once GET returns.
 	test.skip('C-min: dev + mac create then D', async () => {});
 });

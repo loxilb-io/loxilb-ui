@@ -14,7 +14,7 @@ import {
 } from 'types/ai';
 
 //---------------------------------------------------------
-// Rate-limit defaults (Stage 4.2b)
+// Rate-limit defaults
 //---------------------------------------------------------
 // The bottom of the QoS ladder: what applies to an identity with no entry of
 // its own. Three things about this endpoint are not guessable from the others

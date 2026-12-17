@@ -84,7 +84,7 @@ test.describe('Certificate usage on PEM upload', () => {
 		instName = (await activeInstance()).name;
 	});
 
-	test('CU-01 a gateway that does not declare usage is offered no choice, and is sent what it was always sent', async ({page}) => {
+	test('a gateway that does not declare usage is offered no choice, and is sent what it was always sent', async ({page}) => {
 		const meta = await declareUsage(page, false);
 		const upload = await captureUpload(page);
 		await openUpload(page, meta);
@@ -99,7 +99,7 @@ test.describe('Certificate usage on PEM upload', () => {
 		expect(upload.bodies).toEqual([{certPem: CERT, keyPem: KEY, chainPem: ''}]);
 	});
 
-	test('CU-02 a CA bundle is sent with its usage, the chosen ID and an empty key', async ({page}) => {
+	test('a CA bundle is sent with its usage, the chosen ID and an empty key', async ({page}) => {
 		const meta = await declareUsage(page, true);
 		const upload = await captureUpload(page);
 		await openUpload(page, meta);
@@ -120,7 +120,7 @@ test.describe('Certificate usage on PEM upload', () => {
 		expect(upload.bodies).toEqual([{usage: 'ca', certId: 'backend-ca', certPem: CERT, keyPem: '', chainPem: ''}]);
 	});
 
-	test('CU-03 a client certificate is sent with its usage and its key', async ({page}) => {
+	test('a client certificate is sent with its usage and its key', async ({page}) => {
 		const meta = await declareUsage(page, true);
 		const upload = await captureUpload(page);
 		await openUpload(page, meta);

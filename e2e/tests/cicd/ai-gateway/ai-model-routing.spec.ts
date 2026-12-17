@@ -4,7 +4,7 @@
 //   + host + path_prefix "/" + path_match_mode=prefix, so the gateway's
 //   ephash key routes each request to the matching model's endpoint pool.
 //
-// Config surface only (plan §8): the cicd scenario keys three rules off the
+// Config surface only: the cicd scenario keys three rules off the
 // SAME VIP and lets the gateway route by model_name; the loxilb rule key is
 // VIP:port:proto, so the UI/gateway can't hold two rules on one VIP:port.
 // We therefore prove the ROUTING CONFIG — that model_name round-trips per

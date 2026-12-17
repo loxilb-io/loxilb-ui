@@ -1,5 +1,5 @@
 //---------------------------------------------------------
-// LB create form — source-check slot budget (SRC-E2E-01..05), mock contract.
+// LB create form — source-check slot budget, mock contract.
 //---------------------------------------------------------
 // Only the first 29 LB rule slots can carry allowedSources, and the gateway
 // reports the budget as the `lb_allowed_sources` capability: `ready` = the NEXT
@@ -81,7 +81,7 @@ test.describe('@gw LB source-check slot budget — mock contract', () => {
 		instName = (await activeInstance()).name;
 	});
 
-	test('SRC-E2E-01: ready with a budget shows the free slots and no warning', async ({page}) => {
+	test('ready with a budget shows the free slots and no warning', async ({page}) => {
 		await mockCapabilities(page, {body: ready(20)});
 		await mockRuleList(page);
 		await page.goto(`instance/traffic/lb?name=${instName}`);
@@ -90,7 +90,7 @@ test.describe('@gw LB source-check slot budget — mock contract', () => {
 		await expect(sources.getByRole('alert')).toHaveCount(0);
 	});
 
-	test('SRC-E2E-02: exhausted warns with the gateway sentence, submit stays enabled, and the 412 keeps the form', async ({page, consoleGuard}) => {
+	test('exhausted warns with the gateway sentence, submit stays enabled, and the 412 keeps the form', async ({page, consoleGuard}) => {
 		consoleGuard.allowRequest({status: 412, path: /\/config\/loadbalancer$/});
 		await mockCapabilities(page, {body: exhausted});
 		await mockRuleList(page);
@@ -114,7 +114,7 @@ test.describe('@gw LB source-check slot budget — mock contract', () => {
 		await expect(field(page, 'Rule Name')).toHaveValue('e2e-src-new');
 	});
 
-	test('SRC-E2E-03: an older gateway (404) or an unlisted capability says nothing and submits as before', async ({page, consoleGuard}) => {
+	test('an older gateway (404) or an unlisted capability says nothing and submits as before', async ({page, consoleGuard}) => {
 		consoleGuard.allowRequest({status: 404, path: /\/status\/capabilities$/});
 		await mockCapabilities(page, {status: 404});
 		await mockRuleList(page);
@@ -129,7 +129,7 @@ test.describe('@gw LB source-check slot budget — mock contract', () => {
 		expect(writes[0].postDataJSON().allowedSources).toEqual([{prefix: SOURCE}]);
 	});
 
-	test('SRC-E2E-03b: a gateway that does not list the capability says nothing', async ({page}) => {
+	test('a gateway that does not list the capability says nothing', async ({page}) => {
 		await mockCapabilities(page, {body: {capabilities: [{name: 'kv_exact_vllm', ready: true}]}});
 		await mockRuleList(page);
 		await page.goto(`instance/traffic/lb?name=${instName}`);
@@ -140,7 +140,7 @@ test.describe('@gw LB source-check slot budget — mock contract', () => {
 		await expect(dialogButton(page, 'Create')).toBeEnabled();
 	});
 
-	test('SRC-E2E-04: an edit shows no budget and no warning, even when exhausted, and the PATCH is sent', async ({page}) => {
+	test('an edit shows no budget and no warning, even when exhausted, and the PATCH is sent', async ({page}) => {
 		await mockCapabilities(page, {body: exhausted});
 		await mockRuleList(page, [L4_RULE]);
 		const writes = await recordWrites(page);
@@ -159,7 +159,7 @@ test.describe('@gw LB source-check slot budget — mock contract', () => {
 		expect(writes[0].method()).toBe('PATCH');
 	});
 
-	test('SRC-E2E-05: after a confirmed create, reopening Add shows the re-asked budget', async ({page}) => {
+	test('after a confirmed create, reopening Add shows the re-asked budget', async ({page}) => {
 		const caps = await mockCapabilitiesSequence(page, [ready(20), ready(21)]);
 		// The create is confirmed by the rule reading back with the values that
 		// were sent, so the list serves what the POST carried — the way a

@@ -1,5 +1,5 @@
 //---------------------------------------------------------
-// Dashboard — gateway readiness banner (RDY-E2E-01..04), mock contract layer.
+// Dashboard — gateway readiness banner, mock contract layer.
 //---------------------------------------------------------
 // GET /diagnostics carries the gateway's own readiness verdict and the
 // operator maintenance state. The dashboard shows them only when there is
@@ -46,7 +46,7 @@ test.describe('@gw Dashboard — gateway readiness banner (mock)', () => {
 		instName = (await activeInstance()).name;
 	});
 
-	test('RDY-E2E-01: a ready gateway in normal operation shows no banner', async ({page}) => {
+	test('a ready gateway in normal operation shows no banner', async ({page}) => {
 		const counter = await mockDiagnostics(page, 200, HEALTHY);
 		const banner = await openDashboard(page);
 		expect(counter.reads, 'the stubbed diagnostics read was served').toBeGreaterThan(0);
@@ -54,7 +54,7 @@ test.describe('@gw Dashboard — gateway readiness banner (mock)', () => {
 		await expect(page.getByText(/reports it is not ready|is in maintenance/)).toHaveCount(0);
 	});
 
-	test('RDY-E2E-02: a gateway that is not ready shows one error with its own reasons', async ({page}) => {
+	test('a gateway that is not ready shows one error with its own reasons', async ({page}) => {
 		const reasons = ['boot config replay has not settled', 'dependency etcd: context deadline exceeded'];
 		const counter = await mockDiagnostics(page, 200, {...HEALTHY, ready: false, ready_reasons: reasons});
 		const banner = await openDashboard(page);
@@ -65,7 +65,7 @@ test.describe('@gw Dashboard — gateway readiness banner (mock)', () => {
 		await expect(banner.getByText(/is in maintenance/)).toHaveCount(0);
 	});
 
-	test('RDY-E2E-03: operator maintenance is one warning on an otherwise ready gateway', async ({page}) => {
+	test('operator maintenance is one warning on an otherwise ready gateway', async ({page}) => {
 		const counter = await mockDiagnostics(page, 200, {...HEALTHY, maintenance_state: 'maintenance'});
 		const banner = await openDashboard(page);
 		expect(counter.reads).toBeGreaterThan(0);
@@ -75,7 +75,7 @@ test.describe('@gw Dashboard — gateway readiness banner (mock)', () => {
 		await expect(banner.getByText(/not ready/)).toHaveCount(0);
 	});
 
-	test('RDY-E2E-04: a gateway without the readiness fields, or without the route, shows no banner', async ({page, consoleGuard}) => {
+	test('a gateway without the readiness fields, or without the route, shows no banner', async ({page, consoleGuard}) => {
 		// The fields entered the gateway together; an answer without them says nothing.
 		let counter = await mockDiagnostics(page, 200, {version: 'e2e', boot: BOOT});
 		let banner = await openDashboard(page);

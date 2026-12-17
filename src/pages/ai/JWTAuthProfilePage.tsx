@@ -1,5 +1,5 @@
 //---------------------------------------------------------
-// JWT auth profiles page (J1)
+// JWT auth profiles page
 //---------------------------------------------------------
 // Profile CRUD for data-plane bearer-token admission. LB rules reference a
 // profile BY NAME (AIGatewaySettingsForm's selector is populated from this
@@ -101,7 +101,7 @@ export default function JWTAuthProfilePage() {
 		return out;
 	}, [profiles, lbData]);
 
-	// J3 — keyset health beside the configuration that defines it.
+	// Keyset health beside the configuration that defines it.
 	// Deny-by-default: the panel is mounted only where the vendored contract
 	// proves the families exist, never because data happened to show up.
 	const healthApplicable = useObservabilityApplicable('panel.jwtKeysetHealth');

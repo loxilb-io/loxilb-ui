@@ -17,7 +17,7 @@ beforeEach(() => {
 });
 
 describe('model-profile read connector', () => {
-	it('is read-only by construction: the module exports no mutation surface (AC-12)', () => {
+	it('is read-only by construction: the module exports no mutation surface', () => {
 		// The fetcher mock above only provides GET_INST — importing this module
 		// would already throw if it referenced POST/PUT/PATCH/DELETE. Belt and
 		// braces: no exported function may look like a mutation either.
@@ -38,7 +38,7 @@ describe('model-profile read connector', () => {
 		expect(get).toHaveBeenCalledWith(instance, '/config/ai/model-profiles');
 	});
 
-	it('treats generation 0 with an empty set as a normal payload, not an error (GW-02)', async () => {
+	it('treats generation 0 with an empty set as a normal payload, not an error', async () => {
 		const empty = {registryGeneration: 0, profiles: []};
 		get.mockResolvedValue({code: 200, data: empty, message: 'OK'});
 		expect(await query_get_model_profiles(instance)).toEqual(empty);
@@ -49,7 +49,7 @@ describe('model-profile read connector', () => {
 		expect(await query_get_model_profiles(instance)).toEqual({registryGeneration: 0, profiles: []});
 	});
 
-	it('surfaces list errors with their status for the FR-05 vocabulary', async () => {
+	it('surfaces list errors with their status for the error vocabulary', async () => {
 		get.mockResolvedValue({code: 503, data: {message: 'store unavailable'}, message: 'Service Unavailable'});
 		await expect(query_get_model_profiles(instance)).rejects.toMatchObject({status: 503});
 	});

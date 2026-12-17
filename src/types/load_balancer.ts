@@ -90,7 +90,7 @@ export interface IServiceArguments {
 
 	// NOTE: Octavia lifecycle/limit fields (id, adminStateUp, projectId,
 	// annotations, timeoutMember*) are
-	// intentionally EXCLUDED — unstable in the gateway (see gap doc §4).
+	// intentionally EXCLUDED — unstable in the gateway.
 
 	// --- AI gateway: model routing / tracing ---
 	model_name?: string;			// endpoint-pool selector for AI model routing

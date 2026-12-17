@@ -1,5 +1,5 @@
 //---------------------------------------------------------
-// KV Exact Enforcement Status panel — display policy (AC-07..AC-11).
+// KV Exact Enforcement Status panel — display policy.
 //---------------------------------------------------------
 import 'locales/i18n';
 import i18n from 'locales/i18n';
@@ -72,7 +72,7 @@ beforeEach(async () => {
 });
 afterEach(cleanup);
 
-describe('readiness display (AC-07/08)', () => {
+describe('readiness display', () => {
 	it('never shows Ready for a pending ladder state — a saved rule is not a ready rule', () => {
 		setQuery({data: [entry({enforcedState: 'PENDING_DATAPLANE_CONTRACT'})]});
 		renderPanel();
@@ -97,7 +97,7 @@ describe('readiness display (AC-07/08)', () => {
 		expect(screen.getByText(/fence state is not reported — not treated as ready/)).toBeTruthy();
 	});
 
-	it('marks READY_FUNCTIONAL_ONLY as a distinct warning, never plain Ready (AC-08 vs FR-04)', () => {
+	it('marks READY_FUNCTIONAL_ONLY as a distinct warning, never plain Ready', () => {
 		setQuery({data: [entry({enforcedState: 'READY_FUNCTIONAL_ONLY', enforcement: {desired: 'READY', enforced: 'READY_FUNCTIONAL_ONLY', goFenced: false}})]});
 		renderPanel();
 		expect(screen.getByText(/Ready \(functional only\) — audited opt-in without a manifest trust root/)).toBeTruthy();
@@ -105,7 +105,7 @@ describe('readiness display (AC-07/08)', () => {
 	});
 });
 
-describe('unsafe states (AC-09)', () => {
+describe('unsafe states', () => {
 	it('renders degraded and fault with explicit unsafe text and raw reason chips', () => {
 		setQuery({data: [entry({enforcedState: 'DEGRADED', reasonCodes: ['challenge_failed', 'attestation_stale']})]});
 		renderPanel();
@@ -121,7 +121,7 @@ describe('unsafe states (AC-09)', () => {
 	});
 });
 
-describe('unknown vocabulary (AC-10)', () => {
+describe('unknown vocabulary', () => {
 	it('renders an unknown state raw, as not ready, without crashing', () => {
 		setQuery({data: [entry({enforcedState: 'QUANTUM_ATTESTED_V9', reasonCodes: ['brand_new_reason_code']})]});
 		renderPanel();
@@ -130,7 +130,7 @@ describe('unknown vocabulary (AC-10)', () => {
 	});
 });
 
-describe('legacy rules (AC-11)', () => {
+describe('legacy rules', () => {
 	it('shows Legacy / unattested and hides the strict-only sections', () => {
 		setQuery({data: [entry({enforcedState: 'LEGACY_ACTIVE_UNATTESTED', modelProfileId: undefined, bindingDigest: undefined, enforcement: undefined, reasonCodes: ['no_model_profile_bound']})]});
 		renderPanel(args({kvModelProfile: undefined, kvExactApiMode: undefined}));
@@ -139,7 +139,7 @@ describe('legacy rules (AC-11)', () => {
 		expect(screen.queryByText('Data-plane Enforcement')).toBeNull();
 	});
 
-	it('asks the hook for a single read, not polling, on a legacy rule (FR-05)', () => {
+	it('asks the hook for a single read, not polling, on a legacy rule', () => {
 		setQuery({data: [entry({enforcedState: 'LEGACY_ACTIVE_UNATTESTED'})]});
 		renderPanel(args({kvModelProfile: undefined, kvExactApiMode: undefined}));
 		// useKvExactStatus(instance, key, visible, strict) — strict must be false.
@@ -147,7 +147,7 @@ describe('legacy rules (AC-11)', () => {
 	});
 });
 
-describe('error vocabulary (FR-05 / MP-E2E-015)', () => {
+describe('error vocabulary', () => {
 	it('renders "no status" for the coalesced 404 (connector null) without an error surface', () => {
 		setQuery({data: null});
 		renderPanel();

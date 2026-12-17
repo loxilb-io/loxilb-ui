@@ -99,7 +99,7 @@ export async function query_get_instance_list(): Promise<IInstance[]> {
 	return Array.isArray(resp.data) ? (resp.data as IInstance[]) : [];
 }
 
-// Instance mutations return a discriminated OpResult ( batch 1) so
+// Instance mutations return a discriminated OpResult so
 // consumers can distinguish denied / invalid / unavailable / failed instead
 // of inventing per-site mappings — and so a 200-{result:"fail"} body or a
 // parse-swallowed 200 can never render as success.

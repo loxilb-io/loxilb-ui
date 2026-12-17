@@ -1,5 +1,5 @@
 //---------------------------------------------------------
-// Strict-rule option matrix — mock contract layer (MP-E2E-023..029).
+// Strict-rule option matrix — mock contract layer.
 //
 // The base selector behaviors (filter/annotate, mismatch block, two-scalar
 // wire contract, stale rejection) are pinned in profile-selector.mock.spec.
@@ -7,7 +7,7 @@
 // explicitness on multi-surface profiles, exact-match alias policy edges,
 // the block-size confirmation gate on both strict topologies, stale strict
 // state never leaking into a legacy POST, forward-compat with unknown
-// registry surfaces, and engine × topology interactions. MP-E2E-035..042
+// registry surfaces, and engine × topology interactions. The fleet tests
 // replay real fleet shapes proven in the gateway's CI/CD campaigns
 // (converged llama.cpp CHWBL, SGLang P/D bootstrap, TRT-LLM role'd P/D,
 // hash-pinned failover, vLLM NIXL P/D, the two converged single-role
@@ -143,7 +143,7 @@ test.describe('@gw Strict-rule option matrix — mock contract', () => {
 		await page.goto(`instance/traffic/lb?name=${instName}`);
 	});
 
-	test('MP-E2E-023: a dual-surface profile demands an explicit API surface — no silent default', async ({page}) => {
+	test('a dual-surface profile demands an explicit API surface — no silent default', async ({page}) => {
 		const world = await mockWorld(page);
 		const {aigw} = await fillRuleScaffold(page, 'e2e-mp-mx-dual');
 		await field(page, 'Model Name', aigw).fill('meta-llama/Llama-3-70B');
@@ -175,7 +175,7 @@ test.describe('@gw Strict-rule option matrix — mock contract', () => {
 		await expect.poll(() => world.postBodies()).toHaveLength(1);
 	});
 
-	test('MP-E2E-024: model matching is exact and policy-scoped — no substring, no case folding, no alias on base_model_only', async ({page}) => {
+	test('model matching is exact and policy-scoped — no substring, no case folding, no alias on base_model_only', async ({page}) => {
 		const world = await mockWorld(page);
 		const {aigw} = await fillRuleScaffold(page, 'e2e-mp-mx-exact');
 		await selectOption(page, 'Topology', 'P/D + KV exact');
@@ -214,7 +214,7 @@ test.describe('@gw Strict-rule option matrix — mock contract', () => {
 		expect(world.postBodies(), 'an options-probe dialog must never POST').toEqual([]);
 	});
 
-	test('MP-E2E-025: the block-size confirmation gates BOTH strict topologies, and single-role serializes kvExactMode 3', async ({page}) => {
+	test('the block-size confirmation gates BOTH strict topologies, and single-role serializes kvExactMode 3', async ({page}) => {
 		const world = await mockWorld(page);
 		const {aigw} = await fillRuleScaffold(page, 'e2e-mp-mx-blocksz');
 		await field(page, 'Model Name', aigw).fill('qwen-chat');
@@ -254,7 +254,7 @@ test.describe('@gw Strict-rule option matrix — mock contract', () => {
 		await expect.poll(() => world.postBodies()).toHaveLength(1);
 	});
 
-	test('MP-E2E-026: strict state abandoned in the form never leaks into a plain-routing POST', async ({page}) => {
+	test('strict state abandoned in the form never leaks into a plain-routing POST', async ({page}) => {
 		const world = await mockWorld(page);
 		const {aigw} = await fillRuleScaffold(page, 'e2e-mp-mx-legacy');
 
@@ -282,7 +282,7 @@ test.describe('@gw Strict-rule option matrix — mock contract', () => {
 		await expect.poll(() => world.postBodies()).toHaveLength(1);
 	});
 
-	test('MP-E2E-027: a newer gateway\'s unknown API surface degrades to the known subset — selectable, no crash', async ({page}) => {
+	test('a newer gateway\'s unknown API surface degrades to the known subset — selectable, no crash', async ({page}) => {
 		const world = await mockWorld(page);
 		const {aigw} = await fillRuleScaffold(page, 'e2e-mp-mx-future');
 		await field(page, 'Model Name', aigw).fill('nova/NovaLM-8B');
@@ -312,7 +312,7 @@ test.describe('@gw Strict-rule option matrix — mock contract', () => {
 		// fields fails this test on teardown.
 	});
 
-	test('MP-E2E-028: engine choice constrains the topology space, and switching to llamacpp dissolves a strict draft', async ({page}) => {
+	test('engine choice constrains the topology space, and switching to llamacpp dissolves a strict draft', async ({page}) => {
 		const world = await mockWorld(page);
 		const {aigw} = await fillRuleScaffold(page, 'e2e-mp-mx-engine');
 		await field(page, 'Model Name', aigw).fill('qwen-chat');
@@ -355,7 +355,7 @@ test.describe('@gw Strict-rule option matrix — mock contract', () => {
 		await expect.poll(() => world.postBodies()).toHaveLength(1);
 	});
 
-	test('MP-E2E-029: the add dialog is wide with all six sections and fixed actions', async ({page}) => {
+	test('the add dialog is wide with all six sections and fixed actions', async ({page}) => {
 		await mockWorld(page);
 		await openToolbarDialog(page, 'Add', 'Add Load Balancer Rule');
 
@@ -376,7 +376,7 @@ test.describe('@gw Strict-rule option matrix — mock contract', () => {
 		await dialogButton(page, 'Cancel').click();
 	});
 
-	test('MP-E2E-030: P/D disaggregation — a fresh endpoint row survives having its ROLE set before its IP', async ({page}) => {
+	test('P/D disaggregation — a fresh endpoint row survives having its ROLE set before its IP', async ({page}) => {
 		const world = await mockWorld(page);
 		const {sec} = await fillRuleScaffold(page, 'e2e-mp-mx-pd', {addEndpoints: false});
 		await selectOption(page, 'Topology', 'P/D disaggregation');
@@ -399,14 +399,14 @@ test.describe('@gw Strict-rule option matrix — mock contract', () => {
 		expect(body.endpoints.map((ep: any) => ep.ep_role)).toEqual([1, 2]);
 		// Plain P/D is NOT strict: no profile keys may ride along.
 		expect(Object.prototype.hasOwnProperty.call(body.serviceArguments, 'kvModelProfile')).toBe(false);
-		// Untouched CHWBL fields are ABSENT — before F-CHWBL the level
+		// Untouched CHWBL fields are ABSENT — the level dropdown's announce once
 		// dropdown's announce shipped level 1 on every fullproxy rule.
 		expect(Object.prototype.hasOwnProperty.call(body.serviceArguments, 'chwbl_prefix_hash_level')).toBe(false);
 		expect(Object.prototype.hasOwnProperty.call(body.serviceArguments, 'chwbl_prefix_hash_flags')).toBe(false);
 		await expect.poll(() => world.postBodies()).toHaveLength(1);
 	});
 
-	test('MP-E2E-031: engine × topology sweep — option sets and combo-scoped fields across the full matrix', async ({page}) => {
+	test('engine × topology sweep — option sets and combo-scoped fields across the full matrix', async ({page}) => {
 		test.setTimeout(120_000);
 		await mockWorld(page);
 		const {aigw, sec} = await fillRuleScaffold(page, 'e2e-mp-mx-sweep', {addEndpoints: false});
@@ -463,10 +463,10 @@ test.describe('@gw Strict-rule option matrix — mock contract', () => {
 		await dialogButton(page, 'Cancel').click();
 	});
 
-	test('MP-E2E-032: KV cache-aware knobs enforce their contract ranges at the field level', async ({page}) => {
+	test('KV cache-aware knobs enforce their contract ranges at the field level', async ({page}) => {
 		const world = await mockWorld(page);
 		const {aigw} = await fillRuleScaffold(page, 'e2e-mp-mx-cachebounds');
-		// CHWBL fields are selector-scoped (F-CHWBL): pick the chwbl algorithm
+		// CHWBL fields are selector-scoped: pick the chwbl algorithm
 		// so the bounds are what is under test, not the selector guard.
 		await selectOption(page, 'SEL', 'chwbl');
 		await selectOption(page, 'Topology', 'P/D disaggregation');
@@ -491,7 +491,7 @@ test.describe('@gw Strict-rule option matrix — mock contract', () => {
 		expect(world.postBodies(), 'a bounds-probe dialog must never POST').toEqual([]);
 	});
 
-	test('MP-E2E-033: a fully-tuned cache-aware P/D config reaches the wire verbatim — no field clobbers another', async ({page}) => {
+	test('a fully-tuned cache-aware P/D config reaches the wire verbatim — no field clobbers another', async ({page}) => {
 		const world = await mockWorld(page);
 		const {aigw} = await fillRuleScaffold(page, 'e2e-mp-mx-cachefull');
 		await selectOption(page, 'SEL', 'chwbl');
@@ -530,7 +530,7 @@ test.describe('@gw Strict-rule option matrix — mock contract', () => {
 		await expect.poll(() => world.postBodies()).toHaveLength(1);
 	});
 
-	test('MP-E2E-034: CHWBL prefix hash settings are selector-scoped — blocked off chwbl, admitted on it (F-CHWBL)', async ({page}) => {
+	test('CHWBL prefix hash settings are selector-scoped — blocked off chwbl, admitted on it', async ({page}) => {
 		const world = await mockWorld(page);
 		const {aigw} = await fillRuleScaffold(page, 'e2e-mp-mx-chwbl');
 
@@ -560,7 +560,7 @@ test.describe('@gw Strict-rule option matrix — mock contract', () => {
 		await expect.poll(() => world.postBodies()).toHaveLength(1);
 	});
 
-	test('MP-E2E-035: converged llama.cpp CHWBL fleet — engine-agnostic method rule with health probes, no strict residue', async ({page}) => {
+	test('converged llama.cpp CHWBL fleet — engine-agnostic method rule with health probes, no strict residue', async ({page}) => {
 		const world = await mockWorld(page);
 		const {sec} = await fillRuleScaffold(page, 'e2e-mp-mx-lcp', {addEndpoints: false});
 
@@ -612,7 +612,7 @@ test.describe('@gw Strict-rule option matrix — mock contract', () => {
 		await expect.poll(() => world.postBodies()).toHaveLength(1);
 	});
 
-	test('MP-E2E-036: SGLang P/D bootstrap fleet — profile-less KV-exact with the full transport tuple on the wire', async ({page}) => {
+	test('SGLang P/D bootstrap fleet — profile-less KV-exact with the full transport tuple on the wire', async ({page}) => {
 		const world = await mockWorld(page);
 		const {aigw} = await fillRuleScaffold(page, 'e2e-mp-mx-sgl');
 		await selectOption(page, 'AI Engine', 'sglang');
@@ -651,7 +651,7 @@ test.describe('@gw Strict-rule option matrix — mock contract', () => {
 		await expect.poll(() => world.postBodies()).toHaveLength(1);
 	});
 
-	test('MP-E2E-037: TRT-LLM role\'d P/D fleet — engine-foreign transport knobs stay off the wire', async ({page}) => {
+	test('TRT-LLM role\'d P/D fleet — engine-foreign transport knobs stay off the wire', async ({page}) => {
 		const world = await mockWorld(page);
 		const {aigw} = await fillRuleScaffold(page, 'e2e-mp-mx-trt');
 		await selectOption(page, 'AI Engine', 'trtllm');
@@ -670,7 +670,7 @@ test.describe('@gw Strict-rule option matrix — mock contract', () => {
 		expect(sa.kvWarmupSec).toBe(30);
 		// TRT-LLM subscribes its context workers over the polled HTTP drain:
 		// ZMQ, the SGLang bootstrap port, and DP rank fan-out are meaningless
-		// for this engine and MUST be absent — MP-E2E-031 pins that the
+		// for this engine and MUST be absent — the engine × topology sweep pins that the
 		// fields never render; this pins that nothing ships anyway.
 		for (const key of ['kvZmqPort', 'pdBootstrapPort', 'kvDpRankCount']) {
 			expect(Object.prototype.hasOwnProperty.call(sa, key), `${key} must be absent for trtllm`).toBe(false);
@@ -679,7 +679,7 @@ test.describe('@gw Strict-rule option matrix — mock contract', () => {
 		await expect.poll(() => world.postBodies()).toHaveLength(1);
 	});
 
-	test('MP-E2E-038: failover-QA hash-pinned rule — an explicit KV hash override survives to the wire beside probe tuning', async ({page}) => {
+	test('failover-QA hash-pinned rule — an explicit KV hash override survives to the wire beside probe tuning', async ({page}) => {
 		const world = await mockWorld(page);
 		const {aigw, sec} = await fillRuleScaffold(page, 'e2e-mp-mx-hashpin');
 		await selectOption(page, 'Topology', 'P/D + KV exact');
@@ -708,7 +708,7 @@ test.describe('@gw Strict-rule option matrix — mock contract', () => {
 		await expect.poll(() => world.postBodies()).toHaveLength(1);
 	});
 
-	test('MP-E2E-039: vLLM NIXL P/D fleet — per-endpoint side-channel ports ride the endpoints, baseline stays cache-blind', async ({page}) => {
+	test('vLLM NIXL P/D fleet — per-endpoint side-channel ports ride the endpoints, baseline stays cache-blind', async ({page}) => {
 		const world = await mockWorld(page);
 		const {aigw, sec} = await fillRuleScaffold(page, 'e2e-mp-mx-nixl', {addEndpoints: false});
 		await selectOption(page, 'Topology', 'P/D disaggregation');
@@ -743,7 +743,7 @@ test.describe('@gw Strict-rule option matrix — mock contract', () => {
 		await expect.poll(() => world.postBodies()).toHaveLength(1);
 	});
 
-	test('MP-E2E-040: SGLang CONVERGED single-role fleet — kvExactMode 3 with rank fan-out on role-less endpoints', async ({page}) => {
+	test('SGLang CONVERGED single-role fleet — kvExactMode 3 with rank fan-out on role-less endpoints', async ({page}) => {
 		const world = await mockWorld(page);
 		const {aigw, sec} = await fillRuleScaffold(page, 'e2e-mp-mx-sglconv', {addEndpoints: false});
 		await selectOption(page, 'AI Engine', 'sglang');
@@ -781,7 +781,7 @@ test.describe('@gw Strict-rule option matrix — mock contract', () => {
 		await expect.poll(() => world.postBodies()).toHaveLength(1);
 	});
 
-	test('MP-E2E-041: vLLM CONVERGED single-role fleet — mode 3 without disaggregation, rank fan-out stays engine-scoped', async ({page}) => {
+	test('vLLM CONVERGED single-role fleet — mode 3 without disaggregation, rank fan-out stays engine-scoped', async ({page}) => {
 		const world = await mockWorld(page);
 		const {aigw} = await fillRuleScaffold(page, 'e2e-mp-mx-vllmconv');
 		await selectOption(page, 'Topology', 'Single-role KV exact');
@@ -806,7 +806,7 @@ test.describe('@gw Strict-rule option matrix — mock contract', () => {
 		await expect.poll(() => world.postBodies()).toHaveLength(1);
 	});
 
-	test('MP-E2E-042: TRT-LLM production P/D shape — TLS termination, asymmetric roles, and the full probe block verbatim', async ({page}) => {
+	test('TRT-LLM production P/D shape — TLS termination, asymmetric roles, and the full probe block verbatim', async ({page}) => {
 		const world = await mockWorld(page);
 		const {aigw, sec} = await fillRuleScaffold(page, 'e2e-mp-mx-trtprod', {addEndpoints: false});
 		await selectOption(page, 'AI Engine', 'trtllm');

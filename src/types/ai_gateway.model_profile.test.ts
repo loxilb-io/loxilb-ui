@@ -180,7 +180,7 @@ describe('validateAIConfiguration profile fields', () => {
 });
 
 //---------------------------------------------------------
-// serializeStrictProfileFields — AC-04 wire exactness
+// serializeStrictProfileFields — wire exactness
 //---------------------------------------------------------
 describe('serializeStrictProfileFields', () => {
 	it('keeps exactly the two scalar fields on a strict rule', () => {
@@ -243,7 +243,7 @@ describe('serializeAIConfiguration profile funnel', () => {
 });
 
 //---------------------------------------------------------
-// classifyKvExactReadiness — AC-07..AC-11 display policy
+// classifyKvExactReadiness — display policy
 //---------------------------------------------------------
 describe('classifyKvExactReadiness', () => {
 	it('never reports ready while pending — POST 2xx is not readiness', () => {
@@ -296,7 +296,7 @@ describe('classifyKvExactReadiness', () => {
 		expect(classifyKvExactReadiness(statusEntry({enforcedState: 'REQUIRES_MIGRATION'})).kind).toBe('requires-migration');
 	});
 
-	it('treats unknown future vocabulary as raw and non-ready without throwing (AC-10)', () => {
+	it('treats unknown future vocabulary as raw and non-ready without throwing', () => {
 		const readiness = classifyKvExactReadiness(statusEntry({
 			enforcedState: 'QUANTUM_ATTESTED_V9',
 			enforcement: {desired: 'READY', enforced: 'QUANTUM_ATTESTED_V9', goFenced: false},

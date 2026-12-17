@@ -1,7 +1,7 @@
 //---------------------------------------------------------
 // Shared panel chrome for observability surfaces
 //---------------------------------------------------------
-// Moved out of pages/observability/common.tsx when J3 put an observability
+// Moved out of pages/observability/common.tsx when the keyset panel put an observability
 // panel on a configuration page: a component must not have to import from
 // pages/ to draw a panel. common.tsx re-exports both, so page code is
 // unchanged.

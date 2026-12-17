@@ -6,7 +6,7 @@ import {query_get_metrics_snapshot} from './observability';
 
 vi.mock('../fetcher/fetcher_inst', () => ({GET_INST_TEXT: vi.fn()}));
 
-// UI-MON-006 compatibility guarantees that metrics.test.ts (kept unmodified
+// Dashboard-card compatibility guarantees that metrics.test.ts (kept unmodified
 // as the frozen legacy contract) does not cover.
 describe('live-metrics compatibility projection', () => {
 	const instance = {id: 7, name: 'gw'} as IInstance;

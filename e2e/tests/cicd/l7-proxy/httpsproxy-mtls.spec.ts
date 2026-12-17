@@ -5,7 +5,7 @@
 //   Replays it through the UI (Mode=fullproxy → Security=https → mTLS sub-form)
 //   and validates the gateway's REST read-back of mtls_frontend. No traffic.
 //
-// P4 [FEATURE]: the LB dialog now exposes a frontend-mTLS sub-form
+// [FEATURE]: the LB dialog now exposes a frontend-mTLS sub-form
 // (AdvancedSettingsForm), gated on mode=fullproxy + a TLS security. The gateway
 // already supported mtls_frontend end-to-end (swagger + model + data plane) —
 // this was a UI-only gap (no gateway change needed). The connector

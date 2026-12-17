@@ -3,7 +3,7 @@
 //   • dashboard widgets render on the instance card
 //   • "Check Health" round-trips (a /version probe fires; card resolves)
 //   • the Modify dialog rejects a bad port / empty host WITHOUT mutating —
-//     Apply is gated on validity now (F-INSTANCE-1). No create/delete of the
+//     Apply is gated on validity now. No create/delete of the
 //     real instance ever happens.
 //---------------------------------------------------------
 import {Page} from '@playwright/test';
@@ -55,7 +55,7 @@ test.describe('Instances page', () => {
 		expect(probes.length, 'a /version health probe fired').toBeGreaterThan(0);
 	});
 
-	test('Modify dialog rejects bad port / empty host without mutating (F-INSTANCE-1)', async ({page}) => {
+	test('Modify dialog rejects bad port / empty host without mutating', async ({page}) => {
 		const mutations: string[] = [];
 		const cap = (r: any) => {
 			if (['PUT', 'POST', 'DELETE'].includes(r.method()) && /\/loxilbs\//.test(r.url())) mutations.push(`${r.method()} ${r.url()}`);

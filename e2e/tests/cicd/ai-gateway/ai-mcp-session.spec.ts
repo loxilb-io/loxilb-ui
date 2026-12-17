@@ -5,7 +5,7 @@
 //   header pins each MCP session to a backend (with sel=persist) / carries the
 //   MCP session id for stateful tool calls.
 //
-// Config surface (plan §8): assert session_header_name (+ security/host/sel)
+// Config surface: assert session_header_name (+ security/host/sel)
 // round-trip via REST. No MCP server, no live session.
 //---------------------------------------------------------
 import {test} from '../../../fixtures';

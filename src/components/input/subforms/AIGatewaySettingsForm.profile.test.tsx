@@ -98,7 +98,7 @@ describe('profile selector (create mode)', () => {
 		expect(listbox.getByText(/qwen3-chat — Qwen\/Qwen3-32B — chat/)).toBeTruthy();
 	});
 
-	it('filters to profiles serving the declared model, with alias context (MP-E2E-006/007)', async () => {
+	it('filters to profiles serving the declared model, with alias context', async () => {
 		renderForm(strictArgs({model_name: 'qwen-chat'}));
 		const listbox = await openSelect('Model Profile');
 		expect(listbox.getByText(/qwen3-chat.*\(alias: qwen-chat\)/)).toBeTruthy();
@@ -138,7 +138,7 @@ describe('profile selector (create mode)', () => {
 		expect(screen.getByLabelText('API Surface').textContent).toContain('Select an API surface');
 	});
 
-	it('the CHWBL level dropdown announces "Not set" — never a silent level 1 (F-CHWBL)', () => {
+	it('the CHWBL level dropdown announces "Not set" — never a silent level 1', () => {
 		// Same announce mechanism as the API surface: with a bare enum the
 		// mount-time default-announce injected level 1 into EVERY draft, which
 		// the gateway silently drops off the chwbl selector.
@@ -147,7 +147,7 @@ describe('profile selector (create mode)', () => {
 		expect(screen.getByLabelText('CHWBL Prefix Hash Level').textContent).toContain('Not set');
 	});
 
-	it('restricts the API-surface options to the selected profile declaration (MP-E2E-008 seed)', async () => {
+	it('restricts the API-surface options to the selected profile declaration (seed of the mismatch case)', async () => {
 		renderForm(strictArgs({kvModelProfile: 'llama-both'}));
 		const listbox = await openSelect('API Surface');
 		expect(listbox.getByText('completions')).toBeTruthy();
@@ -198,7 +198,7 @@ describe('leaving KV-exact routing takes the binding with it', () => {
 	});
 });
 
-describe('edit mode (FR-03)', () => {
+describe('edit mode', () => {
 	it('renders the strict binding read-only with the immutability warning', () => {
 		renderForm(strictArgs({kvModelProfile: 'qwen3-chat', kvExactApiMode: 'chat'}), vi.fn(), true);
 		expect(screen.getByText(/model profile and API surface are immutable/)).toBeTruthy();

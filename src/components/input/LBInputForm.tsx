@@ -186,7 +186,7 @@ export default function LBInputForm({ initialData, isEdit = false, onChange, onV
 		if (isEdit && isAIEngineChange(initialData?.serviceArguments?.kvEngineType, sa.kvEngineType)) {
 			aiIssues.unshift({field: 'kvEngineType', message: 'The AI engine is immutable. Delete and recreate the rule to change it.'});
 		}
-		// Strict-rule profile pre-flight (AC-05): field-level block BEFORE the
+		// Strict-rule profile pre-flight: field-level block BEFORE the
 		// POST; the gateway admission stays the final authority. Skipped while
 		// the registry has not answered yet — an in-flight list must not brand
 		// a valid selection "stale"; the submit-time freshness check covers it.

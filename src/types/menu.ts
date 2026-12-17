@@ -279,7 +279,7 @@ export const MENU_LIST: IMenuItem[] = [
 	},
 	{
 		// Instance lifecycle operations (upgrade runbook); room for future
-		// items (upgrade assistant, log bundles) — docs/SNAPSHOT_UI_DESIGN.md §3.
+		// items (upgrade assistant, log bundles).
 		name: 'Maintenance',
 		icon: SettingsBackupRestoreIcon,
 		path: 'maintenance',

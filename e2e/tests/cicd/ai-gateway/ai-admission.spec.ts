@@ -1,6 +1,5 @@
 //---------------------------------------------------------
-// Capacity admission control (fc_*) on an AI rule — live gateway round-trip
-// (ADM-E2E-07/08).
+// Capacity admission control (fc_*) on an AI rule — live gateway round-trip.
 //   An SSE AI rule created through the UI with declared admission values, and a
 //   companion with the group untouched. The declared rule must come back with
 //   those values AND with `fc_effective` saying the rule is what set them; the
@@ -90,7 +89,7 @@ test.describe('@gw cicd/ai-admission — admission control round-trips', () => {
 		await sweepFirewallRules();
 	});
 
-	test('ADM-E2E-07: declared admission values are stored and credited to the rule', async ({page}) => {
+	test('declared admission values are stored and credited to the rule', async ({page}) => {
 		await runLbScenario(page, instName, declared);
 
 		const sa = await readBack(declared.name);
@@ -109,7 +108,7 @@ test.describe('@gw cicd/ai-admission — admission control round-trips', () => {
 		await expect(page.getByText('8 / 2000 ms (rule)')).toBeVisible();
 	});
 
-	test('ADM-E2E-08: an untouched group declares nothing, and nothing is credited to the rule', async ({page}) => {
+	test('an untouched group declares nothing, and nothing is credited to the rule', async ({page}) => {
 		let body: any;
 		page.on('request', rq => {
 			if (rq.method() === 'POST' && rq.url().endsWith('/config/loadbalancer')) body = rq.postDataJSON();

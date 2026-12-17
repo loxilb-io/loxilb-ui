@@ -125,7 +125,7 @@ describe('pdTierMix preconditions', () => {
 	it('reports on a first observation instead of claiming the scrape failed', () => {
 		// ⚠️ The retention ring is filled in an effect, so a page holds a
 		// snapshot while history is still empty. Reading the snapshot off the
-		// history tail rendered a live "N/A" in Stage 3.1 — the two are passed
+		// history tail once rendered a live "N/A" — the two are passed
 		// apart here for exactly that reason.
 		const snap = snapshotOf(tierExposition([{tier: 'tier2', value: 7}]), T1);
 		const report = pdTierMix(snap, [], GAP, OPEN_ALL);

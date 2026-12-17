@@ -16,7 +16,7 @@ export function shortDigest(digest?: string): string {
 //---------------------------------------------------------
 // Functional Component
 //
-// READ-ONLY by requirement (AC-12): the published-profile inventory takes
+// READ-ONLY by requirement: the published-profile inventory takes
 // no onAdd/onDelete handlers — the registry is operator-published on the
 // gateway and this UI must never offer a mutation affordance for it.
 //---------------------------------------------------------

@@ -25,4 +25,4 @@ jobs:
           fetch-depth: 0
 
       - name: Run hygiene checks
-        run: bash scripts/release-hygiene.sh --base "origin/${{ github.base_ref }}" --skip-gitleaks
+        run: bash scripts/release-hygiene.sh --base "origin/${{ github.base_ref || github.event.repository.default_branch }}" --skip-gitleaks

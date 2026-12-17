@@ -6,10 +6,10 @@
 // happy-path sweep — it pins the bugs found + fixed this session and
 // documents the gateway limitations that can't be fixed UI-side.
 //
-//   F-IPSEC-1 (fixed): the tunnel form used a weak local regex that
+//   Fixed: the tunnel form used a weak local regex that
 //     accepted 999.1.1.1 and /99. Now reuses common isValidIPAddress/
 //     isValidIPAddressCidr — V-invalid-ip / V-cidr assert the guard.
-//   F-IPSEC-2 (fixed): the PopUp modal was vertically centred with no
+//   Fixed: the PopUp modal was vertically centred with no
 //     maxHeight, so a tall form pushed its action buttons below the
 //     fold and they were unclickable at laptop heights. All create/
 //     edit tests here CLICK the footer Add/Apply button, so a
@@ -142,7 +142,7 @@ test.describe('@gw IPsec Tunnel page CRUD', () => {
 		await deleteTunnel(page, 'e2e-tun-full');
 	});
 
-	test('V-invalid-ip / V-cidr: the form blocks malformed IPs and CIDRs (F-IPSEC-1 guard)', async ({page}) => {
+	test('V-invalid-ip / V-cidr: the form blocks malformed IPs and CIDRs (weak-regex guard)', async ({page}) => {
 		await openAddDialog(page);
 		await fillMinPsk(page, 'e2e-tun-bad', '203.0.113.101', 'e2e-secret-key');
 		// Everything valid → Add enabled.

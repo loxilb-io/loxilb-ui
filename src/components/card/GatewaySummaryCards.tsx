@@ -1,5 +1,5 @@
 //---------------------------------------------------------
-// Gateway summary dashboard cards (UI-MON-007)
+// Gateway summary dashboard cards
 //---------------------------------------------------------
 // The five registry-driven gateway panels of the dashboard. Every Prometheus
 // consumer here reads the SAME shared snapshot (one 10-second query), so

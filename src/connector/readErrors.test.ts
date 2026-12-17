@@ -3,7 +3,7 @@
 // (npm test src/connector/readErrors.test.ts)
 //
 // RED against the connectors as they stand. `assertOk` has existed in
-// fetcher_base since the F-UX-3 sweep and 33 read functions call it — these
+// fetcher_base since the read-error sweep and 33 read functions call it — these
 // 18 do not, and each one converts a server failure into a shape the page
 // cannot distinguish from "there is nothing here". Three of them say so in
 // their own source:

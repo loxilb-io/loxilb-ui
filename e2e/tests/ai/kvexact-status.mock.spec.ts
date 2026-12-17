@@ -1,6 +1,5 @@
 //---------------------------------------------------------
-// KV Exact Enforcement Status panel — mock contract layer
-// (MP-E2E-011..015).
+// KV Exact Enforcement Status panel — mock contract layer.
 //
 // The LB list and the kvexactstatus endpoint are intercepted, so every
 // ladder state, error status, and the pending→READY→DEGRADED lifecycle are
@@ -95,7 +94,7 @@ test.describe('@gw KV-exact enforcement status — mock contract', () => {
 		instName = (await activeInstance()).name;
 	});
 
-	test('MP-E2E-011: pending→READY→DEGRADED lifecycle; polling survives READY and stops on unmount', async ({page}) => {
+	test('pending→READY→DEGRADED lifecycle; polling survives READY and stops on unmount', async ({page}) => {
 		test.setTimeout(120_000);
 		await mockLbList(page, strictRule());
 		const counter = await mockStatusSequence(page, [
@@ -126,7 +125,7 @@ test.describe('@gw KV-exact enforcement status — mock contract', () => {
 		expect(counter.count(), 'polling must stop when the panel unmounts').toBe(after);
 	});
 
-	test('MP-E2E-012: degraded/fault/fenced render unsafe text, fault detail, and raw reasons', async ({page}) => {
+	test('degraded/fault/fenced render unsafe text, fault detail, and raw reasons', async ({page}) => {
 		await mockLbList(page, strictRule());
 		await mockStatusSequence(page, [{
 			body: {kvExactStatusAttr: [statusEntry({enforcedState: 'ENFORCEMENT_FAULT', reasonCodes: ['enforcement_fault', 'binding_state_missing'], enforcement: {desired: 'READY', enforced: 'ENFORCEMENT_FAULT', goFenced: true, fault: 'contract word rejected'}})]},
@@ -141,7 +140,7 @@ test.describe('@gw KV-exact enforcement status — mock contract', () => {
 		await expect(page.getByText('binding_state_missing', {exact: true})).toBeVisible();
 	});
 
-	test('MP-E2E-013: unknown state/reason vocabulary renders raw, non-ready, without a crash', async ({page}) => {
+	test('unknown state/reason vocabulary renders raw, non-ready, without a crash', async ({page}) => {
 		await mockLbList(page, strictRule());
 		await mockStatusSequence(page, [{
 			body: {kvExactStatusAttr: [statusEntry({enforcedState: 'QUANTUM_ATTESTED_V9', reasonCodes: ['brand_new_reason'], enforcement: {desired: 'READY', enforced: 'QUANTUM_ATTESTED_V9', goFenced: false}})]},
@@ -153,7 +152,7 @@ test.describe('@gw KV-exact enforcement status — mock contract', () => {
 		// consoleGuard (auto fixture) fails the test on any console error.
 	});
 
-	test('MP-E2E-014: a legacy rule shows Legacy / unattested with strict-only fields absent', async ({page}) => {
+	test('a legacy rule shows Legacy / unattested with strict-only fields absent', async ({page}) => {
 		await mockLbList(page, strictRule({kvModelProfile: undefined, kvExactApiMode: undefined}));
 		await mockStatusSequence(page, [{
 			body: {kvExactStatusAttr: [statusEntry({enforcedState: 'LEGACY_ACTIVE_UNATTESTED', desiredState: 'LEGACY_ACTIVE_UNATTESTED', modelProfileId: undefined, modelProfileGen: undefined, bindingGen: undefined, bindingDigest: undefined, requiredEvidenceLevel: undefined, reasonCodes: ['no_model_profile_bound'], enforcement: undefined})]},
@@ -165,7 +164,7 @@ test.describe('@gw KV-exact enforcement status — mock contract', () => {
 		await expect(page.getByText('Data-plane Enforcement')).toHaveCount(0);
 	});
 
-	test('MP-E2E-015: status 404/422/503 render distinct inline UX with no redirect', async ({page, consoleGuard}) => {
+	test('status 404/422/503 render distinct inline UX with no redirect', async ({page, consoleGuard}) => {
 		for (const status of [404, 422, 503]) consoleGuard.allowRequest({status, path: /\/kvexactstatus$/});
 		await mockLbList(page, strictRule());
 

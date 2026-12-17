@@ -5,7 +5,7 @@ import {IMetricsSnapshot} from 'types/observability';
 import {selectScalar} from './selectors';
 
 //---------------------------------------------------------
-// P/D per-EP admission pressure (Stage 3.4)
+// P/D per-EP admission pressure
 //---------------------------------------------------------
 // The per-EP admission layer is what the gateway does when every healthy
 // prefill endpoint is already at its in-flight cap. One entry condition, then
@@ -32,7 +32,7 @@ import {selectScalar} from './selectors';
 // export side when it added the overflow family; the UI still had it on the
 // read side.
 //
-// ⚠️⚠️ **Pattern 5 CANNOT be applied here, and that is what makes this stage
+// ⚠️⚠️ **"Ask REST what a zero looks like" CANNOT be applied here, and that is what makes this stage
 // different from 3.2 and 3.3.** Both of those could ask REST what a zero was
 // supposed to look like — a rule's gate fields, a policy list. This gate is
 // `getenv`-only and cached once, exposed by **no REST surface at all**, so

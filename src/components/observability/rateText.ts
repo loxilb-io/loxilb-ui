@@ -7,7 +7,7 @@
 // different problems depending on which cell the operator happens to look at.
 //
 // This lives under components/ rather than pages/observability/ because it is
-// no longer only the observability pages that render these: J3 puts a rate on
+// no longer only the observability pages that render these: the keyset panel puts a rate on
 // the JWT Auth Profiles page, which is a configuration page.
 // pages/observability/common.tsx re-exports it, so page code is unchanged.
 

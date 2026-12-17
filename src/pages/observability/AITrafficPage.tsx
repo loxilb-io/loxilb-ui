@@ -1,5 +1,5 @@
 //---------------------------------------------------------
-// AI Traffic observability page (UI-MON-008)
+// AI Traffic observability page
 //---------------------------------------------------------
 // Rendering a sum or a ratio under a "total"/"error rate" heading is a contract
 // violation unless the families actually yield one. Historically none did, so
@@ -49,7 +49,7 @@ export default function AITrafficPage() {
 	const instance = useInstanceFromURL();
 	const applicable = useObservabilityApplicable('page.aiTraffic');
 	const {snapshot, history, isLoading, cadenceMs, refetch} = useMetricsSnapshot(applicable ? instance : null);
-	// Stage 3.5: let the no-data state say WHY, from the manifest contract.
+	// Let the no-data state say WHY, from the manifest contract.
 	const absence = useAbsenceExplanation('page.aiTraffic', snapshot);
 	const maxGap = rateMaxGapMs(cadenceMs);
 
@@ -62,7 +62,7 @@ export default function AITrafficPage() {
 	// counted once (never a sum of the overlapping reason families).
 	const completedTotal = useMemo(() => completedRequestRate(history, maxGap), [history, maxGap]);
 	const denialTotal = useMemo(() => denialTotalRate(history, maxGap), [history, maxGap]);
-	// J3 — the bearer arm's admit/deny breakdown. Traffic, so it lives here;
+	// The bearer arm's admit/deny breakdown. Traffic, so it lives here;
 	// per-profile keyset health lives on the JWT Auth Profiles page instead.
 	const bearer = useMemo(() => bearerAdmission(snapshot, history, maxGap), [snapshot, history, maxGap]);
 	// Registered apart from the page: a gateway without the capacity gate (or

@@ -21,7 +21,7 @@ import {useTranslation} from 'react-i18next';
 import {ObservabilityViewState} from 'types/observability';
 
 //---------------------------------------------------------
-// Why there is no data (Stage 3.5)
+// Why there is no data
 //---------------------------------------------------------
 // ⭐ Deliberately a PROP rather than a field on the `no-data` state. The
 // stage brief said to feed the state classifier from the manifest, but

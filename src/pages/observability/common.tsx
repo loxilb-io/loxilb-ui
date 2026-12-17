@@ -1,5 +1,5 @@
 //---------------------------------------------------------
-// Shared building blocks for the observability pages (UI-MON-011a)
+// Shared building blocks for the observability pages
 //---------------------------------------------------------
 // Route-level flavor gating is RequireFeature's job; INSIDE a page, panel
 // applicability comes from the deny-by-default registry — never from data
@@ -24,7 +24,7 @@ export function useObservabilityApplicable(id: ObservabilityEntryId): boolean {
 }
 
 /**
- * Why this page's metric families are missing from the scrape (Stage 3.5).
+ * Why this page's metric families are missing from the scrape.
  *
  * Pass the result to `ObservabilityStateFrame`'s `absence` prop and its
  * `no-data` state explains itself instead of printing a bare "No data".
@@ -45,7 +45,7 @@ export function useAbsenceExplanation(id: ObservabilityEntryId, snapshot: IMetri
 }
 
 // The rate/ratio vocabulary moved to components/observability/rateText.ts
-// when J3 put a rate on a configuration page. Re-exported here so every
+// when the keyset panel put a rate on a configuration page. Re-exported here so every
 // observability page keeps importing it from the same place.
 export {countOrAbsence, formatAbsence, formatAgeSeconds, formatRate, formatRatio} from 'components/observability/rateText';
 
@@ -79,7 +79,7 @@ export function CadenceSelector() {
 	);
 }
 
-// Moved under components/ when Stage 3.2 put a second `model` column on a
+// Moved under components/ when the tier-mix panel put a second `model` column on a
 // panel, which must not import from pages/. Re-exported so page code is
 // unchanged.
 export {MODEL_OVERFLOW_LABEL, ModelName} from 'components/observability/modelLabel';

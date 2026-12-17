@@ -125,7 +125,7 @@ export function validateTenantRateLimit(data: ITenantRateLimitMod): string[] {
 }
 
 //---------------------------------------------------------
-// PATCH /config/ai/apikey/{key_id} body (Stage 4.1)
+// PATCH /config/ai/apikey/{key_id} body
 //---------------------------------------------------------
 // ⚠️⚠️ NOT a `GwSchema`, and deliberately so. The generated swagger's PATCH
 // entry is a marked stub (`x-raw-middleware: true`) whose body is declared as
@@ -255,7 +255,7 @@ export function validateApiKeyPatch(patch: IApiKeyPatch): string[] {
 }
 
 //---------------------------------------------------------
-// Per-user rate limits (/config/ai/user/ratelimit) — Stage 4.2
+// Per-user rate limits (/config/ai/user/ratelimit)
 //---------------------------------------------------------
 // Level 1 of the gateway's QoS ladder. `DELETE` on a user makes them fall
 // back to the configured defaults, then to unlimited — so an explicit entry
@@ -381,7 +381,7 @@ export function validateUserRateLimit(data: IUserRateLimitMod): string[] {
 }
 
 //---------------------------------------------------------
-// Rate-limit defaults (/config/ai/ratelimit/defaults) — Stage 4.2b
+// Rate-limit defaults (/config/ai/ratelimit/defaults)
 //---------------------------------------------------------
 // Level 3 of the QoS ladder: the row an identity falls through to when it has
 // no explicit entry of its own. Two scopes, and the `rule` row overrides the

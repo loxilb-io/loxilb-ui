@@ -9,9 +9,9 @@
 //
 // Adversarial focus — the client-validation test pins two bugs found +
 // fixed this session in ApiKeyInputForm:
-//   F-AI-1: a PAST expires_at was accepted (validation only checked that
+//   A PAST expires_at was accepted (validation only checked that
 //           the timestamp parsed, not that it was in the future).
-//   F-AI-2: toRequest() called new Date(value).toISOString() on every
+//   toRequest() called new Date(value).toISOString() on every
 //           keystroke; a half-typed / invalid timestamp threw
 //           RangeError: Invalid time value inside the onChange handler,
 //           breaking the form. The consoleGuard here does NOT allow that
@@ -54,7 +54,7 @@ test.describe('@gw AI API Key page', () => {
 		await expect(toolbarButton(page, 'Add')).toBeEnabled();
 	});
 
-	test('client validation: required tenant + a past-proof expiry picker (F-AI-1/2)', async ({page}) => {
+	test('client validation: required tenant + a past-proof expiry picker', async ({page}) => {
 		await openToolbarDialog(page, 'Add', dialog(page).getByRole('heading', {name: 'New AI API Key'}));
 
 		const add = dialogButton(page, 'Add');
@@ -65,8 +65,8 @@ test.describe('@gw AI API Key page', () => {
 		await expect(add).toBeEnabled();
 
 		// Expiry is a DateTimePicker (was a free-text RFC3339 box). It has NO raw
-		// text to fat-finger into a RangeError (F-AI-2), and disablePast makes past
-		// instants unselectable (F-AI-1). Open the calendar and prove both.
+		// text to fat-finger into a RangeError, and disablePast makes past
+		// instants unselectable. Open the calendar and prove both.
 		await dialog(page).locator('.MuiInputAdornment-root button').click();
 		await expect(page.locator('button.MuiPickerDay-root').first()).toBeVisible();
 		// Time-robust disablePast proof: on the 2nd..31st the current view has

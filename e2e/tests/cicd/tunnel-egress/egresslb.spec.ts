@@ -6,7 +6,7 @@
 //
 // Two halves:
 //  1. The egress LB rule — the `egress` flag was re-enabled on the LB form in
-//     P2. This spec drives it and (adversarially) asserts it ROUND-TRIPS via
+//     re-enabled with the Advanced fields. This spec drives it and (adversarially) asserts it ROUND-TRIPS via
 //     REST, not just that create is accepted — `egress` could be write-only
 //     like `privateIP`/`snat` on fullnat. The cicd wildcard VIP
 //     0.0.0.0 is re-keyed to a documentation VIP so the rule stays sweepable.

@@ -27,7 +27,7 @@ export function field(page: Page, label: string, root?: Locator): Locator {
 
 // ⚠️ MATCHED ON THE SUMMARY BOX, NOT ON A TAG. This filtered on `h6` for a
 // long time, which worked by accident: AccordionBox titles its sections with
-// `variant="subtitle2"`, and MUI used to map that variant onto <h6>. Stage 5.2
+// `variant="subtitle2"`, and MUI used to map that variant onto <h6>. The theme
 // stopped it doing that (a text SIZE must not decide a heading LEVEL — see
 // src/theme.ts), and 93 specs across the LB, profile, JWT and cicd trees went
 // red in one run against a UI that was behaving correctly.

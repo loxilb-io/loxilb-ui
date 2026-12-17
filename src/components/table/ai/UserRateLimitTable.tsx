@@ -9,7 +9,7 @@ import {IUserRateLimitEntry} from 'types/ai';
 import {PageDataState} from 'components/state/pageState';
 
 //---------------------------------------------------------
-// A tenant's explicit per-user rate limits (Stage 4.2)
+// A tenant's explicit per-user rate limits
 //---------------------------------------------------------
 // ⚠️ EVERY ROW HERE IS AN OVERRIDE, and the rows that are absent are the
 // point. A user with no explicit entry does not appear — they are governed by

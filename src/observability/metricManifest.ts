@@ -4,7 +4,7 @@
 import vendored from '../api/gen/metric-manifest.json';
 
 //---------------------------------------------------------
-// Vendored gateway metric manifest (UI-MON-001)
+// Vendored gateway metric manifest
 //---------------------------------------------------------
 // The gateway's deploy/monitoring/manifest/metric-manifest.json is the only
 // durable gateway-side metrics contract artifact (its METRICS.md is
@@ -48,7 +48,7 @@ export type DefinitionMechanism = 'promauto' | 'manual' | 'desc' | 'direct';
 
 const DEFINITION_MECHANISMS: ReadonlySet<string> = new Set(['promauto', 'manual', 'desc', 'direct']);
 
-// How confident the gateway's own contract is that a family WORKS. Stage 3.5.
+// How confident the gateway's own contract is that a family WORKS.
 //
 // ⚠️ This answers a DIFFERENT question from `activation`, and conflating the
 // two is the trap this stage exists to avoid:

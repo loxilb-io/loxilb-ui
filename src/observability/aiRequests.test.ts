@@ -77,7 +77,7 @@ describe('AI request outcome partition', () => {
 });
 
 //---------------------------------------------------------
-// UI-MON-008 — offered load, denials, error ratio
+// Offered load, denials, error ratio
 //---------------------------------------------------------
 
 // A partitioned exposition with an explicit failed-response series, so the

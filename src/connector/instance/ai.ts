@@ -47,7 +47,7 @@ export async function query_get_apikey(instance: IInstance, key_id: string): Pro
 }
 
 /**
- * Create a new API key for a tenant ( batch 2 — OpResult).
+ * Create a new API key for a tenant (OpResult).
  * Generated mode returns plaintext only in this response. Imported mode sends
  * caller-supplied material once and the producer returns an empty raw_key.
  * The adapter closes the two false-success gaps the legacy path had: a 200
@@ -76,7 +76,7 @@ export async function request_delete_apikey(instance: IInstance, key_id: string)
 
 /**
  * Update an existing API key's rate limits, model allowlist and/or enabled
- * flag (Stage 4.1).
+ * flag.
  *
  * ⭐⭐ WHY THIS ENDPOINT EXISTS: before these fields were patchable, changing a
  * key's limit meant DELETING and recreating the key, which invalidated a
@@ -200,12 +200,12 @@ export async function request_set_tenant_ratelimit(instance: IInstance, data: IT
 
 
 //---------------------------------------------------------
-// AI per-user rate limits (/config/ai/user/ratelimit) — Stage 4.2
+// AI per-user rate limits (/config/ai/user/ratelimit)
 //---------------------------------------------------------
 // Level 1 of the QoS ladder. ⚠️ There is NO collection GET: the gateway
 // serves a list per TENANT and nothing that enumerates tenants, so this
 // surface is necessarily driven by a tenant selection. That is the same
-// "reachable but not enumerable" shape Stage 3.6 hit on the quota scopes.
+// "reachable but not enumerable" shape the quota scopes have.
 
 /**
  * List a tenant's explicit per-user rate limits.
@@ -353,7 +353,7 @@ export async function query_get_ratelimit_defaults(instance: IInstance, rule_ide
 }
 
 /**
- * Read a set of per-rule defaults rows (Stage 4.2b).
+ * Read a set of per-rule defaults rows.
  *
  * ⚠️ THERE IS NO LIST-ALL for rule rows: `GET /config/ai/ratelimit/defaults/rule`
  * without a `rule_ident` answers 404, not a collection. So the rows a page can
@@ -382,7 +382,7 @@ export async function query_get_ratelimit_defaults_for(instance: IInstance, rule
 }
 
 /**
- * Create or replace one defaults row (Stage 4.2b).
+ * Create or replace one defaults row.
  *
  * ⚠️⚠️ THIS REPLACES THE WHOLE ROW. The gateway does not merge the body into
  * the stored row: a limit the body omits is CLEARED, and the 204 reports
