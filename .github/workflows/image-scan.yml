@@ -1,0 +1,46 @@
+name: Image Scan
+
+# Weekly scan of the image built from main, so a new fixable HIGH or CRITICAL
+# finding in an unchanged base image is seen between PRs. Unlike the advisory
+# scan in build-image.yml, a finding turns this run red; the table is in the
+# step log. No registry push. On pull requests it runs only when this file
+# changes, so it must never be a required check (a skipped required check
+# stays pending and blocks the merge).
+on:
+  schedule:
+    - cron: '17 4 * * 3'  # weekly, Wednesday 04:17 UTC
+  workflow_dispatch:
+  pull_request:
+    paths: ['.github/workflows/image-scan.yml']
+
+permissions:
+  contents: read
+
+jobs:
+  image-scan:
+    name: image-scan
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+
+      - name: Build image (amd64, no push)
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        with:
+          context: .
+          platforms: linux/amd64
+          push: false
+          load: true
+          tags: loxilb-ui:ci
+
+      - name: Scan image with Trivy (fails on fixable HIGH or CRITICAL)
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+        with:
+          image-ref: loxilb-ui:ci
+          format: table
+          severity: HIGH,CRITICAL
+          ignore-unfixed: true
+          exit-code: '1'

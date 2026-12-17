@@ -108,3 +108,22 @@ jobs:
             echo "::error::build/index.html contains ${count} inline <script> tag(s) — the CSP (script-src 'self') will blank the app"
             exit 1
           fi
+
+  audit:
+    name: audit
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+
+      - name: Production dependencies have no high or critical advisory
+        # Fails on a known high or critical advisory in a production
+        # dependency. Dev-only findings stay advisory (osv-scan.yml). npm also
+        # exits 1 when its advisory endpoint cannot be reached: re-run then.
+        run: npm audit --package-lock-only --omit=dev --audit-level=high
