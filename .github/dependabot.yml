@@ -2,10 +2,12 @@
 # container base images. PRs only — nothing merges without review and green CI.
 #
 # npm and GitHub Actions are checked weekly. Their minor and patch updates
-# arrive grouped (npm split into production and development dependencies);
-# majors stay one PR per package. The two Dockerfile base images are checked
-# every weekday, so a new digest of a pinned tag is proposed quickly. They stay
-# on their Node major and nginx stable line, which are moved by hand.
+# arrive grouped (npm split into production and development dependencies).
+# npm majors are not proposed: they are moved by hand, each in its own
+# change. GitHub Actions majors stay one PR per package. The two Dockerfile
+# base images are checked every weekday, so a new digest of a pinned tag is
+# proposed quickly. They stay on their Node major and nginx stable line,
+# which are moved by hand.
 version: 2
 updates:
   - package-ecosystem: npm
@@ -21,6 +23,10 @@ updates:
       development:
         dependency-type: development
         update-types: [minor, patch]
+    ignore:
+      # Majors are moved by hand. Security updates are not affected.
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]
 
   - package-ecosystem: github-actions
     directory: "/"
