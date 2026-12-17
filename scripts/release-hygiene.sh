@@ -38,6 +38,12 @@ if [ -z "$BASE" ]; then
     fi
   done
 fi
+# A base that does not name a commit would make every range check below read
+# nothing and pass, so it ends the run.
+if [ -n "$BASE" ] && ! git rev-parse -q --verify "$BASE^{commit}" >/dev/null 2>&1; then
+  printf "FAIL: base '%s' does not resolve to a commit; nothing was checked\n" "$BASE"
+  exit 2
+fi
 RANGE=${BASE:+$BASE..}HEAD
 
 # 1. AI attribution / internal process jargon in commit messages ---------------
@@ -50,15 +56,17 @@ fi
 # The same range must carry no internal development IDs: commit messages are
 # published text. --text reads them as prose, line by line.
 if command -v python3 >/dev/null 2>&1; then
-  msgfile=$(mktemp)
-  git log --format=%B "$RANGE" > "$msgfile" 2>/dev/null
-  if msgout=$(python3 "$(dirname "$0")/scrub-internal-ids.py" --check --text "$msgfile"); then
+  if ! msgfile=$(mktemp); then
+    fail "commit-message ID check: mktemp failed"
+  elif ! git log --format=%B "$RANGE" > "$msgfile"; then
+    fail "commit-message ID check: git log $RANGE failed"
+  elif msgout=$(python3 "$(dirname "$0")/scrub-internal-ids.py" --check --text "$msgfile"); then
     pass "no internal development IDs in commit messages ($RANGE)"
   else
     fail "internal development tracking IDs in commit messages ($RANGE; fix: state the condition the label stands for):"
     printf '%s\n' "$msgout" | grep -E 'internal ID:' | head -10
   fi
-  rm -f "$msgfile"
+  [ -n "${msgfile:-}" ] && rm -f "$msgfile"
 else
   echo "skip: commit-message ID check (python3 unavailable)"
 fi
@@ -152,6 +160,8 @@ fi
 # scrub-internal-ids.py is comment/string-aware, so code identifiers (e.g.
 # TestPhase4) are ignored. The hand-kept contract-gap record is published text
 # too: every string value of api-spec/KNOWN_CONTRACT_GAPS.json is checked.
+# Tracked Markdown and workflow files are read whole, line by line, as prose
+# (--text); the vendored specs under api-spec/ are not.
 #
 # Only TRACKED files are scanned. This gate is about what gets published, and
 # an untracked working-tree directory is not published — scanning "." instead
@@ -167,6 +177,15 @@ if command -v python3 >/dev/null 2>&1; then
   else
     fail "internal development tracking IDs in comments/strings (fix: state the condition the label stands for; scripts/scrub-internal-ids.py --apply <files> rewrites code files, JSON values are edited by hand):"
     printf '%s\n' "$idout" | grep -E 'internal ID:|cannot parse JSON' | head -10
+  fi
+  DOC_FILES=$(git ls-files -- '*.md' ':(glob).github/**/*.yml' ':(exclude)api-spec/**' 2>/dev/null)
+  if [ -z "$DOC_FILES" ]; then
+    echo "skip: internal-ID check of documents (no tracked Markdown or workflow files)"
+  elif docout=$(printf '%s\n' "$DOC_FILES" | xargs python3 "$(dirname "$0")/scrub-internal-ids.py" --check --text); then
+    pass "no internal development IDs in documents and workflows"
+  else
+    fail "internal development tracking IDs in documents or workflows (fix: state the condition the label stands for):"
+    printf '%s\n' "$docout" | grep -E 'internal ID:' | head -10
   fi
 else
   echo "skip: internal-ID check (python3 unavailable)"

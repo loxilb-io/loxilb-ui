@@ -4,7 +4,8 @@
 // Every profile/LB endpoint the flow touches is intercepted, so the specs
 // pin the UI's write-safety behavior deterministically and no rule ever
 // reaches the real gateway:
-//   - list/detail: fixture registry (and a scripted stale 404 for 010),
+//   - list/detail: fixture registry (and a scripted stale 404 for "a stale
+//     selection blocks the POST, keeps the draft, refreshes the registry"),
 //   - LB POST: captured + fulfilled, asserting the exact-scalar wire contract,
 //   - LB list: echoes the captured rule so the create confirm is
 //     deterministic.

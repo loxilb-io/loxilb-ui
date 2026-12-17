@@ -72,7 +72,8 @@ async function shot(page: Page, caseId: string, name: string) {
 const utc = () => new Date().toISOString();
 
 let instName: string;
-// Registry identity at session start — 022 proves it never moved.
+// Registry identity at session start. The test "cleanup — marker rule
+// deleted, registry identity untouched" proves it never moved.
 let startRegistry: {registryGeneration: number; setDigest?: string};
 
 test.describe.serial('@gw Live model-profile RC qualification', () => {
