@@ -59,7 +59,7 @@ RUN npm run build:prod
 # ---- Runtime stage: serve the built SPA with nginx ----
 # nginx 1.30, the stable line. Pinned to the multi-architecture index digest,
 # so a rebuild uses the same image until Dependabot proposes a new digest.
-FROM nginx:1.30-alpine@sha256:f0727776f9401cbf050049551a438f4a5343b007220b14c9432af54a0bb9a849
+FROM nginx:1.30-alpine@sha256:83cc137be6094da4a311e2882a048eb15d463ff06250f4c05dd611d27468bdce
 
 # openssl   — self-signed certificate generation (SSL_MODE=enabled)
 # gettext   — envsubst, which renders the config templates
