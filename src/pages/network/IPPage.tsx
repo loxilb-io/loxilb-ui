@@ -66,8 +66,6 @@ export default function IPPage(props: {family?: 'ipv4' | 'ipv6'}) {
 		return {ipAttr: expandedAttr};
 	}, [data]);
 	
-	const instanceRef = useRef<IIpAttributeInput | null>(null);
-
 	const [selected_rows, set_selected_rows] = useState<number[]>([]); // holds hash ids
 	const {openPopUp, enableYes} = usePopUp();
 	const {errorPopup, showAddError, showDeleteError, closeErrorPopup} = useErrorPopup();
@@ -114,37 +112,6 @@ export default function IPPage(props: {family?: 'ipv4' | 'ipv6'}) {
 		setTimeout(() => {
 			refetch();
 		}, 1000);
-	};
-
-	// eslint-disable-next-line @typescript-eslint/no-unused-vars -- parked feature code kept for re-enablement; remove the disable when it is wired back up or deleted
-	const handleAdd = () => {
-		if (!inst) return;
-		const input_form = (
-			<IpInputForm
-				onChange={data => {
-					instanceRef.current = data;
-					enableYes(!!data.dev && isValidIPAddressCidr(data.ipAddress));
-				}}
-			/>
-		);
-		openPopUp(
-			'',
-			input_form,
-			t('Add'),
-			t('Cancel'),
-			async () => {
-				if (!instanceRef.current) return;
-				const res = await request_create_ip(inst, instanceRef.current);
-				if (res.status === 'confirmed') {
-					openPopUp(t('Success'), t('Added successfully.'), t('OK'));
-					set_selected_rows([]);
-					setTimeout(() => {
-						refetch();
-					}, 1000);
-				} else showAddError('IP address', t(res.localeKey));
-			},
-			true,
-		);
 	};
 
 	const updateFormRef = useRef<IIpAttributeInput | null>(null);
