@@ -11,7 +11,7 @@
 import 'locales/i18n';
 import {afterEach, beforeEach, describe, expect, it, vi} from 'vitest';
 import {act, cleanup, fireEvent, render, screen} from '@testing-library/react';
-import {Layout} from 'react-grid-layout';
+import {LayoutItem} from 'react-grid-layout';
 import type {ComponentType} from 'react';
 import {dashboardLayoutKey, PREFERENCE_KEYS} from 'preferences';
 import {BASE_DASHBOARD_LAYOUT, defaultLayoutFor} from './dashboardLayout';
@@ -71,10 +71,10 @@ const GRID_WIDTH = 1280;
 const COL_STEP = (GRID_WIDTH - 10 * 11 - 10 * 2) / 12 + 10;
 const ROW_STEP = 300 + 10;
 
-const geometry = (layout: readonly Layout[]) =>
+const geometry = (layout: readonly LayoutItem[]) =>
 	Object.fromEntries(layout.map(({i, x, y, w, h}) => [i, {x, y, w, h}]));
 
-function stored(key = KEY): Layout[] {
+function stored(key = KEY): LayoutItem[] {
 	return JSON.parse(localStorage.getItem(key) ?? 'null');
 }
 
@@ -120,10 +120,10 @@ function drag(el: HTMLElement, dx: number, dy: number) {
 // A saved layout that is not the default: the HA card moved below the log
 // card, leaving free space at the top right. Compaction would float it back
 // up; the fractional row heights must survive as they are.
-const SAVED: Layout[] = BASE_DASHBOARD_LAYOUT.map(l => (l.i === 'ha' ? {...l, y: 6.45} : {...l}));
+const SAVED: LayoutItem[] = BASE_DASHBOARD_LAYOUT.map(l => (l.i === 'ha' ? {...l, y: 6.45} : {...l}));
 
 // The same for the gateway: HA moved below the gateway rows (they end at 9.05).
-const GATEWAY_SAVED: Layout[] = defaultLayoutFor(BASE_DASHBOARD_LAYOUT, 'inference-gateway')
+const GATEWAY_SAVED: LayoutItem[] = defaultLayoutFor(BASE_DASHBOARD_LAYOUT, 'inference-gateway')
 	.map(l => (l.i === 'ha' ? {...l, y: 12} : {...l}));
 
 let restoreLayout: (() => void) | undefined;

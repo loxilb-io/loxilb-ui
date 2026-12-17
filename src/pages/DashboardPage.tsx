@@ -24,16 +24,51 @@ import SystemUsageCard from 'components/card/SystemUsageCard';
 import {useInstanceFromURL} from 'hooks/instanceHook';
 import {useInstanceHealth} from 'hooks/query/healthHook';
 import {t} from 'i18next';
-import {useEffect, useRef, useState} from 'react';
-import RGL, {Layout, WidthProvider} from 'react-grid-layout';
+import {ReactNode, useEffect, useRef, useState} from 'react';
+import GridLayout, {LayoutItem, noCompactor, useContainerWidth} from 'react-grid-layout';
 import 'react-grid-layout/css/styles.css';
 import 'react-resizable/css/styles.css';
 import {Alert, AlertTitle, CircularProgress} from '@mui/material';
 import RefreshIcon from '@mui/icons-material/Refresh';
 
+const GRID_CONFIG = {cols: 12, rowHeight: 300};
+// A drag starts on the press, not after the grid's default 3 px.
+const DRAG_CONFIG = {cancel: '.no-drag', threshold: 0};
+const RESIZE_CONFIG = {enabled: false};
+// compaction OFF + collision prevention: cards stay exactly where the
+// layout places them. Without this, RGL vertical-compacts on every
+// re-render (e.g. the 1s metrics poll, or a log-filter change) and
+// persists the reflow, floating the full-width log card upward.
+const COMPACTOR = {...noCompactor, preventCollision: true};
+
+interface IDashboardGrid {
+	layout: LayoutItem[];
+	onLayoutChange: (layout: readonly LayoutItem[]) => void;
+	children: ReactNode;
+}
+
 // Measured grid: fills the viewport instead of the old hard-coded 1200px
-// column that left dead space on wide NOC displays.
-const ResponsiveGrid = WidthProvider(RGL);
+// column that left dead space on wide NOC displays. A component of its own,
+// because the width hook looks for its element on mount only, and the page
+// mounts before the grid does.
+function DashboardGrid({layout, onLayoutChange, children}: IDashboardGrid) {
+	const {width, containerRef} = useContainerWidth();
+	return (
+		<GridLayout
+			className="layout"
+			innerRef={containerRef}
+			width={width}
+			layout={layout}
+			gridConfig={GRID_CONFIG}
+			dragConfig={DRAG_CONFIG}
+			resizeConfig={RESIZE_CONFIG}
+			compactor={COMPACTOR}
+			onLayoutChange={onLayoutChange}
+		>
+			{children}
+		</GridLayout>
+	);
+}
 
 // Layout persistence is per-flavor (`dashboard_layout_v3:<flavor>`) with the
 // old global v2 key kept as a READ-ONLY migration source: a saved v2 layout
@@ -109,7 +144,7 @@ export default function DashboardPage() {
 	// Rows are contiguous with NO vertical gaps (the geometry, and the reason it
 	// must stay gap-free, live in dashboardLayout.ts next to the gateway rows
 	// that chain off its end).
-	const DEFAULT_LAYOUT = BASE_DASHBOARD_LAYOUT as Layout[];
+	const DEFAULT_LAYOUT = BASE_DASHBOARD_LAYOUT as LayoutItem[];
 
 	const storageKey = resolvedFlavor ? dashboardLayoutKey(resolvedFlavor) : null;
 
@@ -118,7 +153,7 @@ export default function DashboardPage() {
 	// grid on screen, the card set changes one commit before the layout for it
 	// is read; a grid rendered in between would place the new cards itself and
 	// report that as a layout change, over the one the operator saved.
-	const [loaded, set_loaded] = useState<{key: string | null; items: Layout[]} | null>(null);
+	const [loaded, set_loaded] = useState<{key: string | null; items: LayoutItem[]} | null>(null);
 	const layout = loaded?.key === storageKey ? loaded.items : null;
 	const currentKey = useRef(storageKey);
 	currentKey.current = storageKey;
@@ -250,22 +285,7 @@ export default function DashboardPage() {
 			<GatewayReadinessBanner instance={inst} active={resolvedFlavor === 'inference-gateway'} />
 
 			{layout && (
-				<ResponsiveGrid
-					className="layout"
-					layout={layout}
-					cols={12}
-					rowHeight={300}
-					onLayoutChange={handleLayoutChange}
-					isDraggable={true}
-					isResizable={false}
-					// compaction OFF + collision prevention: cards stay exactly where the
-					// layout places them. Without this, RGL vertical-compacts on every
-					// re-render (e.g. the 1s metrics poll, or a log-filter change) and
-					// persists the reflow, floating the full-width log card upward.
-					compactType={null}
-					preventCollision={true}
-					draggableCancel=".no-drag"
-				>
+				<DashboardGrid layout={layout} onLayoutChange={handleLayoutChange}>
 					{CARD_CONFIG.map(({key, component}) => (
 						<Paper
 						key={key}
@@ -283,7 +303,7 @@ export default function DashboardPage() {
 							{component}
 						</Paper>
 					))}
-				</ResponsiveGrid>
+				</DashboardGrid>
 			)}
 		</Box>
 	);
