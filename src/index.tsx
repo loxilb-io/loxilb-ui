@@ -12,7 +12,6 @@ import 'pretendard/dist/web/variable/pretendardvariable-dynamic-subset.css';
 import App from './App';
 
 import 'locales/i18n';
-import {hydrate} from 'react-dom';
 
 //---------------------------------------------------------
 // Initialization
@@ -23,5 +22,4 @@ const root = ReactDOM.createRoot(root_element);
 //---------------------------------------------------------
 // Entry Point
 //---------------------------------------------------------
-if (root_element.hasChildNodes()) hydrate(<App />, root_element); // for react-snap
-else root.render(<App />);
+root.render(<App />);

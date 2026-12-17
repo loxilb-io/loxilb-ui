@@ -2,7 +2,7 @@
 // Imports
 //---------------------------------------------------------
 import {InstanceFlavor} from 'api/capabilities';
-import {Layout} from 'react-grid-layout';
+import {LayoutItem} from 'react-grid-layout';
 import {isEntryApplicable, ObservabilityEntryId} from 'observability/capabilityRegistry';
 
 //---------------------------------------------------------
@@ -49,8 +49,8 @@ interface IRowSpec {
 	cards: readonly IRowCard[];
 }
 
-function stackRows(rows: readonly IRowSpec[], startY: number): {layout: Layout[]; endY: number} {
-	const layout: Layout[] = [];
+function stackRows(rows: readonly IRowSpec[], startY: number): {layout: LayoutItem[]; endY: number} {
+	const layout: LayoutItem[] = [];
 	let y = startY;
 	for (const row of rows) {
 		for (const c of row.cards) layout.push({i: c.i, x: c.x, y, w: c.w, h: row.h});
@@ -85,7 +85,7 @@ const BASE_ROWS: readonly IRowSpec[] = [
 const {layout: BASE_LAYOUT, endY: BASE_END_Y} = stackRows(BASE_ROWS, 0);
 
 /** The flavor-independent base rows, in grid units (rowHeight 300). */
-export const BASE_DASHBOARD_LAYOUT: readonly Layout[] = BASE_LAYOUT;
+export const BASE_DASHBOARD_LAYOUT: readonly LayoutItem[] = BASE_LAYOUT;
 
 // The gateway rows continue from the base's exact end.
 const GW_SUMMARY_ROWS: readonly IRowSpec[] = [
@@ -96,7 +96,7 @@ const GW_SUMMARY_ROWS: readonly IRowSpec[] = [
 	{h: 1.3, cards: [{i: 'gw-kv-exact', x: 0, w: 6}, {i: 'gw-persistence', x: 6, w: 6}]},
 ];
 
-const GW_SUMMARY_LAYOUT: readonly Layout[] = stackRows(GW_SUMMARY_ROWS, BASE_END_Y).layout;
+const GW_SUMMARY_LAYOUT: readonly LayoutItem[] = stackRows(GW_SUMMARY_ROWS, BASE_END_Y).layout;
 
 export function applicableGwSummaryCards(flavor: InstanceFlavor | undefined): readonly IGwSummaryCard[] {
 	return GW_SUMMARY_CARDS.filter(c => flavor !== undefined && isEntryApplicable(c.entry, flavor));
@@ -107,7 +107,7 @@ export function applicableGwSummaryCards(flavor: InstanceFlavor | undefined): re
  * per applicable gateway summary card. An unresolved flavor gets the base
  * only — the narrow set, consistent with the fail-narrow capability surface.
  */
-export function defaultLayoutFor(base: readonly Layout[], flavor: InstanceFlavor | undefined): Layout[] {
+export function defaultLayoutFor(base: readonly LayoutItem[], flavor: InstanceFlavor | undefined): LayoutItem[] {
 	const applicable = new Set(applicableGwSummaryCards(flavor).map(c => c.key));
 	return [...base, ...GW_SUMMARY_LAYOUT.filter(l => applicable.has(l.i))];
 }
@@ -126,14 +126,14 @@ export function defaultLayoutFor(base: readonly Layout[], flavor: InstanceFlavor
 // defaults must stay gap-free by construction).
 
 export interface IReconcileResult {
-	layout: Layout[];
+	layout: LayoutItem[];
 	// True when the persisted value should be (re)written: the saved layout
 	// was missing, malformed, or amended by reconciliation.
 	changed: boolean;
 }
 
-function isLayoutItem(v: unknown): v is Layout {
-	const o = v as Layout;
+function isLayoutItem(v: unknown): v is LayoutItem {
+	const o = v as LayoutItem;
 	return (
 		!!o &&
 		typeof o === 'object' &&
@@ -150,12 +150,12 @@ function isLayoutItem(v: unknown): v is Layout {
  * @param saved    the parsed persisted value (unknown: operator-writable input)
  * @param defaults the current applicable card set's default layout, gap-free
  */
-export function reconcileDashboardLayout(saved: unknown, defaults: readonly Layout[]): IReconcileResult {
+export function reconcileDashboardLayout(saved: unknown, defaults: readonly LayoutItem[]): IReconcileResult {
 	if (!Array.isArray(saved)) return {layout: [...defaults], changed: true};
 
 	const wanted = new Set(defaults.map(d => d.i));
 	const seen = new Set<string>();
-	const kept: Layout[] = [];
+	const kept: LayoutItem[] = [];
 	let dropped = false;
 	for (const item of saved) {
 		// A malformed or duplicate entry poisons collision handling — drop it

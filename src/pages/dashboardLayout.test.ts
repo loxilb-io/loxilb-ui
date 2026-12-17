@@ -1,16 +1,16 @@
 import {describe, expect, it} from 'vitest';
-import {Layout} from 'react-grid-layout';
+import {LayoutItem} from 'react-grid-layout';
 import {applicableGwSummaryCards, BASE_DASHBOARD_LAYOUT, defaultLayoutFor, GW_SUMMARY_CARDS, reconcileDashboardLayout} from './dashboardLayout';
 
 // The current gap-free default shape in miniature: two rows, then a
 // full-width row — same construction rules as DashboardPage.
-const DEFAULTS: Layout[] = [
+const DEFAULTS: LayoutItem[] = [
 	{i: 'a', x: 0, y: 0, w: 6, h: 2},
 	{i: 'b', x: 6, y: 0, w: 6, h: 2},
 	{i: 'c', x: 0, y: 2, w: 12, h: 1},
 ];
 
-function overlaps(l1: Layout, l2: Layout): boolean {
+function overlaps(l1: LayoutItem, l2: LayoutItem): boolean {
 	return l1.x < l2.x + l2.w && l2.x < l1.x + l1.w && l1.y < l2.y + l2.h && l2.y < l1.y + l1.h;
 }
 
@@ -102,7 +102,7 @@ describe('reconcileDashboardLayout', () => {
 // applicable exactly on the resolved gateway flavor, and every flavor's
 // default layout is gap-free and collision-free by construction.
 
-function overlapsAny(items: readonly Layout[]): string | null {
+function overlapsAny(items: readonly LayoutItem[]): string | null {
 	for (let i = 0; i < items.length; i++) {
 		for (let j = i + 1; j < items.length; j++) {
 			if (overlaps(items[i], items[j])) return `${items[i].i} overlaps ${items[j].i}`;
@@ -111,7 +111,7 @@ function overlapsAny(items: readonly Layout[]): string | null {
 	return null;
 }
 
-function gapFree(items: readonly Layout[]): boolean {
+function gapFree(items: readonly LayoutItem[]): boolean {
 	// Contiguous rows: sorted by y, every row's start equals some earlier
 	// row's end (or 0). Fractional heights make exact equality the point.
 	const starts = [...new Set(items.map(l => l.y))].sort((a, b) => a - b);

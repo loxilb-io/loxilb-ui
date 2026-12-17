@@ -55,7 +55,7 @@ function snapshotOf(text: string, receivedAtMs: number): IMetricsSnapshot {
 const INSTANCE = {id: 1, name: 'gw'} as never;
 const rowText = (label: string) => screen.getByText(label).parentElement?.textContent ?? '';
 
-function renderCard(card: JSX.Element) {
+function renderCard(card: React.JSX.Element) {
 	render(<MemoryRouter>{card}</MemoryRouter>);
 }
 
