@@ -3,6 +3,7 @@
 //---------------------------------------------------------
 import {Box, Button, Paper, Typography} from '@mui/material';
 import {get_local_storage, save_local_storage} from 'common';
+import type {InstanceFlavor} from 'api/capabilities';
 import {useInstanceCapabilities} from 'hooks/query/flavorHook';
 import {dashboardLayoutKey, PREFERENCE_KEYS} from 'preferences';
 import {applicableGwSummaryCards, BASE_DASHBOARD_LAYOUT, defaultLayoutFor, reconcileDashboardLayout} from './dashboardLayout';
@@ -44,6 +45,7 @@ const COMPACTOR = {...noCompactor, preventCollision: true};
 interface IDashboardGrid {
 	layout: LayoutItem[];
 	onLayoutChange: (layout: readonly LayoutItem[]) => void;
+	onDragging: (dragging: boolean) => void;
 	children: ReactNode;
 }
 
@@ -51,7 +53,7 @@ interface IDashboardGrid {
 // column that left dead space on wide NOC displays. A component of its own,
 // because the width hook looks for its element on mount only, and the page
 // mounts before the grid does.
-function DashboardGrid({layout, onLayoutChange, children}: IDashboardGrid) {
+function DashboardGrid({layout, onLayoutChange, onDragging, children}: IDashboardGrid) {
 	const {width, containerRef} = useContainerWidth();
 	return (
 		<GridLayout
@@ -64,6 +66,8 @@ function DashboardGrid({layout, onLayoutChange, children}: IDashboardGrid) {
 			resizeConfig={RESIZE_CONFIG}
 			compactor={COMPACTOR}
 			onLayoutChange={onLayoutChange}
+			onDragStart={() => onDragging(true)}
+			onDragStop={() => onDragging(false)}
 		>
 			{children}
 		</GridLayout>
@@ -85,6 +89,29 @@ function readStoredLayout(key: string): unknown {
 	} catch {
 		return undefined;
 	}
+}
+
+interface ILoadedLayout {
+	key: string | null;
+	items: LayoutItem[];
+	// True when the read amended the stored layout or migrated a v2 one.
+	persist: boolean;
+}
+
+// While the /version probe is unresolved (no key) the in-memory base defaults
+// are shown and nothing is persisted. Otherwise v3 for this flavor, else the
+// global v2 as a read-only migration source, reconciled against the current
+// card key set either way (the key-set reconciliation is also what folds the
+// gateway summary cards into a layout saved before they existed — amended,
+// never reset). It is persisted only when reconciliation amended something or
+// a v2 layout was migrated: an untouched default needs no stored copy, and the
+// v2 value itself is never rewritten or deleted.
+function loadDashboardLayout(key: string | null, flavor: InstanceFlavor | undefined): ILoadedLayout {
+	const defaults = defaultLayoutFor(BASE_DASHBOARD_LAYOUT as LayoutItem[], flavor);
+	if (!key) return {key, items: defaults, persist: false};
+	const stored = readStoredLayout(key) ?? readStoredLayout(LEGACY_LAYOUT_KEY);
+	const {layout, changed} = reconcileDashboardLayout(stored, defaults);
+	return {key, items: layout, persist: stored !== undefined && (changed || readStoredLayout(key) === undefined)};
 }
 
 //---------------------------------------------------------
@@ -148,13 +175,27 @@ export default function DashboardPage() {
 
 	const storageKey = resolvedFlavor ? dashboardLayoutKey(resolvedFlavor) : null;
 
-	// The layout carries the storage key it was loaded for, and the grid renders
-	// only while that key is the current one. When the flavor resolves with the
-	// grid on screen, the card set changes one commit before the layout for it
-	// is read; a grid rendered in between would place the new cards itself and
-	// report that as a layout change, over the one the operator saved.
-	const [loaded, set_loaded] = useState<{key: string | null; items: LayoutItem[]} | null>(null);
-	const layout = loaded?.key === storageKey ? loaded.items : null;
+	// The layout carries the storage key it was read for, and it is read in the
+	// render in which that key changes, so the grid always gets a card set and
+	// the layout for it together. A grid given the new cards one render before
+	// their layout would place them itself and report that as a layout change,
+	// over the one the operator saved. The grid stays mounted, so the cards keep
+	// what the operator set in them. The exception is a drag in progress: the
+	// grid takes no new layout until the release, and then reports the old one
+	// under the new key. A new grid drops that drag.
+	const [loaded, set_loaded] = useState<ILoadedLayout | null>(null);
+	const [gridId, set_gridId] = useState(0);
+	const [dragging, set_dragging] = useState(false);
+	let current = loaded;
+	if (!current || current.key !== storageKey) {
+		if (dragging) {
+			set_dragging(false);
+			set_gridId(gridId + 1);
+		}
+		current = loadDashboardLayout(storageKey, resolvedFlavor);
+		set_loaded(current);
+	}
+	const layout = current.items;
 	const currentKey = useRef(storageKey);
 	currentKey.current = storageKey;
 
@@ -165,37 +206,21 @@ export default function DashboardPage() {
 	const handleLayoutChange = (newLayout: any) => {
 		// A report from a grid that was rendered for another flavor.
 		if (storageKey !== currentKey.current) return;
-		set_loaded({key: storageKey, items: newLayout});
+		set_loaded({key: storageKey, items: newLayout, persist: false});
 		if (storageKey) save_local_storage(storageKey, JSON.stringify(newLayout));
 	};
 
 	const handleClick = () => {
-		set_loaded({key: storageKey, items: FLAVOR_DEFAULT_LAYOUT});
+		set_loaded({key: storageKey, items: FLAVOR_DEFAULT_LAYOUT, persist: false});
 		if (storageKey) save_local_storage(storageKey, JSON.stringify(FLAVOR_DEFAULT_LAYOUT));
 	};
 
+	const persistKey = current.persist ? current.key : null;
+	const persistItems = current.items;
 	useEffect(() => {
-		if (!storageKey) {
-			// Unresolved flavor: render the in-memory base defaults (the narrow
-			// set), persist nothing.
-			set_loaded({key: storageKey, items: defaultLayoutFor(DEFAULT_LAYOUT, undefined)});
-			return;
-		}
-		// v3 for this flavor, else the global v2 as a read-only migration
-		// source, reconciled against the current card key set either way (the
-		// key-set reconciliation is also what folds the gateway summary cards
-		// into a layout saved before they existed — amended, never reset).
-		const stored = readStoredLayout(storageKey) ?? readStoredLayout(LEGACY_LAYOUT_KEY);
-		const {layout: reconciled, changed} = reconcileDashboardLayout(stored, defaultLayoutFor(DEFAULT_LAYOUT, resolvedFlavor));
-		set_loaded({key: storageKey, items: reconciled});
-		// Persist only when reconciliation amended something or a v2 layout
-		// was migrated — an untouched default needs no stored copy, and the v2
-		// value itself is never rewritten or deleted.
-		if (stored !== undefined && (changed || readStoredLayout(storageKey) === undefined)) {
-			save_local_storage(storageKey, JSON.stringify(reconciled));
-		}
-	// eslint-disable-next-line react-hooks/exhaustive-deps -- DEFAULT_LAYOUT is a stable per-render literal; re-running on its identity would re-read storage every render
-	}, [storageKey, resolvedFlavor]);
+		if (persistKey) save_local_storage(persistKey, JSON.stringify(persistItems));
+	// eslint-disable-next-line react-hooks/exhaustive-deps -- written once per read; a later layout change saves itself
+	}, [persistKey]);
 
 	// Show error state if instance is down
 	if (isInstanceDown) {
@@ -285,7 +310,12 @@ export default function DashboardPage() {
 			<GatewayReadinessBanner instance={inst} active={resolvedFlavor === 'inference-gateway'} />
 
 			{layout && (
-				<DashboardGrid layout={layout} onLayoutChange={handleLayoutChange}>
+				<DashboardGrid
+					key={gridId}
+					layout={layout}
+					onLayoutChange={handleLayoutChange}
+					onDragging={set_dragging}
+				>
 					{CARD_CONFIG.map(({key, component}) => (
 						<Paper
 						key={key}

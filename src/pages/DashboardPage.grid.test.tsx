@@ -17,11 +17,17 @@ import {dashboardLayoutKey, PREFERENCE_KEYS} from 'preferences';
 import {BASE_DASHBOARD_LAYOUT, defaultLayoutFor} from './dashboardLayout';
 import DashboardPage from './DashboardPage';
 
-// What the mocked hooks answer, and the callback the grid was last given.
+// What the mocked hooks answer, the callback the grid was last given, and how
+// often the grid called it.
 const probe = vi.hoisted(() => ({
 	flavor: undefined as 'loxilb' | 'inference-gateway' | undefined,
 	onLayoutChange: undefined as ((layout: unknown) => void) | undefined,
+	reports: 0,
 }));
+
+// A page and a grid that answer each other without end stop here, so that the
+// test fails instead of hanging the run.
+const MAX_REPORTS = 40;
 
 // The real grid, with its onLayoutChange recorded on the way through.
 vi.mock('react-grid-layout', async importOriginal => {
@@ -31,8 +37,14 @@ vi.mock('react-grid-layout', async importOriginal => {
 		...(actual.default as object),
 		...actual,
 		default: (props: Record<string, unknown>) => {
-			probe.onLayoutChange = props.onLayoutChange as typeof probe.onLayoutChange;
-			return createElement(actual.default, props);
+			const report = props.onLayoutChange as (layout: unknown) => void;
+			probe.onLayoutChange = report;
+			return createElement(actual.default, {
+				...props,
+				onLayoutChange: (layout: unknown) => {
+					if (++probe.reports <= MAX_REPORTS) report(layout);
+				},
+			});
 		},
 	};
 });
@@ -58,7 +70,16 @@ vi.mock('components/card/ConnectionFlowCard', () => ({default: () => <span data-
 vi.mock('components/card/HealthStatusCard', () => ({default: () => <span data-card="health-status" />}));
 vi.mock('components/card/CriticalMetricCard', () => ({default: () => <span data-card="lb-rules" />}));
 vi.mock('components/card/RealTimeRateCard', () => ({default: () => <span data-card="rate" />}));
-vi.mock('components/card/SystemLogCard', () => ({default: () => <span data-card="system-log" />}));
+// The log card holds operator state of its own (filters, live tail); a button
+// that counts its clicks stands in for it.
+vi.mock('components/card/SystemLogCard', async () => {
+	const {useState} = await import('react');
+	function SystemLogCardStub() {
+		const [clicks, setClicks] = useState(0);
+		return <button type="button" data-card="system-log" onClick={() => setClicks(c => c + 1)}>{`log ${clicks}`}</button>;
+	}
+	return {default: SystemLogCardStub};
+});
 
 const KEY = dashboardLayoutKey('loxilb');
 const GATEWAY_KEY = dashboardLayoutKey('inference-gateway');
@@ -132,6 +153,7 @@ beforeEach(() => {
 	localStorage.clear();
 	probe.flavor = 'loxilb';
 	probe.onLayoutChange = undefined;
+	probe.reports = 0;
 	vi.spyOn(Element.prototype, 'clientWidth', 'get').mockImplementation(function (this: Element) {
 		return this.classList.contains('react-grid-layout') ? GRID_WIDTH : 0;
 	});
@@ -236,6 +258,56 @@ describe('DashboardPage grid', () => {
 		expect(geometry(stored(GATEWAY_KEY))).toEqual(geometry(GATEWAY_SAVED));
 		expect(stored(KEY)).toBeNull();
 		expect(consoleError).not.toHaveBeenCalled();
+	});
+
+	it('keeps what the operator set in a card when the flavor resolves after the grid is on screen', () => {
+		localStorage.setItem(GATEWAY_KEY, JSON.stringify(GATEWAY_SAVED));
+		probe.flavor = undefined;
+		const {rerender} = render(<DashboardPage />);
+		const logCard = () => document.querySelector('[data-card="system-log"]') as HTMLButtonElement;
+		fireEvent.click(logCard());
+		fireEvent.click(logCard());
+		expect(logCard().textContent).toBe('log 2');
+
+		probe.flavor = 'inference-gateway';
+		rerender(<DashboardPage />);
+
+		expect(gridItem('gw-persistence')).toBeInstanceOf(HTMLElement);
+		expect(logCard().textContent).toBe('log 2');
+		expect(geometry(stored(GATEWAY_KEY))).toEqual(geometry(GATEWAY_SAVED));
+	});
+
+	it.each([
+		['loxilb', SAVED],
+		['inference-gateway', GATEWAY_SAVED],
+	] as const)('keeps the saved %s layout when the flavor resolves during a drag', (flavor, saved) => {
+		localStorage.setItem(dashboardLayoutKey(flavor), JSON.stringify(saved));
+		probe.flavor = undefined;
+		const {rerender} = render(<DashboardPage />);
+		restoreLayout = stubLayout();
+		fireEvent.mouseDown(gridItem('ha'), {button: 0, clientX: 0, clientY: 0});
+		fireEvent.mouseMove(document, {clientX: 0, clientY: 7 * ROW_STEP});
+
+		probe.flavor = flavor;
+		rerender(<DashboardPage />);
+		fireEvent.mouseUp(document, {clientX: 0, clientY: 7 * ROW_STEP});
+
+		expect(probe.reports).toBeLessThan(MAX_REPORTS);
+		expect(geometry(stored(dashboardLayoutKey(flavor)))).toEqual(geometry(saved));
+	});
+
+	it('drops the gateway cards at once when the flavor is no longer proven, and stores nothing', () => {
+		localStorage.setItem(GATEWAY_KEY, JSON.stringify(GATEWAY_SAVED));
+		probe.flavor = 'inference-gateway';
+		const {rerender} = render(<DashboardPage />);
+		expect(gridItem('gw-persistence')).toBeInstanceOf(HTMLElement);
+
+		probe.flavor = undefined;
+		rerender(<DashboardPage />);
+
+		expect(document.querySelector('[data-card="gw-persistence"]')).toBeNull();
+		expect(geometry(stored(GATEWAY_KEY))).toEqual(geometry(GATEWAY_SAVED));
+		expect(stored(KEY)).toBeNull();
 	});
 
 	it('stores nothing when a layout change arrives for a flavor that is no longer shown', () => {
