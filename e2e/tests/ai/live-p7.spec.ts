@@ -1,5 +1,5 @@
 //---------------------------------------------------------
-// Live RC qualification — MP-E2E-019..022 (plan §2.3).
+// Live qualification of model profiles against a release candidate.
 //
 // LIVE layer: nothing is mocked. Runs ONLY with E2E_LIVE_P7=1 against the
 // pinned testbed OAM→gateway instance, because it depends on live state the
@@ -7,7 +7,7 @@
 // records per-case evidence bundles (E2E_LIVE_P7_EVIDENCE_DIR overrides the
 // default test-results location).
 //
-// Safety contract (request §7.3): serial, no retries, `e2e-` rule name,
+// Safety contract: serial, no retries, `e2e-` rule name,
 // RFC-5737 documentation IPs, the registry is never mutated, and the one
 // marker rule is deleted by the final case (plus an idempotent afterAll
 // backstop). Console errors and full-page error redirects fail the run via
@@ -75,8 +75,8 @@ let instName: string;
 // Registry identity at session start — 022 proves it never moved.
 let startRegistry: {registryGeneration: number; setDigest?: string};
 
-test.describe.serial('@gw Live P7 — model-profile RC qualification (MP-E2E-019..022)', () => {
-	test.skip(!LIVE, 'live P7 qualification runs only with E2E_LIVE_P7=1 (mutating, needs a published live registry)');
+test.describe.serial('@gw Live model-profile RC qualification', () => {
+	test.skip(!LIVE, 'the live model-profile qualification runs only with E2E_LIVE_P7=1 (mutating, needs a published live registry)');
 
 	test.beforeAll(async () => {
 		instName = (await activeInstance()).name;
@@ -85,11 +85,11 @@ test.describe.serial('@gw Live P7 — model-profile RC qualification (MP-E2E-019
 
 	test.afterAll(async () => {
 		if (!LIVE) return;
-		// Backstop only: MP-E2E-022 is the real cleanup and asserts it.
+		// Backstop only: the cleanup test is the real cleanup and asserts it.
 		await cleanupLbByName(RULE.name);
 	});
 
-	test('MP-E2E-019: live inventory read — contract-shaped body, honest UI, no leakage', async ({page}) => {
+	test('live inventory read — contract-shaped body, honest UI, no leakage', async ({page}) => {
 		const t0 = utc();
 		const respPromise = page.waitForResponse(r => r.url().includes(PROFILES_PATH) && r.request().method() === 'GET', {timeout: 30_000});
 		await page.goto(`instance/ai/profiles?name=${instName}`);
@@ -111,7 +111,7 @@ test.describe.serial('@gw Live P7 — model-profile RC qualification (MP-E2E-019
 		await expect(page.getByText(`Generation ${body.registryGeneration}`)).toBeVisible();
 		await expect(page.getByText(body.setDigest)).toBeVisible();
 
-		// Read-only surface (AC-12) and no server-filesystem leakage.
+		// Read-only surface and no server-filesystem leakage.
 		for (const action of ['Add', 'Delete', 'Edit'] as const) {
 			await expect(toolbarButton(page, action), `${action} must not exist on the read-only registry`).toHaveCount(0);
 		}
@@ -123,11 +123,11 @@ test.describe.serial('@gw Live P7 — model-profile RC qualification (MP-E2E-019
 		const pageText = (await page.locator('body').innerText()) ?? '';
 		expect(pageText, 'no artifact locator paths leak into the UI').not.toMatch(/\/(etc|opt|var|home)\/[\w./-]+/);
 
-		evidence('MP-E2E-019', 'list-response.json', {utc: t0, status: resp.status(), url: resp.url().replace(/^https?:\/\/[^/]+/, ''), body});
-		await shot(page, 'MP-E2E-019', 'inventory.png');
+		evidence('inventory-read', 'list-response.json', {utc: t0, status: resp.status(), url: resp.url().replace(/^https?:\/\/[^/]+/, ''), body});
+		await shot(page, 'inventory-read', 'inventory.png');
 	});
 
-	test('MP-E2E-020: strict rule create — exact wire identity, no Ready claim from a 2xx', async ({page}) => {
+	test('strict rule create — exact wire identity, no Ready claim from a 2xx', async ({page}) => {
 		test.setTimeout(180_000);
 		const t0 = utc();
 		await page.goto(`instance/traffic/lb?name=${instName}`);
@@ -139,7 +139,7 @@ test.describe.serial('@gw Live P7 — model-profile RC qualification (MP-E2E-019
 		const resp = await respPromise;
 		const respJson = await resp.json().catch(() => null);
 
-		// AC-04: exactly the two strict scalars, values verbatim.
+		// Exactly the two strict scalars, values verbatim.
 		expect(postBody.serviceArguments.kvModelProfile).toBe(FIXTURE_PROFILE);
 		expect(postBody.serviceArguments.kvExactApiMode).toBe('completions');
 		expect(postBody.serviceArguments.model_name).toBe(FIXTURE_MODEL);
@@ -152,17 +152,17 @@ test.describe.serial('@gw Live P7 — model-profile RC qualification (MP-E2E-019
 		const bodyText = (await page.locator('body').innerText()) ?? '';
 		expect(bodyText).not.toContain('Ready — fully attested');
 
-		evidence('MP-E2E-020', 'create.json', {
+		evidence('strict-rule-create', 'create.json', {
 			utc: t0,
 			request: postBody,
 			responseStatus: resp.status(),
 			responseBody: respJson,
 			registryAtStart: startRegistry,
 		});
-		await shot(page, 'MP-E2E-020', 'rule-created.png');
+		await shot(page, 'strict-rule-create', 'rule-created.png');
 	});
 
-	test('MP-E2E-021: enforcement status — live polling sequence, honest non-ready terminal state', async ({page}) => {
+	test('enforcement status — live polling sequence, honest non-ready terminal state', async ({page}) => {
 		test.setTimeout(180_000);
 		const t0 = utc();
 		const sequence: Array<{utc: string; status: number; body: unknown}> = [];
@@ -180,7 +180,7 @@ test.describe.serial('@gw Live P7 — model-profile RC qualification (MP-E2E-019
 
 		// Observe at least three polls of the live cadence.
 		await expect.poll(() => sequence.length, {timeout: 90_000}).toBeGreaterThanOrEqual(3);
-		await shot(page, 'MP-E2E-021', 'status-panel.png');
+		await shot(page, 'enforcement-status', 'status-panel.png');
 
 		// Declared config is shown as DECLARED, and identity comes from the wire.
 		const bodyText = (await page.locator('body').innerText()) ?? '';
@@ -197,10 +197,10 @@ test.describe.serial('@gw Live P7 — model-profile RC qualification (MP-E2E-019
 			expect(bodyText).not.toContain('Ready — fully attested');
 		}
 
-		evidence('MP-E2E-021', 'status-sequence.json', {utc: t0, polls: sequence.length, sequence, sawProvenReady});
+		evidence('enforcement-status', 'status-sequence.json', {utc: t0, polls: sequence.length, sequence, sawProvenReady});
 	});
 
-	test('MP-E2E-022: cleanup — marker rule deleted, registry identity untouched', async ({page}) => {
+	test('cleanup — marker rule deleted, registry identity untouched', async ({page}) => {
 		test.setTimeout(120_000);
 		const t0 = utc();
 		await page.goto(`instance/traffic/lb?name=${instName}`);
@@ -222,12 +222,12 @@ test.describe.serial('@gw Live P7 — model-profile RC qualification (MP-E2E-019
 		expect(endRegistry.registryGeneration).toBe(startRegistry.registryGeneration);
 		expect(endRegistry.setDigest).toBe(startRegistry.setDigest);
 
-		evidence('MP-E2E-022', 'cleanup.json', {
+		evidence('cleanup', 'cleanup.json', {
 			utc: t0,
 			remainingRules: names,
 			registryAtStart: startRegistry,
 			registryAtEnd: {registryGeneration: endRegistry.registryGeneration, setDigest: endRegistry.setDigest},
 		});
-		await shot(page, 'MP-E2E-022', 'after-cleanup.png');
+		await shot(page, 'cleanup', 'after-cleanup.png');
 	});
 });

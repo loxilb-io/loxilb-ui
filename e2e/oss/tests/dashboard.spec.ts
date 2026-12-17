@@ -31,7 +31,7 @@ async function scrape(): Promise<Record<string, number> | null> {
 	if (!resp.ok) return null;
 	const text = await resp.text();
 	// Upstream answers 200 with a JSON string when Prometheus is off — see
-	// read-surface.spec.ts LX-READ-6. That is not an exposition.
+	// read-surface.spec.ts, the /metrics test. That is not an exposition.
 	if (/Prometheus option is disabled/i.test(text)) return null;
 	const values: Record<string, number> = {};
 	for (const line of text.split('\n')) {
@@ -56,14 +56,14 @@ test.describe('@loxilb Dashboard (loxilb-oss)', () => {
 		await gotoLoxilbPage(page, 'dashboard', instName);
 	});
 
-	test('DASH-1: every card mounts and nothing degrades to an error page or banner', async ({page}) => {
+	test('every card mounts and nothing degrades to an error page or banner', async ({page}) => {
 		for (const title of ['System Usage', 'Connection Tracking', 'Endpoint Health', 'Load Balancer Rules']) {
 			await expect(page.getByText(title, {exact: true}).first(), `${title} card`).toBeVisible({timeout: 20_000});
 		}
 		await expect(page.locator('.MuiAlert-colorError.MuiAlert-standard'), 'no error banner on a loxilb dashboard').toHaveCount(0);
 	});
 
-	test('DASH-2: System Usage names its source, and shows no figure nothing reported', async ({page}) => {
+	test('System Usage names its source, and shows no figure nothing reported', async ({page}) => {
 		const card = page.locator('.MuiPaper-root').filter({hasText: 'System Usage'}).first();
 		await expect(card).toBeVisible({timeout: 20_000});
 
@@ -98,7 +98,7 @@ test.describe('@loxilb Dashboard (loxilb-oss)', () => {
 		).toBeGreaterThanOrEqual(3);
 	});
 
-	test('DASH-3: the loxilb alias table maps the live scrape onto the cards (or the cards stay honest without one)', async ({page}) => {
+	test('the loxilb alias table maps the live scrape onto the cards (or the cards stay honest without one)', async ({page}) => {
 		const metrics = await scrape();
 
 		if (!metrics) {
@@ -121,7 +121,7 @@ test.describe('@loxilb Dashboard (loxilb-oss)', () => {
 		expect(metrics['processed_bytes_total'], 'upstream does NOT use the gateway _total suffix').toBeUndefined();
 		// …and publishes no system utilization under a LEGACY name, in any
 		// build. Pre-parity it exports none at all (why SystemUsageCard falls
-		// back to /status — DASH-2); a metrics-parity build exports the figure
+		// back to /status); a metrics-parity build exports the figure
 		// only under the canonical `loxilb_system_*_utilization_percent`
 		// spelling. So these three names stay absent either way — do not
 		// "update" them to the canonical names, which would make this assertion

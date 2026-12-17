@@ -4,7 +4,7 @@
 //   endpoints weighted 8:2 — CHWBL consistent-hash routing with weighted
 //   replication (the "chwblwrr" round-trip the cicd validation.sh keys on).
 //
-// Config surface (plan §8): assert the weighted endpoints + CHWBL level
+// Config surface: assert the weighted endpoints + CHWBL level
 // round-trip via REST. The full endpoint tuple (IP+targetPort+weight) is
 // validated, so a dropped/coerced 8:2 weight is caught.
 //---------------------------------------------------------

@@ -1,5 +1,5 @@
 //---------------------------------------------------------
-// LB rule form — backend TLS (BT-E2E-01..04), mock contract.
+// LB rule form — backend TLS, mock contract.
 //---------------------------------------------------------
 // A fullproxy rule with e2ehttps security can ask the gateway to verify its
 // endpoints against a CA bundle, to present a client certificate, and to send
@@ -90,7 +90,7 @@ test.describe('@gw LB backend TLS — mock contract', () => {
 		instName = (await activeInstance()).name;
 	});
 
-	test('BT-E2E-01: a gateway that does not declare the server name is offered nothing and sent nothing', async ({page}) => {
+	test('a gateway that does not declare the server name is offered nothing and sent nothing', async ({page}) => {
 		const meta = await declareBackendTls(page, false);
 		const writes = await recordWrites(page);
 		const advanced = await openAdd(page, meta, 'fullproxy', 'e2ehttps');
@@ -102,7 +102,7 @@ test.describe('@gw LB backend TLS — mock contract', () => {
 		for (const member of BACKEND_TLS) expect(sent(writes), member).not.toHaveProperty(member);
 	});
 
-	test('BT-E2E-02: a full request is sent as four members on the re-encrypting leg', async ({page}) => {
+	test('a full request is sent as four members on the re-encrypting leg', async ({page}) => {
 		const meta = await declareBackendTls(page, true);
 		const writes = await recordWrites(page);
 		const advanced = await openAdd(page, meta, 'fullproxy', 'e2ehttps');
@@ -129,7 +129,7 @@ test.describe('@gw LB backend TLS — mock contract', () => {
 		});
 	});
 
-	test('BT-E2E-03: an address as the server name is refused in the form', async ({page}) => {
+	test('an address as the server name is refused in the form', async ({page}) => {
 		const meta = await declareBackendTls(page, true);
 		const writes = await recordWrites(page);
 		const advanced = await openAdd(page, meta, 'fullproxy', 'e2ehttps');
@@ -140,7 +140,7 @@ test.describe('@gw LB backend TLS — mock contract', () => {
 		expect(writes).toEqual([]);
 	});
 
-	test('BT-E2E-04: a request left from e2ehttps does not travel once the rule is plain https', async ({page}) => {
+	test('a request left from e2ehttps does not travel once the rule is plain https', async ({page}) => {
 		const meta = await declareBackendTls(page, true);
 		const writes = await recordWrites(page);
 		const advanced = await openAdd(page, meta, 'fullproxy', 'e2ehttps');

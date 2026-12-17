@@ -375,7 +375,7 @@ test.describe('@gw KV-exact readiness — mock contract', () => {
 	test('C-02: ⭐ a 412 does NOT cost the operator the form they filled in', async ({page, consoleGuard}) => {
 		consoleGuard.allowRequest({status: 412, path: /\/config\/loadbalancer$/});
 		// Same shape as C-01 — and deliberately WITHOUT a model profile. A
-		// profile-carrying rule always kept its draft (AC-06); this is the case
+		// profile-carrying rule always kept its draft; this is the case
 		// that did not, and it is the one where losing it is least defensible.
 		await mockCapabilities(page, {status: 404});
 		await page.route(LB_POST_RE, (route: Route) => {

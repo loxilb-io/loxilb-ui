@@ -1,5 +1,5 @@
 //---------------------------------------------------------
-// LB edit (PATCH) refused with 412 — mock contract layer (SYNC-E2E-01)
+// LB edit (PATCH) refused with 412 — mock contract layer
 //---------------------------------------------------------
 // The gateway declares 412 on the LB tuple PATCH: adding allowedSources to a
 // rule allocated a slot past the source-check range (slots 0-28) is refused
@@ -52,7 +52,7 @@ test.describe('@gw LB edit precondition — mock contract', () => {
 		instName = (await activeInstance()).name;
 	});
 
-	test('SYNC-E2E-01: a 412 on the LB PATCH is a deployment precondition, with the gateway sentence', async ({page, consoleGuard}) => {
+	test('a 412 on the LB PATCH is a deployment precondition, with the gateway sentence', async ({page, consoleGuard}) => {
 		consoleGuard.allowRequest({status: 412, path: /\/config\/loadbalancer\/externalipaddress\//});
 		const list = await mockRuleList(page);
 		const writes: Request[] = [];

@@ -1,6 +1,6 @@
 //---------------------------------------------------------
 // Process page spec.
-// Read-only table + per-process detail panel. Pins the F-STATUS-4 regression:
+// Read-only table + per-process detail panel. Pins a regression:
 // selecting ANY row used to crash the page with "Too many re-renders" (a
 // useMemo that called setState during render, re-triggered every render because
 // process_info was a fresh object). The consoleGuard fixture fails the test on
@@ -30,7 +30,7 @@ test.describe('Process page (read-only)', () => {
 		await expect(rowByText(page, 'loxilb').first()).toBeVisible();
 	});
 
-	test('F-STATUS-4: selecting a process row shows the detail panel without crashing', async ({page}) => {
+	test('selecting a process row shows the detail panel without crashing', async ({page}) => {
 		const loxilbRow = grid(page).locator('.MuiDataGrid-row').filter({has: page.locator('.MuiDataGrid-cell', {hasText: /^loxilb$/})});
 		await expect(loxilbRow).toHaveCount(1);
 		await toggleProcessSelection(page, loxilbRow, true);

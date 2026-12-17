@@ -1,5 +1,5 @@
 //---------------------------------------------------------
-// System page — audit trail REST signals (AUD-E2E-01..06), mock contract layer.
+// System page — audit trail REST signals, mock contract layer.
 //---------------------------------------------------------
 // The audit writer section reads Prometheus; the gateway's /audit/status and
 // /audit/sink add only what the metrics cannot say, and only when urgent: a
@@ -7,7 +7,7 @@
 // healthy answer adds nothing. 403 is a quiet note, 404 (an older gateway) is
 // silence, a read that fails is "unknown", and the read polls only while the
 // page is open. The state of every sink comes from the status, which every
-// role may read; a viewer is never sent to /audit/sink (AUD-E2E-08..10).
+// role may read; a viewer is never sent to /audit/sink.
 //
 // ⭐ Only /audit/* is intercepted. /version, flavor detection and the metrics
 // scrape stay real, so the section renders exactly as it does on the testbed.
@@ -56,7 +56,7 @@ test.describe('@gw System page — audit REST signals (mock)', () => {
 		instName = (await activeInstance()).name;
 	});
 
-	test('AUD-E2E-01: a healthy REST answer adds nothing to the section', async ({page, consoleGuard}) => {
+	test('a healthy REST answer adds nothing to the section', async ({page, consoleGuard}) => {
 		consoleGuard.allowRequest({status: 404, path: /\/audit\/status$/});
 		// Baseline: the same page with the REST surface absent (older gateway).
 		await mockAudit(page, {status: 404});
@@ -73,7 +73,7 @@ test.describe('@gw System page — audit REST signals (mock)', () => {
 		// snapshot comparison here would measure the gateway, not the UI.
 	});
 
-	test('AUD-E2E-02: a configured sink that is not connected is one warning with its error', async ({page}) => {
+	test('a configured sink that is not connected is one warning with its error', async ({page}) => {
 		await mockAudit(page, {status: 200, body: HEALTHY}, {
 			status: 200,
 			body: {enabled: true, address: 'siem.example:6514', last_error: 'x509: certificate signed by unknown authority', write_errors: 4},
@@ -86,7 +86,7 @@ test.describe('@gw System page — audit REST signals (mock)', () => {
 		await expect(warning).toContainText('4 submissions have failed since it was configured.');
 	});
 
-	test('AUD-E2E-03: the latest orphaned intent is named by its event id', async ({page}) => {
+	test('the latest orphaned intent is named by its event id', async ({page}) => {
 		await mockAudit(page, {status: 200, body: {...HEALTHY, orphaned_intents: 2, last_orphan_event_id: 'evt-01a0e6dc'}});
 		const section = await openAuditSection(page);
 		// The metrics' orphan fault line carries it when that counter is up;
@@ -94,7 +94,7 @@ test.describe('@gw System page — audit REST signals (mock)', () => {
 		await expect(section.getByText(/evt-01a0e6dc/)).toBeVisible();
 	});
 
-	test('AUD-E2E-04: a 403 is a quiet note, not an error, and the metrics half still renders', async ({page, consoleGuard}) => {
+	test('a 403 is a quiet note, not an error, and the metrics half still renders', async ({page, consoleGuard}) => {
 		consoleGuard.allowRequest({status: 403, path: /\/audit\/status$/});
 		const counter = await mockAudit(page, {status: 403, body: {code: 403, message: 'forbidden'}});
 		const section = await openAuditSection(page);
@@ -107,7 +107,7 @@ test.describe('@gw System page — audit REST signals (mock)', () => {
 		expect(counter.reads).toBe(1);
 	});
 
-	test('AUD-E2E-05: a gateway without the audit API (404) shows no REST rows and no error', async ({page, consoleGuard}) => {
+	test('a gateway without the audit API (404) shows no REST rows and no error', async ({page, consoleGuard}) => {
 		consoleGuard.allowRequest({status: 404, path: /\/audit\/status$/});
 		const counter = await mockAudit(page, {status: 404});
 		const section = await openAuditSection(page);
@@ -116,7 +116,7 @@ test.describe('@gw System page — audit REST signals (mock)', () => {
 		expect(counter.reads).toBe(1);
 	});
 
-	test('AUD-E2E-06: the read polls while the page is open and stops when it is left', async ({page}) => {
+	test('the read polls while the page is open and stops when it is left', async ({page}) => {
 		await page.clock.install();
 		const counter = await mockAudit(page, {status: 200, body: HEALTHY});
 		await openAuditSection(page);
@@ -136,7 +136,7 @@ test.describe('@gw System page — audit REST signals (mock)', () => {
 		expect(counter.reads).toBe(before);
 	});
 
-	test('AUD-E2E-08: a named sink that stalled is one warning; the connected compliance sink adds nothing', async ({page}) => {
+	test('a named sink that stalled is one warning; the connected compliance sink adds nothing', async ({page}) => {
 		await mockAudit(
 			page,
 			{
@@ -162,7 +162,7 @@ test.describe('@gw System page — audit REST signals (mock)', () => {
 		await expect(section.getByText(/sink state is unknown/)).toHaveCount(0);
 	});
 
-	test('AUD-E2E-09: a status read that keeps failing says the sink state is unknown', async ({page, consoleGuard}) => {
+	test('a status read that keeps failing says the sink state is unknown', async ({page, consoleGuard}) => {
 		consoleGuard.allowRequest({status: 500, path: /\/audit\/status$/});
 		const counter = await mockAudit(page, {status: 500, body: {code: 500, message: 'boom'}});
 		const section = await openAuditSection(page);
@@ -179,7 +179,7 @@ test.describe('@gw System page — audit REST signals as a viewer (mock)', () =>
 		instName = (await activeInstance()).name;
 	});
 
-	test('AUD-E2E-10: a viewer sees the sink that is down and is never sent to /audit/sink', async ({page, consoleGuard}) => {
+	test('a viewer sees the sink that is down and is never sent to /audit/sink', async ({page, consoleGuard}) => {
 		// Not this case's subject: the System page's own log card asks the
 		// management backend for ITS logs, which a viewer is refused. Allowed
 		// by exact path so that nothing under /audit/ can hide behind it.

@@ -1,5 +1,5 @@
 //---------------------------------------------------------
-// Wizard state-machine tests (docs/SNAPSHOT_UI_DESIGN.md §9.1): only a dry-run
+// Wizard state-machine tests: only a dry-run
 // the gateway positively passed enables Commit; each commit outcome classifies
 // distinctly; nothing unexpected ever classifies as success.
 //

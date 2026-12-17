@@ -2,7 +2,7 @@ import {describe, expect, it} from 'vitest';
 import {ApiError} from 'connector/fetcher/fetcher_base';
 import {kvExactStatusRetry} from './kvExactStatusHook';
 
-describe('kvExactStatusRetry (FR-05 retry vocabulary)', () => {
+describe('kvExactStatusRetry (retry vocabulary)', () => {
 	it('never retries terminal statuses: auth, permission, no-status, malformed key', () => {
 		for (const status of [401, 403, 404, 422]) {
 			expect(kvExactStatusRetry(0, new ApiError('x', status))).toBe(false);

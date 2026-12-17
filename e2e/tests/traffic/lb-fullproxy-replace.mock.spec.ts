@@ -1,6 +1,5 @@
 //---------------------------------------------------------
-// Changing an existing fullproxy rule on the gateway — mock contract layer
-// (FPR-E2E-01..06).
+// Changing an existing fullproxy rule on the gateway — mock contract layer.
 //---------------------------------------------------------
 // The gateway changes a fullproxy rule through one write: a POST of the whole
 // rule on the same identity. These cases pin what the page sends, what it asks
@@ -122,7 +121,7 @@ test.describe('@gw Fullproxy rule replace — mock contract', () => {
 		await mockKvExactReady(page);
 	});
 
-	test('FPR-E2E-01: an admission change is sent as one whole-rule POST, with no re-creation prompt', async ({page}) => {
+	test('an admission change is sent as one whole-rule POST, with no re-creation prompt', async ({page}) => {
 		const server = await serve(page, [rule(), sibling()]);
 		await openEdit(page);
 		await changeMaxOutstanding(page, '32');
@@ -145,7 +144,7 @@ test.describe('@gw Fullproxy rule replace — mock contract', () => {
 		expect(server.rules.find(r => r.serviceArguments.name === SIBLING)?.serviceArguments.max_stream_duration_sec).toBe(111);
 	});
 
-	test('FPR-E2E-02: the body is built on the rule as the gateway holds it now, not as the list showed it', async ({page}) => {
+	test('the body is built on the rule as the gateway holds it now, not as the list showed it', async ({page}) => {
 		const server = await serve(page, [rule(), sibling()]);
 		await openEdit(page);
 		await changeMaxOutstanding(page, '16');
@@ -159,7 +158,7 @@ test.describe('@gw Fullproxy rule replace — mock contract', () => {
 		expect(posts(server)[0].postDataJSON().serviceArguments).toMatchObject({fc_max_outstanding: 16, max_stream_duration_sec: 900});
 	});
 
-	test('FPR-E2E-03: an endpoint change asks before rebuilding the endpoint pool, and Back returns the input', async ({page}) => {
+	test('an endpoint change asks before rebuilding the endpoint pool, and Back returns the input', async ({page}) => {
 		const server = await serve(page, [rule(), sibling()]);
 		await openEdit(page);
 		await changeEndpointPort(page, '9002');
@@ -187,7 +186,7 @@ test.describe('@gw Fullproxy rule replace — mock contract', () => {
 		expect(server.rules.find(r => r.serviceArguments.name === SIBLING)?.endpoints[0].targetPort).toBe(9001);
 	});
 
-	test('FPR-E2E-04: a 409 is "already in this state" only when the rule reads back with the values', async ({page, consoleGuard}) => {
+	test('a 409 is "already in this state" only when the rule reads back with the values', async ({page, consoleGuard}) => {
 		consoleGuard.allowRequest({status: 409, path: /\/config\/loadbalancer$/});
 		const conflict = {status: 409, body: {code: 409, message: 'Resource Conflict', result: 'lbrule-exists error'}};
 
@@ -216,7 +215,7 @@ test.describe('@gw Fullproxy rule replace — mock contract', () => {
 		await expect(page.getByText(/already reads back with these values/)).toHaveCount(0);
 	});
 
-	test('FPR-E2E-05: a refused re-creation keeps the input and reports the rule as it reads back', async ({page, consoleGuard}) => {
+	test('a refused re-creation keeps the input and reports the rule as it reads back', async ({page, consoleGuard}) => {
 		consoleGuard.allowRequest({status: 412, path: /\/config\/loadbalancer$/});
 		const SENTENCE = 'the data plane did not install the rule: its listener or a TLS context could not be built, see the data plane log';
 		const server = await serve(page, [rule()]);
@@ -244,7 +243,7 @@ test.describe('@gw Fullproxy rule replace — mock contract', () => {
 		await expect(field(page, 'Target Port', eps).first()).toHaveValue('9003');
 	});
 
-	test('FPR-E2E-07: a frontend mTLS change alone is sent, after asking', async ({page}) => {
+	test('a frontend mTLS change alone is sent, after asking', async ({page}) => {
 		const server = await serve(page, [rule({security: 1, mtls_frontend: {client_cert_mode: 'optional'}}), sibling()]);
 		await openEdit(page);
 		await expandSection(page, /^Advanced Settings/);
@@ -266,7 +265,7 @@ test.describe('@gw Fullproxy rule replace — mock contract', () => {
 		expect(sent).toMatchObject({name: RULE, host: 'a.example', security: 1, max_stream_duration_sec: 600});
 	});
 
-	test('FPR-E2E-08: a backend CA on an existing re-encrypting rule is sent, with no question', async ({page}) => {
+	test('a backend CA on an existing re-encrypting rule is sent, with no question', async ({page}) => {
 		const server = await serve(page, [rule({security: 2}), sibling()]);
 		await openEdit(page);
 		const advanced = await expandSection(page, /^Advanced Settings/);
@@ -282,7 +281,7 @@ test.describe('@gw Fullproxy rule replace — mock contract', () => {
 		expect(posts(server)[0].postDataJSON().serviceArguments).toMatchObject({name: RULE, security: 2, backend_ca_cert_id: 'backend-ca', mtls_backend: {verify_server_cert: true}});
 	});
 
-	test('FPR-E2E-06: a rule that vanished after the list was read is not written', async ({page}) => {
+	test('a rule that vanished after the list was read is not written', async ({page}) => {
 		const server = await serve(page, [rule(), sibling()]);
 		await openEdit(page);
 		await changeMaxOutstanding(page, '8');

@@ -1,5 +1,5 @@
 //---------------------------------------------------------
-// Audit Trail page against the live gateway (AUDCFG-E2E-08).
+// Audit Trail page against the live gateway.
 //---------------------------------------------------------
 // The page must show the policy the gateway holds, and a save must go the
 // whole way: through the management backend as an administrator, to the
@@ -21,7 +21,7 @@ const FIELDS: [string, string][] = [
 ];
 
 test.describe('@gw Audit Trail page (live)', () => {
-	test('AUDCFG-E2E-08: the page shows the gateway\'s policy, and an unchanged save is confirmed by its readback', async ({page}) => {
+	test('the page shows the gateway\'s policy, and an unchanged save is confirmed by its readback', async ({page}) => {
 		const probe = await gw('GET', '/audit/policy');
 		test.skip(probe.status === 404, 'this gateway predates the audit API (/audit/policy answered 404)');
 		expect(probe.status, '/audit/policy as the E2E admin').toBe(200);

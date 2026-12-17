@@ -66,7 +66,7 @@ describe('the scope table', () => {
 		expect(new Set(TOKEN_QUOTA_FAMILIES).size).toBe(14);
 	});
 
-	// ⭐ Stage 3.5's machinery already answers "is absence expected?" for
+	// ⭐ The absence reading of the manifest already answers "is absence expected?" for
 	// these. Pinned so a re-vendor that changes an activation code fails here
 	// rather than silently turning the panel's explanation into a fault
 	// report.

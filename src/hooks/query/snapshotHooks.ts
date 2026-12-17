@@ -1,5 +1,5 @@
 //---------------------------------------------------------
-// Snapshot list + schedule query hooks (docs/SNAPSHOT_UI_DESIGN.md §6).
+// Snapshot list + schedule query hooks.
 //
 // No background polling: the list only changes through user actions and the
 // OAM scheduler — the page's Refresh button covers the latter. Mutations on

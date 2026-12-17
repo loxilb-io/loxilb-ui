@@ -17,7 +17,7 @@ import useLocalStorageState from 'hooks/localStorageHook';
 import {useInstanceFlavor} from './flavorHook';
 
 //---------------------------------------------------------
-// Shared metrics snapshot (UI-MON-004)
+// Shared metrics snapshot
 //---------------------------------------------------------
 // ONE network query per instance for the whole observability surface. Panels
 // and cards never poll `/metrics` with their own key prefixes or cadences —

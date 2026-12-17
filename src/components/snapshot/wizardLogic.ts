@@ -1,6 +1,6 @@
 //---------------------------------------------------------
-// Pure decision logic of the restore wizard (docs/SNAPSHOT_UI_DESIGN.md §5.2),
-// extracted for unit testing (§9.1): whether a dry-run outcome permits
+// Pure decision logic of the restore wizard,
+// extracted for unit testing: whether a dry-run outcome permits
 // continuing to commit, and which result branch a commit outcome renders as.
 // Keeping this out of the component makes the honesty rules testable without
 // a DOM.

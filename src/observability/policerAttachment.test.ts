@@ -117,7 +117,7 @@ describe('policerAttachment — the attachment answer', () => {
 
 describe('policerAttachment — what a zero is supposed to look like', () => {
 	it('calls an empty gauge correct when REST lists no policer', () => {
-		// ⭐ Pattern 5. The collector emits NOTHING with no policer
+		// ⭐ Ask REST what a zero looks like. The collector emits NOTHING with no policer
 		// configured, so family-absent is the correct reading of an unused
 		// feature — not a data failure and not a fault.
 		const r = policerAttachment(snapshotOf(''), []);
@@ -242,8 +242,8 @@ describe('the live wire, captured from the testbed gateway 2026-09-18', () => {
 	it('⚠️ pins that the live body OMITS falsy policyInfo fields IPolicyInfo declares required', () => {
 		// The POST sent type: 0, colorAware: false and peakInfoRate: 0; the
 		// GET body carries NONE of them. So `IPolicyInfo` promises six numbers
-		// and the wire delivers three — the same defect class as J1's
-		// `"algs": null`. This module never reads policyInfo, so Stage 3.3 is
+		// and the wire delivers three — the same defect class as the JWT profile's
+		// `"algs": null`. This module never reads policyInfo, so the attachment panel is
 		// unaffected, but anything that renders a policer's rates from this
 		// type will read `undefined` where TypeScript guarantees a number.
 		const info = LIVE_REST[0].policyInfo as unknown as Record<string, unknown>;

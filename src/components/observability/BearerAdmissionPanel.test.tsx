@@ -1,5 +1,5 @@
 //---------------------------------------------------------
-// Bearer admission panel — what an operator is TOLD (J3)
+// Bearer admission panel — what an operator is TOLD
 //---------------------------------------------------------
 // The rates are pinned in observability/jwtAuth.test.ts. This pins the
 // reading: the absent family must read as a precondition, the "-" tenant must

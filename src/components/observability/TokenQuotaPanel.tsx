@@ -1,5 +1,5 @@
 //---------------------------------------------------------
-// Token-quota utilization (Stage 3.6, on the AI Tenant Rate Limits page)
+// Token-quota utilization (on the AI Tenant Rate Limits page)
 //---------------------------------------------------------
 // How much of each configured tokens-per-minute bound is currently spent,
 // across the six identity scopes the gateway meters on.

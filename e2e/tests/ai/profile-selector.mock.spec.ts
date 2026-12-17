@@ -1,12 +1,11 @@
 //---------------------------------------------------------
-// Strict-rule Model Profile selector — mock contract layer
-// (MP-E2E-006..010).
+// Strict-rule Model Profile selector — mock contract layer.
 //
 // Every profile/LB endpoint the flow touches is intercepted, so the specs
 // pin the UI's write-safety behavior deterministically and no rule ever
 // reaches the real gateway:
 //   - list/detail: fixture registry (and a scripted stale 404 for 010),
-//   - LB POST: captured + fulfilled, asserting the AC-04 wire contract,
+//   - LB POST: captured + fulfilled, asserting the exact-scalar wire contract,
 //   - LB list: echoes the captured rule so the create confirm is
 //     deterministic.
 //---------------------------------------------------------
@@ -118,7 +117,7 @@ test.describe('@gw Model Profile selector — mock contract', () => {
 		await page.goto(`instance/traffic/lb?name=${instName}`);
 	});
 
-	test('MP-E2E-006/007: base/alias matching filters and annotates the options', async ({page}) => {
+	test('base/alias matching filters and annotates the options', async ({page}) => {
 		await mockWorld(page);
 		const aigw = await fillStrictRule(page, 'e2e-mp-filter');
 
@@ -140,7 +139,7 @@ test.describe('@gw Model Profile selector — mock contract', () => {
 		await dialogButton(page, 'Cancel').click();
 	});
 
-	test('MP-E2E-008: model/profile mismatch blocks the POST at field level', async ({page}) => {
+	test('model/profile mismatch blocks the POST at field level', async ({page}) => {
 		const world = await mockWorld(page);
 		const aigw = await fillStrictRule(page, 'e2e-mp-mismatch');
 
@@ -154,7 +153,7 @@ test.describe('@gw Model Profile selector — mock contract', () => {
 		expect(world.postBodies(), 'no POST may leave the browser on a blocked mismatch').toEqual([]);
 	});
 
-	test('MP-E2E-009: valid strict submit carries exactly the two scalar fields', async ({page}) => {
+	test('valid strict submit carries exactly the two scalar fields', async ({page}) => {
 		const world = await mockWorld(page);
 		await fillStrictRule(page, 'e2e-mp-strict');
 
@@ -168,7 +167,7 @@ test.describe('@gw Model Profile selector — mock contract', () => {
 			dialogButton(page, 'Create').click(),
 		]);
 
-		// AC-04: exact scalar serialization, no hidden defaults.
+		// Exact scalar serialization, no hidden defaults.
 		expect(body.serviceArguments.kvModelProfile).toBe('qwen3-chat');
 		expect(body.serviceArguments.kvExactApiMode).toBe('chat');
 		expect(typeof body.serviceArguments.kvModelProfile).toBe('string');
@@ -177,7 +176,7 @@ test.describe('@gw Model Profile selector — mock contract', () => {
 		await expect.poll(() => world.postBodies()).toHaveLength(1);
 	});
 
-	test('MP-E2E-010: a stale selection blocks the POST, keeps the draft, refreshes the registry', async ({page, consoleGuard}) => {
+	test('a stale selection blocks the POST, keeps the draft, refreshes the registry', async ({page, consoleGuard}) => {
 		// The submit-time freshness read of the selected profile answers 404 —
 		// the stale selection under test — and nothing else may fail.
 		consoleGuard.allowRequest({status: 404, path: /\/config\/ai\/model-profiles\/qwen3-chat$/});

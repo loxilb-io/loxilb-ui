@@ -1,4 +1,4 @@
-// UC-8 strict priority with two UI-created tenant keys and independent backend receipts.
+// Strict priority with two UI-created tenant keys and independent backend receipts.
 // Test credentials travel through SSH stdin, never command arguments or logs.
 import {execFileSync, spawn} from 'node:child_process';
 import {expect, test} from '../../fixtures';

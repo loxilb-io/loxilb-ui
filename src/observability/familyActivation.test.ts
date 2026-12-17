@@ -183,7 +183,7 @@ describe('absenceReading — is absence expected?', () => {
 		// registered at init but emits one series per configured JWT profile,
 		// so with no profile it is legitimately absent. Reading the activation
 		// code first would call that an export defect — the exact false alarm
-		// Stage 3.1 already paid for.
+		// the JWKS panel once raised.
 		const reading = absenceReading(EAGER_WITH_PRECONDITION);
 		expect(reading.kind).toBe('conditional');
 		if (reading.kind !== 'conditional') throw new Error('narrowing');

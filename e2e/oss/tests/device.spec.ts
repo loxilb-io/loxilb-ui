@@ -1,7 +1,7 @@
 //---------------------------------------------------------
 // Device Details page spec.
 // Read-only dashboard. Beyond the render/API-match checks this pins the
-// F-STATUS-1 regression: "Boot Up" must be derived from the RAW uptime
+// regression: "Boot Up" must be derived from the RAW uptime
 // seconds. The page used to re-parse the already-formatted uptime string
 // ("2d 21h…") so parseFloat("2d") → 2 and boot time collapsed to ≈now.
 //---------------------------------------------------------
@@ -48,7 +48,7 @@ test.describe('@loxilb Device Details page (read-only)', () => {
 		}
 	});
 
-	test('F-STATUS-1: Boot Up is now − uptime, not ≈now', async ({page}) => {
+	test('Boot Up is now − uptime, not ≈now', async ({page}) => {
 		const dev = await gwJson<{uptime?: string}>('/status/device');
 		const uptimeSeconds = parseFloat(String(dev.uptime ?? '').trim().split(' ')[0] ?? '');
 		expect(Number.isFinite(uptimeSeconds) && uptimeSeconds > 3600, 'testbed uptime should be > 1h').toBe(true);
@@ -66,6 +66,6 @@ test.describe('@loxilb Device Details page (read-only)', () => {
 		const displayed = stripSecs((await bootValue.innerText()).trim());
 		const expected = stripSecs(await page.evaluate(secs => new Date(Date.now() - secs * 1000).toLocaleString(), uptimeSeconds));
 
-		expect(displayed, 'Boot Up must equal now − uptime (F-STATUS-1)').toBe(expected);
+		expect(displayed, 'Boot Up must equal now − uptime').toBe(expected);
 	});
 });

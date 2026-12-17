@@ -11,7 +11,7 @@ import {IInstance} from 'types/oam';
 import {useMetricsSnapshot} from './observabilityHooks';
 
 //---------------------------------------------------------
-// Live metrics for a dashboard card (UI-MON-006 compatibility surface)
+// Live metrics for a dashboard card (compatibility surface)
 //---------------------------------------------------------
 // Every metrics card needs the same two things: the instance's flavor (a
 // Prometheus scrape can only be read under the naming table of the backend

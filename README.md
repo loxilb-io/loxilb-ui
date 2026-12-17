@@ -579,7 +579,7 @@ npm run typecheck
 # Unit + backend-contract tests
 npm test
 
-# Verify connector calls map to the vendored backend specs (H4 guard)
+# Verify connector calls map to the vendored backend specs
 npm run api:check-mapping
 
 # End-to-end browser suite (needs a live testbed — see docs/E2E_RUNNING.md)

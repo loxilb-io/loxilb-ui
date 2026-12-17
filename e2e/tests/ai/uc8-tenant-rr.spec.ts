@@ -1,4 +1,4 @@
-// UC-8: two tenants in one band, rotation and per-tenant FIFO.
+// Two tenants in one band, rotation and per-tenant FIFO.
 import {execFileSync} from 'node:child_process';
 import {expect,test} from '../../fixtures';
 import {activeInstance,fullproxyVip,gw} from '../../helpers/api';

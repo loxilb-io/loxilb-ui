@@ -1,5 +1,5 @@
 //---------------------------------------------------------
-// AI Traffic page — the two rendering paths (UI-MON-008)
+// AI Traffic page — the two rendering paths
 //---------------------------------------------------------
 // The derivation itself is covered in observability/aiRequests.test.ts. What
 // is asserted HERE is the thing an operator actually sees, and the regression

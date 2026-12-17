@@ -12,7 +12,7 @@ import {IApiKeyPatch, IApiKeySummary, apiKeyPatchIsEmpty, validateApiKeyPatch} f
 import {hasPrioritySettings, IAIObjectiveEntry, IPriorityDraft, priorityChangedFields, priorityDraftFrom} from 'types/ai_priority';
 
 //---------------------------------------------------------
-// Edit an existing API key (Stage 4.1)
+// Edit an existing API key
 //---------------------------------------------------------
 // ⭐⭐ WHY THIS FORM IS NOT THE CREATE FORM WITH A DIFFERENT TITLE. The wire
 // semantics of the two operations are opposite for the same typed value:

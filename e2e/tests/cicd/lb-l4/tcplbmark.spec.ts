@@ -2,7 +2,7 @@
 // cicd source: cicd/tcplbmark — TCP L4 LB with a firewall mark.
 //   loxicmd create lb <vip> --tcp=2020:8080 --endpoints=…:1 --mark=10
 // The loxicmd `--mark` maps to the LB `block` serviceArgument. Exercises the
-// P2 re-enabled Block control and validates the gateway REST read-back. No
+// re-enabled Block control and validates the gateway REST read-back. No
 // traffic.
 //---------------------------------------------------------
 import {test} from '../../../fixtures';

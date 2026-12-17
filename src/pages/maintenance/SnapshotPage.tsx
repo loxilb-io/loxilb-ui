@@ -113,7 +113,7 @@ export default function SnapshotPage() {
 	};
 
 	// Localized headline first, then the server's verbatim detail — the
-	// snapshot inline-error convention (§5.3); a stale-row 404 must stay
+	// snapshot inline-error convention; a stale-row 404 must stay
 	// readable in the dialog, not collapse to the generic failure text.
 	const reportResult = (res: SnapshotOpResult, successMsg: string) => {
 		if (res.status === 'confirmed') {
@@ -174,7 +174,7 @@ export default function SnapshotPage() {
 
 	// Runbook steps 1+2 in one click: take with trigger pre_upgrade and
 	// auto-pin the result. The name is stamped with the REAL gateway version
-	// from the take response (design §4) — the instance record's version field
+	// from the take response — the instance record's version field
 	// is operator-entered and often stale; the initial take uses it only as a
 	// placeholder, then the pin PATCH renames to the authoritative version.
 	const handlePreUpgrade = () => {
@@ -323,7 +323,7 @@ export default function SnapshotPage() {
 		reportResult(res, next ? t('Snapshot "{{name}}" pinned.', {name: selected.name}) : t('Snapshot "{{name}}" unpinned.', {name: selected.name}));
 	};
 
-	// Typed-confirm delete (§5.3). Pinned snapshots are blocked here — the UI
+	// Typed-confirm delete. Pinned snapshots are blocked here — the UI
 	// mirrors the API's force semantics instead of silently passing force=true.
 	const handleDelete = () => {
 		if (!writesReady) return;

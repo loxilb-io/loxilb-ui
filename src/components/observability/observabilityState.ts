@@ -4,7 +4,7 @@
 import {classifyFreshness, IMetricsSnapshot, ObservabilityViewState} from 'types/observability';
 
 //---------------------------------------------------------
-// Ten-state classifier (UI-MON-005)
+// Ten-state classifier
 //---------------------------------------------------------
 // The one precedence table that turns "what do we know about this panel"
 // into the discriminated view state every observability panel renders

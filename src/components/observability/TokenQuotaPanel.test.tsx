@@ -1,5 +1,5 @@
 //---------------------------------------------------------
-// Token-quota panel — what an operator is TOLD (Stage 3.6)
+// Token-quota panel — what an operator is TOLD
 //---------------------------------------------------------
 // The derivation is pinned in observability/tokenQuota.test.ts. This file
 // pins the half derivation cannot: the words.

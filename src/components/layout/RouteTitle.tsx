@@ -50,7 +50,7 @@ export function titleKeyFor(pathname: string): string | undefined {
 }
 
 //---------------------------------------------------------
-// The page's one <h1> (Stage 5.2)
+// The page's one <h1>
 //---------------------------------------------------------
 // ⚠️⚠️ WHY THIS IS IN THE LAYOUT AND NOT IN EACH PAGE. No route had an h1 at
 // all — `page-has-heading-one` was the last rule frozen in the axe baseline —

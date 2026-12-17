@@ -56,7 +56,7 @@ describe('document.title per route and language', () => {
 });
 
 //---------------------------------------------------------
-// The page's one <h1> (Stage 5.2)
+// The page's one <h1>
 //---------------------------------------------------------
 // `page-has-heading-one` was the last rule frozen in the route-level axe
 // baseline, and it is checked here too because the axe pass only visits a

@@ -1,15 +1,15 @@
 // Snapshot family — OpResult contract, preserving this family's
 // two hard-won conventions: mutations NEVER reject (a thrown fetch stranded
-// the restore wizard's non-dismissable committing screen, §9.3 case 3), and
+// the restore wizard's non-dismissable committing screen), and
 // restore's 200-with-failure-outcome is DATA (the wizard renders the gateway
 // outcome verbatim), not an error mapping.
 //
 // Real defects pinned:
-//  D9  A 201 whose body fails to parse yields success-with-undefined-snapshot
+//  A 201 whose body fails to parse yields success-with-undefined-snapshot
 //      — the pre-upgrade flow then silently skips the pin PATCH (the snapshot
 //      exists unpinned, no warning), and the rename-to-real-version step is
 //      lost.
-//  D10 The network-failure result is raw English concat ("... failed: ...
+//  - The network-failure result is raw English concat ("... failed: ...
 //      (server unreachable)") shown verbatim in popups; it must
 //      be a mapped, localized `unavailable`.
 import {afterEach, beforeEach, describe, expect, it, vi, type Mock} from 'vitest';
@@ -29,7 +29,7 @@ afterEach(() => {
 });
 
 describe('snapshot mutations return OpResult', () => {
-	it('D9: 201 with an unparseable body → failed with a parse code, never success-without-snapshot', async () => {
+	it('201 with an unparseable body → failed with a parse code, never success-without-snapshot', async () => {
 		mockFetch('<html>proxy interstitial</html>', 201);
 		const res: any = await request_take_snapshot(1, {name: 'x'});
 		expect(res.status).toBe('failed');
@@ -37,7 +37,7 @@ describe('snapshot mutations return OpResult', () => {
 		expect(res.data).toBeUndefined();
 	});
 
-	it('D10: OAM unreachable → outcome unknown, and it still never rejects', async () => {
+	it('OAM unreachable → outcome unknown, and it still never rejects', async () => {
 		(global.fetch as Mock).mockRejectedValue(new TypeError('Failed to fetch'));
 		const res: any = await request_take_snapshot(1, {name: 'x'});
 		expect(res.status).toBe('unknown');
@@ -91,7 +91,7 @@ describe('request_restore_snapshot keeps the 200-with-failure-outcome contract',
 		expect(res.status).toBe('failed');
 	});
 
-	it('never rejects on network failure (wizard §9.3 case 3 stays fixed)', async () => {
+	it('never rejects on network failure (the wizard never sticks on its committing screen)', async () => {
 		(global.fetch as Mock).mockRejectedValue(new TypeError('Failed to fetch'));
 		const res: any = await request_restore_snapshot('s1', 'commit');
 		expect(res.status).toBe('unknown');

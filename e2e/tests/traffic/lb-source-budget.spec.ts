@@ -1,5 +1,5 @@
 //---------------------------------------------------------
-// LB create form — source-check slot budget against the live gateway (SRC-E2E-06).
+// LB create form — source-check slot budget against the live gateway.
 //---------------------------------------------------------
 // The caption must equal what the gateway says, read at the same moment — never
 // local arithmetic. Then a rule carrying a source is created through the UI, and
@@ -37,7 +37,7 @@ test.describe('@gw LB source-check slot budget (live)', () => {
 		await sweepFirewallRules();
 	});
 
-	test('SRC-E2E-06: the caption equals the gateway\'s budget, before and after a create', async ({page}) => {
+	test('the caption equals the gateway\'s budget, before and after a create', async ({page}) => {
 		const before = await gatewayBudget();
 		test.skip(!before, 'this gateway does not report lb_allowed_sources');
 		test.skip(!before!.ready || before!.limit === undefined || before!.in_use === undefined, 'the testbed has no free source-check slot, or reports no budget');

@@ -1,4 +1,4 @@
-// UC-8 bounded weighted dispatch: 8:3:1 with all three bands backlogged.
+// Bounded weighted dispatch: 8:3:1 with all three bands backlogged.
 // Raw credentials are sent to the isolated client over stdin only.
 import {execFileSync} from 'node:child_process';
 import {expect, test} from '../../fixtures';

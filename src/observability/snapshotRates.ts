@@ -7,7 +7,7 @@ import {computeCounterRate, RateResult} from './rates';
 import {aggregateSum, selectSamples} from './selectors';
 
 //---------------------------------------------------------
-// Snapshot-pair rate selectors (UI-MON-003/007)
+// Snapshot-pair rate selectors
 //---------------------------------------------------------
 // Per-label-group counter rates derived from the shared snapshot history.
 // Grouping first sums the family's finite samples within each group (an

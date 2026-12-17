@@ -58,7 +58,7 @@ describe('axe: language selector', () => {
 });
 
 describe('axe: observability building blocks', () => {
-	// The shared blocks every observability page (UI-MON-007..014) renders
+	// The shared blocks every observability page renders
 	// through. A violation here would multiply across all six pages.
 	it('state frame terminal states have no violations', async () => {
 		const ObservabilityStateFrame = (await import('components/observability/ObservabilityStateFrame')).default;
@@ -97,7 +97,7 @@ describe('axe: observability building blocks', () => {
 		await expectNoViolations(container);
 	});
 
-	// J3 draws two tables of its own rather than going through DataTable, so
+	// The bearer and keyset panels draw two tables of their own rather than going through DataTable, so
 	// neither inherits that component's header/scope structure. Both carry a
 	// status chip whose meaning must not rest on colour alone.
 	it('bearer admission panel has no violations', async () => {

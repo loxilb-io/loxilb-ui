@@ -224,7 +224,7 @@ describe('AI Gateway validation matrix', () => {
 		expect(issueFields(configuration({kvEngineType: 'sglang', kvHashAlgo: 'sha256_cbor'}))).toContain('kvHashAlgo');
 	});
 
-	it('rejects CHWBL prefix hash settings on a non-CHWBL selector, admits them under sel chwbl (F-CHWBL)', () => {
+	it('rejects CHWBL prefix hash settings on a non-CHWBL selector, admits them under sel chwbl', () => {
 		// The gateway silently drops these fields off sel 8/10 (verified live);
 		// the form must refuse instead of losing operator input.
 		expect(issueFields(configuration({chwbl_prefix_hash_level: 2}))).toContain('chwbl_prefix_hash_level');
@@ -235,7 +235,7 @@ describe('AI Gateway validation matrix', () => {
 		expect(validateAIConfiguration(configuration({chwbl_prefix_hash_level: '' as unknown as number}))).toEqual([]);
 	});
 
-	it('strips unset/placeholder CHWBL fields from the wire and keeps real ones (F-CHWBL)', () => {
+	it('strips unset/placeholder CHWBL fields from the wire and keeps real ones', () => {
 		const stripped = serializeAIConfiguration(configuration({chwbl_prefix_hash_level: '' as unknown as number})).serviceArguments;
 		expect('chwbl_prefix_hash_level' in stripped).toBe(false);
 		expect('chwbl_prefix_hash_flags' in stripped).toBe(false);
@@ -719,7 +719,7 @@ describe('circuit breaker resolution', () => {
 	});
 });
 
-describe('expert admission arguments are CLI/API-only (D-01)', () => {
+describe('expert admission arguments are CLI/API-only', () => {
 	const twelve = [
 		'fc_wake_policy', 'fc_band_weights', 'fc_band_min_share_pct', 'fc_band_queue_pct', 'fc_band_wait_ms',
 		'fc_critical_reserve_pct', 'fc_shed_queue', 'fc_tenant_wake', 'fc_llmd_headers',

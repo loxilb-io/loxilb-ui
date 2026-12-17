@@ -1,11 +1,11 @@
 // Remainder families — the same false-success class
 // pinned once per family before the sweep migration:
 //
-//  D11 Every family below except vxlan accepts HTTP 200 + {result:"fail"}
+//  - Every family below except vxlan accepts HTTP 200 + {result:"fail"}
 //      as success (vxlan alone adopted isMutationFailure; sni_certificates'
 //      sniSoftError only matches results starting with 'Error', so the
 //      plain 'fail' envelope slips through there too).
-//  D12 qos create's client-side validation returns raw English strings.
+//  - qos create's client-side validation returns raw English strings.
 //
 // The vxlan row is a keep-green guard for the rename (its legacy check was
 // already correct; the OpResult status name is the only change).
@@ -45,7 +45,7 @@ afterEach(() => {
 	vi.unstubAllGlobals();
 });
 
-describe('D11: 200 + {result:"fail"} maps to failed in every remaining family', () => {
+describe('200 + {result:"fail"} maps to failed in every remaining family', () => {
 	const CASES: Array<[string, () => Promise<any>]> = [
 		['bfd', () => request_delete_bfd(INST, '10.0.0.2')],
 		['bgp', () => request_delete_bgp_neighbor(INST, '10.0.0.2', 65001)],
@@ -85,7 +85,7 @@ describe('D11: 200 + {result:"fail"} maps to failed in every remaining family', 
 	});
 });
 
-describe('D12: qos client-side validation is a mapped invalid', () => {
+describe('qos client-side validation is a mapped invalid', () => {
 	it('missing target → invalid/.client_invalid, nothing sent, raw text diagnostics-only', async () => {
 		const res: any = await request_create_qos_policy(INST, {targetObject: {polObjName: '  ', attachment: 0}} as any);
 		expect(res.status).toBe('invalid');

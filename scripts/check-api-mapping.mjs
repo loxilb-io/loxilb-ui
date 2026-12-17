@@ -1,4 +1,4 @@
-// H4 mapping-correctness guard.
+// Mapping-correctness guard: every connector call maps to a declared backend route.
 //
 // Extracts every REST call the connector layer makes (GET/POST/PUT/PATCH/
 // DELETE _INST and _OAM variants, incl. GET_INST_TEXT / UPLOAD_FILE_OAM /

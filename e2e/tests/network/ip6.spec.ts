@@ -2,7 +2,7 @@
 // IPv6 address page spec.
 // Same IPPage component with family=ipv6.
 //
-// GW-5 (gateway bug, OPEN): POST /config/ipv6address returns 200 but
+// Gateway defect (open): POST /config/ipv6address returns 200 but
 // GET /config/ipv6address/all always returns an empty ipAttr[] — created IPv6
 // addresses are never listed. The IPv6 page therefore shows no rows, and since
 // this page's create path is "Add address" on an existing row (there is no plain Add button),
@@ -32,7 +32,7 @@ test.describe('@gw IPv6 address page', () => {
 		// consoleGuard (auto) asserts no uncaught errors + no error-page redirect.
 	});
 
-	// GW-5: gateway does not list IPv6 addresses, so there is no row to edit
+	// Gateway does not list IPv6 addresses, so there is no row to edit
 	// (create) or delete through the UI. Re-enable once GET returns them.
 	test.skip('E-add: adding to the base row\'s device POSTs {dev, ::30}, then D', async () => {});
 	test.skip('V-cidr: a bare IPv6 (no mask) blocks Add', async () => {});

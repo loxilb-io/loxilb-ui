@@ -21,8 +21,8 @@ import {toPageState} from 'components/state/pageState';
 //
 // The registry is operator-published on the gateway. This page reads it;
 // the only action anywhere on it is Refresh. Add/Edit/Delete/Upload/
-// Activate controls (and any mutation HTTP) are a requirements violation
-// (AC-12). Publication is all-or-nothing: every row shown has already
+// Activate controls (and any mutation HTTP) are a requirements violation.
+// Publication is all-or-nothing: every row shown has already
 // passed artifact digest verification and tokenizer load — there is no
 // partial/invalid state to render.
 //---------------------------------------------------------
@@ -75,7 +75,7 @@ export default function PublishedProfilesPage() {
 
 	// Client-side search over the fields an operator knows a model by: the
 	// profile ID, the base model path, and any served alias. The registry is
-	// fetched whole (no server-side query surface, AC-12 read-only), so
+	// fetched whole (no server-side query surface; read-only), so
 	// substring matching here is the entire search implementation.
 	const [search, set_search] = useState('');
 	const needle = search.trim().toLowerCase();
@@ -100,7 +100,7 @@ export default function PublishedProfilesPage() {
 	};
 
 	// registryGeneration 0 + empty set is the documented no-registry-published
-	// state — a NORMAL condition, never an error route (AC-03, GW-02).
+	// state — a NORMAL condition, never an error route.
 	const isLegacyEmpty = registry !== undefined && (registry.registryGeneration ?? 0) === 0 && profiles.length === 0;
 
 	return (
@@ -119,8 +119,8 @@ export default function PublishedProfilesPage() {
 				<Chip size="small" variant="outlined" label={`${t('Generation')} ${registry?.registryGeneration ?? '—'}`} />
 				{registry?.setDigest && (
 					/* Truncated by CSS only — the full digest must stay in the DOM:
-					   it is the registry's provenance identity, and E2E (MP-E2E,
-					   live-P7) locates it by its full text. */
+					   it is the registry's provenance identity, and the E2E specs (mock
+					   and live) locate it by its full text. */
 					<Tooltip title={<span style={{fontFamily: 'monospace'}}>{registry.setDigest}</span>}>
 						<Chip size="small" variant="outlined" sx={{fontFamily: 'monospace', maxWidth: 420}} label={`${t('Set Digest')} ${registry.setDigest}`} />
 					</Tooltip>

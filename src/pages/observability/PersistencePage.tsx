@@ -1,5 +1,5 @@
 //---------------------------------------------------------
-// Persistence observability page (UI-MON-014)
+// Persistence observability page
 //---------------------------------------------------------
 // Urgent persistence state only: unsaved changes, auto-persist failing,
 // quarantined snapshots and how this process booted. Persist/restore
@@ -30,7 +30,7 @@ export default function PersistencePage() {
 	const instance = useInstanceFromURL();
 	const applicable = useObservabilityApplicable('page.persistence');
 	const {snapshot, isLoading, cadenceMs, refetch} = useMetricsSnapshot(applicable ? instance : null);
-	// Stage 3.5: let the no-data state say WHY, from the manifest contract.
+	// Let the no-data state say WHY, from the manifest contract.
 	const absence = useAbsenceExplanation('page.persistence', snapshot);
 	const diagnostics = useDiagnostics(instance, applicable);
 

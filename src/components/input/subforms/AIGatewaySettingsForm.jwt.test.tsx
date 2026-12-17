@@ -1,5 +1,5 @@
 //---------------------------------------------------------
-// JWT credential policy + profile selector on the AI rule form (J2).
+// JWT credential policy + profile selector on the AI rule form.
 //
 // Pins: the selector appears only under a mode that consults it, its options
 // come from the configured profiles (so an unconfigured name is unreachable

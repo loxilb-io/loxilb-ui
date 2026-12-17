@@ -1,5 +1,5 @@
 //---------------------------------------------------------
-// Policer attachment (Stage 3.3, on the QoS page)
+// Policer attachment (on the QoS page)
 //---------------------------------------------------------
 // Which configured policers are actually programmed in the datapath, and
 // which are configured but shaping nothing.

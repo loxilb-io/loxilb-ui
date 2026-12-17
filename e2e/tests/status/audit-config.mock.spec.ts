@@ -1,5 +1,5 @@
 //---------------------------------------------------------
-// Audit Trail page (AUDCFG-E2E-01..07), mock contract layer.
+// Audit Trail page, mock contract layer.
 //---------------------------------------------------------
 // What the trail keeps and where it is sent: the policy, the compliance sink
 // and the named sinks. EVERY /audit/* request is answered here, so nothing in
@@ -83,7 +83,7 @@ test.describe('@gw Audit Trail page — administrator (mock)', () => {
 		instName = (await activeInstance()).name;
 	});
 
-	test('AUDCFG-E2E-01: a policy change sends all six values and is reported from the readback', async ({page}) => {
+	test('a policy change sends all six values and is reported from the readback', async ({page}) => {
 		const gw = await mockGateway(page);
 		await openAuditPage(page);
 		await expect(stat(page, 'audit-policy', 'Seal a segment at (bytes)')).toHaveText('67108864');
@@ -106,7 +106,7 @@ test.describe('@gw Audit Trail page — administrator (mock)', () => {
 		await expect(stat(page, 'audit-policy', 'Keep at most (bytes of sealed segments)')).toHaveText('1073741824');
 	});
 
-	test('AUDCFG-E2E-02: a refused policy (400, no body) keeps the dialog and what was typed', async ({page, consoleGuard}) => {
+	test('a refused policy (400, no body) keeps the dialog and what was typed', async ({page, consoleGuard}) => {
 		consoleGuard.allowRequest({status: 400, path: /\/audit\/policy$/});
 		const gw = await mockGateway(page, {policyAnswer: 400});
 		await openAuditPage(page);
@@ -120,7 +120,7 @@ test.describe('@gw Audit Trail page — administrator (mock)', () => {
 		expect(gw.policy).toEqual(POLICY);
 	});
 
-	test('AUDCFG-E2E-03: `{}` from the policy read is no writer: unknown, and nothing to press', async ({page}) => {
+	test('`{}` from the policy read is no writer: unknown, and nothing to press', async ({page}) => {
 		await mockGateway(page, {policy: {}});
 		await openAuditPage(page);
 		const section = page.getByTestId('audit-policy');
@@ -129,7 +129,7 @@ test.describe('@gw Audit Trail page — administrator (mock)', () => {
 		await expect(section.getByText('Seal a segment at (bytes)')).toHaveCount(0);
 	});
 
-	test('AUDCFG-E2E-04: a named sink is added, read back by name, then deleted and confirmed by a 404', async ({page, consoleGuard}) => {
+	test('a named sink is added, read back by name, then deleted and confirmed by a 404', async ({page, consoleGuard}) => {
 		// The read that confirms the delete. It must stay on the page: a 404
 		// for one sink is not a missing page.
 		consoleGuard.allowRequest({status: 404, path: /\/audit\/sinks\/e2e-lake$/});
@@ -165,7 +165,7 @@ test.describe('@gw Audit Trail page — administrator (mock)', () => {
 		await expect(page.getByTestId('audit-named-sink-e2e-edr')).toBeVisible();
 	});
 
-	test('AUDCFG-E2E-05: a compliance sink with no session yet is a row, not an alarm; a save sends no counter back', async ({page}) => {
+	test('a compliance sink with no session yet is a row, not an alarm; a save sends no counter back', async ({page}) => {
 		const gw = await mockGateway(page, {sink: {enabled: true, address: 'siem.example:6514', ca_bundle_path: '/etc/loxilb/ca.pem', submitted: 90, write_errors: 2, last_error: 'broken pipe'}});
 		await openAuditPage(page);
 		const section = page.getByTestId('audit-compliance-sink');
@@ -188,7 +188,7 @@ test.describe('@gw Audit Trail page — operator (mock)', () => {
 		instName = (await activeInstance()).name;
 	});
 
-	test('AUDCFG-E2E-06: an operator reads the settings and is offered no control', async ({page}) => {
+	test('an operator reads the settings and is offered no control', async ({page}) => {
 		const gw = await mockGateway(page, {named: {'e2e-edr': {...EDR}}});
 		await openAuditPage(page);
 		await expect(page.getByTestId('audit-read-only')).toContainText('needs the administrator role');
@@ -207,7 +207,7 @@ test.describe('@gw Audit Trail page — viewer (mock)', () => {
 		instName = (await activeInstance()).name;
 	});
 
-	test('AUDCFG-E2E-07: a viewer is told the page is not for the role, and no audit read is sent', async ({page}) => {
+	test('a viewer is told the page is not for the role, and no audit read is sent', async ({page}) => {
 		const reads: string[] = [];
 		page.on('request', r => {
 			if (AUDIT_RE.test(new URL(r.url()).pathname)) reads.push(r.url());

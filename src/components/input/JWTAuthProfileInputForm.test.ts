@@ -1,5 +1,5 @@
 //---------------------------------------------------------
-// JWT profile form ↔ entry mapping (J1)
+// JWT profile form ↔ entry mapping
 //---------------------------------------------------------
 // The form holds numerics as RAW TEXT and defaults as BLANKS. Both choices
 // exist to keep "the operator did not choose" distinguishable from "the

@@ -6,7 +6,7 @@ import {OpResult} from 'connector/fetcher/opResult';
 import {RuntimeMetricType} from 'observability/metricManifest';
 
 //---------------------------------------------------------
-// Observability snapshot model (UI-MON-002)
+// Observability snapshot model
 //---------------------------------------------------------
 // The label-preserving snapshot the observability surface is built on. The
 // raw layer NEVER aggregates: every sample keeps its full label set, and any
@@ -112,7 +112,7 @@ export function classifyFreshness(receivedAtMs: number, nowMs: number, cadenceMs
 }
 
 //---------------------------------------------------------
-// Ten-state view model (request state table, UI-MON-005)
+// Ten-state view model (request state table)
 //---------------------------------------------------------
 // The discriminated union every observability panel renders through. `zero`
 // is deliberately NOT a member: a series that exists with value 0 is ordinary

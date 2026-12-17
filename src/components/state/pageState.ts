@@ -120,7 +120,7 @@ export function fromFailure(failure: OpResult): PageDataState<never> {
 }
 
 /**
- * The write-guard rule (task doc §2.3): stale data can be *looked at*, never
+ * The write-guard rule: stale data can be *looked at*, never
  * *acted on*. This answers "may the operator act on the ROWS on screen?" —
  * Edit and Delete take a selected row as their target, so rows we cannot vouch
  * for make them unsafe.

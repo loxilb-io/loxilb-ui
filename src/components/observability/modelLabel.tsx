@@ -12,7 +12,7 @@
 //
 // Lives under components/ because a panel mounted on a configuration page
 // must not import from pages/ — the same move formatRate and PanelPaper made
-// in J3. pages/observability/common.tsx re-exports both names, so existing
+// with the JWT observability panels. pages/observability/common.tsx re-exports both names, so existing
 // page code is unchanged.
 
 import {Tooltip, Typography} from '@mui/material';

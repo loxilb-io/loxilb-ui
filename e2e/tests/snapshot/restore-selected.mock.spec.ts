@@ -1,5 +1,5 @@
 //---------------------------------------------------------
-// Restore of selected domains (SNAPSEL-E2E-01..04), mock contract layer.
+// Restore of selected domains, mock contract layer.
 //---------------------------------------------------------
 // The snapshot list, the restore route and the single-snapshot read are all
 // answered here, so nothing in this file restores anything on the testbed.
@@ -112,7 +112,7 @@ test.describe('@gw Restore of selected domains (mock)', () => {
 		inst = await activeInstance();
 	});
 
-	test('SNAPSEL-E2E-01: a selection gets its own dry-run and the commit carries the same list', async ({page}) => {
+	test('a selection gets its own dry-run and the commit carries the same list', async ({page}) => {
 		const be = await mockBackend(page);
 		const wizard = await openWizard(page);
 		for (const d of ['loadbalancer', 'firewall', 'auditsink']) await expect(wizard.getByLabel(`Restore ${d}`)).toBeChecked();
@@ -139,7 +139,7 @@ test.describe('@gw Restore of selected domains (mock)', () => {
 		]);
 	});
 
-	test('SNAPSEL-E2E-02: a backend that answers for the whole document does not unlock the restore', async ({page}) => {
+	test('a backend that answers for the whole document does not unlock the restore', async ({page}) => {
 		const be = await mockBackend(page, {knowsComponents: false});
 		const wizard = await openWizard(page);
 		await wizard.getByLabel('Restore loadbalancer').uncheck();
@@ -150,7 +150,7 @@ test.describe('@gw Restore of selected domains (mock)', () => {
 		expect(be.calls.filter(c => c.mode === 'commit')).toEqual([]);
 	});
 
-	test('SNAPSEL-E2E-03: with every domain cleared nothing is sent', async ({page}) => {
+	test('with every domain cleared nothing is sent', async ({page}) => {
 		const be = await mockBackend(page);
 		const wizard = await openWizard(page);
 		for (const d of ['loadbalancer', 'firewall', 'auditsink']) await wizard.getByLabel(`Restore ${d}`).uncheck();
@@ -161,7 +161,7 @@ test.describe('@gw Restore of selected domains (mock)', () => {
 		expect(be.calls).toEqual([{sid: SNAP_ID, mode: 'dry-run'}]);
 	});
 
-	test('SNAPSEL-E2E-04: undo restores the pre-restore snapshot for the same domains, dry-run first', async ({page}) => {
+	test('undo restores the pre-restore snapshot for the same domains, dry-run first', async ({page}) => {
 		const be = await mockBackend(page);
 		const wizard = await openWizard(page);
 		await wizard.getByLabel('Restore loadbalancer').uncheck();

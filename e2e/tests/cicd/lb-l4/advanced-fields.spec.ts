@@ -1,13 +1,13 @@
 //---------------------------------------------------------
-// P2 capability spec (not a single cicd dir): proves the re-enabled
+// Capability spec (not a single cicd dir): proves the re-enabled
 // LBInputForm Advanced controls — Security (fullproxy-gated), SNAT,
 // Proxy Protocol v2, Private IP, Block — are wired end-to-end: the UI
 // emits the right serviceArgument and the gateway stores it (REST
-// read-back). These were commented out in AdvancedSettingsForm; P2
+// read-back). These were commented out in AdvancedSettingsForm; they
 // re-enables them with the delta-onChange pattern. No traffic.
 //
 // Egress is deliberately NOT covered here — its full scenario needs the
-// P6 tunnel/egress feature; it is validated there.
+// tunnel/egress feature; it is validated there.
 //---------------------------------------------------------
 import {test} from '../../../fixtures';
 import {activeInstance, fullproxyVip, sweepFirewallRules, sweepLbRules} from '../../../helpers/api';
@@ -29,7 +29,7 @@ const FP_VIP = fullproxyVip();
 // gateway/loxilb persistence gap, not a UI defect. Pin it with readbackOmit so
 // the UI-wiring proof stays while the gap is documented, not silently green.
 const fullnat: LbRecipe = {
-	cicd: 'P2/advanced-fullnat',
+	cicd: 'advanced-fields/fullnat',
 	name: 'e2e-cicd-adv-fullnat',
 	vip: '203.0.113.51',
 	port: '2020',
@@ -49,7 +49,7 @@ const fullnat: LbRecipe = {
 // Security only becomes enabled once mode=fullproxy — the control stays
 // disabled otherwise. Validates the fullproxy gating + the enum mapping.
 const fullproxy: LbRecipe = {
-	cicd: 'P2/advanced-fullproxy-security',
+	cicd: 'advanced-fields/fullproxy-security',
 	name: 'e2e-cicd-adv-fullproxy',
 	vip: FP_VIP,
 	port: '20052',
@@ -61,7 +61,7 @@ const fullproxy: LbRecipe = {
 
 let instName: string;
 
-test.describe('P2 — re-enabled LB Advanced fields round-trip through the gateway', () => {
+test.describe('re-enabled LB Advanced fields round-trip through the gateway', () => {
 	test.beforeAll(async () => {
 		instName = (await activeInstance()).name;
 		await sweepLbRules();

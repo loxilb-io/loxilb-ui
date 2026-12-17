@@ -47,7 +47,7 @@ export function completedRequestRate(history: readonly IMetricsSnapshot[], maxGa
 }
 
 //---------------------------------------------------------
-// Offered load, denials and the error ratio (UI-MON-008)
+// Offered load, denials and the error ratio
 //---------------------------------------------------------
 // What the outcome partition unlocked. Upstream states the three readings at
 // the source (api/prometheus/ai_metrics.go):

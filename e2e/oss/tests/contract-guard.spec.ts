@@ -1,5 +1,5 @@
 //---------------------------------------------------------
-// LX-CONTRACT — the UI must stay inside upstream loxilb's swagger.
+// The UI must stay inside upstream loxilb's swagger.
 //
 // This is the backward-compatibility spec the other loxilb specs lean on.
 // Instead of asserting page-by-page that some control is hidden, it watches
@@ -41,7 +41,7 @@ const LB_PORT = '18060';
 
 let instName: string;
 
-test.describe('@loxilb LX-CONTRACT — no gateway-only API surface reaches a loxilb instance', () => {
+test.describe('@loxilb no gateway-only API surface reaches a loxilb instance', () => {
 	test.beforeAll(async () => {
 		instName = await requireLoxilbInstance();
 	});
@@ -52,12 +52,12 @@ test.describe('@loxilb LX-CONTRACT — no gateway-only API surface reaches a lox
 	});
 
 	//---------------------------------------------------------
-	// LX-CONTRACT-0 — the guard itself
+	// The guard itself
 	//---------------------------------------------------------
 	// A contract guard that matches nothing passes every test for the wrong
 	// reason. Before trusting a green result anywhere below, prove the oracle
 	// is loaded and the matcher fires on a request that IS a violation.
-	test('LX-CONTRACT-0: the guard detects a gateway-only request (self-test)', async ({page, consoleGuard}) => {
+	test('the guard detects a gateway-only request (self-test)', async ({page, consoleGuard}) => {
 		const map = capabilityMap();
 		expect(map.gatewayOnlyPaths.length, 'capability map has gateway-only paths').toBeGreaterThan(0);
 		expect(Object.keys(map.gatewayOnlyEnumValues).length, 'capability map has gateway-only enum sites').toBeGreaterThan(0);
@@ -90,9 +90,9 @@ test.describe('@loxilb LX-CONTRACT — no gateway-only API surface reaches a lox
 	});
 
 	//---------------------------------------------------------
-	// LX-CONTRACT-1 — read paths
+	// Read paths
 	//---------------------------------------------------------
-	test('LX-CONTRACT-1: browsing every shared page sends nothing outside the loxilb spec', async ({page, consoleGuard}) => {
+	test('browsing every shared page sends nothing outside the loxilb spec', async ({page, consoleGuard}) => {
 		// loxilb's /status/device is shell-exec based and 500s transiently
 		// (200 on re-probe); the cards degrade in-page. Not a contract failure.
 		consoleGuard.allow(/Failed to load resource.*50\d/i);
@@ -115,9 +115,9 @@ test.describe('@loxilb LX-CONTRACT — no gateway-only API surface reaches a lox
 	});
 
 	//---------------------------------------------------------
-	// LX-CONTRACT-2 — write paths (the silent-drop class)
+	// Write paths (the silent-drop class)
 	//---------------------------------------------------------
-	test('LX-CONTRACT-2: the LB create/edit/delete round-trip sends nothing outside the loxilb spec', async ({page}) => {
+	test('the LB create/edit/delete round-trip sends nothing outside the loxilb spec', async ({page}) => {
 		const guard = await attachContractGuard(page);
 		await gotoLoxilbPage(page, 'traffic/lb', instName);
 		guard.reset();

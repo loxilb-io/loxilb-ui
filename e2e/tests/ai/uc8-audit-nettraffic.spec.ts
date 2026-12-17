@@ -1,4 +1,4 @@
-// UC-8 C5: CLI network identity, UI readback and real strict/advisory traffic.
+// CLI network identity, UI readback and real strict/advisory traffic.
 import {execFileSync} from 'node:child_process';
 import {expect,test} from '../../fixtures';
 import {activeInstance,fullproxyVip,gw} from '../../helpers/api';

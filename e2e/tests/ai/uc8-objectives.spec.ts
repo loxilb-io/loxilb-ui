@@ -1,4 +1,4 @@
-// UC-8 objective CRUD on an explicitly selected, dedicated QA instance.
+// Objective CRUD on an explicitly selected, dedicated QA instance.
 // Config/readback only: this does not prove request scheduling or traffic.
 import {execFileSync} from 'node:child_process';
 import {expect, test} from '../../fixtures';

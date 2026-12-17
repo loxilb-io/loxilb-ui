@@ -1,13 +1,13 @@
 //---------------------------------------------------------
-// Published Model Profiles — mock contract layer (MP-E2E-001..004).
+// Published Model Profiles — mock contract layer.
 //
 // Playwright route interception pins every registry shape and error state
 // deterministically at the OAM→gateway proxy boundary; the login/session and
-// instance resolution stay real. The loxilb-flavor case (MP-E2E-005) lives
+// instance resolution stay real. The loxilb-flavor case lives
 // in e2e/oss/tests/gating.spec.ts + contract-guard, where a real plain
 // loxilb answers.
 //
-// The inventory is READ-ONLY by requirement (AC-12): these specs also count
+// The inventory is READ-ONLY by requirement: these specs also count
 // every non-GET request that touches the profile endpoints — the number is
 // zero, always.
 //---------------------------------------------------------
@@ -47,7 +47,7 @@ const PROFILES = [
 
 const REGISTRY = {registryGeneration: 4, setDigest: 'sha256:2f7c1e99aa04', profiles: PROFILES};
 const REGISTRY_GEN0 = {registryGeneration: 0, profiles: []};
-// MP-E2E-004: only contract-required fields — every optional key absent.
+// Only contract-required fields — every optional key absent.
 const REGISTRY_MINIMAL = {
 	registryGeneration: 2,
 	setDigest: 'sha256:0011deadbeef',
@@ -80,7 +80,7 @@ test.describe('@gw Published Model Profiles — mock contract', () => {
 		instName = (await activeInstance()).name;
 	});
 
-	test('MP-E2E-001: populated inventory — rows, registry header, sort, zero mutation surface', async ({page}) => {
+	test('populated inventory — rows, registry header, sort, zero mutation surface', async ({page}) => {
 		const counter = await mockList(page, REGISTRY);
 		await page.goto(`instance/ai/profiles?name=${instName}`);
 
@@ -105,7 +105,7 @@ test.describe('@gw Published Model Profiles — mock contract', () => {
 		await expect(page.getByRole('textbox', {name: 'Alias Policy'})).toHaveValue('Base model + allowed aliases');
 		await expect(page.getByRole('textbox', {name: 'Allowed Aliases'})).toHaveValue('qwen-chat');
 
-		// AC-12: no mutation affordance, no mutation HTTP.
+		// No mutation affordance, no mutation HTTP.
 		for (const action of ['Add', 'Delete', 'Edit'] as const) {
 			await expect(toolbarButton(page, action), `${action} must not exist on the read-only inventory`).toHaveCount(0);
 		}
@@ -117,7 +117,7 @@ test.describe('@gw Published Model Profiles — mock contract', () => {
 		expect(counter.mutationRequests(), 'mutation HTTP against the profile registry').toEqual([]);
 	});
 
-	test('MP-E2E-002: gen0 empty registry is a normal legacy state, not an error', async ({page}) => {
+	test('gen0 empty registry is a normal legacy state, not an error', async ({page}) => {
 		await mockList(page, REGISTRY_GEN0);
 		await page.goto(`instance/ai/profiles?name=${instName}`);
 
@@ -129,7 +129,7 @@ test.describe('@gw Published Model Profiles — mock contract', () => {
 		// The consoleGuard fixture asserts no error-page redirect on teardown.
 	});
 
-	test('MP-E2E-003: 401/403/500/503 render as four distinct inline states', async ({page, consoleGuard}) => {
+	test('401/403/500/503 render as four distinct inline states', async ({page, consoleGuard}) => {
 		for (const status of [401, 403, 500, 503]) consoleGuard.allowRequest({status, path: /\/config\/ai\/model-profiles$/});
 
 		// 403 → denied (permission vocabulary).
@@ -171,7 +171,7 @@ test.describe('@gw Published Model Profiles — mock contract', () => {
 		expect(page.url(), 'gateway-origin 401 must not log the session out').toContain('instance/ai/profiles');
 	});
 
-	test('MP-E2E-004: absent optional fields render clean — no null/undefined artifacts', async ({page}) => {
+	test('absent optional fields render clean — no null/undefined artifacts', async ({page}) => {
 		await mockList(page, REGISTRY_MINIMAL);
 		await page.goto(`instance/ai/profiles?name=${instName}`);
 

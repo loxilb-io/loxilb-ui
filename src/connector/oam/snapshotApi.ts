@@ -1,10 +1,10 @@
 //---------------------------------------------------------
-// Instance snapshot orchestration API (docs/SNAPSHOT_UI_DESIGN.md §6).
+// Instance snapshot orchestration API.
 //
 // All endpoints are OAM's — the UI never talks to the gateway's
 // /config/snapshot|restore directly; OAM proxies, stores and audits.
 // Reads throw through assertOk (inline error banner); mutations return
-// OpResult ( batch 4) and NEVER reject — a thrown fetch once
+// OpResult and NEVER reject — a thrown fetch once
 // stranded the restore wizard's non-dismissable committing screen.
 //---------------------------------------------------------
 import {snapshotScope, SnapshotScope} from 'types/snapshot_scope';
@@ -63,7 +63,7 @@ export type SnapshotMutationResult = OpResult<ISnapshot>;
 // fetch_data RETHROWS network-level failures (OAM host unreachable) instead
 // of returning a SimpleResponse. An uncaught rejection here would strand the
 // UI mid-flow — the restore wizard's non-dismissable "committing" screen
-// being the worst case (found by §9.3 case 3). Every mutation converts a
+// being the worst case (the wizard stuck on its committing screen). Every mutation converts a
 // thrown error into a mapped `unavailable` OpResult instead.
 
 export async function request_take_snapshot(
@@ -147,7 +147,7 @@ export async function request_patch_snapshot(
 }
 
 // The UI deliberately has no force=true path: deleting a pinned snapshot is
-// blocked until the user unpins it (design §5.3 — mirror the API's force
+// blocked until the user unpins it (mirror the API's force
 // semantics instead of silently overriding them).
 export async function request_delete_snapshot(sid: string): Promise<OpResult> {
 	try {

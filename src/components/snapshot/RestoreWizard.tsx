@@ -1,5 +1,5 @@
 //---------------------------------------------------------
-// Restore wizard (docs/SNAPSHOT_UI_DESIGN.md §5.2).
+// Restore wizard.
 //
 // Two-step modal mirroring the API's dry-run-first contract:
 //   1. DRY-RUN (automatic on open) — compatibility + plan table; errors
@@ -253,7 +253,7 @@ export function DryRunResult(props: {outcome: IRestoreOutcomeParsed; sent?: read
 	);
 }
 
-// Renders the commit outcome verbatim — one panel per §5.2 branch.
+// Renders the commit outcome verbatim — one panel per outcome branch.
 /** Exported for tests: the commit/dry-run outcome rendering is the honesty
  *  surface, so it is asserted directly rather than through the whole wizard. */
 export function CommitResult(props: {

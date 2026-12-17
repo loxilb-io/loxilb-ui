@@ -1,4 +1,4 @@
-// UC-8 key priority: live UI create and exact Gateway readback on an owned QA instance.
+// Key priority: live UI create and exact Gateway readback on an owned QA instance.
 // This checks stored configuration, not inference admission or scheduling.
 import {execFileSync} from 'node:child_process';
 import {expect, test} from '../../fixtures';

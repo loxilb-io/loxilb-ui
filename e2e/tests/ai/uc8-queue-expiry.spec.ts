@@ -1,4 +1,4 @@
-// UC-8: distinguish per-band queue timeout from llm-d admission TTL expiry.
+// Distinguish per-band queue timeout from llm-d admission TTL expiry.
 import {execFileSync} from 'node:child_process';
 import {expect, test} from '../../fixtures';
 import {activeInstance, fullproxyVip, gw} from '../../helpers/api';

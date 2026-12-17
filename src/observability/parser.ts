@@ -10,7 +10,7 @@ import {
 import {RuntimeMetricType} from './metricManifest';
 
 //---------------------------------------------------------
-// Prometheus text-format parser (UI-MON-002)
+// Prometheus text-format parser
 //---------------------------------------------------------
 // Full text-format grammar over the label-preserving snapshot: HELP/TYPE
 // comments, quoted-label escapes (\\ \" \n), optional per-sample timestamps,
@@ -24,7 +24,7 @@ import {RuntimeMetricType} from './metricManifest';
 // - a breached LIMIT (body size, sample count, label/line length) is a typed
 //   error, never a silent truncation — the caller decides how to fail.
 
-// Hard limits, fixed at M0. A healthy gateway scrape is ~250 families and
+// Hard limits. A healthy gateway scrape is ~250 families and
 // well under 1 MiB; these are backstops against a misbehaving backend, not
 // tuning knobs.
 export const EXPOSITION_LIMITS = {

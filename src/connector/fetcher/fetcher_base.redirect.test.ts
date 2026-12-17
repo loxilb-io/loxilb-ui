@@ -1,6 +1,6 @@
 // transport-layer navigation side effects on MUTATIONS.
 //
-// Defect (task doc §1, proven live by e2e/tests/oam/no-false-success.spec.ts
+// Defect (proven live by e2e/tests/oam/no-false-success.spec.ts
 // batch-1 case): a 5xx on an OAM mutation fires move_500 and ejects the
 // whole app to /500 mid-form — the operator's dialog and input are
 // discarded, and the OpResult adapter never gets to render the localized

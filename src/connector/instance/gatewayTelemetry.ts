@@ -7,7 +7,7 @@ import {assertOk} from '../fetcher/fetcher_base';
 import {GET_INST} from '../fetcher/fetcher_inst';
 
 //---------------------------------------------------------
-// Gateway telemetry REST reads (UI-MON-009, persistence UI-MON-014 input)
+// Gateway telemetry REST reads (Workers page; input of the Persistence page)
 //---------------------------------------------------------
 // Worker/GPU telemetry has NO Prometheus families — engine-side inputs are
 // parsed into gateway state and never re-exported — so the Workers surface

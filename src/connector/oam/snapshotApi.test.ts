@@ -1,5 +1,5 @@
 //---------------------------------------------------------
-// Connector error-path tests (docs/SNAPSHOT_UI_DESIGN.md §9.1).
+// Connector error-path tests.
 //
 // The invariants under test are the honesty rules: reads THROW on non-2xx
 // (so react-query shows the error banner, never a false "No rows"),
@@ -102,7 +102,7 @@ describe('request_restore_snapshot (the 200-with-failure contract)', () => {
 
 	it('resolves an error result (never rejects) when the OAM host is unreachable', async () => {
 		// fetch_data RETHROWS network failures; an uncaught rejection here left
-		// the wizard stuck on its non-dismissable committing screen (§9.3 case 3).
+		// the wizard stuck on its non-dismissable committing screen.
 		(global.fetch as Mock).mockRejectedValue(new TypeError('Failed to fetch'));
 		const res = await request_restore_snapshot('s1', 'commit');
 		expect(res.status).toBe('unknown');

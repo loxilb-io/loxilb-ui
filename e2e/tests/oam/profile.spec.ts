@@ -3,7 +3,7 @@
 // persist everywhere — the Profile tab AND the header profile menu —
 // immediately (no reload) and across a reload. This is the stale-menu-cache
 // regression: the app renders identity from the `my_info` query, which a
-// self-edit must invalidate (F-PROFILE-1).
+// self-edit must invalidate.
 //
 // Read-modify-restore: the admin's real email is put back in `finally`.
 //---------------------------------------------------------
@@ -18,7 +18,7 @@ function emailField(page: Page): Locator {
 	return dialog(page).getByLabel(/^Email\s*\*?$/);
 }
 
-test('self email edit persists in the Profile tab and header menu (F-PROFILE-1)', async ({page}) => {
+test('self email edit persists in the Profile tab and header menu', async ({page}) => {
 	const me = await getMe();
 	const newEmail = `e2e-profile-${Date.now().toString().slice(-7)}@e2e.test`;
 

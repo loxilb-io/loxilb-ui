@@ -1,5 +1,5 @@
 //---------------------------------------------------------
-// Counter-rate derivation (UI-MON-003)
+// Counter-rate derivation
 //---------------------------------------------------------
 // Rates are computed from consecutive snapshot observations of a cumulative
 // counter — at least two valid points and real elapsed time, per the request

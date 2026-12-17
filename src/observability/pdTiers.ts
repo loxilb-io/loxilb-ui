@@ -8,7 +8,7 @@ import {selectSamples} from './selectors';
 import {partitionRate} from './snapshotRates';
 
 //---------------------------------------------------------
-// P/D prefill routing tier mix (Stage 3.2)
+// P/D prefill routing tier mix
 //---------------------------------------------------------
 // `loxilb_ai_pd_tier_selected_total{tier,model}` counts the TERMINAL routing
 // decision for every successful prefill selection, exactly once. Four tiers,
@@ -28,7 +28,7 @@ import {partitionRate} from './snapshotRates';
 // ("P/D routing tier mix").
 //
 // ⭐⭐ The trap it exists to AVOID, and the direct analogue of the JWKS
-// last-known-good case in Stage 3.1: **a 100% tier2 mix is frequently the
+// last-known-good case: **a 100% tier2 mix is frequently the
 // CORRECT and configured behaviour, not a fault.** tier1 is reachable only
 // with `pd_cache_aware_mode` on some rule, tier15 only with `kvExactMode: 1`.
 // With those gates closed the datapath never even attempts them, and painting

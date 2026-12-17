@@ -8,7 +8,7 @@ import {IRateLimitDefaultsEntry} from 'types/ai';
 import {PageDataState} from 'components/state/pageState';
 
 //---------------------------------------------------------
-// The rate-limit defaults ladder (Stage 4.2b)
+// The rate-limit defaults ladder
 //---------------------------------------------------------
 // ⚠️ THIS TABLE CANNOT BE A COMPLETE LIST, and that is a property of the API
 // rather than of this page. `GET /config/ai/ratelimit/defaults/rule` without a

@@ -72,7 +72,7 @@ export type IRestoreOutcomeParsed = Omit<IRestoreOutcome, 'gateway_response'> & 
 };
 
 //---------------------------------------------------------
-// UI-only state (restore wizard, §5.2)
+// UI-only state (restore wizard)
 //---------------------------------------------------------
 export type TRestoreWizardStep = 'dry-run' | 'confirm' | 'committing' | 'result';
 

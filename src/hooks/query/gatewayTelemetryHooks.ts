@@ -16,7 +16,7 @@ import {useInstanceFlavor} from './flavorHook';
 import {kvExactStatusRetry} from './kvExactStatusHook';
 
 //---------------------------------------------------------
-// Gateway telemetry REST hooks (UI-MON-009)
+// Gateway telemetry REST hooks
 //---------------------------------------------------------
 // Independent query keys with independent receive timestamps — none of
 // these is atomically consistent with the Prometheus snapshot or with each

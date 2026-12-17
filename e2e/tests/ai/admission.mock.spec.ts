@@ -1,6 +1,5 @@
 //---------------------------------------------------------
-// Capacity admission control (fc_*) on AI rules — mock contract layer
-// (ADM-E2E-01..06, 09).
+// Capacity admission control (fc_*) on AI rules — mock contract layer.
 //---------------------------------------------------------
 // Admission fields are written by a POST of the whole rule: the gateway's LB
 // PATCH does not apply them and does not reach fullproxy rules at all. So the
@@ -134,7 +133,7 @@ test.describe('@gw AI admission control — mock contract', () => {
 		await declareAdmission(page);
 	});
 
-	test('ADM-E2E-01: the group appears only for an AI service, and P/D-only fields only on P/D', async ({page}) => {
+	test('the group appears only for an AI service, and P/D-only fields only on P/D', async ({page}) => {
 		await mockRuleList(page, []);
 		const aigw = await openAddFullproxy(page);
 		const toggle = aigw.getByRole('button', {name: 'Admission Control'});
@@ -157,7 +156,7 @@ test.describe('@gw AI admission control — mock contract', () => {
 		await expect(toggle).toHaveCount(0);
 	});
 
-	test('ADM-E2E-02: untouched sends no fc_*; declared values go exactly; a typed 0 is sent as 0', async ({page}) => {
+	test('untouched sends no fc_*; declared values go exactly; a typed 0 is sent as 0', async ({page}) => {
 		await mockRuleList(page, []);
 		const writes = await recordWrites(page);
 		const aigw = await openAddFullproxy(page);
@@ -184,7 +183,7 @@ test.describe('@gw AI admission control — mock contract', () => {
 		});
 	});
 
-	test('ADM-E2E-03: out-of-range and unpaired values block submit with the reason, and nothing is sent', async ({page}) => {
+	test('out-of-range and unpaired values block submit with the reason, and nothing is sent', async ({page}) => {
 		await mockRuleList(page, []);
 		const writes = await recordWrites(page);
 		const aigw = await openAddFullproxy(page);
@@ -217,7 +216,7 @@ test.describe('@gw AI admission control — mock contract', () => {
 		await page.getByRole('tab', {name: 'AI Gateway'}).click();
 	}
 
-	test('ADM-E2E-04: the rule detail shows what is in force and who set it, and warns when held', async ({page}) => {
+	test('the rule detail shows what is in force and who set it, and warns when held', async ({page}) => {
 		await openAIDetail(page, aiRule());
 		await expect(page.getByText('observe (rule)')).toBeVisible();
 		await expect(page.getByText('8 / 2000 ms (rule)')).toBeVisible();
@@ -234,7 +233,7 @@ test.describe('@gw AI admission control — mock contract', () => {
 		await expect(page.getByText(/^off\b/)).toHaveCount(0);
 	});
 
-	test('ADM-E2E-11: the detail shows what the pool holds now, reads a member the gateway left out as zero, and says when it was read', async ({page}) => {
+	test('the detail shows what the pool holds now, reads a member the gateway left out as zero, and says when it was read', async ({page}) => {
 		// As the gateway serializes it: a zero is left out. An unlimited
 		// ceiling, a pool with no queue and an idle pool carry no member at all.
 		await openAIDetail(page, aiRule({
@@ -249,7 +248,7 @@ test.describe('@gw AI admission control — mock contract', () => {
 		await expect(page.getByText(/Executing and waiting are as read at .+ and move with traffic/)).toBeVisible();
 	});
 
-	test('ADM-E2E-12: on an existing rule a mode returned to the gateway default is sent as inherit, and a blanked number is no change', async ({page}) => {
+	test('on an existing rule a mode returned to the gateway default is sent as inherit, and a blanked number is no change', async ({page}) => {
 		await mockRuleList(page, [aiRule()]);
 		const writes = await recordWrites(page);
 		await page.goto(`instance/traffic/lb?name=${instName}`);
@@ -278,7 +277,7 @@ test.describe('@gw AI admission control — mock contract', () => {
 		expect(body.serviceArguments.fc_max_outstanding).toBe(64);
 	});
 
-	test('ADM-E2E-05: an admission change on an existing AI rule is sent as a whole-rule POST, without the read-back counters', async ({page}) => {
+	test('an admission change on an existing AI rule is sent as a whole-rule POST, without the read-back counters', async ({page}) => {
 		await mockRuleList(page, [aiRule()]);
 		const writes = await recordWrites(page);
 		await page.goto(`instance/traffic/lb?name=${instName}`);
@@ -301,7 +300,7 @@ test.describe('@gw AI admission control — mock contract', () => {
 		await expect(page.getByText(/builds its endpoint pool again/)).toHaveCount(0);
 	});
 
-	test('ADM-E2E-06: a gateway 400 on the admission fields is an invalid request, not a precondition', async ({page, consoleGuard}) => {
+	test('a gateway 400 on the admission fields is an invalid request, not a precondition', async ({page, consoleGuard}) => {
 		consoleGuard.allowRequest({status: 400, path: /\/config\/loadbalancer$/});
 		await mockRuleList(page, []);
 		const writes = await recordWrites(page, 400, {code: 400, message: 'Malformed arguments for API call', result: 'fc_max_queue_wait_ms must be greater than 0 when fc_max_queue_depth is set', fields: ['fc_max_queue_wait_ms']});
@@ -320,7 +319,7 @@ test.describe('@gw AI admission control — mock contract', () => {
 	// path only: the edit dialog locks every key field, so an operator cannot
 	// reach it. Pin the lock, so a future unlock is a conscious change that must
 	// also bring the create path's fc_effective strip under E2E.
-	test('ADM-E2E-09: the edit dialog locks the rule key, so an AI rule edit can never become a create', async ({page}) => {
+	test('the edit dialog locks the rule key, so an AI rule edit can never become a create', async ({page}) => {
 		await mockRuleList(page, [aiRule()]);
 		const writes = await recordWrites(page);
 		await page.goto(`instance/traffic/lb?name=${instName}`);
@@ -334,7 +333,7 @@ test.describe('@gw AI admission control — mock contract', () => {
 		expect(writes).toHaveLength(0);
 	});
 
-	test('ADM-E2E-01b: an L4 rule never shows the group, even with a credential policy', async ({page}) => {
+	test('an L4 rule never shows the group, even with a credential policy', async ({page}) => {
 		await mockRuleList(page, [{
 			serviceArguments: {name: L4_RULE, externalIP: '192.0.2.96', port: 18096, protocol: 'tcp', sel: 0, mode: 0},
 			endpoints: [{endpointIP: '198.51.100.96', targetPort: 18096, weight: 1, state: 'active'}],
@@ -349,7 +348,7 @@ test.describe('@gw AI admission control — mock contract', () => {
 	// create carrying fc_mode and fc_max_outstanding, stored the pair and
 	// dropped the rest. Offering a field that gateway does not declare is a
 	// "saved" setting with no effect and no error.
-	test('ADM-E2E-10: only the fields this gateway declares are offered', async ({page}) => {
+	test('only the fields this gateway declares are offered', async ({page}) => {
 		await page.unroute(META_RE);
 		await declareAdmission(page, ['fc_max_queue_depth', 'fc_max_queue_wait_ms']);
 		await mockRuleList(page, []);
@@ -371,7 +370,7 @@ test.describe('@gw AI admission control — mock contract', () => {
 
 	// A fresh page: /meta is cached for the session, and a gateway's declarations
 	// only change across an upgrade anyway.
-	test('ADM-E2E-10b: a gateway older than admission control shows no group at all', async ({page}) => {
+	test('a gateway older than admission control shows no group at all', async ({page}) => {
 		await page.unroute(META_RE);
 		await declareAdmission(page, []);
 		await mockRuleList(page, []);

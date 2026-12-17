@@ -59,7 +59,7 @@ describe('allowedEnumValues', () => {
 		const probeValues = ['tcp', 'udp', 'sctp', 'ping', 'http', 'https', 'none', 'tls-hello'];
 		expect(allowedEnumValues('loxilb', 'EndPoint.probeType', probeValues)).not.toContain('tls-hello');
 	});
-	it('accepts every shipped security option on both flavors after the §3d fix', () => {
+	it('accepts every shipped security option on both flavors', () => {
 		const values = securities.map(s => s.send_value);
 		expect(allowedEnumValues('loxilb', 'LoadbalanceEntry.serviceArguments.security', values)).toEqual(values);
 	});
@@ -114,7 +114,7 @@ describe('stripGatewayOnlyFields', () => {
 // loxilb-igw only. The gate is the exact /version product; no per-feature
 // token is consulted. These pin that the generated map puts each new surface
 // on the gateway side, so a plain loxilb instance never shows or sends it.
-describe('gateway contract sync surfaces are loxilb-igw only (D-03)', () => {
+describe('gateway contract sync surfaces are loxilb-igw only', () => {
 	const paths: string[] = capabilityMap.gatewayOnlyPaths;
 
 	it('objectives and net identity exist only on the gateway', () => {

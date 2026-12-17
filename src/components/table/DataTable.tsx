@@ -101,7 +101,7 @@ export default function DataTable(props: {
 	// not a key, comes back unchanged and changes when the caller renders again.
 	const {t} = useTranslation();
 
-	// Stale data may be looked at, never acted on (task §2.3). Two
+	// Stale data may be looked at, never acted on. Two
 	// different questions, and they must not share one answer: Edit and Delete
 	// target a SELECTED ROW, so rows we cannot vouch for make them unsafe,
 	// while Add reads nothing off the table. Guarding Add with the row rule

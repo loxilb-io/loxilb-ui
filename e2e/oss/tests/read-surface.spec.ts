@@ -1,5 +1,5 @@
 //---------------------------------------------------------
-// LX-READ — the upstream read APIs this UI depends on.
+// The upstream read APIs this UI depends on.
 //
 // Everything here is a contract the UI silently relies on, where a change
 // upstream shows up in the browser as a blank card or a dead control rather
@@ -16,7 +16,7 @@
 //  - /logs pagination is VERSION-DEPENDENT upstream, not absent. Released
 //    loxilb (through v0.9.8.6) returns {logs} only and the console degrades to
 //    a single page; newer builds serve the same next_cursor/has_more/total_size
-//    envelope as the gateway and the console pages like it does. LX-READ-5
+//    envelope as the gateway and the console pages like it does. The cursor test
 //    below asserts whichever one the pinned build actually implements, because
 //    pinning either as the invariant makes the suite red on the other.
 //  - /metrics answers 200 with a plain string when Prometheus is disabled
@@ -28,12 +28,12 @@ import {gotoLoxilbPage, requireLoxilbInstance} from '../_loxilb';
 
 let instName: string;
 
-test.describe('@loxilb LX-READ — upstream read surface the UI depends on', () => {
+test.describe('@loxilb upstream read surface the UI depends on', () => {
 	test.beforeAll(async () => {
 		instName = await requireLoxilbInstance();
 	});
 
-	test('LX-READ-1: /meta serves the form metadata, including the enum sets the LB form validates against', async () => {
+	test('/meta serves the form metadata, including the enum sets the LB form validates against', async () => {
 		// hooks/inputFormHook.ts validates against metadata fetched from the
 		// instance at runtime. If loxilb ever stopped serving /meta compatibly,
 		// every generated form would quietly lose its client-side validation.
@@ -45,18 +45,18 @@ test.describe('@loxilb LX-READ — upstream read surface the UI depends on', () 
 		expect(text, '/meta carries enum metadata').toContain('enum');
 	});
 
-	test('LX-READ-2: /config/params serves the log-level knob the settings page reads', async () => {
+	test('/config/params serves the log-level knob the settings page reads', async () => {
 		const params = await gwJson<Record<string, unknown>>('/config/params');
 		expect(Object.keys(params).length, '/config/params returns a config object').toBeGreaterThan(0);
 	});
 
-	test('LX-READ-3: /config/cistate/all serves the HA state the status page renders', async () => {
+	test('/config/cistate/all serves the HA state the status page renders', async () => {
 		const cistate = await gwJson<Record<string, any>>('/config/cistate/all');
 		// Key name is the contract; its value varies with the box's HA role.
 		expect(Object.keys(cistate).join(','), 'cistate payload shape').toMatch(/Attr|ciStateAttr/i);
 	});
 
-	test('LX-READ-4: /config/export exists upstream even though Snapshots is gated off', async () => {
+	test('/config/export exists upstream even though Snapshots is gated off', async () => {
 		// See the header: the gate is about persist/restore + undeclared specs,
 		// not about export being absent. Keep both halves asserted together so
 		// the reason survives.
@@ -69,7 +69,7 @@ test.describe('@loxilb LX-READ — upstream read surface the UI depends on', () 
 		expect(persist.status, 'persist is gateway-only').toBe(404);
 	});
 
-	test('LX-READ-5: /logs pages by cursor when the build supports it, and the console control matches', async ({page, consoleGuard}) => {
+	test('/logs pages by cursor when the build supports it, and the console control matches', async ({page, consoleGuard}) => {
 		consoleGuard.allow(/Failed to load resource.*50\d/i);
 
 		// A 5-line window is smaller than any log this testbed keeps, so `has_more`
@@ -133,7 +133,7 @@ test.describe('@loxilb LX-READ — upstream read surface the UI depends on', () 
 		}
 	});
 
-	test('LX-READ-6: /metrics answers 200 even when Prometheus is off, so the parser must not trust the status alone', async () => {
+	test('/metrics answers 200 even when Prometheus is off, so the parser must not trust the status alone', async () => {
 		// Upstream returns 200 with the JSON string "Prometheus option is
 		// disabled." — the gateway returns 503 for the same condition. The
 		// metrics connector parses any 200 body as an exposition, which yields
@@ -147,7 +147,7 @@ test.describe('@loxilb LX-READ — upstream read surface the UI depends on', () 
 		expect(isExposition || isDisabledNotice, `/metrics is either an exposition or the disabled notice, got: ${body.slice(0, 120)}`).toBe(true);
 	});
 
-	test('LX-READ-7: the gateway-only endpoint families really are absent (the premise of every gate)', async () => {
+	test('the gateway-only endpoint families really are absent (the premise of every gate)', async () => {
 		// The flavor gates in the UI are only correct if these 404. Asserting it
 		// here means a loxilb build that ADDS one of these families fails a
 		// named test instead of leaving a page needlessly hidden.

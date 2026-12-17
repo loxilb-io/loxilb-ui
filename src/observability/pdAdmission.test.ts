@@ -63,7 +63,7 @@ describe('admissionMode — inferring a gate no REST surface exposes', () => {
 	});
 
 	it('⭐ refuses to guess when nothing has queued or shed', () => {
-		// ⚠️ The case Pattern 5 cannot help with: the gate is getenv-only and
+		// ⚠️ The case the "ask REST what a zero looks like" rule cannot help with: the gate is getenv-only and
 		// process-cached, so with no increments the UI genuinely cannot know
 		// which valve is armed. Defaulting either way would label a
 		// structurally-zero counter as a real zero or vice versa.

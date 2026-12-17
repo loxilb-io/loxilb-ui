@@ -6,7 +6,7 @@ import {IMetricsSnapshot} from 'types/observability';
 import {selectSamples} from './selectors';
 
 //---------------------------------------------------------
-// Policer attachment — "configured but shaping nothing" (Stage 3.3)
+// Policer attachment — "configured but shaping nothing"
 //---------------------------------------------------------
 // A policer may legitimately be created before its attachment target exists:
 // the control path flags the attachment and the 10-second housekeeping ticker
@@ -42,7 +42,7 @@ import {selectSamples} from './selectors';
 // currently shapes nothing. That is the finding, and it needs only one
 // source to be believed.
 //
-// ⭐ Pattern 5 from Stage 3.2 still governs, in its exact form: ask REST what
+// ⭐ The rule of the tier-mix panel still governs, in its exact form: ask REST what
 // a zero is SUPPOSED to look like. The collector emits nothing at all when no
 // policer is configured, so an absent family is the CORRECT reading of an
 // unused feature — and the identical absence while REST lists policers is a

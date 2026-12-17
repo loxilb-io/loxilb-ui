@@ -34,7 +34,7 @@ jobs:
       - name: Generated API types are in sync with vendored specs
         run: npm run gen:api:check
 
-      - name: Every connector call maps to a declared backend route (H4 guard)
+      - name: Every connector call maps to a declared backend route
         run: npm run api:check-mapping
 
       - name: Lint (zero warnings)

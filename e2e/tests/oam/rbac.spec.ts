@@ -181,7 +181,7 @@ test.describe('RBAC — operator', () => {
 test.describe('RBAC — admin', () => {
 	test.use({storageState: '.auth/admin.json'});
 
-	// Legacy config-management was removed (docs/SNAPSHOT_UI_DESIGN.md §2, U-0);
+	// Legacy config-management was removed;
 	// even admin gets no entry point and a 404 on the old route.
 	test('admin: legacy config-management surface is gone (no icon, route 404s)', async ({page}) => {
 		await page.goto('instance/traffic/lb?name=' + instName);

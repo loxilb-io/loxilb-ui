@@ -72,12 +72,12 @@ export default function AITenantRateLimitPage() {
 	const rows = useMemo(() => entries ?? [], [entries]);
 
 	//---------------------------------------------------------
-	// Per-user rate limits (Stage 4.2)
+	// Per-user rate limits
 	//---------------------------------------------------------
 	// ⚠️ TENANT-DRIVEN BY NECESSITY, not by preference. The gateway serves a
 	// user list per TENANT and exposes nothing that enumerates tenants, so
 	// there is no "all user limits" read to build a flat table from — the same
-	// "reachable but not enumerable" shape Stage 3.6 hit. The tenant set here
+	// "reachable but not enumerable" shape as the quota scopes. The tenant set here
 	// is the same one the table above uses: tenants seen on API keys, plus any
 	// looked up in this session.
 	const [userTenant, setUserTenant] = useState('');
@@ -97,7 +97,7 @@ export default function AITenantRateLimitPage() {
 		: null;
 
 	//---------------------------------------------------------
-	// Token-quota utilization (Stage 3.6)
+	// Token-quota utilization
 	//---------------------------------------------------------
 	// ⭐⭐ This panel sits on the CONFIGURATION page on purpose. Its finding is
 	// not "how full is the bucket" but "is any of this being enforced?", and
@@ -107,7 +107,7 @@ export default function AITenantRateLimitPage() {
 	// to be told it is not in force.
 	const quotaApplicable = useObservabilityApplicable('panel.tokenQuota');
 	const {snapshot, refetch: refetchMetrics} = useMetricsSnapshot(quotaApplicable ? inst : null);
-	// ⚠️ NOT gated on `quotaApplicable`, which it was until Stage 4.2b. That
+	// ⚠️ NOT gated on `quotaApplicable`, which it once was. That
 	// gate is a METRICS applicability check, and this read now feeds two
 	// consumers with different needs: the panel below (metrics) and the
 	// defaults EDITOR (configuration). The REST ladder is configurable on any
@@ -123,7 +123,7 @@ export default function AITenantRateLimitPage() {
 	const {data: jwtProfiles, refetch: refetchJwtProfiles} = useJWTAuthProfiles(quotaApplicable ? inst : null);
 
 	//---------------------------------------------------------
-	// Rate-limit defaults editor (Stage 4.2b)
+	// Rate-limit defaults editor
 	//---------------------------------------------------------
 	// ⚠️ THE RULE ROWS CANNOT BE ENUMERATED. `GET .../defaults/rule` without a
 	// service answers 404 rather than a collection, so the services shown are
@@ -503,7 +503,7 @@ export default function AITenantRateLimitPage() {
 		// attach a policy that requires data-plane API keys, press Refresh, and
 		// still be told their quotas are inert.
 		refetchLb();
-		// ⭐ Added by Stage 3.6 and NOT in the stage brief, which predates it.
+		// ⭐ Added with the token-quota panel.
 		// This read carries the quota store's STATE, which is the token-quota
 		// panel's entire finding: leaving it stale means an operator who has
 		// just configured (or lost) the quota store is shown the previous
@@ -516,7 +516,7 @@ export default function AITenantRateLimitPage() {
 		// pressing Refresh after setting a limit expects the utilization
 		// verdict to move too, not just the configuration rows.
 		refetchMetrics();
-		// Stage 4.2's section is another read this page paints from.
+		// The per-user section is another read this page paints from.
 		user_query.refetch();
 		// ⭐ And 4.2b's. `defaults_query` above carries only the GLOBAL row;
 		// the per-service rows are a separate read, so refreshing one and not
@@ -609,7 +609,7 @@ export default function AITenantRateLimitPage() {
 				state={toPageState(ratelimit_query, {op: 'ai_ratelimit.list'})}
 			/>
 
-			{/* ── Per-user overrides (Stage 4.2) ───────────────────────────
+			{/* ── Per-user overrides ───────────────────────────
 			    Scoped to one tenant because the gateway has no read that
 			    enumerates them: there is a list per tenant and nothing above
 			    it. */}
@@ -672,7 +672,7 @@ export default function AITenantRateLimitPage() {
 				)}
 			</Stack>
 
-			{/* ── Rate-limit defaults (Stage 4.2b) ─────────────────────────
+			{/* ── Rate-limit defaults ─────────────────────────
 			    Level 3 of the ladder: what applies to an identity with no entry
 			    of its own. Placed last because it is what the two tables above
 			    fall through TO. */}

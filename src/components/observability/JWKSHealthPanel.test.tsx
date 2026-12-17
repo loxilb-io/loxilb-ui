@@ -1,5 +1,5 @@
 //---------------------------------------------------------
-// JWKS keyset health panel — what an operator is TOLD (J3)
+// JWKS keyset health panel — what an operator is TOLD
 //---------------------------------------------------------
 // The derivation is pinned in observability/jwtAuth.test.ts. This file pins
 // the half that derivation cannot: the words. The panel's reason for existing

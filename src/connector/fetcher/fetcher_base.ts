@@ -228,7 +228,7 @@ async function fetch_data(url: string, options?: RequestOptions): Promise<Respon
 		// user-deletable rows, so a stale action (another session removed the
 		// row → 404) or an OAM-side 5xx is an expected per-row outcome, not an
 		// app-level failure. Ejecting the user to the global /404 or /500 page
-		// mid-flow would discard their context (found by snapshot §9.2).
+		// mid-flow would discard their context (found by the snapshot tests).
 		const isInlineErrorEndpoint = typeof url === 'string' && /\/oam\/(snapshots\/|instances\/[^/]+\/snapshot)/.test(url);
 		// if (resp.status === 401 || resp.status === 403) {
 		if (resp.status === 401) {

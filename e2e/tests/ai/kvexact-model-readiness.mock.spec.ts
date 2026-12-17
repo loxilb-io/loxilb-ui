@@ -1,6 +1,5 @@
 //---------------------------------------------------------
-// KV-exact readiness for ONE model in the browser — mock contract layer
-// (KVM-E2E-01..05).
+// KV-exact readiness for ONE model in the browser — mock contract layer.
 //---------------------------------------------------------
 // Asked with `?model_name=`, the gateway's `kv_exact_vllm` verdict also says
 // whether a tokenizer for that model can be loaded. The LB form reads it for
@@ -104,7 +103,7 @@ test.describe('@gw KV-exact readiness for one model — mock contract', () => {
 		await page.goto(`instance/traffic/lb?name=${instName}`);
 	});
 
-	test('KVM-E2E-01: a model with no tokenizer is a warning, and the submit still reaches the gateway', async ({page, consoleGuard}) => {
+	test('a model with no tokenizer is a warning, and the submit still reaches the gateway', async ({page, consoleGuard}) => {
 		consoleGuard.allowRequest({status: 412, path: /\/config\/loadbalancer$/});
 		const caps = await mockCapabilitiesByModel(page, {'': READY, 'org/missing-model': NO_TOKENIZER});
 		const create = await refuseCreate(page);
@@ -128,7 +127,7 @@ test.describe('@gw KV-exact readiness for one model — mock contract', () => {
 		await dismissErrorKeepingForm(page);
 	});
 
-	test('KVM-E2E-02: the gateway is asked about the settled name only, once', async ({page}) => {
+	test('the gateway is asked about the settled name only, once', async ({page}) => {
 		const caps = await mockCapabilitiesByModel(page, {'': READY, 'org/model': NO_TOKENIZER});
 
 		const aigw = await openAddAsL7(page);
@@ -141,7 +140,7 @@ test.describe('@gw KV-exact readiness for one model — mock contract', () => {
 		expect(modelReads(caps.requested())).toEqual(['org/model']);
 	});
 
-	test('KVM-E2E-03: a late answer about an earlier name says nothing about the current one', async ({page}) => {
+	test('a late answer about an earlier name says nothing about the current one', async ({page}) => {
 		const caps = await mockCapabilitiesByModel(page, {'': READY, 'org/a': {...NO_TOKENIZER, hold: true}, 'org/b': READY});
 		const warning = dialog(page).getByRole('alert').filter({hasText: OUR_LINE});
 
@@ -163,7 +162,7 @@ test.describe('@gw KV-exact readiness for one model — mock contract', () => {
 		await expect(warning).toBeVisible();
 	});
 
-	test('KVM-E2E-04: only a vllm rule on an exact topology asks about its model', async ({page}) => {
+	test('only a vllm rule on an exact topology asks about its model', async ({page}) => {
 		const caps = await mockCapabilitiesByModel(page, {'': READY, 'org/model': NO_TOKENIZER});
 		const warning = dialog(page).getByRole('alert').filter({hasText: OUR_LINE});
 
@@ -190,7 +189,7 @@ test.describe('@gw KV-exact readiness for one model — mock contract', () => {
 		expect(modelReads(caps.requested())).toEqual(['org/model']);
 	});
 
-	test('KVM-E2E-05: a model read that fails says nothing and blocks nothing', async ({page, consoleGuard}) => {
+	test('a model read that fails says nothing and blocks nothing', async ({page, consoleGuard}) => {
 		consoleGuard.allowRequest({status: 500, path: CAPS_PATH});
 		consoleGuard.allowRequest({status: 412, path: /\/config\/loadbalancer$/});
 		const caps = await mockCapabilitiesByModel(page, {'': READY, 'org/model': {status: 500, body: {message: 'probe failed'}}});

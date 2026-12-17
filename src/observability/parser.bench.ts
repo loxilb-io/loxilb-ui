@@ -1,5 +1,5 @@
 //---------------------------------------------------------
-// Opt-in performance lane for the snapshot pipeline (UI-MON-015).
+// Opt-in performance lane for the snapshot pipeline.
 //---------------------------------------------------------
 // Run with `npm run bench:observability` — this lane is NEVER part of the
 // blocking suite. The recorded product decision fixes the budgets at

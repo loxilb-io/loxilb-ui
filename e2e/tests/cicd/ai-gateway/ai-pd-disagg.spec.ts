@@ -5,7 +5,7 @@
 //   sse_mode, four endpoints split prefill/decode with distinct NIXL side-
 //   channel ports (the KV-transfer ports the P/D orchestration uses).
 //
-// Config surface (plan §8): assert the P/D serviceArguments and the per-
+// Config surface: assert the P/D serviceArguments and the per-
 // endpoint ep_role + nixl_port round-trip via REST (both echoed by the gateway
 // — verified live). No mock vLLM, no live prefill/decode traffic.
 //---------------------------------------------------------

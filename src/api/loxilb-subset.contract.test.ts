@@ -133,8 +133,8 @@ describe('loxilb ⊆ gateway API subset contract', () => {
 		expect(problems, problems.join('\n')).toEqual([]);
 	});
 
-	// The three enum extensions that motivated flavor gating (§2a of the
-	// backward-compat plan). Spelled out so a change to either side is caught
+	// The three enum extensions that motivated flavor gating.
+	// Spelled out so a change to either side is caught
 	// with an explicit, named failure — these are the values where "additive on
 	// the gateway" means "hard 422 on loxilb", verified live 2026-08-13.
 	it('documents the known gateway-extended enums as true supersets', () => {

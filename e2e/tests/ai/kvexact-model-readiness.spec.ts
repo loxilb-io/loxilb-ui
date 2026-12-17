@@ -1,5 +1,5 @@
 //---------------------------------------------------------
-// KV-exact readiness for one model against the live gateway (KVM-E2E-07).
+// KV-exact readiness for one model against the live gateway.
 //---------------------------------------------------------
 // What the form says about a model must be what the gateway says about it,
 // read at the same moment.
@@ -53,7 +53,7 @@ test.describe('@gw KV-exact readiness for one model (live)', () => {
 		seed = await gatewayVerdict();
 	});
 
-	test('KVM-E2E-07a: a gateway that refuses KV-exact outright is not asked about a model', async ({page}) => {
+	test('a gateway that refuses KV-exact outright is not asked about a model', async ({page}) => {
 		test.skip(!seed, 'this gateway does not report kv_exact_vllm');
 		test.skip(seed!.ready, 'this gateway can serve KV-exact; the tokenizer case covers it');
 
@@ -82,7 +82,7 @@ test.describe('@gw KV-exact readiness for one model (live)', () => {
 		await dialogButton(page, 'Cancel').click();
 	});
 
-	test('KVM-E2E-07b: the warning for a model equals the gateway verdict for that model', async ({page}) => {
+	test('the warning for a model equals the gateway verdict for that model', async ({page}) => {
 		test.skip(!seed, 'this gateway does not report kv_exact_vllm');
 		test.skip(
 			!seed!.ready,

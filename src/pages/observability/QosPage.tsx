@@ -1,5 +1,5 @@
 //---------------------------------------------------------
-// QoS observability page (UI-MON-013)
+// QoS observability page
 //---------------------------------------------------------
 // One urgent question: is every configured policer programmed in the
 // datapath, or is one shaping nothing? The per-service shaper internals
@@ -37,10 +37,10 @@ export default function QosPage() {
 	const bands = useMemo(() => bandOutcomes(history, maxGapMs), [history, maxGapMs]);
 	const logs = useMemo(() => logLoss(history, maxGapMs), [history, maxGapMs]);
 	const pools = useMemo(() => proxyPools(history, maxGapMs), [history, maxGapMs]);
-	// Stage 3.5: let the no-data state say WHY, from the manifest contract.
+	// Let the no-data state say WHY, from the manifest contract.
 	const absence = useAbsenceExplanation('page.qos', snapshot);
 
-	// Stage 3.3. The policy list is the other half of the attachment answer:
+	// Policer attachment. The policy list is the other half of the attachment answer:
 	// it is what makes an empty gauge readable as "no policer configured"
 	// (correct) rather than "the metric is broken". `undefined` deliberately
 	// reaches the derivation as "configuration unknown" instead of "none".
@@ -49,7 +49,7 @@ export default function QosPage() {
 	const attachment = useMemo(() => policerAttachment(snapshot, policies), [snapshot, policies]);
 
 	// ⚠️ Refresh must refetch EVERY query the page reads, not just the
-	// metrics one — the §4.0 half-refresh defect, avoided up front rather
+	// metrics one — the half-refresh defect, avoided up front rather
 	// than shipped again.
 	const refetchAll = useCallback(() => {
 		refetch();

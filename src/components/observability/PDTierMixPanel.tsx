@@ -1,10 +1,10 @@
 //---------------------------------------------------------
-// P/D prefill routing tier mix (Stage 3.2, on the P/D & KV page)
+// P/D prefill routing tier mix (on the P/D & KV page)
 //---------------------------------------------------------
 // Where prefill selections actually landed on the four-tier ladder, and
 // whether the cache-affinity tiers are earning their configuration.
 //
-// ⭐⭐ The design rule, inherited from Stage 3.1's JWKS panel: a mix that is
+// ⭐⭐ The design rule, inherited from the JWKS panel: a mix that is
 // entirely Tier-2 min-load has TWO correct readings and only one is a finding.
 // With `pd_cache_aware_mode` and `kvExactMode` both off, the datapath never
 // attempts Tier-1 or Tier-1.5 — 0% affinity is then exactly what was asked

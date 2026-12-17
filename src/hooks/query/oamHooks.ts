@@ -73,7 +73,7 @@ export function useMyInfo() {
 }
 
 //---------------------------------------------------------
-// Role / capabilities (RBAC, docs/SECURITY_RBAC_PLAN.md §5)
+// Role / capabilities (RBAC)
 //---------------------------------------------------------
 export type {TUserRole} from 'types/role';
 

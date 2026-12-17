@@ -10,7 +10,7 @@
 // can never touch real config and the leak detector can find it.
 //
 // The drive/assert helpers are hoisted from traffic/lb.spec.ts so
-// the per-scenario specs stay thin wrappers (plan §13.5).
+// the per-scenario specs stay thin wrappers.
 //---------------------------------------------------------
 import {expect, Page} from '@playwright/test';
 import {gw, gwJson} from '../../helpers/api';
@@ -150,7 +150,7 @@ export interface LbRecipe {
 	monitor?: boolean;
 	/** cicd `--sources=`: CIDR prefixes for the Allowed Sources accordion. */
 	allowedSources?: string[];
-	// ── P2 re-enabled Advanced fields ──────────────────────────────
+	// ── Re-enabled Advanced fields ──────────────────────────────
 	/** TLS termination mode; only reachable when mode=fullproxy. */
 	security?: SecurityName;
 	/** cicd `--block=`: firewall mark stamped on matched traffic. */
@@ -165,7 +165,7 @@ export interface LbRecipe {
 	proxyprotocolv2?: boolean;
 	/** private (NAT-translated) address the VIP maps to. */
 	privateIP?: string;
-	// ── P3 L7-proxy fields (all fullproxy-gated in the UI) ─────────────
+	// ── L7-proxy fields (all fullproxy-gated in the UI) ─────────────
 	/** cicd `--host=`: HTTP Host header the fullproxy rule matches. */
 	host?: string;
 	/** cicd `path_prefix`: URL path prefix for L7 routing. */
@@ -184,7 +184,7 @@ export interface LbRecipe {
 	 * serviceArgument keys the UI sends (asserted in the POST body) but the
 	 * gateway does NOT echo on read-back, so they're skipped in the read-back
 	 * match only. Use to pin a documented gateway/loxilb persistence gap without
-	 * losing the UI-wiring proof. See plan §16.
+	 * losing the UI-wiring proof.
 	 */
 	readbackOmit?: string[];
 	endpoints: RecipeEndpoint[];
@@ -298,7 +298,7 @@ export async function driveLbCreate(page: Page, r: LbRecipe): Promise<any> {
 	if (usesAdvanced) {
 		await expandSection(page, /^Advanced Settings/);
 		// Mode must be set before Security — the Security control is disabled
-		// until mode=fullproxy (P2 re-enable keeps the fullproxy gating).
+		// until mode=fullproxy (the re-enabled fields keep the fullproxy gating).
 		if (r.mode && r.mode !== 'dnat') await selectOption(page, 'Mode', r.mode);
 		if (r.sel && r.sel !== 'rr') await selectOption(page, 'SEL', r.sel);
 		if (r.inactiveTimeout) await field(page, 'Inactive Timeout').fill(r.inactiveTimeout);

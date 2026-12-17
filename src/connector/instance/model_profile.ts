@@ -14,7 +14,7 @@ import type {GwGetResp} from 'api';
 // selects, and observes it. There is deliberately no mutation function in
 // this module and none may be added: POST/PUT/PATCH/DELETE against
 // /config/ai/model-profiles* is a requirements violation (read-only
-// inventory, AC-12).
+// inventory).
 //---------------------------------------------------------
 
 /**

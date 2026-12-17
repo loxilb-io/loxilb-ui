@@ -730,7 +730,7 @@ export function allowedProfileApiModes(profile: IModelProfileEntry): KvExactApiM
 
 /**
  * Pre-flight validation of a profile selection against the rule draft.
- * Field-level issues block the POST in the form (AC-05); the gateway POST
+ * Field-level issues block the POST in the form; the gateway POST
  * remains the final admission authority — this never replaces it.
  */
 export function validateProfileSelection(

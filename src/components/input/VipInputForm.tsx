@@ -29,8 +29,8 @@ export default function VipInputForm(props: {initialData?: IVipAttribute; onChan
 	];
 
 	// A VIP is required and must be a real IP (0.0.0.0 = "unset" is allowed).
-	// Without this the form accepted 999.999.999.999 and still enabled Update
-	// (F-STATUS-3). isValid rides the onChange payload so the page can gate the
+	// Without this the form accepted 999.999.999.999 and still enabled Update.
+	// isValid rides the onChange payload so the page can gate the
 	// button; the connector strips it before POST so it never leaks upstream.
 	const vipValid = isValidIPAddress(formData.vip);
 	const validateForm = (data: IVipAttribute): boolean => !!data.instance && isValidIPAddress(data.vip);

@@ -1,5 +1,5 @@
 //---------------------------------------------------------
-// AI Gateway — JWT auth profiles (J1) + rule integration (J2).
+// AI Gateway — JWT auth profiles + rule integration.
 //
 // Render and client-validation tests always run. Live mutation tests run only
 // when the readiness probe proves the gateway actually implements the bearer
@@ -9,21 +9,21 @@
 // Adversarial focus — every live assertion below corresponds to something a
 // manual session on a real gateway proved the UI can get wrong:
 //
-//   J-E2E-1  untouched optionals must go on the wire ABSENT, never as 0 or "".
+//   Untouched optionals must go on the wire ABSENT, never as 0 or "".
 //            Zero is never meaningful on this entry: it selects the default,
 //            so a form that materializes one pins a value nobody chose.
-//   J-E2E-2  POST is create-OR-REPLACE and there is NO PATCH, so a save that
+//   POST is create-OR-REPLACE and there is NO PATCH, so a save that
 //            changes nothing must come back byte-identical. Anything the edit
 //            loader drops is silently reverted on every save.
-//   J-E2E-3  the live gateway answers "algs": null (a nil Go slice) for a
+//   The live gateway answers "algs": null (a nil Go slice) for a
 //            profile pinning no algorithms, even though the vendored contract
 //            declares `algs?: string[]` and never nullable. Code that guards
 //            with `!== undefined` throws on it.
-//   J-E2E-4  the delete refusal must NAME the blocking rule. An LB rule's name
+//   The delete refusal must NAME the blocking rule. An LB rule's name
 //            is frequently empty — a live gateway carried four unnamed rules
 //            out of five — so the message has to fall back to VIP:port, which
 //            is also the vocabulary the gateway's own 409 uses.
-//   J-E2E-5  a rule carrying a credential policy is fullproxy, and a fullproxy
+//   A rule carrying a credential policy is fullproxy, and a fullproxy
 //            rule CANNOT be edited in place. So "detach the profile" is not a
 //            thing an operator can do, and the refusal must not advise it.
 //---------------------------------------------------------
@@ -127,7 +127,7 @@ test.describe('@gw AI JWT auth profiles', () => {
 		// would be a lie: a profile can list here and still fail closed on the
 		// data plane, which is what the loxilb_ai_jwks_* families answer.
 		//
-		// ⚠️ Since J3 the notice is CONDITIONAL and both branches are correct —
+		// ⚠️ Since the keyset-health work the notice is CONDITIONAL and both branches are correct —
 		// which is exactly why this asserts the invariant rather than either
 		// wording. Where keyset health IS reported, repeating "does not report
 		// whether an issuer is reachable" would send an operator looking for
@@ -207,7 +207,7 @@ test.describe('@gw AI JWT auth profiles', () => {
 	//---------------------------------------------------------
 	// Live: create / replace round-trip
 	//---------------------------------------------------------
-	test('J-E2E-1/2/3: create omits untouched optionals, and a no-op save changes nothing', async ({page}) => {
+	test('create omits untouched optionals, and a no-op save changes nothing', async ({page}) => {
 		expect(readiness.status, 'JWT auth route must not answer a retired capability gate').not.toBe(501);
 		test.skip(!readiness.ready, readiness.reason);
 
@@ -225,7 +225,7 @@ test.describe('@gw AI JWT auth profiles', () => {
 		const body = req.postDataJSON();
 		expect((await req.response())?.status()).toBeLessThan(300);
 
-		// J-E2E-1: what the operator typed, and nothing else.
+		// What the operator typed, and nothing else.
 		expect(body).toMatchObject({name: PROFILE, issuer: ISSUER, leeway_sec: 45});
 		expect(body.audiences, 'a comma list splits and trims').toEqual(['api://gateway', 'account']);
 		// Every untouched optional is ABSENT. A literal 0 or "" here would pin a
@@ -237,14 +237,14 @@ test.describe('@gw AI JWT auth profiles', () => {
 		expect(body.isValid).toBeUndefined();
 		await expectSuccessAndDismiss(page);
 
-		// J-E2E-3: the gateway answers algs: null for a profile pinning none.
+		// The gateway answers algs: null for a profile pinning none.
 		// Rendering must survive it — the vendored type says it cannot happen.
 		const [stored] = (await listJwtAuthProfiles()).filter(p => p.name === PROFILE);
 		expect(stored, 'the profile is readable back').toBeTruthy();
 		await toolbarButton(page, 'Refresh').click();
 		await expect(rowByText(page, PROFILE).first()).toBeVisible({timeout: 10_000});
 
-		// J-E2E-2: reopen and save WITHOUT touching anything. POST is
+		// Reopen and save WITHOUT touching anything. POST is
 		// create-or-replace with no PATCH, so a partial send silently reverts
 		// every field it omits.
 		await selectRowForEdit(page, PROFILE);
@@ -264,9 +264,9 @@ test.describe('@gw AI JWT auth profiles', () => {
 	});
 
 	//---------------------------------------------------------
-	// Live: J2 rule integration
+	// Live: rule integration
 	//---------------------------------------------------------
-	test('J2: the profile selector appears only where the mode consults it, and both fields travel together', async ({page}) => {
+	test('the profile selector appears only where the mode consults it, and both fields travel together', async ({page}) => {
 		test.skip(!readiness.ready, readiness.reason);
 		await apiCreateProfile();
 
@@ -329,7 +329,7 @@ test.describe('@gw AI JWT auth profiles', () => {
 	//---------------------------------------------------------
 	// Live: the delete refusal
 	//---------------------------------------------------------
-	test('J-E2E-4/5: a referenced profile is refused, naming an UNNAMED rule by VIP:port', async ({page}) => {
+	test('a referenced profile is refused, naming an UNNAMED rule by VIP:port', async ({page}) => {
 		test.skip(!readiness.ready, readiness.reason);
 		await apiCreateProfile();
 		// ⚠️ Deliberately NAMELESS. A live gateway carried four unnamed rules out
@@ -380,7 +380,7 @@ test.describe('@gw AI JWT auth profiles', () => {
 		// "referenced by rule(s): 203.0.113.61:18443" — so the pre-check and the
 		// server point at the same rule the same way.
 		await expect(err, 'an unnamed rule is still identified').toContainText(`${FP_VIP}:${LB_PORT}`);
-		// J-E2E-5: a fullproxy rule cannot be edited in place, so "detach it"
+		// A fullproxy rule cannot be edited in place, so "detach it"
 		// names a control the product does not offer.
 		await expect(err, 'the advice must be one the UI can actually carry out').not.toContainText(/detach/i);
 		expect(deleteAttempted, 'the pre-check answers locally; no doomed request is sent').toBe(false);
@@ -388,9 +388,9 @@ test.describe('@gw AI JWT auth profiles', () => {
 	});
 
 	//---------------------------------------------------------
-	// J3 — keyset health
+	// Keyset health
 	//---------------------------------------------------------
-	test('J3: an unreachable issuer reads as a 503 outage, not as missing data', async ({page}) => {
+	test('an unreachable issuer reads as a 503 outage, not as missing data', async ({page}) => {
 		test.skip(!readiness.ready, readiness.reason);
 
 		// ISSUER is a documentation domain the testbed cannot resolve, so the

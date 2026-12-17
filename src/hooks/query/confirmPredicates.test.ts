@@ -98,7 +98,7 @@ describe('endpoint confirm predicates', () => {
 	});
 });
 
-describe('rate-limit defaults predicates (Stage 4.2b)', () => {
+describe('rate-limit defaults predicates', () => {
 	const asked = {
 		scope: 'global',
 		default_user_rps: 0,

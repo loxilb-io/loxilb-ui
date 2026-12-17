@@ -96,7 +96,7 @@ describe('reconcileDashboardLayout', () => {
 });
 
 //---------------------------------------------------------
-// Registry-driven dashboard composition (UI-MON-007)
+// Registry-driven dashboard composition
 //---------------------------------------------------------
 // Exercised against the REAL registry/manifest: the gateway summary set is
 // applicable exactly on the resolved gateway flavor, and every flavor's

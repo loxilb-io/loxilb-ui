@@ -1,5 +1,5 @@
 //---------------------------------------------------------
-// Workers observability page (UI-MON-009)
+// Workers observability page
 //---------------------------------------------------------
 // REST-first by contract: the pushed worker/GPU telemetry has no Prometheus
 // families. `/config/gpu/status`.enabled is the AUTHORITATIVE enabled signal

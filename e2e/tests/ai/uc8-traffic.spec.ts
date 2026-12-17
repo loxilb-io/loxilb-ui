@@ -1,4 +1,4 @@
-// UC-8: create an admission rule through the real UI and send one synthetic request.
+// Create an admission rule through the real UI and send one synthetic request.
 // One successful request is not proof of saturation, ordering, or fairness.
 import {execFileSync} from 'node:child_process';
 import {expect, test} from '../../fixtures';

@@ -60,7 +60,7 @@ export default function ProcessPage() {
 	// Selection is keyed by a stable content hash (the row id assigned by
 	// ProcessTable), not by array position. Deriving the selected item purely
 	// (no setState in render) also sidesteps the old "Too many re-renders"
-	// crash that a state-syncing useMemo caused here (F-STATUS-4).
+	// crash that a state-syncing useMemo caused here.
 	const [selected_rows, set_selected_rows] = useState<number[]>([]);
 
 	// Hash function for Process entry — must match ProcessTable's row id.

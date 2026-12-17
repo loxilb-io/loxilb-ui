@@ -138,7 +138,7 @@ describe('palette contrast', () => {
 });
 
 //---------------------------------------------------------
-// Variant mapping: a text SIZE must not decide a heading LEVEL (Stage 5.2)
+// Variant mapping: a text SIZE must not decide a heading LEVEL
 //---------------------------------------------------------
 // MUI maps `subtitle1`/`subtitle2` onto <h6> by default, so every card
 // subtitle, stat label, menu entry and version string that reached for one as

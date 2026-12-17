@@ -429,7 +429,7 @@ describe('desc normalization (definition mechanism vs runtime type)', () => {
 	});
 
 	// ---------------------------------------------------------------
-	// The self-policing gate (Stage 0.3).
+	// The self-policing gate.
 	//
 	// Since the manifest started carrying `definition_mechanism`, a `desc`
 	// family arrives with a real Prometheus type, so DESC_RUNTIME_TYPES is a
@@ -574,7 +574,7 @@ describe('desc normalization (definition mechanism vs runtime type)', () => {
 });
 
 //---------------------------------------------------------
-// Stage 3.5 — activation kind and implementation status
+// Activation kind and implementation status
 //---------------------------------------------------------
 
 describe('activationKindOf', () => {
@@ -649,7 +649,7 @@ describe('normalizeImplementationStatus', () => {
 	});
 });
 
-describe('the real vendored manifest carries Stage 3.5 metadata', () => {
+describe('the real vendored manifest carries activation and implementation metadata', () => {
 	const gateway = allManifestFamilies().filter(f => isGatewayScrapeFamily(f.name));
 
 	it('classifies the activation of every gateway-scrape family', () => {
@@ -682,7 +682,7 @@ describe('the real vendored manifest carries Stage 3.5 metadata', () => {
 		// re-read rather than the test deleted.
 		const eagerConditional = gateway.filter(f => f.activationKind === 'eager' && f.activationPrecondition.trim() !== '');
 		expect(eagerConditional.length).toBeGreaterThan(0);
-		// The JWKS set is the known example, and the one that cost Stage 3.1 a
+		// The JWKS set is the known example, and the one that once led to a
 		// false-alarm design.
 		expect(eagerConditional.map(f => f.name)).toContain('loxilb_ai_jwks_keys');
 	});

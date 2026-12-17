@@ -6,12 +6,12 @@
 //
 // Display contract, pinned by tests:
 // - READY renders Ready ONLY with an explicitly lifted fence; a POST 2xx
-//   or a pending ladder state is never Ready (AC-07/08).
+//   or a pending ladder state is never Ready.
 // - READY_FUNCTIONAL_ONLY is a distinct, warning-marked state (audited
 //   opt-in without a manifest trust root) — never plain Ready.
 // - Legacy rules show "Legacy / unattested" and hide strict-only fields.
 // - Unknown states/reasons render RAW; unknown states count as not ready;
-//   nothing throws (open vocabulary, AC-10).
+//   nothing throws (open vocabulary).
 // - goFenced=false ("fence lifted") and goFenced absent ("not reported")
 //   render differently; fenced/non-ready is conveyed by text + icon, not
 //   color alone.

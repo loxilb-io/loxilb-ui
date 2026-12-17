@@ -47,6 +47,21 @@ if git log --format='%an %ae %B' "$RANGE" 2>/dev/null \
 else
   pass "commit messages clean ($RANGE)"
 fi
+# The same range must carry no internal development IDs: commit messages are
+# published text. --text reads them as prose, line by line.
+if command -v python3 >/dev/null 2>&1; then
+  msgfile=$(mktemp)
+  git log --format=%B "$RANGE" > "$msgfile" 2>/dev/null
+  if msgout=$(python3 "$(dirname "$0")/scrub-internal-ids.py" --check --text "$msgfile"); then
+    pass "no internal development IDs in commit messages ($RANGE)"
+  else
+    fail "internal development tracking IDs in commit messages ($RANGE; fix: state the condition the label stands for):"
+    printf '%s\n' "$msgout" | grep -E 'internal ID:' | head -10
+  fi
+  rm -f "$msgfile"
+else
+  echo "skip: commit-message ID check (python3 unavailable)"
+fi
 
 # 2. AI tooling artifacts tracked ---------------------------------------------
 if git ls-files | grep -qE '(^|/)(CLAUDE\.md|AGENTS\.md|GEMINI\.md|\.mcp\.json)$|(^|/)(\.claude|claudedocs|\.planning|\.serena|claude-agents)/'; then

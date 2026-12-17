@@ -12,6 +12,7 @@ import {spawnSync} from 'node:child_process';
 const checker = join(dirname(fileURLToPath(import.meta.url)), 'scrub-internal-ids.py');
 const unit = (n) => 'U' + n;
 const drift = (n) => 'SD' + '-' + n;
+const id = (...parts) => parts.join('');
 
 function withFiles(files, fn) {
 	const dir = mkdtempSync(join(tmpdir(), 'ui-scrub-ids-'));
@@ -63,7 +64,7 @@ test('named false-positive cases pass', () => {
 		"const hash = 'sha256-9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08';",
 		`const ${unit(1)} = 1; const value = ${unit(1)} + 1; // a code identifier is not scanned`,
 		`const url = \`https://example.invalid/${unit(1)}/${drift(2)}\`; // template literals stay opaque`,
-		`const ipsec = t('IKE (Phase 1)'); // older patterns are not applied to single-quoted strings`,
+		`const ipsec = t('IKE (Phase 1)'); // the IPsec phase names pass by a narrow exception`,
 		'',
 	].join('\n');
 	withFiles({'negatives.tsx': text}, dir => {
@@ -102,11 +103,102 @@ test('a lone apostrophe keeps the rest of its line opaque and does not break lat
 	});
 });
 
-test('--apply rewrites only the new shapes inside a single-quoted string', () => {
+test('--apply rewrites every label shape inside a single-quoted string', () => {
 	const files = {'title.test.ts': `it('${unit(1)}: Phase 1 lifetime is kept', () => {});\n`};
 	withFiles(files, dir => {
 		run(['--apply', join(dir, 'title.test.ts')]);
-		assert.equal(readFileSync(join(dir, 'title.test.ts'), 'utf8'), `it('Phase 1 lifetime is kept', () => {});\n`);
+		assert.equal(readFileSync(join(dir, 'title.test.ts'), 'utf8'), `it('lifetime is kept', () => {});\n`);
+	});
+});
+
+const testCase = id('XY', '-E2E-', '07');
+const shapes = {
+	'test-case': testCase,
+	'test-case-range': id('XY', '-E2E-', '01..06'),
+	'test-case-run': id('XY', '-E2E-', 'R2'),
+	stage: id('Stage ', '3.4'),
+	'ui-task': id('UI-', 'MON-', '12'),
+	acceptance: id('AC', '-', '08'),
+	'acceptance-list': id('AC', '-', '01/02'),
+	gateway: id('GW', '-', '6'),
+	finding: id('F-', 'NET', '-1'),
+	'suite-case': id('LX-', 'READ', '-3'),
+	suite: id('LX-', 'CONTRACT'),
+	'use-case': id('UC', '-', '8'),
+};
+
+test('each patterned label shape fails in a line comment, a block comment and both string quotes', () => {
+	for (const [shape, label] of Object.entries(shapes)) {
+		const cases = {
+			[`${shape}-line.ts`]: `const a = 1; // checked by ${label}\n`,
+			[`${shape}-block.ts`]: `/* checked by ${label} */\nconst a = 1;\n`,
+			[`${shape}-double.tsx`]: `const a = "checked by ${label}";\n`,
+			[`${shape}-single.test.ts`]: `it('${label}: a test title', () => {});\n`,
+		};
+		withFiles(cases, dir => {
+			for (const name of Object.keys(cases)) {
+				const result = check(dir, [name]);
+				assert.equal(result.status, 1, `${name} must fail:\n${result.stdout}`);
+				assert.match(result.stdout, /remaining internal IDs: 1\n/, name);
+			}
+		});
+	}
+});
+
+test('the IPsec phase names pass, and only in their own shape', () => {
+	const pass = [
+		`<Typography>{t('IKE (Phase 1)')}</Typography>`,
+		`<ValueBunch name={t('ESP (Phase 2)')}>`,
+		`param_desc={{description: 'Phase 1 SA lifetime in seconds (default 28800)'}}`,
+		`param_desc={{description: "Phase 2 SA lifetime in seconds (default 3600)"}}`,
+	];
+	const fail = [
+		`const a = t('IKE (Phase 2)');`,
+		`const a = t('ESP (Phase 1)');`,
+		`const a = 'IKE Phase 1';`,
+		`const a = '(Phase 1)';`,
+		`const a = 'Phase 3 SA lifetime';`,
+		`const a = "Phase 1 of the rollout";`,
+		`const a = t('IKE (Phase 1) after Phase 4');`,
+	];
+	withFiles({'pass.tsx': pass.join('\n') + '\n'}, dir => {
+		const result = check(dir, ['pass.tsx']);
+		assert.equal(result.status, 0, result.stdout);
+	});
+	fail.forEach((line, i) => {
+		withFiles({[`fail-${i}.tsx`]: line + '\n'}, dir => {
+			const result = check(dir, [`fail-${i}.tsx`]);
+			assert.equal(result.status, 1, `${line} must fail:\n${result.stdout}`);
+		});
+	});
+});
+
+test('product terms next to the new shapes pass', () => {
+	const text = [
+		'// Stage 2 copies the build output; Tier-1.5 routing; MAC-12 is a port name.',
+		"const header = 'X-E2E-Session'; const proto = 'RSVP-E2E-IGNORE(134)';",
+		`const quirk = '${id('LX-', 'EP-', 'DEFAULTS')}'; // defined in the upstream suite's table`,
+		'const enc = "UTF-8, SHA-256, TEST-NET-3";',
+		'',
+	].join('\n');
+	withFiles({'terms.tsx': text}, dir => {
+		const result = check(dir, ['terms.tsx']);
+		assert.equal(result.status, 0, result.stdout);
+	});
+});
+
+test('--text reads every line whole, as prose such as a commit message', () => {
+	const files = {
+		'dirty.txt': `Keep the row\n\nDon't drop it (${testCase} said so).\n`,
+		'clean.txt': "Keep the row\n\nDon't drop it.\n",
+	};
+	withFiles(files, dir => {
+		const dirty = run(['--check', '--text', join(dir, 'dirty.txt')]);
+		assert.equal(dirty.status, 1, dirty.stdout);
+		assert.match(dirty.stdout, /dirty\.txt:3: internal ID:/);
+		assert.match(dirty.stdout, /remaining internal IDs: 1\n/);
+		const clean = run(['--check', '--text', join(dir, 'clean.txt')]);
+		assert.equal(clean.status, 0, clean.stdout);
 	});
 });
 

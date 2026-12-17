@@ -14,9 +14,10 @@
 #     Go raw strings) and C/Go char literals are treated as OPAQUE (never
 #     scrubbed) so template literals / struct tags / URLs stay intact. All
 #     string/comment delimiters are preserved, so syntax cannot break.
-#   - JS/TS single-quoted strings (test titles included) are scrubbed for the
-#     plan-label families only (_PLAN_FAMILY); the older families are not
-#     applied to them yet.
+#   - JS/TS single-quoted strings (test titles included) are scrubbed for
+#     every family, like double-quoted ones.
+#   - --text reads each line whole, as prose (a commit message, a PR body):
+#     no comment or quote lexing, which an apostrophe would make opaque.
 #   - A .json path is check-only: every string value is checked, the file is
 #     never rewritten, and a file that does not parse fails.
 #   - Conservative pattern set: only well-formed ID families. Ambiguous bare
@@ -26,6 +27,7 @@
 #     python3 scripts/scrub-internal-ids.py [PATHS...]         # dry-run
 #     python3 scripts/scrub-internal-ids.py --apply [PATHS...]
 #     python3 scripts/scrub-internal-ids.py --check [PATHS...]
+#     python3 scripts/scrub-internal-ids.py --check --text MESSAGE_FILE
 
 import argparse
 import json
@@ -45,6 +47,9 @@ SKIP_DIRS = {".git", "vendor", "node_modules", "build", "dist", "coverage", "lib
 # this file stays clean under its own --check gate.
 _FAMILY = (
     r"US-ERR\d+|US-\d+[a-z]?|"                            # user stories
+    # The IPsec negotiation phases are product terms: "IKE (Phase N)" and
+    # "ESP (Phase N)" with their own digit, and "Phase N SA lifetime", pass.
+    r"(?!(?<=IKE \()Phase [1]\))(?!(?<=ESP \()Phase [2]\))(?!Phase [12] SA lifetime\b)"
     r"Phase \d+[A-Za-z]?(?:[-/]\d+)*(?: ?M\d+[a-z]?)?|"   # phases: "Phase NN-NN/NN", "Phase NN MN"
     r"D-\d+[a-z]?(?:[-/]\d+[a-z]?)*|"                     # decisions: "D-NN-NN/NN", "D-NN-NN/NN/NNx"
     r"FR-\d+(?:/\d+)*|"                                   # requirements: "FR-NN/NN", "FR-NN/NN/NN"
@@ -53,7 +58,15 @@ _FAMILY = (
     r"UI-P\d+-\d+(?:[a-z])?|"                             # internal UI task ids: "UI-PN-NN"
     r"ES-\d{2}|"                                          # evaluation/assessment item codes: "ES-NN"
     r"Q-\d+(?:-[a-z]+)?|"                                 # internal open questions: "Q-N"
-    r"Bug [A-Z]"                                          # bug labels
+    r"Bug [A-Z]|"                                         # bug labels
+    r"[A-Z]{1,7}-E2E-[A-Z]?\d+[a-z]?(?:(?:/|\.\.)\d+[a-z]?)*|"  # test-case ids: "XX-E2E-NN..NN", "XX-E2E-RN"
+    r"Stage \d+\.\d+[a-z]?|"                              # plan stages, dotted form only: "Stage N.N"
+    r"UI-MON-\d+[a-z]?(?:/\d+)*|"                         # UI task ids: "UI-MON-N"
+    r"AC-\d+(?:(?:/|\.\.)(?:AC-)?\d+)*|"                  # acceptance ids: "AC-N/N", "AC-N..AC-N"
+    r"GW-\d+|"                                           # gateway hand-off ids: "GW-N"
+    r"F-[A-Z]{2,}-\d+(?:/\d+)*|"                          # finding ids: "F-AREA-N"
+    r"LX-(?:READ|CONTRACT)(?:-\d+)?|"                     # upstream-suite case ids: "LX-<suite>-N"
+    r"UC-\d+"                                            # use-case ids: "UC-N"
 )
 _PLAN_FAMILY = (
     r"U\d+[a-z]?|"                                        # plan units: "UN", "UNx"
@@ -63,7 +76,6 @@ _FAMILY = _FAMILY + "|" + _PLAN_FAMILY
 # A citation is one family, optionally chained to more via "/" or " / "
 # (mixed-family runs like "FR-NN / D-NN-NN / D-NN-NN" or "D-NN/D-NN/D-NN").
 ID_TOKEN = re.compile(r"\b(?:%s)(?:\s*/\s*(?:%s))*\b" % (_FAMILY, _FAMILY))
-PLAN_TOKEN = re.compile(r"\b(?:%s)(?:\s*/\s*(?:%s))*\b" % (_PLAN_FAMILY, _PLAN_FAMILY))
 
 _EMPTY_PARENS = re.compile(r"\(\s*(?:,\s*)*\)")
 _EMPTY_BRACKETS = re.compile(r"\[\s*\]")
@@ -191,8 +203,8 @@ def _rewrite_line(line, state, lc, js=False):
                 out.append(line[i:]); i = n; continue
             if lc == "#":                               # python single-quoted string: scrub body
                 out.append("'" + _scrub_segment(line[i + 1:j]) + "'")
-            elif js:                                    # js/ts single-quoted string: plan labels only
-                out.append("'" + _scrub_segment(line[i + 1:j], PLAN_TOKEN) + "'")
+            elif js:                                    # js/ts single-quoted string: scrub body
+                out.append("'" + _scrub_segment(line[i + 1:j]) + "'")
             else:                                       # go/c char literal: opaque
                 out.append(line[i:j + 1])
             i = j + 1
@@ -214,7 +226,7 @@ def iter_files(paths):
                     yield os.path.join(dp, fn)
 
 
-def process(path):
+def process(path, text=False):
     try:
         with open(path, encoding="utf-8") as fh:
             lines = fh.readlines()
@@ -226,7 +238,10 @@ def process(path):
     changed, new_lines = [], []
     for idx, line in enumerate(lines):
         nl = line.rstrip("\n")
-        rewritten, state = _rewrite_line(nl, state, lc, js)
+        if text:
+            rewritten = _scrub_segment(nl)
+        else:
+            rewritten, state = _rewrite_line(nl, state, lc, js)
         if rewritten != nl:
             changed.append((idx + 1, nl, rewritten))
         new_lines.append(rewritten + ("\n" if line.endswith("\n") else ""))
@@ -260,6 +275,7 @@ def main():
     ap.add_argument("--apply", action="store_true")
     ap.add_argument("--check", action="store_true")
     ap.add_argument("--show", type=int, default=25)
+    ap.add_argument("--text", action="store_true", help="read each line whole, as prose")
     args = ap.parse_args()
 
     total_files = total_changes = json_total = 0
@@ -278,7 +294,7 @@ def main():
                 print(f"{f}:{where}: internal ID: {labels}: {value.strip()[:80]}")
             json_total += len(found)
             continue
-        res = process(f)
+        res = process(f, args.text)
         if not res:
             continue
         changed, content = res

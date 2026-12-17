@@ -1,5 +1,5 @@
 //---------------------------------------------------------
-// The no-data caption — what an operator is TOLD (Stage 3.5)
+// The no-data caption — what an operator is TOLD
 //---------------------------------------------------------
 // The absence readings are pinned in observability/familyActivation.test.ts.
 // This file pins the half that cannot be: that the caption changes the WORDS

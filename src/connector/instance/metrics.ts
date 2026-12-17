@@ -191,7 +191,7 @@ export async function query_get_live_metrics(instance: IInstance, flavor: Instan
 }
 
 /**
- * The UI-MON-006 compatibility projection: legacy flat card semantics as an
+ * The dashboard-card compatibility projection: legacy flat card semantics as an
  * explicit selector over the label-preserving snapshot. Every legacy
  * guarantee is preserved verbatim:
  * - flat values are finite-only sums per sample name (`projectFlatSums`);

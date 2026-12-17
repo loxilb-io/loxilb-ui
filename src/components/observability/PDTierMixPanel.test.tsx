@@ -1,5 +1,5 @@
 //---------------------------------------------------------
-// P/D tier mix panel — what an operator is TOLD (Stage 3.2)
+// P/D tier mix panel — what an operator is TOLD
 //---------------------------------------------------------
 // The derivation is pinned in observability/pdTiers.test.ts. This file pins
 // the half derivation cannot: the words. The panel's reason for existing is

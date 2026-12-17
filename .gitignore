@@ -12,8 +12,8 @@ node_modules/
 # Misc
 .DS_Store
 
-# Environment files — only .env.example and .env.production are committed
-# (P0-2). .env.production is tracked ON PURPOSE: it carries production BUILD
+# Environment files — only .env.example and .env.production are committed.
+# .env.production is tracked ON PURPOSE: it carries production BUILD
 # FLAGS ONLY (never secrets). `vite build --mode production` loads it and
 # skips it silently when it is missing.
 .env
@@ -115,7 +115,7 @@ claude-agents/
 *.log
 
 
-# AI tooling artifacts (do not commit — see docs/CODE_QUALITY_REFACTORING_PLAN.md P0-4)
+# AI tooling artifacts (do not commit)
 .codegraph/
 .claude/
 .serena/

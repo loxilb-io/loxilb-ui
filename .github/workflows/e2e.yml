@@ -23,7 +23,7 @@ on:
   workflow_dispatch:
     inputs:
       grep:
-        description: 'Optional -g title substring / path to run a subset (e.g. "cicd" or "F-NET-1"). Blank = full suite.'
+        description: 'Optional -g title substring / path to run a subset (e.g. "cicd" or "Boot Up"). Blank = full suite.'
         required: false
         default: ''
       flavor:

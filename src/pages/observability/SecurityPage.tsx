@@ -1,5 +1,5 @@
 //---------------------------------------------------------
-// Security observability page (UI-MON-012)
+// Security observability page
 //---------------------------------------------------------
 // Composed from the REAL family groups on the gateway scrape: core security
 // counters, firewall, IP filter, L4 errors, OPA, and AI security. There is
@@ -52,7 +52,7 @@ export default function SecurityPage() {
 	const instance = useInstanceFromURL();
 	const applicable = useObservabilityApplicable('page.security');
 	const {snapshot, history, isLoading, cadenceMs, refetch} = useMetricsSnapshot(applicable ? instance : null);
-	// Stage 3.5: let the no-data state say WHY, from the manifest contract.
+	// Let the no-data state say WHY, from the manifest contract.
 	const absence = useAbsenceExplanation('page.security', snapshot);
 	const maxGap = rateMaxGapMs(cadenceMs);
 	const rate = (family: string) => familySumRate(history, family, maxGap);

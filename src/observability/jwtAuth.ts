@@ -7,7 +7,7 @@ import {selectSamples} from './selectors';
 import {partitionRate} from './snapshotRates';
 
 //---------------------------------------------------------
-// Bearer (JWT) auth observability — J3
+// Bearer (JWT) auth observability
 //---------------------------------------------------------
 // Five families, split across two surfaces by the question they answer:
 // the four keyset families say "is this profile working?" and belong beside

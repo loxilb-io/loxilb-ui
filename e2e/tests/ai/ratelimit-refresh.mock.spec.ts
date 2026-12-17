@@ -1,5 +1,5 @@
 //---------------------------------------------------------
-// AI Tenant Rate Limits — Refresh must converge the WHOLE page (Stage 4.0).
+// AI Tenant Rate Limits — Refresh must converge the WHOLE page.
 //
 // This pins the half-refresh defect that #106 fixed on the JWT Auth Profiles
 // page and this page repeated: `handleRefresh` refetched only the rate-limit
@@ -16,7 +16,7 @@
 //                             data-plane API keys, press Refresh, and still be
 //                             told their quotas are inert.
 //   the quota defaults read   carries the quota STORE STATE, which is the
-//                             token-quota panel's entire finding (Stage 3.6).
+//                             token-quota panel's entire finding.
 //                             Stale, it keeps telling an operator who has just
 //                             configured a store that nothing is enforced.
 //
@@ -119,7 +119,7 @@ test.describe('@gw AI Tenant Rate Limits — Refresh convergence', () => {
 		instName = (await activeInstance()).name;
 	});
 
-	test('RL-E2E-R1: Refresh alone converges the tenant list, the enforcement warning and the quota store state', async ({page, consoleGuard}) => {
+	test('Refresh alone converges the tenant list, the enforcement warning and the quota store state', async ({page, consoleGuard}) => {
 		// The unconfigured-store arm of this test IS a 503, deliberately, served
 		// by the mock on the defaults read — that read and only that one.
 		consoleGuard.allowRequest({status: 503, path: /\/config\/ai\/ratelimit\/defaults\/global$/});
@@ -176,7 +176,7 @@ test.describe('@gw AI Tenant Rate Limits — Refresh convergence', () => {
 	// ⚠️ Driven by Refresh, never by a reload, for the reason given at the top:
 	// each arm asserts only after the row it depends on has been painted, so a
 	// warning that is absent is absent on a page that HAS read the rule list.
-	test('RL-E2E-R2: the enforcement warnings follow the credential each loaded service validates', async ({page, consoleGuard}) => {
+	test('the enforcement warnings follow the credential each loaded service validates', async ({page, consoleGuard}) => {
 		consoleGuard.allowRequest({status: 503, path: /\/config\/ai\/ratelimit\/defaults\/global$/});
 		const notReady = aiNotReadyAllowance(await gatewayAIManagementReadiness());
 		if (notReady) consoleGuard.allowRequest(notReady);

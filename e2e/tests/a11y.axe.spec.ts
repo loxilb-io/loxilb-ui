@@ -93,7 +93,7 @@ test.describe('axe route pass', () => {
 		await expectNoNewViolations(page);
 	});
 
-	// Observability surface (UI-MON-015): each page renders live panels fed
+	// Observability surface: each page renders live panels fed
 	// by the shared snapshot; the axe pass must see them with data mounted.
 	for (const route of ['ai', 'workers', 'pdkv', 'security', 'qos', 'persistence']) {
 		test(`observability ${route}`, async ({page}) => {
@@ -111,7 +111,7 @@ test.describe('axe route pass', () => {
 //---------------------------------------------------------
 // The full axe pass above is expensive (live panels, settled data) so it
 // visits a dozen representative routes. The heading outline, though, is what
-// Stage 5.2 changed app-wide, and a skipped level is invisible until someone
+// heading-level change of the theme changed app-wide, and a skipped level is invisible until someone
 // cycles headings with a screen reader.
 //
 // ⭐ This block therefore trades depth for breadth: three rules only, but over

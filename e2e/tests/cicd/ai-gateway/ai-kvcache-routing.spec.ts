@@ -5,13 +5,13 @@
 //   kvHashAlgo, kvBlockSize, kvZmqPort), endpoints carrying prefill/decode
 //   roles so loxilb's per-prefill-EP ZMQ subscriber can populate the KV index.
 //
-// Config surface (plan §8): assert the KV-routing serviceArguments + the
+// Config surface: assert the KV-routing serviceArguments + the
 // per-endpoint prefill/decode roles round-trip via REST. No ZMQ publisher, no
 // live KV events.
 //
 // GAP (finding): cicd also sets `kvWarmupSec` on this rule, but the UI
 // AIGatewaySettingsForm exposes no KV-warmup control (nor does
-// IServiceArguments type it) — so it can't be driven. Recorded in plan §16;
+// IServiceArguments type it) — so it can't be driven;
 // the expressible KV surface below is what this spec proves.
 //---------------------------------------------------------
 import {test} from '../../../fixtures';

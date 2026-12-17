@@ -1,5 +1,5 @@
 //---------------------------------------------------------
-// AI per-user rate limits — the Stage 4.2 section of the (menu-hidden)
+// AI per-user rate limits — the per-user section of the (menu-hidden)
 // Tenant Rate Limits page, route instance/ai/ratelimit.
 //
 // LIVE, not mocked, because it can be: the testbed gateway now has a
@@ -50,7 +50,7 @@ test.describe('@gw AI per-user rate limits', () => {
 		readiness = await gatewayAIManagementReadiness();
 	});
 
-	test('UR-E2E-1: a user override is added, listed and deleted, and absence reads as inheritance', async ({page, consoleGuard}, testInfo) => {
+	test('a user override is added, listed and deleted, and absence reads as inheritance', async ({page, consoleGuard}, testInfo) => {
 		test.skip(!readiness.ready, readiness.reason);
 		consoleGuard.allowRequest(RATELIMIT_DEFAULTS_ABSENT);
 

@@ -101,7 +101,7 @@ describe('AI write connector wire contracts', () => {
 });
 
 //---------------------------------------------------------
-// The QoS defaults read (Stage 3.6)
+// The QoS defaults read
 //---------------------------------------------------------
 // ⚠️⚠️ This read is the ONE list-shaped read in this file that must NOT throw
 // on a server failure, and these tests exist to keep it that way. A 503
@@ -205,7 +205,7 @@ describe('query_get_ratelimit_defaults', () => {
 });
 
 //---------------------------------------------------------
-// PATCH /config/ai/apikey/{key_id} — Stage 4.1
+// PATCH /config/ai/apikey/{key_id}
 //---------------------------------------------------------
 // The contract's presence semantics are the opposite of the create path's, and
 // the two 400 classes mean opposite things. Both are pinned here.
@@ -380,7 +380,7 @@ describe('API key patch wire contract', () => {
 });
 
 //---------------------------------------------------------
-// Per-user rate limits — Stage 4.2
+// Per-user rate limits
 //---------------------------------------------------------
 
 describe('user rate-limit wire contract', () => {
@@ -497,7 +497,7 @@ describe('user rate-limit wire contract', () => {
 	});
 });
 
-describe('rate-limit defaults wire contract (Stage 4.2b)', () => {
+describe('rate-limit defaults wire contract', () => {
 	const post = vi.mocked(POST_INST);
 	const get = vi.mocked(GET_INST);
 	const del = vi.mocked(DELETE_INST);

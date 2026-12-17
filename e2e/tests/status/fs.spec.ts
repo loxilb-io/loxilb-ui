@@ -1,6 +1,6 @@
 //---------------------------------------------------------
 // File System page spec.
-// Read-only table. Pins the F-STATUS-2 regression: the page used to render
+// Read-only table. Pins a regression: the page used to render
 // a hardcoded dummy mount list (/dev/sda1, /dev/sda2 on /var, 50G/100G) with
 // the real /status/filesystem query commented out, and its Refresh button was
 // a console.log no-op. Now it must show the live gateway data and refetch.
@@ -21,7 +21,7 @@ test.describe('File System page (read-only)', () => {
 		await expect(toolbarButton(page, 'Refresh')).toBeVisible({timeout: 20_000});
 	});
 
-	test('F-STATUS-2: lists the live filesystems, not the old dummy mounts', async ({page}) => {
+	test('lists the live filesystems, not the old dummy mounts', async ({page}) => {
 		const data = await gwJson<{filesystemAttr?: {fileSystem: string}[]}>('/status/filesystem');
 		const fsNames = (data.filesystemAttr ?? []).map(f => f.fileSystem);
 		expect(fsNames.length, 'testbed should report ≥1 filesystem').toBeGreaterThan(0);
@@ -41,7 +41,7 @@ test.describe('File System page (read-only)', () => {
 		}
 	});
 
-	test('F-STATUS-2: Refresh actually refetches /status/filesystem', async ({page}) => {
+	test('Refresh actually refetches /status/filesystem', async ({page}) => {
 		// The old handler only did console.log(); the fix wires it to the query's
 		// refetch, so clicking Refresh must issue a real GET. react-query dedupes
 		// refetch() while the page's own poll fetch is still in flight (likely on

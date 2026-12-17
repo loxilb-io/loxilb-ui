@@ -1,5 +1,5 @@
 //---------------------------------------------------------
-// AI rate-limit defaults — the Stage 4.2b section of the (menu-hidden)
+// AI rate-limit defaults — the defaults section of the (menu-hidden)
 // Tenant Rate Limits page, route instance/ai/ratelimit.
 //
 // LIVE, because the testbed gateway has a configured PostgreSQL key store and
@@ -42,7 +42,7 @@ test.describe('@gw AI rate-limit defaults', () => {
 		readiness = await gatewayAIManagementReadiness();
 	});
 
-	test('RD-E2E-1: a per-service defaults row is added, edited whole, and deleted', async ({page, consoleGuard}, testInfo) => {
+	test('a per-service defaults row is added, edited whole, and deleted', async ({page, consoleGuard}, testInfo) => {
 		test.skip(!readiness.ready, readiness.reason);
 		consoleGuard.allowRequest(RATELIMIT_DEFAULTS_ABSENT);
 
