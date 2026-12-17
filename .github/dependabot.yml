@@ -1,6 +1,11 @@
-# Dependabot: weekly dependency update PRs for npm packages, GitHub Actions,
-# and the container build base. PRs only — nothing merges without review and
-# green CI.
+# Dependabot: dependency update PRs for npm packages, GitHub Actions, and the
+# container base images. PRs only — nothing merges without review and green CI.
+#
+# npm and GitHub Actions are checked weekly. Their minor and patch updates
+# arrive grouped (npm split into production and development dependencies);
+# majors stay one PR per package. The two Dockerfile base images are checked
+# every weekday, so a new digest of a pinned tag is proposed quickly. They stay
+# on their Node major and nginx stable line, which are moved by hand.
 version: 2
 updates:
   - package-ecosystem: npm
@@ -9,6 +14,13 @@ updates:
       interval: weekly
       day: monday
     open-pull-requests-limit: 5
+    groups:
+      production:
+        dependency-type: production
+        update-types: [minor, patch]
+      development:
+        dependency-type: development
+        update-types: [minor, patch]
 
   - package-ecosystem: github-actions
     directory: "/"
@@ -16,10 +28,19 @@ updates:
       interval: weekly
       day: monday
     open-pull-requests-limit: 5
+    groups:
+      actions:
+        update-types: [minor, patch]
 
   - package-ecosystem: docker
     directory: "/"
     schedule:
-      interval: weekly
-      day: monday
+      interval: daily
     open-pull-requests-limit: 2
+    ignore:
+      # The Node major follows .nvmrc and the engines field of package.json.
+      - dependency-name: node
+        update-types: ["version-update:semver-major"]
+      # Even nginx minors are stable lines, odd ones mainline: stay on 1.30.
+      - dependency-name: nginx
+        update-types: ["version-update:semver-minor"]
