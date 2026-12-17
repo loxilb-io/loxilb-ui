@@ -6,28 +6,51 @@
 // with collision prevention, so a saved position must come back exactly
 // (fractional row heights included), a drop onto an occupied cell must be
 // refused, and a drop onto free space must be saved under the flavor's key.
+// The flavor can resolve after the grid is on screen; the layout saved for
+// that flavor must survive it.
 import 'locales/i18n';
 import {afterEach, beforeEach, describe, expect, it, vi} from 'vitest';
-import {cleanup, fireEvent, render, screen} from '@testing-library/react';
+import {act, cleanup, fireEvent, render, screen} from '@testing-library/react';
 import {Layout} from 'react-grid-layout';
-import {dashboardLayoutKey} from 'preferences';
-import {BASE_DASHBOARD_LAYOUT} from './dashboardLayout';
+import type {ComponentType} from 'react';
+import {dashboardLayoutKey, PREFERENCE_KEYS} from 'preferences';
+import {BASE_DASHBOARD_LAYOUT, defaultLayoutFor} from './dashboardLayout';
 import DashboardPage from './DashboardPage';
+
+// What the mocked hooks answer, and the callback the grid was last given.
+const probe = vi.hoisted(() => ({
+	flavor: undefined as 'loxilb' | 'inference-gateway' | undefined,
+	onLayoutChange: undefined as ((layout: unknown) => void) | undefined,
+}));
+
+// The real grid, with its onLayoutChange recorded on the way through.
+vi.mock('react-grid-layout', async importOriginal => {
+	const actual = await importOriginal<{default: ComponentType<Record<string, unknown>>}>();
+	const {createElement} = await import('react');
+	return {
+		...(actual.default as object),
+		...actual,
+		default: (props: Record<string, unknown>) => {
+			probe.onLayoutChange = props.onLayoutChange as typeof probe.onLayoutChange;
+			return createElement(actual.default, props);
+		},
+	};
+});
 
 vi.mock('hooks/instanceHook', () => ({useInstanceFromURL: () => ({id: 1, name: 'lb1'})}));
 vi.mock('hooks/query/healthHook', () => ({
 	useInstanceHealth: () => ({health: {isHealthy: true}, isLoading: false, refetch: vi.fn()}),
 }));
 vi.mock('hooks/query/flavorHook', () => ({
-	useInstanceCapabilities: () => ({resolved: true, flavor: 'loxilb'}),
+	useInstanceCapabilities: () => ({resolved: probe.flavor !== undefined, flavor: probe.flavor}),
 }));
 vi.mock('components/observability/GatewayReadinessBanner', () => ({default: () => null}));
 vi.mock('components/card/GatewaySummaryCards', () => ({
-	GwAiEventsCard: () => null,
-	GwActiveStreamsCard: () => null,
-	GwWorkerFreshnessCard: () => null,
-	GwKvExactCard: () => null,
-	GwPersistenceCard: () => null,
+	GwAiEventsCard: () => <span data-card="gw-ai-events" />,
+	GwActiveStreamsCard: () => <span data-card="gw-active-streams" />,
+	GwWorkerFreshnessCard: () => <span data-card="gw-worker-freshness" />,
+	GwKvExactCard: () => <span data-card="gw-kv-exact" />,
+	GwPersistenceCard: () => <span data-card="gw-persistence" />,
 }));
 vi.mock('components/card/SystemUsageCard', () => ({default: () => <span data-card="system-usage" />}));
 vi.mock('components/card/HACard', () => ({default: () => <span data-card="ha" />}));
@@ -38,18 +61,21 @@ vi.mock('components/card/RealTimeRateCard', () => ({default: () => <span data-ca
 vi.mock('components/card/SystemLogCard', () => ({default: () => <span data-card="system-log" />}));
 
 const KEY = dashboardLayoutKey('loxilb');
+const GATEWAY_KEY = dashboardLayoutKey('inference-gateway');
 
-// Grid geometry the dashboard sets or inherits: width 1280 (WidthProvider's
-// initial width; the test setup's ResizeObserver reports nothing), 12 columns,
-// rowHeight 300, margin and container padding 10.
-const COL_STEP = (1280 - 10 * 11 - 10 * 2) / 12 + 10;
+// Grid geometry the dashboard sets or inherits: width 1280 (stubbed on the grid
+// element in beforeEach: jsdom measures every element as 0 wide, and at width 0
+// no sideways drag would ever leave its column), 12 columns, rowHeight 300,
+// margin and container padding 10.
+const GRID_WIDTH = 1280;
+const COL_STEP = (GRID_WIDTH - 10 * 11 - 10 * 2) / 12 + 10;
 const ROW_STEP = 300 + 10;
 
 const geometry = (layout: readonly Layout[]) =>
 	Object.fromEntries(layout.map(({i, x, y, w, h}) => [i, {x, y, w, h}]));
 
-function stored(): Layout[] {
-	return JSON.parse(localStorage.getItem(KEY) ?? 'null');
+function stored(key = KEY): Layout[] {
+	return JSON.parse(localStorage.getItem(key) ?? 'null');
 }
 
 function writesTo(spy: {mock: {calls: unknown[][]}}, key: string): number {
@@ -96,10 +122,19 @@ function drag(el: HTMLElement, dx: number, dy: number) {
 // up; the fractional row heights must survive as they are.
 const SAVED: Layout[] = BASE_DASHBOARD_LAYOUT.map(l => (l.i === 'ha' ? {...l, y: 6.45} : {...l}));
 
+// The same for the gateway: HA moved below the gateway rows (they end at 9.05).
+const GATEWAY_SAVED: Layout[] = defaultLayoutFor(BASE_DASHBOARD_LAYOUT, 'inference-gateway')
+	.map(l => (l.i === 'ha' ? {...l, y: 12} : {...l}));
+
 let restoreLayout: (() => void) | undefined;
 
 beforeEach(() => {
 	localStorage.clear();
+	probe.flavor = 'loxilb';
+	probe.onLayoutChange = undefined;
+	vi.spyOn(Element.prototype, 'clientWidth', 'get').mockImplementation(function (this: Element) {
+		return this.classList.contains('react-grid-layout') ? GRID_WIDTH : 0;
+	});
 });
 
 afterEach(() => {
@@ -151,6 +186,72 @@ describe('DashboardPage grid', () => {
 		const {ha: _ha, ...others} = after;
 		const {ha: _base, ...baseOthers} = geometry(BASE_DASHBOARD_LAYOUT);
 		expect(others).toEqual(baseOthers);
+	});
+
+	it('saves a sideways drop onto free space', () => {
+		// HA alone on row 7, below the log card, with free cells to its left.
+		localStorage.setItem(KEY, JSON.stringify(BASE_DASHBOARD_LAYOUT.map(l => (l.i === 'ha' ? {...l, y: 7} : l))));
+		render(<DashboardPage />);
+		restoreLayout = stubLayout();
+
+		drag(gridItem('ha'), -4 * COL_STEP, 0);
+
+		expect(geometry(stored()).ha).toEqual({x: 4, y: 7, w: 4, h: 2});
+	});
+
+	it('saves a gateway drop under the gateway key only', () => {
+		probe.flavor = 'inference-gateway';
+		localStorage.setItem(GATEWAY_KEY, JSON.stringify(GATEWAY_SAVED));
+		render(<DashboardPage />);
+		restoreLayout = stubLayout();
+
+		drag(gridItem('ha'), -4 * COL_STEP, 0);
+
+		expect(geometry(stored(GATEWAY_KEY))).toEqual({...geometry(GATEWAY_SAVED), ha: {x: 4, y: 12, w: 4, h: 2}});
+		expect(stored(KEY)).toBeNull();
+	});
+
+	it('migrates a layout saved under the old global key and leaves that key as it was', () => {
+		const legacy = JSON.stringify(SAVED);
+		localStorage.setItem(PREFERENCE_KEYS.dashboardLayoutLegacy, legacy);
+
+		render(<DashboardPage />);
+
+		expect(geometry(stored())).toEqual(geometry(SAVED));
+		expect(localStorage.getItem(PREFERENCE_KEYS.dashboardLayoutLegacy)).toBe(legacy);
+	});
+
+	it('keeps the saved gateway layout when the flavor resolves after the grid is on screen', () => {
+		localStorage.setItem(GATEWAY_KEY, JSON.stringify(GATEWAY_SAVED));
+		probe.flavor = undefined;
+		const {rerender} = render(<DashboardPage />);
+		expect(gridItem('ha')).toBeInstanceOf(HTMLElement);
+		expect(document.querySelector('[data-card="gw-persistence"]')).toBeNull();
+		const consoleError = vi.spyOn(console, 'error');
+
+		probe.flavor = 'inference-gateway';
+		rerender(<DashboardPage />);
+
+		expect(gridItem('gw-persistence')).toBeInstanceOf(HTMLElement);
+		expect(geometry(stored(GATEWAY_KEY))).toEqual(geometry(GATEWAY_SAVED));
+		expect(stored(KEY)).toBeNull();
+		expect(consoleError).not.toHaveBeenCalled();
+	});
+
+	it('stores nothing when a layout change arrives for a flavor that is no longer shown', () => {
+		localStorage.setItem(KEY, JSON.stringify(SAVED));
+		localStorage.setItem(GATEWAY_KEY, JSON.stringify(GATEWAY_SAVED));
+		const {rerender} = render(<DashboardPage />);
+		const staleReport = probe.onLayoutChange!;
+		expect(staleReport).toBeInstanceOf(Function);
+
+		probe.flavor = 'inference-gateway';
+		rerender(<DashboardPage />);
+		act(() => staleReport(BASE_DASHBOARD_LAYOUT));
+
+		expect(geometry(stored())).toEqual(geometry(SAVED));
+		expect(geometry(stored(GATEWAY_KEY))).toEqual(geometry(GATEWAY_SAVED));
+		expect(gridItem('gw-persistence')).toBeInstanceOf(HTMLElement);
 	});
 
 	it('Reset Layout writes the flavor default', () => {

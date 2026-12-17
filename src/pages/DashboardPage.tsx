@@ -24,7 +24,7 @@ import SystemUsageCard from 'components/card/SystemUsageCard';
 import {useInstanceFromURL} from 'hooks/instanceHook';
 import {useInstanceHealth} from 'hooks/query/healthHook';
 import {t} from 'i18next';
-import {useEffect, useState} from 'react';
+import {useEffect, useRef, useState} from 'react';
 import RGL, {Layout, WidthProvider} from 'react-grid-layout';
 import 'react-grid-layout/css/styles.css';
 import 'react-resizable/css/styles.css';
@@ -111,20 +111,31 @@ export default function DashboardPage() {
 	// that chain off its end).
 	const DEFAULT_LAYOUT = BASE_DASHBOARD_LAYOUT as Layout[];
 
-	const [layout, set_layout] = useState<Layout[] | null>(null);
-
 	const storageKey = resolvedFlavor ? dashboardLayoutKey(resolvedFlavor) : null;
+
+	// The layout carries the storage key it was loaded for, and the grid renders
+	// only while that key is the current one. When the flavor resolves with the
+	// grid on screen, the card set changes one commit before the layout for it
+	// is read; a grid rendered in between would place the new cards itself and
+	// report that as a layout change, over the one the operator saved.
+	const [loaded, set_loaded] = useState<{key: string | null; items: Layout[]} | null>(null);
+	const layout = loaded?.key === storageKey ? loaded.items : null;
+	const currentKey = useRef(storageKey);
+	currentKey.current = storageKey;
+
 	// The flavor's gap-free default: shared base plus the registry-applicable
 	// gateway summary rows.
 	const FLAVOR_DEFAULT_LAYOUT = defaultLayoutFor(DEFAULT_LAYOUT, resolvedFlavor);
 
 	const handleLayoutChange = (newLayout: any) => {
-		set_layout(newLayout);
+		// A report from a grid that was rendered for another flavor.
+		if (storageKey !== currentKey.current) return;
+		set_loaded({key: storageKey, items: newLayout});
 		if (storageKey) save_local_storage(storageKey, JSON.stringify(newLayout));
 	};
 
 	const handleClick = () => {
-		set_layout(FLAVOR_DEFAULT_LAYOUT);
+		set_loaded({key: storageKey, items: FLAVOR_DEFAULT_LAYOUT});
 		if (storageKey) save_local_storage(storageKey, JSON.stringify(FLAVOR_DEFAULT_LAYOUT));
 	};
 
@@ -132,7 +143,7 @@ export default function DashboardPage() {
 		if (!storageKey) {
 			// Unresolved flavor: render the in-memory base defaults (the narrow
 			// set), persist nothing.
-			set_layout(defaultLayoutFor(DEFAULT_LAYOUT, undefined));
+			set_loaded({key: storageKey, items: defaultLayoutFor(DEFAULT_LAYOUT, undefined)});
 			return;
 		}
 		// v3 for this flavor, else the global v2 as a read-only migration
@@ -141,7 +152,7 @@ export default function DashboardPage() {
 		// into a layout saved before they existed — amended, never reset).
 		const stored = readStoredLayout(storageKey) ?? readStoredLayout(LEGACY_LAYOUT_KEY);
 		const {layout: reconciled, changed} = reconcileDashboardLayout(stored, defaultLayoutFor(DEFAULT_LAYOUT, resolvedFlavor));
-		set_layout(reconciled);
+		set_loaded({key: storageKey, items: reconciled});
 		// Persist only when reconciliation amended something or a v2 layout
 		// was migrated — an untouched default needs no stored copy, and the v2
 		// value itself is never rewritten or deleted.
