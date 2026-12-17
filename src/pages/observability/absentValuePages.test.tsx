@@ -94,7 +94,7 @@ function snapshotOf(text: string, receivedAtMs: number): IMetricsSnapshot {
 // so "0" cannot be satisfied by a digit somewhere in the label.
 const valueOf = (label: string) => screen.getByText(label).nextElementSibling?.textContent;
 
-function renderPage(page: JSX.Element) {
+function renderPage(page: React.JSX.Element) {
 	render(<MemoryRouter>{page}</MemoryRouter>);
 }
 

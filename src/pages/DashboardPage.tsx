@@ -74,7 +74,7 @@ export default function DashboardPage() {
 
 	// RealTimeRateCard components will handle their own metrics fetching and time series accumulation
 
-	const GW_CARD_COMPONENTS: Record<string, JSX.Element> = {
+	const GW_CARD_COMPONENTS: Record<string, React.JSX.Element> = {
 		'gw-ai-events': <GwAiEventsCard instance={inst} />,
 		'gw-active-streams': <GwActiveStreamsCard instance={inst} />,
 		'gw-worker-freshness': <GwWorkerFreshnessCard instance={inst} />,

@@ -42,7 +42,7 @@ function fenceLabel(fenced?: boolean): string {
 }
 
 /** Headline for one entry: honest wording + an icon so state never rides color alone. */
-export function readinessHeadline(readiness: KvExactReadiness): {severity: 'success' | 'info' | 'warning' | 'error'; icon: JSX.Element; text: string} {
+export function readinessHeadline(readiness: KvExactReadiness): {severity: 'success' | 'info' | 'warning' | 'error'; icon: React.JSX.Element; text: string} {
 	const raw = readiness.rawState;
 	switch (readiness.kind) {
 		case 'ready':
