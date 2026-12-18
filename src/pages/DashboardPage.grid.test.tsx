@@ -171,7 +171,7 @@ describe('DashboardPage grid', () => {
 	it('restores a saved layout exactly, fractional row heights included', () => {
 		expect(SAVED.map(l => l.h)).toEqual(expect.arrayContaining([1.3, 1.15]));
 		localStorage.setItem(KEY, JSON.stringify(SAVED));
-		const setItem = vi.spyOn(localStorage, 'setItem');
+		const setItem = vi.spyOn(Storage.prototype, 'setItem');
 
 		render(<DashboardPage />);
 

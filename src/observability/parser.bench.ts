@@ -9,7 +9,7 @@
 // not as wall-clock assertions that would flake under CI load. The blocking
 // suite pins behavior instead (one parse per cadence tick, bounded ring).
 
-import {bench, describe} from 'vitest';
+import {test} from 'vitest';
 import {parseExposition} from './parser';
 import {projectFlatSums} from './selectors';
 import {IMetricsSnapshot} from 'types/observability';
@@ -63,22 +63,24 @@ function snapshotOf(text: string): IMetricsSnapshot {
 	};
 }
 
-describe('parse+select — budget 100 ms at 10K samples', () => {
-	bench('parse 10K samples', () => {
-		parseExposition(FIXTURE_10K);
-	});
-
-	bench('parse + flat projection 10K samples', () => {
-		projectFlatSums(snapshotOf(FIXTURE_10K));
-	});
+test('parse+select — budget 100 ms at 10K samples', async ({bench}) => {
+	await bench.compare(
+		bench('parse 10K samples', () => {
+			parseExposition(FIXTURE_10K);
+		}),
+		bench('parse + flat projection 10K samples', () => {
+			projectFlatSums(snapshotOf(FIXTURE_10K));
+		}),
+	);
 });
 
-describe('parse+select — budget 500 ms at 50K samples', () => {
-	bench('parse 50K samples', () => {
-		parseExposition(FIXTURE_50K);
-	});
-
-	bench('parse + flat projection 50K samples', () => {
-		projectFlatSums(snapshotOf(FIXTURE_50K));
-	});
+test('parse+select — budget 500 ms at 50K samples', async ({bench}) => {
+	await bench.compare(
+		bench('parse 50K samples', () => {
+			parseExposition(FIXTURE_50K);
+		}),
+		bench('parse + flat projection 50K samples', () => {
+			projectFlatSums(snapshotOf(FIXTURE_50K));
+		}),
+	);
 });

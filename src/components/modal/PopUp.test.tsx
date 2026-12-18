@@ -304,7 +304,7 @@ describe('PopUp scroll-body layout', () => {
 		const surfaces = [dialog, ...Array.from(dialog.querySelectorAll('*'))] as HTMLElement[];
 		const column = surfaces.find(el => {
 			const cs = getComputedStyle(el);
-			return cs.maxHeight === '90vh' && cs.display === 'flex' && cs.flexDirection === 'column';
+			return cs.maxHeight === `${window.innerHeight * 0.9}px` && cs.display === 'flex' && cs.flexDirection === 'column';
 		});
 		expect(column, 'a 90vh flex-column dialog surface must exist').toBeTruthy();
 
@@ -324,7 +324,7 @@ describe('PopUp size variants', () => {
 		const surfaces = [dialog, ...Array.from(dialog.querySelectorAll('*'))] as HTMLElement[];
 		const surface = surfaces.find(el => {
 			const cs = getComputedStyle(el);
-			return cs.maxHeight === '90vh' && cs.display === 'flex';
+			return cs.maxHeight === `${window.innerHeight * 0.9}px` && cs.display === 'flex';
 		});
 		expect(surface, 'the styled dialog surface must exist').toBeTruthy();
 		return getComputedStyle(surface!).width;
