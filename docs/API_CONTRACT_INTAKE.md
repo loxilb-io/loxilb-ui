@@ -70,9 +70,17 @@ Tests pin that an edit of another field keeps the five writable values: the
 replace body and the create body built from a form opened on such a rule, the
 form's change set, and a change of one frontend mTLS member. One case is not
 kept: a frontend mTLS object whose mode is `disabled` is not sent, so a rule
-stored that way loses its members on an edit. Nothing in force changes, because
-the gateway verifies no client certificate under that mode. The case is pinned
-by a test and recorded in `api-spec/KNOWN_CONTRACT_GAPS.json`.
+stored that way loses its members on an edit. No verification changes, because
+the gateway verifies no client certificate under that mode. The edit is not
+without effect, though: the gateway compares the stored object with the
+request's, takes the difference as a change of a create-only value and creates
+the rule's endpoint pool again, and the edit dialog gives no warning of it. The
+case is pinned by a test and recorded in `api-spec/KNOWN_CONTRACT_GAPS.json`.
+
+The same record names a second difference found in this intake: since this
+gateway revision a replace of a `CHWBL` or `WRR_HASH` rule that changes a
+create-only value removes the endpoint pool and creates it again, while the
+edit dialog still plans every change of such a rule as applied in place.
 
 ### Metric families
 

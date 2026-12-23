@@ -279,8 +279,11 @@ describe('arguments the form has no control for, on an edit of another field', (
 	// What the code does today, not a wish. The form's mode select defaults to
 	// `disabled`, so the serializer leaves out a frontend mTLS object in that
 	// mode, and a replace stores what its body carries. Under `disabled` the
-	// gateway verifies no client certificate, so nothing in force is lost; the
-	// stored members are (recorded in api-spec/KNOWN_CONTRACT_GAPS.json).
+	// gateway verifies no client certificate, so no verification is lost; the
+	// stored members are. The replace then differs from the stored object,
+	// which the gateway takes as a change that creates the rule's endpoint
+	// pool again, and the dialog gives no warning of it (recorded in
+	// api-spec/KNOWN_CONTRACT_GAPS.json).
 	it('does not send a disabled frontend mTLS object, its client CA certificate ID with it', () => {
 		const off = {client_cert_mode: 'disabled', client_ca_cert_id: 'client-ca', require_client_cn: false};
 		expect(replaced(read(off))).not.toHaveProperty('mtls_frontend');

@@ -88,7 +88,7 @@
       "producerCommit": "00c49706f55dd1ce1372eb3ecadea5b7c6d5f2ad",
       "swaggerSha256": "5038ec2751f26c190cf7cd90ce66b99d5e7526f0cd6646d8d43081523bd68277",
       "surface": "LoadbalanceEntry.serviceArguments.mtls_frontend with client_cert_mode \"disabled\": client_ca_cert_id, client_ca_path, client_ca_cert_data, client_cn_pattern, client_crl_path (dropped on an edit)",
-      "reason": "The form's mode select defaults to disabled, so the serializer leaves out a frontend mTLS object whose mode is empty or disabled, and a replace stores the object its body carries. A rule stored with mode disabled and any of these five members loses them when another field is edited. Under disabled the gateway verifies no client certificate and does not check the CA source, so nothing in force changes. The first member is new with this gateway commit; the other four were dropped before it. Closed when the serializer keeps a disabled object that was read with stored members.",
+      "reason": "The form's mode select defaults to disabled, so the serializer leaves out a frontend mTLS object whose mode is empty or disabled, and a replace stores the object its body carries. A rule stored with mode disabled and any of these five members loses them when another field is edited. Under disabled the gateway verifies no client certificate and does not check the CA source, so no verification changes. The gateway does compare the stored object with the request's, so the first such edit counts as a change of a create-only value: the rule's endpoint pool is removed and created again, while the edit dialog does not count the dropped object and may plan the edit as applied in place, without a warning. The first member is new with this gateway commit; the other four were dropped before it. Closed when the serializer keeps a disabled object that was read with stored members.",
       "status": "DECLARED"
     },
     {
@@ -143,6 +143,15 @@
       "swaggerSha256": "5038ec2751f26c190cf7cd90ce66b99d5e7526f0cd6646d8d43081523bd68277",
       "surface": "metric families loxilb_proxy_backend_pool_idle_connections, loxilb_proxy_backend_pool_reuse_total, loxilb_proxy_backend_pool_unanswered_total, loxilb_proxy_tls_handshake_drops_total, loxilb_proxy_tls_handshakes_pending (activation_precondition on a family that is present from the first collection)",
       "reason": "The manifest gives these five an eager or pre-created activation behind the datapath gate and a precondition that begins with that gate and then says the family is present at 0 from the first collection. The UI checks a precondition before the activation code and does not interpret its text, so with the gate at 1 an absent one reads as conditional instead of a fault. Closed when the gateway manifest states no precondition for a family that is present whenever the gate is 1 and the UI is re-vendored to that manifest.",
+      "status": "DECLARED"
+    },
+    {
+      "model": "general",
+      "producer": "gateway",
+      "producerCommit": "00c49706f55dd1ce1372eb3ecadea5b7c6d5f2ad",
+      "swaggerSha256": "5038ec2751f26c190cf7cd90ce66b99d5e7526f0cd6646d8d43081523bd68277",
+      "surface": "a replace of a full-proxy LoadbalanceEntry whose selector is CHWBL or WRR_HASH (the endpoint pool is removed and created again when a create-only value changes)",
+      "reason": "At this gateway commit a consistent-hash pool is refreshed in place only when endpoints, the values the refresh applies, the values the gateway applies alone or the in-place values change; a change of any other value removes the pool and creates it again, as for any other selector. The edit dialog still plans every change of such a rule as applied in place and shows no warning. The request is the same either way. Closed when the plan of an edit follows the gateway's classes for a consistent-hash rule.",
       "status": "DECLARED"
     },
     {
