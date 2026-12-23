@@ -1,5 +1,5 @@
 import {describe, expect, it} from 'vitest';
-import {buildFullproxyReplaceBody, changedFullproxyIdentity, FULLPROXY_IN_PLACE_FIELDS, fullproxyReplaceableChanges, FullproxyChangeSet, planFullproxyReplace} from './lb_fullproxy_replace';
+import {buildFullproxyReplaceBody, changedFullproxyIdentity, FULLPROXY_GATEWAY_ONLY_FIELDS, FULLPROXY_IN_PLACE_FIELDS, FULLPROXY_REFRESH_FIELDS, fullproxyReplaceableChanges, FullproxyChangeSet, planFullproxyReplace} from './lb_fullproxy_replace';
 import {buildLBCreateBody} from 'connector/instance/load_balancer';
 import {LB_FIELD_CONFIRMATION} from 'hooks/query/lbRuleApplied';
 import {IServiceConfiguration} from './load_balancer';
@@ -43,9 +43,95 @@ describe('what a fullproxy replace does to the running rule', () => {
 		});
 	});
 
-	it('does not announce a re-creation for a consistent-hash rule, before or after the edit', () => {
-		expect(planFullproxyReplace(change({endpointsChanged: true, selectors: [8, 8]})).kind).toBe('apply');
-		expect(planFullproxyReplace(change({changedArguments: ['sel'], selectors: [0, 10]})).kind).toBe('apply');
+	// A CHWBL (8) or WRR_HASH (10) pool keeps its ring and its bounded-load
+	// counts while the data plane can refresh it: endpoints, the values the
+	// refresh applies, the values the gateway applies alone and the in-place
+	// values. Any other value removes the pool and creates it again, as for
+	// every other selector (gateway rules_replace_class.go:49-64; the classes
+	// are assigned in rules.go:4918-4988).
+	describe('a rule whose selector is CHWBL or WRR_HASH, before or after the edit', () => {
+		const hashed = (over: Partial<FullproxyChangeSet> = {}) => planFullproxyReplace(change({selectors: [8, 8], ...over})).kind;
+
+		it('keeps the pool for an endpoint or allowed-source change', () => {
+			expect(hashed({endpointsChanged: true})).toBe('apply');
+			expect(hashed({allowedChanged: true, selectors: [10, 10]})).toBe('apply');
+			expect(hashed({endpointsChanged: true, allowedChanged: true})).toBe('apply');
+		});
+
+		it('keeps the pool when the selector moves between CHWBL and WRR_HASH', () => {
+			expect(hashed({changedArguments: ['sel'], selectors: [8, 10]})).toBe('apply');
+			expect(hashed({changedArguments: ['sel'], selectors: [10, 8]})).toBe('apply');
+		});
+
+		it('builds the endpoint pool again when the selector moves to or from a consistent-hash selector', () => {
+			expect(hashed({changedArguments: ['sel'], selectors: [0, 10]})).toBe('recreate');
+			expect(hashed({changedArguments: ['sel'], selectors: [8, 0]})).toBe('recreate');
+		});
+
+		// Applied by the data plane's refresh of the pool (rules.go:4932-4940).
+		it.each(['sockMapMode', 'pd_prefill_timeout_sec', 'chwbl_prefix_hash_level', 'chwbl_prefix_hash_flags', 'chwbl_mean_load_factor', 'chwbl_replication', 'chwbl_enable_cache_salt'])(
+			'keeps the pool when %s changes',
+			field => {
+				expect(hashed({changedArguments: [field]})).toBe('apply');
+			},
+		);
+
+		// Applied by the gateway alone; no pool holds them (rules.go:4918-4926).
+		it.each(['probetype', 'probeport', 'probereq', 'proberesp', 'probeTimeout', 'probeRetries', 'monitor', 'trace_type', 'eppPlaintext', 'name'])(
+			'keeps the pool when %s changes',
+			field => {
+				expect(hashed({changedArguments: [field]})).toBe('apply');
+			},
+		);
+
+		it.each(['fc_max_outstanding', 'no_endpoint_status', 'backend_ca_cert_id'])('keeps the pool when the in-place field %s changes', field => {
+			expect(hashed({changedArguments: [field]})).toBe('apply');
+		});
+
+		// Taken only when the pool is created (rules.go:4947-4988).
+		it.each([
+			'proxyprotocolv2',
+			'backend_protocol',
+			'session_header_name',
+			'sse_mode',
+			'api_key_auth',
+			'jwt_auth_profile',
+			'max_stream_duration_sec',
+			'backend_keepalive_interval_sec',
+			'timeoutTcpInspect',
+			'pd_disagg_mode',
+			'pd_cache_aware_mode',
+			'pd_session_ttl_sec',
+			'pd_cache_threshold',
+			'pd_balance_abs_threshold',
+			'kvExactMode',
+			'kvBlockSize',
+			'kvHashAlgo',
+			'kvZmqPort',
+			'kvWarmupSec',
+			'kvDpRankCount',
+			'pdBootstrapPort',
+			'inactiveTimeOut',
+			'connectionLimit',
+			'mtls_frontend',
+		])('builds the endpoint pool again when %s changes', field => {
+			expect(hashed({changedArguments: [field]})).toBe('recreate');
+		});
+
+		// A field in none of the three groups is announced as a re-creation.
+		it('builds the endpoint pool again for a field in none of the groups that keep it', () => {
+			expect(hashed({changedArguments: ['bgp']})).toBe('recreate');
+		});
+
+		it('builds the endpoint pool again when a create-only value rides along with an endpoint change or an in-place field', () => {
+			expect(hashed({changedArguments: ['max_stream_duration_sec'], endpointsChanged: true})).toBe('recreate');
+			expect(hashed({changedArguments: ['fc_mode', 'sse_mode']})).toBe('recreate');
+			expect(hashed({changedArguments: ['sel', 'chwbl_replication'], selectors: [0, 8]})).toBe('recreate');
+		});
+
+		it('keeps the pool when the list goes from no endpoints to some beside a value the refresh applies', () => {
+			expect(hashed({changedArguments: ['chwbl_replication'], endpointsChanged: true, zeroEndpointEdge: true})).toBe('apply');
+		});
 	});
 
 	describe('changes the gateway cannot make on an existing rule', () => {
@@ -121,7 +207,7 @@ describe('what a fullproxy replace does to the running rule', () => {
 	// A field renamed in the contract would silently stop matching and turn an
 	// in-place change into an announced re-creation.
 	it('lists only fields the gateway contract declares', () => {
-		for (const field of FULLPROXY_IN_PLACE_FIELDS) expect(Object.keys(LB_FIELD_CONFIRMATION), field).toContain(field);
+		for (const field of [...FULLPROXY_IN_PLACE_FIELDS, ...FULLPROXY_REFRESH_FIELDS, ...FULLPROXY_GATEWAY_ONLY_FIELDS]) expect(Object.keys(LB_FIELD_CONFIRMATION), field).toContain(field);
 	});
 });
 
@@ -276,17 +362,40 @@ describe('arguments the form has no control for, on an edit of another field', (
 		expect(replaced(read(verifying)).mtls_frontend).toEqual(verifying);
 	});
 
-	// What the code does today, not a wish. The form's mode select defaults to
-	// `disabled`, so the serializer leaves out a frontend mTLS object in that
-	// mode, and a replace stores what its body carries. Under `disabled` the
-	// gateway verifies no client certificate, so no verification is lost; the
-	// stored members are. The replace then differs from the stored object,
-	// which the gateway takes as a change that creates the rule's endpoint
-	// pool again, and the dialog gives no warning of it (recorded in
-	// api-spec/KNOWN_CONTRACT_GAPS.json).
-	it('does not send a disabled frontend mTLS object, its client CA certificate ID with it', () => {
-		const off = {client_cert_mode: 'disabled', client_ca_cert_id: 'client-ca', require_client_cn: false};
-		expect(replaced(read(off))).not.toHaveProperty('mtls_frontend');
+	// The gateway compares the stored frontend mTLS object with the request's
+	// and takes any difference as a change that creates the rule's endpoint
+	// pool again (rules.go:4988), also under `disabled`, where it verifies no
+	// client certificate. So an object the rule was read with travels as read.
+	// The gateway returns it with both of its switches spelled out.
+	describe('a disabled frontend mTLS object', () => {
+		const asRead = (rule: IServiceConfiguration) => buildLBCreateBody(rule, 'inference-gateway', {keepFrontendMtls: true}).serviceArguments as unknown as Record<string, unknown>;
+		const off = {client_cert_mode: 'disabled', require_client_cn: false};
+
+		it('is kept on a replace of a rule that was read with it', () => {
+			expect(asRead(buildFullproxyReplaceBody(read(off), {argumentsPatch: {max_stream_duration_sec: 900} as any})).mtls_frontend).toEqual(off);
+		});
+
+		it('keeps its client CA certificate ID with it', () => {
+			const withCa = {...off, client_ca_cert_id: 'client-ca'};
+			expect(asRead(buildFullproxyReplaceBody(read(withCa), {argumentsPatch: {max_stream_duration_sec: 900} as any})).mtls_frontend).toEqual(withCa);
+		});
+
+		it('is kept on a create from a form seeded with such a rule', () => {
+			expect(asRead(read(off)).mtls_frontend).toEqual(off);
+		});
+
+		// A rule stored without a mode reads back with an empty one, which the
+		// gateway does not take in a request.
+		it('travels without an empty client_cert_mode', () => {
+			const noMode = {client_cert_mode: '', client_ca_path: '/opt/loxilb/cert/ca.crt', require_client_cn: false};
+			expect(asRead(read(noMode)).mtls_frontend).toEqual({client_ca_path: '/opt/loxilb/cert/ca.crt', require_client_cn: false});
+		});
+
+		// The form's mode select fills in `disabled` on a rule that has no
+		// such object; that one is the form's own and is not sent.
+		it('is left out for a rule that was not read with one', () => {
+			expect(wire(read(off))).not.toHaveProperty('mtls_frontend');
+		});
 	});
 
 	// An edit that changes the rule's key is sent as a create built from the

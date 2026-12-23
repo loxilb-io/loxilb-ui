@@ -1,5 +1,7 @@
 import {describe, expect, it} from 'vitest';
 import {lbServiceArgumentsPatch, ruleStillAsSelected, selectLBEditStrategy} from './LBRulePage';
+import {buildLBCreateBody} from 'connector/instance/load_balancer';
+import {buildFullproxyReplaceBody, planFullproxyReplace} from 'types/lb_fullproxy_replace';
 import {lbRuleRowId} from 'types/lb_identity';
 import {IServiceConfiguration} from 'types/load_balancer';
 
@@ -83,6 +85,53 @@ describe('lbServiceArgumentsPatch', () => {
 		expect(lbServiceArgumentsPatch({...readBack, mtls_frontend: disabled}, readBack)).toEqual({});
 		const required = {client_cert_mode: 'required', ca_pem: 'PEM', verify_depth: 0};
 		expect(lbServiceArgumentsPatch({...readBack, mtls_frontend: required}, readBack)).toEqual({mtls_frontend: required});
+	});
+
+	// A disabled object over a rule read without one is not sent, whatever
+	// else the operator left in it, so it is no change either.
+	it('treats a disabled or mode-less frontend mTLS object over an absent read-back as no change, whatever else it holds', () => {
+		expect(lbServiceArgumentsPatch({...readBack, mtls_frontend: {client_cert_mode: 'disabled', client_ca_path: '/opt/loxilb/cert/ca.crt'}}, readBack)).toEqual({});
+		expect(lbServiceArgumentsPatch({...readBack, mtls_frontend: {client_ca_path: '/opt/loxilb/cert/ca.crt'}}, readBack)).toEqual({});
+	});
+
+	describe('a fullproxy rule read with a disabled frontend mTLS object', () => {
+		const plan = (patch: Record<string, unknown>) =>
+			planFullproxyReplace({changedArguments: Object.keys(patch), endpointsChanged: false, secondaryChanged: false, allowedChanged: false, selectors: [2, 2]}).kind;
+		const stored = (mtls_frontend: Record<string, unknown>) => ({
+			...readBack,
+			mode: 4,
+			security: 1,
+			sel: 2,
+			sse_mode: true,
+			fc_mode: 'observe',
+			fc_max_outstanding: 64,
+			backend_protocol: 'http1',
+			mtls_frontend,
+		});
+
+		// The mode select leaves a mode that is set alone, so the form carries
+		// the object as it was read (the gateway returns both switches).
+		it('names no frontend mTLS change when another field is edited, so an admission change alone is planned in place', () => {
+			const read = stored({client_cert_mode: 'disabled', require_client_cn: false});
+			const patch = lbServiceArgumentsPatch({...read, mtls_frontend: {...read.mtls_frontend}, fc_max_outstanding: 32}, read);
+			expect(patch).toEqual({fc_max_outstanding: 32});
+			expect(plan(patch)).toBe('apply');
+		});
+
+		// A rule stored without a mode reads back with an empty one, and the
+		// mode select fills an empty mode with `disabled`. That is a change of
+		// the stored object: the plan announces a rebuild and the request
+		// carries the object, so the gateway rebuilds as announced.
+		it('names the object when the mode select fills an empty stored mode, and sends it: plan and request both say rebuild', () => {
+			const read = stored({client_cert_mode: '', require_client_cn: false});
+			const filled = {client_cert_mode: 'disabled', require_client_cn: false};
+			const patch = lbServiceArgumentsPatch({...read, mtls_frontend: filled}, read);
+			expect(patch).toEqual({mtls_frontend: filled});
+			expect(plan(patch)).toBe('recreate');
+			const fresh = {serviceArguments: read, endpoints: [{endpointIP: '10.0.1.1', targetPort: 8000, weight: 1}], secondaryIPs: null, allowedSources: null} as unknown as IServiceConfiguration;
+			const body = buildLBCreateBody(buildFullproxyReplaceBody(fresh, {argumentsPatch: patch}), 'inference-gateway', {keepFrontendMtls: true});
+			expect((body.serviceArguments as unknown as Record<string, unknown>).mtls_frontend).toEqual(filled);
+		});
 	});
 
 	// A mode-4 edit that keeps the key is a replace built from this diff — so

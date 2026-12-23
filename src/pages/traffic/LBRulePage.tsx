@@ -15,7 +15,7 @@ import QoSPanel from 'components/panel/QOSPanel';
 import SecondaryIPsPanel from 'components/panel/SecondaryIPPanel';
 import SettingsPanel from 'components/panel/SettingPanel';
 import LBTable from 'components/table/traffic/LBTable';
-import {buildLBCreateBody, query_get_load_balancer_config_all, request_create_load_balancer_config, request_delete_lb_by_full_key, request_delete_lb_by_name, request_patch_load_balancer_config} from 'connector/instance/load_balancer';
+import {buildLBCreateBody, LBCreateBodyOptions, query_get_load_balancer_config_all, request_create_load_balancer_config, request_delete_lb_by_full_key, request_delete_lb_by_name, request_patch_load_balancer_config} from 'connector/instance/load_balancer';
 import {query_get_model_profile} from 'connector/instance/model_profile';
 import {useQueryClient} from '@tanstack/react-query';
 import {useInstanceFromURL} from 'hooks/instanceHook';
@@ -93,12 +93,12 @@ const LB_FORM_DEFAULTS: Record<string, unknown> = {
 const isFormDefault = (key: string, value: unknown): boolean => {
 	if (value === LB_FORM_DEFAULTS[key]) return true;
 	// The mTLS dropdown materializes the Swagger default on mount,
-	// even when the persisted rule omitted the whole object.
+	// even when the persisted rule omitted the whole object. Over a rule
+	// read without the object, one with no mode or `disabled` is not sent,
+	// whatever else it holds, so it is no change.
 	if (key === 'mtls_frontend' && value && typeof value === 'object') {
-		const mtls = value as Record<string, unknown>;
-		return mtls.client_cert_mode === 'disabled' && Object.entries(mtls).every(([field, nested]) =>
-			field === 'client_cert_mode' || isZero(nested),
-		);
+		const mode = (value as Record<string, unknown>).client_cert_mode;
+		return isZero(mode) || mode === 'disabled';
 	}
 	return false;
 };
@@ -253,8 +253,8 @@ export default function LBRulePage() {
 	// field-by-field rules were read from the gateway's own source. Upstream
 	// loxilb is a different server, so there the rule's identity is the check.
 	const confirmRuleWritten = useCallback(
-		(written: IServiceConfiguration) =>
-			effectiveFlavor === 'inference-gateway' ? lbRuleApplied(buildLBCreateBody(written, effectiveFlavor)) : lbRuleAppeared(written),
+		(written: IServiceConfiguration, options?: LBCreateBodyOptions) =>
+			effectiveFlavor === 'inference-gateway' ? lbRuleApplied(buildLBCreateBody(written, effectiveFlavor, options)) : lbRuleAppeared(written),
 		[effectiveFlavor],
 	);
 
@@ -508,8 +508,11 @@ export default function LBRulePage() {
 					if (keyChanged) successText = t('A separate rule was created under the new identity. The rule that was selected is unchanged.');
 					// The VIP/port/proto composite key is immutable under PATCH —
 					// changing it means a different rule, so fall back to re-POST.
-					res = await request_create_load_balancer_config(inst, created, effectiveFlavor);
-					confirm = confirmRuleWritten(created);
+					// The form was seeded with the selected rule, so a frontend
+					// mTLS object that rule was read with is the rule's own.
+					const asRead: LBCreateBodyOptions = {keepFrontendMtls: selectedLB.serviceArguments.mtls_frontend !== undefined};
+					res = await request_create_load_balancer_config(inst, created, effectiveFlavor, asRead);
+					confirm = confirmRuleWritten(created, asRead);
 					written = created;
 				} else {
 					// Change detection shared by both update strategies. A
@@ -609,13 +612,16 @@ export default function LBRulePage() {
 							return 'keep-open';
 						}
 
-						const applied = confirmRuleWritten(upsert);
+						// A frontend mTLS object the rule holds is sent as read, so
+						// the gateway finds no change in it unless the form made one.
+						const asRead: LBCreateBodyOptions = {keepFrontendMtls: fresh.serviceArguments.mtls_frontend !== undefined};
+						const applied = confirmRuleWritten(upsert, asRead);
 
 						// `keep` is how the form stays when the rule still reads as
 						// selected: in place, or reopened from the draft after the
 						// rebuild confirmation has replaced it.
 						const send = async (keep: () => DialogActionResult): Promise<DialogActionResult> => {
-							const sent = await request_create_load_balancer_config(inst, upsert, effectiveFlavor);
+							const sent = await request_create_load_balancer_config(inst, upsert, effectiveFlavor, asRead);
 							invalidateCapabilities();
 							if (sent.status === 'confirmed') {
 								set_selected_rows([]);
