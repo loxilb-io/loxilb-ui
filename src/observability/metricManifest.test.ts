@@ -142,6 +142,36 @@ import {
 //     (no pushed writer to map). `valueTrust` reads it as unverified;
 //   - no registry entry references them and no panel surfaces them. The
 //     decision is recorded in api-spec/KNOWN_CONTRACT_GAPS.json.
+//
+// 312 (was 304) since the re-vendor to gateway 00c49706. The 8 added families
+// are the prefix affinity set (`loxilb_ai_prefix_affinity_{decisions,learn,
+// scan_skip}_total`), the backend connection pool
+// (`loxilb_proxy_backend_pool_{idle_connections,reuse_total,
+// unanswered_total}`) and the TLS handshake pair
+// (`loxilb_proxy_tls_handshake_drops_total`,
+// `loxilb_proxy_tls_handshakes_pending`). Re-verified the same way:
+//   - all 8 are class `default` + packaged and `priority: diagnostic`;
+//   - the 3 prefix affinity families are activation `DP+C`, conditional on a
+//     full-proxy AI rule with prefix_affinity_mode radix. They are
+//     custom-collector (`desc`) families; their types were read from
+//     api/prometheus/radix_metrics.go Collect at that commit, CounterValue for
+//     all three, not from the manifest. That makes 106 `desc` families, 47 of
+//     them counters;
+//   - the other 5 are promauto families (api/prometheus/sockproxy_metrics.go):
+//     idle_connections, reuse_total, unanswered_total and handshakes_pending
+//     are `DP+E`, handshake_drops_total is `DP+P`. Each carries a precondition
+//     that names the datapath gate and then says the family is present at 0
+//     from the first collection, so an absent one reads conditional whatever
+//     the gate says (recorded in api-spec/KNOWN_CONTRACT_GAPS.json);
+//   - 201 families (was 193) now carry `DP`. All 8 added ones have a
+//     precondition, so the 59 the gate decides and the 69 whose precondition
+//     only restates the gate are unchanged (familyActivation.test.ts);
+//   - none of the 360 families already vendored changed type, labels, class,
+//     packaging, mechanism, priority, activation, precondition or
+//     implementation status; source line references moved and two notes were
+//     reworded;
+//   - no registry entry references the new families and no panel surfaces
+//     them.
 
 describe('vendored envelope', () => {
 	it('carries UI-owned provenance the upstream artifact lacks', () => {
@@ -159,7 +189,7 @@ describe('vendored envelope', () => {
 describe('gateway scrape applicability (class + packaged)', () => {
 	it('marks exactly the packaged default class as gateway-applicable', () => {
 		const applicable = allManifestFamilies().filter(f => isGatewayScrapeFamily(f.name));
-		expect(applicable).toHaveLength(304);
+		expect(applicable).toHaveLength(312);
 		for (const f of applicable) {
 			expect(f.class).toBe('default');
 			expect(f.packaged).toBe(true);
@@ -208,7 +238,7 @@ describe('gateway scrape applicability (class + packaged)', () => {
 });
 
 describe('desc normalization (definition mechanism vs runtime type)', () => {
-	it('pins the 103 custom-collector families to 44 counters + 49 gauges + 10 histograms', () => {
+	it('pins the 106 custom-collector families to 47 counters + 49 gauges + 10 histograms', () => {
 		const desc = allManifestFamilies().filter(f => f.definitionMechanism === 'desc');
 		expect(desc.map(f => f.name).sort()).toEqual([
 			'loxilb_ai_admission_adapt_moves_total',
@@ -235,6 +265,9 @@ describe('desc normalization (definition mechanism vs runtime type)', () => {
 			'loxilb_ai_key_store_lookup_seconds',
 			'loxilb_ai_key_token_quota_limit_tokens',
 			'loxilb_ai_key_token_quota_utilization',
+			'loxilb_ai_prefix_affinity_decisions_total',
+			'loxilb_ai_prefix_affinity_learn_total',
+			'loxilb_ai_prefix_affinity_scan_skip_total',
 			'loxilb_ai_store_write_outcome_unknown_total',
 			'loxilb_ai_token_quota_limit_tokens',
 			'loxilb_ai_token_quota_model_limit_tokens',
@@ -323,6 +356,9 @@ describe('desc normalization (definition mechanism vs runtime type)', () => {
 			'loxilb_ai_admission_decisions_total',
 			'loxilb_ai_class_config_lkg_intervals_total',
 			'loxilb_ai_fc_band_total',
+			'loxilb_ai_prefix_affinity_decisions_total',
+			'loxilb_ai_prefix_affinity_learn_total',
+			'loxilb_ai_prefix_affinity_scan_skip_total',
 			'loxilb_ai_store_write_outcome_unknown_total',
 			'loxilb_audit_delegation_lookups_total',
 			'loxilb_audit_mgmt_timeouts_total',

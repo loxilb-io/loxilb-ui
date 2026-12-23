@@ -99,6 +99,24 @@ describe('lbServiceArgumentsPatch', () => {
 		expect(lbServiceArgumentsPatch({...ai, fc_max_outstanding: undefined, fc_mode: undefined}, ai)).toEqual({});
 	});
 
+	// Arguments the form has no control for ride in its state as they were
+	// read, so an edit of another field names none of them.
+	it('names none of the arguments the form has no control for when another field is edited', () => {
+		const carried = {
+			...readBack,
+			mode: 4,
+			security: 1,
+			forwarded_for: true,
+			prefix_affinity_mode: 'radix',
+			prefix_affinity_match_pct: 35,
+			prefix_affinity_balance_abs: 5,
+			mtls_frontend: {client_cert_mode: 'required', client_ca_cert_id: 'client-ca'},
+			frontend_tls_effective: {status: 'applied', client_cert_mode: 'required'},
+		};
+		const edited = {...carried, mtls_frontend: {...carried.mtls_frontend}, frontend_tls_effective: {...carried.frontend_tls_effective}, inactiveTimeOut: 60};
+		expect(lbServiceArgumentsPatch(edited, carried)).toEqual({inactiveTimeOut: 60});
+	});
+
 	it('sends a form default when the read-back holds a different value', () => {
 		expect(lbServiceArgumentsPatch({...readBack, probeTimeout: 1800}, {...readBack, probeTimeout: 60})).toEqual({probeTimeout: 1800});
 	});

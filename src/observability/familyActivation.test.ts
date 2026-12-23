@@ -106,12 +106,14 @@ describe('the datapath gate (DP) since gateway v0.9.9.2', () => {
 	});
 
 	it('pins how many families the gate decides', () => {
-		// 193 families carry `DP`. The 59 without a precondition are the ones
+		// 201 families carry `DP` (193 before the re-vendor to gateway 00c49706;
+		// the 8 added ones all have a precondition). The 59 without a
+		// precondition are the ones
 		// the gate decides: with it open, 47 read unexpected and 12 until-used.
-		// The 134 with a precondition read conditional whatever the gate says;
+		// The 142 with a precondition read conditional whatever the gate says;
 		// 69 of them carry a precondition that only restates the gate.
 		const dp = allManifestFamilies().filter(f => f.activation.split('+').map(p => p.trim()).includes('DP'));
-		expect(dp.length).toBe(193);
+		expect(dp.length).toBe(201);
 		const decided = dp.filter(f => f.activationPrecondition.trim() === '');
 		expect(decided.length).toBe(59);
 		const open = decided.map(f => absenceReading(f.name, 'open').kind);

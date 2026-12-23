@@ -183,6 +183,7 @@ export interface IServiceArguments {
 		fc_effective?: IFcEffective;		// read-only: the gate's resolved state, never sent
 		half_close_effective?: GwServiceArguments['half_close_effective'];	// read-only: the half-close mode in force, never sent
 		backend_tls_effective?: GwServiceArguments['backend_tls_effective'];	// read-only: the backend TLS policy the listener has installed, never sent
+		frontend_tls_effective?: GwServiceArguments['frontend_tls_effective'];	// read-only: the frontend TLS policy the listener has installed, never sent
 		sockMapMode?: GwServiceArguments['sockMapMode'];	// declared sockmap acceleration; shown on the rule detail, no form control
 	}
 

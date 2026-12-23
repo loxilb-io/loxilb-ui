@@ -160,6 +160,12 @@ export const LB_FIELD_CONFIRMATION: Readonly<Record<string, LBFieldConfirmation>
 	hsts_max_age: echo,
 	hsts_include_subdomains: echo,
 	hsts_preload: echo,
+	// No form control; a replace carries these as read. Returned only when
+	// true, and only when not zero (gateway 00c49706,
+	// api/restapi/handler/loadbalancer.go:674, :772-777).
+	forwarded_for: echo,
+	prefix_affinity_match_pct: echo,
+	prefix_affinity_balance_abs: echo,
 
 	// Stored as sent; the named value is what "left out" means.
 	fc_mode: {kind: 'echo', absentAs: 'inherit'},
@@ -173,6 +179,9 @@ export const LB_FIELD_CONFIRMATION: Readonly<Record<string, LBFieldConfirmation>
 	fc_tenant_wake: {kind: 'echo', absentAs: 'inherit'},
 	fc_llmd_headers: {kind: 'echo', absentAs: 'inherit'},
 	ai_default_reservation: {kind: 'echo', absentAs: 'inherit'},
+	// Returned only when it is `radix`; `off` and a rule that never named it
+	// read back without it (loadbalancer.go:769-771).
+	prefix_affinity_mode: {kind: 'echo', absentAs: 'off'},
 	// FcBandTripleFormat: canonical numbers, 0:0:0 read back as nothing.
 	fc_band_weights: {kind: 'triple'},
 	fc_band_min_share_pct: {kind: 'triple'},
@@ -185,7 +194,7 @@ export const LB_FIELD_CONFIRMATION: Readonly<Record<string, LBFieldConfirmation>
 	// Zero asks for the protocol's default timeout, which then reads back.
 	inactiveTimeOut: {kind: 'nonzero'},
 
-	mtls_frontend: {kind: 'members', members: ['client_cert_mode', 'client_ca_path', 'client_ca_cert_data', 'require_client_cn', 'client_cn_pattern', 'client_crl_path']},
+	mtls_frontend: {kind: 'members', members: ['client_cert_mode', 'client_ca_path', 'client_ca_cert_data', 'client_ca_cert_id', 'require_client_cn', 'client_cn_pattern', 'client_crl_path']},
 	// The path and inline-key members are refused by the gateway, never stored.
 	mtls_backend: {kind: 'members', members: ['verify_server_cert']},
 
@@ -204,6 +213,7 @@ export const LB_FIELD_CONFIRMATION: Readonly<Record<string, LBFieldConfirmation>
 	fc_effective: skip(READ_ONLY),
 	half_close_effective: skip(READ_ONLY),
 	backend_tls_effective: skip(READ_ONLY),
+	frontend_tls_effective: skip(READ_ONLY),
 	// A published model profile can own these, and their create-time defaults
 	// were not traced.
 	kvExactMode: skip(UNVERIFIED),

@@ -350,6 +350,10 @@ export const DESC_RUNTIME_TYPES: Readonly<Record<string, RuntimeMetricType>> = {
 	loxilb_proxy_sse_stall_abort_seconds: 'gauge',
 	// Gateway v0.9.9.2 (b02763e3), api/prometheus/lb_conn_count_metrics.go — CounterValue
 	loxilb_lb_conn_count_corrections_total: 'counter',
+	// Gateway 00c49706, api/prometheus/radix_metrics.go Collect — CounterValue, all three
+	loxilb_ai_prefix_affinity_decisions_total: 'counter',
+	loxilb_ai_prefix_affinity_learn_total: 'counter',
+	loxilb_ai_prefix_affinity_scan_skip_total: 'counter',
 };
 
 const RUNTIME_TYPES: ReadonlySet<string> = new Set(['counter', 'gauge', 'histogram', 'summary', 'untyped']);
