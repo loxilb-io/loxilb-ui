@@ -433,3 +433,45 @@ describe('a rule with no endpoints', () => {
 		expect(buildLBCreateBody(rule({name: 'empty', sel: 0, host: 'api.example'}, {endpoints: []}), 'inference-gateway').endpoints).toEqual([]);
 	});
 });
+
+// Arguments a rule may carry that the form has no control for. They reach a
+// write only as they were read, and the gateway is still held to them: it
+// returns forwarded_for only when true, the prefix affinity mode only when it
+// is radix, and the two thresholds only when they are not zero.
+describe('forwarded_for, prefix affinity and the frontend client CA certificate ID', () => {
+	const served = (args: Record<string, unknown>) => rule({...servedArgs, ...args}, {endpoints: servedRule.endpoints, secondaryIPs: null, allowedSources: null});
+	const carried = {forwarded_for: true, prefix_affinity_mode: 'radix', prefix_affinity_match_pct: 35, prefix_affinity_balance_abs: 5};
+
+	it('confirms them when they read back as sent', () => {
+		expect(lbRuleApplied(sent(carried))([served(carried)])).toBe(true);
+	});
+
+	it.each(Object.keys(carried))('does not confirm %s against a rule that reads back without it', field => {
+		const {[field]: _left, ...others} = carried as Record<string, unknown>;
+		expect(lbRuleApplied(sent(carried))([served(others)])).toBe(false);
+	});
+
+	it('does not confirm a threshold that reads back changed', () => {
+		expect(lbRuleApplied(sent(carried))([served({...carried, prefix_affinity_match_pct: 20})])).toBe(false);
+		expect(lbRuleApplied(sent(carried))([served({...carried, prefix_affinity_balance_abs: 3})])).toBe(false);
+	});
+
+	it('confirms off, false and zero against a rule that reads back without them', () => {
+		const zeros = {forwarded_for: false, prefix_affinity_mode: 'off', prefix_affinity_match_pct: 0, prefix_affinity_balance_abs: 0};
+		expect(lbRuleApplied(sent(zeros))([servedRule])).toBe(true);
+	});
+
+	it('does not confirm prefix affinity off against a rule that reads back radix', () => {
+		expect(lbRuleApplied(sent({prefix_affinity_mode: 'off'}))([served({prefix_affinity_mode: 'radix'})])).toBe(false);
+	});
+
+	it('holds the client CA certificate ID of frontend mTLS to what was sent', () => {
+		const mtls = {client_cert_mode: 'required', client_ca_cert_id: 'client-ca'};
+		expect(lbRuleApplied(sent({mtls_frontend: mtls}))([served({mtls_frontend: mtls})])).toBe(true);
+		expect(lbRuleApplied(sent({mtls_frontend: mtls}))([served({mtls_frontend: {...mtls, client_ca_cert_id: 'other-ca'}})])).toBe(false);
+	});
+
+	it('never holds the gateway to frontend_tls_effective', () => {
+		expect(lbRuleApplied(sent({frontend_tls_effective: {status: 'applied'}}))([servedRule])).toBe(true);
+	});
+});

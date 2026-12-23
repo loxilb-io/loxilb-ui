@@ -40,6 +40,88 @@ These omissions are not resolved by changing expected lists or counts.
 A subsequent intake needs the evidence above and a separate compatibility
 review. This review makes no claim about the behavior of a deployed producer.
 
+## Intake of producer revision `00c49706f55dd1ce1372eb3ecadea5b7c6d5f2ad`
+
+The gateway API spec and the metric manifest were re-vendored together from
+gateway revision `00c49706f55dd1ce1372eb3ecadea5b7c6d5f2ad` (previously
+`b02763e3677e6c970278e734ab977cc63a07fd18`), with `scripts/sync-specs.sh` from
+a clean detached checkout. `api/swagger-extras.yml` is unchanged between the
+two revisions. No operation or definition was added or removed.
+
+### Service arguments
+
+The spec adds five top-level `serviceArguments` properties, one member of
+`mtls_frontend`, and a read-only object. No form offers any of them; a rule
+that carries them is edited with the values as read. Each rule below was read
+from the gateway source at that revision, not from the spec text.
+
+| Argument | Omitted | Zero | Replace | Refused | Read back | Confirmation rule |
+|---|---|---|---|---|---|---|
+| `forwarded_for` | false | false | stores what the request carries, so an omitting replace clears it | not fullproxy; not IPv4 TCP; a backend protocol other than `http1`; socket-map mode `both` or `request` | `true`, or absent | as sent; false and absent are equal |
+| `prefix_affinity_mode` | create: off; replace: keeps the stored mode | `off` | `off` or `radix` replaces | `null`; `radix` on a rule that is not fullproxy with `sse_mode` and an `fc_mode` of `observe` or `enforce`, or that has P/D, exact KV routing, the persistence selector (`sel` 3), an endpoint picker or an MCP version | `radix`, or absent | as sent; `off` and absent are equal |
+| `prefix_affinity_match_pct` | create: the default (20) applies; replace: keeps the stored value | resets to the default | a positive value replaces | `null`; outside 0 to 100 | the value when it is not zero | as sent; zero and absent are equal |
+| `prefix_affinity_balance_abs` | create: the default (3) applies; replace: keeps the stored value | resets to the default | a positive value replaces | `null`; outside 0 to 255 | the value when it is not zero | as sent; zero and absent are equal |
+| `mtls_frontend.client_ca_cert_id` | no certificate ID | no certificate ID | stored with the object the request carries | under a verifying mode: given with `client_ca_path` or `client_ca_cert_data`, an invalid ID, or a certificate whose usage is not `ca` | as stored | compared as a member of `mtls_frontend` |
+| `frontend_tls_effective` | read-only: ignored on input | | | | on a fullproxy rule that terminates TLS | never compared; listed in `READ_ONLY_SERVICE_ARGUMENTS`, so it is not sent |
+
+No `fc_*` field was added, so the flow-control check has nothing to review.
+
+Tests pin that an edit of another field keeps the five writable values: the
+replace body and the create body built from a form opened on such a rule, the
+form's change set, and a change of one frontend mTLS member. One case is not
+kept: a frontend mTLS object whose mode is `disabled` is not sent, so a rule
+stored that way loses its members on an edit. No verification changes, because
+the gateway verifies no client certificate under that mode. The edit is not
+without effect, though: the gateway compares the stored object with the
+request's, takes the difference as a change of a create-only value and creates
+the rule's endpoint pool again, and the edit dialog gives no warning of it. The
+case is pinned by a test and recorded in `api-spec/KNOWN_CONTRACT_GAPS.json`.
+
+The same record names a second difference found in this intake: since this
+gateway revision a replace of a `CHWBL` or `WRR_HASH` rule that changes a
+create-only value removes the endpoint pool and creates it again, while the
+edit dialog still plans every change of such a rule as applied in place.
+
+### Metric families
+
+The manifest grows from 360 to 368 families. All eight added families are
+class `default`, packaged and `priority: diagnostic`; no registry entry
+references them and no panel shows them.
+
+| Families | Mechanism and type | Activation | Prerequisite |
+|---|---|---|---|
+| `loxilb_ai_prefix_affinity_decisions_total`, `loxilb_ai_prefix_affinity_learn_total`, `loxilb_ai_prefix_affinity_scan_skip_total` | custom collector; counter, read from `api/prometheus/radix_metrics.go` `Collect` (`CounterValue`) | `DP+C` | a fullproxy AI rule with `prefix_affinity_mode` `radix` |
+| `loxilb_proxy_backend_pool_idle_connections`, `loxilb_proxy_tls_handshakes_pending` | `promauto` gauge | `DP+E` | stated as the datapath gate; present at 0 from the first collection |
+| `loxilb_proxy_backend_pool_reuse_total`, `loxilb_proxy_backend_pool_unanswered_total` | `promauto` counter | `DP+E` | as above |
+| `loxilb_proxy_tls_handshake_drops_total` | `promauto` counter with a `reason` label | `DP+P` | as above; the children are created at start |
+
+Changed expected values, each with its reason:
+
+| Value | Before | After | Reason |
+|---|---|---|---|
+| Gateway-applicable families | 304 | 312 | the eight added families are class `default` and packaged |
+| Custom-collector families | 103 | 106 | the three prefix affinity families |
+| Custom-collector counters | 44 | 47 | the same three; gauges (49) and histograms (10) are unchanged |
+| Families behind the datapath gate | 193 | 201 | all eight carry `DP` |
+| Of those, without a prerequisite | 59 | 59 | all eight state a prerequisite |
+| Of those, whose prerequisite only restates the gate | 69 | 69 | the five new prerequisites use another text |
+
+No family that was already vendored changed its type, labels, class,
+packaging, mechanism, priority, activation, prerequisite or implementation
+status. An absent family is not read as zero: the three prefix affinity
+families read as conditional on their rule, and the five others read as
+conditional because the manifest states a prerequisite for them, although they
+are present whenever the datapath gate is open. That last point is recorded in
+`api-spec/KNOWN_CONTRACT_GAPS.json`.
+
+### Not adopted by this intake
+
+No form control, view or panel is added. The surfaces the UI now vendors and
+does not serve are recorded in `api-spec/KNOWN_CONTRACT_GAPS.json`, among them
+the eight `LB-RADIX-*` contract relations, the `frontend_client_ca_cert_id`
+capability and the `BfdEntry.interval` maximum of 4294967295, for which the
+BFD form has no check yet.
+
 ## Local browser regression versus integrated qualification
 
 Run `npm run test:browser-local` for the real Process page and DataGrid with

@@ -1,5 +1,6 @@
 import {describe, expect, it} from 'vitest';
 import {buildFullproxyReplaceBody, changedFullproxyIdentity, FULLPROXY_IN_PLACE_FIELDS, fullproxyReplaceableChanges, FullproxyChangeSet, planFullproxyReplace} from './lb_fullproxy_replace';
+import {buildLBCreateBody} from 'connector/instance/load_balancer';
 import {LB_FIELD_CONFIRMATION} from 'hooks/query/lbRuleApplied';
 import {IServiceConfiguration} from './load_balancer';
 
@@ -232,5 +233,72 @@ describe('a blanked admission field on a replace', () => {
 		const changes = fullproxyReplaceableChanges({host: '', model_name: undefined, half_close_mode: undefined});
 		expect(Object.keys(changes).sort()).toEqual(['half_close_mode', 'host', 'model_name']);
 		expect(changes.host).toBe('');
+	});
+});
+
+// A rule may carry arguments the form has no control for, set through the API
+// or the CLI. A replace clears what its body leaves out, so an edit of another
+// field has to carry them as they were read.
+describe('arguments the form has no control for, on an edit of another field', () => {
+	const stored = {forwarded_for: true, prefix_affinity_mode: 'radix', prefix_affinity_match_pct: 35, prefix_affinity_balance_abs: 5};
+	const verifying = {client_cert_mode: 'required', client_ca_cert_id: 'client-ca', require_client_cn: false};
+	const read = (mtls_frontend: Record<string, unknown>): IServiceConfiguration =>
+		({
+			serviceArguments: {
+				id: 'abc',
+				name: 'chat',
+				externalIP: '203.0.113.75',
+				port: 8443,
+				protocol: 'tcp',
+				mode: 4,
+				security: 1,
+				sel: 2,
+				sse_mode: true,
+				fc_mode: 'observe',
+				backend_protocol: 'http1',
+				max_stream_duration_sec: 600,
+				...stored,
+				mtls_frontend,
+				frontend_tls_effective: {status: 'applied', client_cert_mode: mtls_frontend.client_cert_mode},
+			},
+			endpoints: [{endpointIP: '10.0.1.1', targetPort: 8000, weight: 1, state: 'active', counter: '0:0'}],
+			secondaryIPs: null,
+			allowedSources: null,
+		}) as unknown as IServiceConfiguration;
+	const wire = (rule: IServiceConfiguration) => buildLBCreateBody(rule, 'inference-gateway').serviceArguments as unknown as Record<string, unknown>;
+	const replaced = (fresh: IServiceConfiguration) => wire(buildFullproxyReplaceBody(fresh, {argumentsPatch: {max_stream_duration_sec: 900} as any}));
+
+	it('keeps forwarded_for and the three prefix affinity arguments on a replace', () => {
+		expect(replaced(read(verifying))).toMatchObject({...stored, max_stream_duration_sec: 900});
+	});
+
+	it('keeps the client CA certificate ID of frontend mTLS that verifies', () => {
+		expect(replaced(read(verifying)).mtls_frontend).toEqual(verifying);
+	});
+
+	// What the code does today, not a wish. The form's mode select defaults to
+	// `disabled`, so the serializer leaves out a frontend mTLS object in that
+	// mode, and a replace stores what its body carries. Under `disabled` the
+	// gateway verifies no client certificate, so no verification is lost; the
+	// stored members are. The replace then differs from the stored object,
+	// which the gateway takes as a change that creates the rule's endpoint
+	// pool again, and the dialog gives no warning of it (recorded in
+	// api-spec/KNOWN_CONTRACT_GAPS.json).
+	it('does not send a disabled frontend mTLS object, its client CA certificate ID with it', () => {
+		const off = {client_cert_mode: 'disabled', client_ca_cert_id: 'client-ca', require_client_cn: false};
+		expect(replaced(read(off))).not.toHaveProperty('mtls_frontend');
+	});
+
+	// An edit that changes the rule's key is sent as a create built from the
+	// form's state, which was seeded with the rule as read.
+	it('keeps them on a create from a form seeded with the rule as read', () => {
+		const sent = wire(read(verifying));
+		expect(sent).toMatchObject(stored);
+		expect(sent.mtls_frontend).toEqual(verifying);
+	});
+
+	it('does not send frontend_tls_effective back, on a replace or on such a create', () => {
+		expect(replaced(read(verifying))).not.toHaveProperty('frontend_tls_effective');
+		expect(wire(read(verifying))).not.toHaveProperty('frontend_tls_effective');
 	});
 });

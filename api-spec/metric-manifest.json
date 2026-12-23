@@ -1,18 +1,18 @@
 {
  "schema_version": 1,
  "provenance": {
-  "generated_at": "2026-11-26T00:52:34+00:00",
-  "source_revision": "2b544cbb1e1d3490def8206fab41c77b3fc1edc0"
+  "generated_at": "2026-12-22T10:15:34+00:00",
+  "source_revision": "a7f26cabeeb9fe0a8e29ac103be3c33fbf3a01cf"
  },
  "contract": {
-  "total": 360,
+  "total": 368,
   "owners": {
-   "loxilb": 337,
+   "loxilb": 345,
    "loxilb-ai-controller": 19,
    "loxilb-kv-agent": 4
   },
   "classes": {
-   "default": 304,
+   "default": 312,
    "dpu-doca": 24,
    "aictrl-bridge": 8,
    "kv-agent-health": 1,
@@ -21,11 +21,11 @@
   }
  },
  "coverage": {
-  "default_families": 304,
+  "default_families": 312,
   "default_referenced": 184,
   "default_waived": 25,
-  "default_unreferenced": 95,
-  "writer_classified": 304,
+  "default_unreferenced": 103,
+  "writer_classified": 312,
   "writer_unclassified": 0,
   "writer_unverified": 80
  },
@@ -578,8 +578,8 @@
      "symbol": "loxiNetInit",
      "kind": "func",
      "file": "pkg/loxinet/loxinet.go",
-     "def_line": 381,
-     "call_line": 859,
+     "def_line": 384,
+     "call_line": 862,
      "calls": "PrometheusInit",
      "note": "guarded by opts.Opts.Prometheus"
     },
@@ -587,8 +587,8 @@
      "symbol": "Main",
      "kind": "func",
      "file": "pkg/loxinet/loxinet.go",
-     "def_line": 1426,
-     "call_line": 1427,
+     "def_line": 1429,
+     "call_line": 1430,
      "calls": "loxiNetInit",
      "entry_point": "main"
     }
@@ -674,8 +674,8 @@
      "symbol": "loxiNetInit",
      "kind": "func",
      "file": "pkg/loxinet/loxinet.go",
-     "def_line": 381,
-     "call_line": 859,
+     "def_line": 384,
+     "call_line": 862,
      "calls": "PrometheusInit",
      "note": "guarded by opts.Opts.Prometheus"
     },
@@ -683,8 +683,8 @@
      "symbol": "Main",
      "kind": "func",
      "file": "pkg/loxinet/loxinet.go",
-     "def_line": 1426,
-     "call_line": 1427,
+     "def_line": 1429,
+     "call_line": 1430,
      "calls": "loxiNetInit",
      "entry_point": "main"
     }
@@ -770,8 +770,8 @@
      "symbol": "loxiNetInit",
      "kind": "func",
      "file": "pkg/loxinet/loxinet.go",
-     "def_line": 381,
-     "call_line": 859,
+     "def_line": 384,
+     "call_line": 862,
      "calls": "PrometheusInit",
      "note": "guarded by opts.Opts.Prometheus"
     },
@@ -779,8 +779,8 @@
      "symbol": "Main",
      "kind": "func",
      "file": "pkg/loxinet/loxinet.go",
-     "def_line": 1426,
-     "call_line": 1427,
+     "def_line": 1429,
+     "call_line": 1430,
      "calls": "loxiNetInit",
      "entry_point": "main"
     }
@@ -866,8 +866,8 @@
      "symbol": "loxiNetInit",
      "kind": "func",
      "file": "pkg/loxinet/loxinet.go",
-     "def_line": 381,
-     "call_line": 859,
+     "def_line": 384,
+     "call_line": 862,
      "calls": "PrometheusInit",
      "note": "guarded by opts.Opts.Prometheus"
     },
@@ -875,8 +875,8 @@
      "symbol": "Main",
      "kind": "func",
      "file": "pkg/loxinet/loxinet.go",
-     "def_line": 1426,
-     "call_line": 1427,
+     "def_line": 1429,
+     "call_line": 1430,
      "calls": "loxiNetInit",
      "entry_point": "main"
     }
@@ -1583,7 +1583,7 @@
    "privacy": "none",
    "consumers": [],
    "waiver": "Info metric (constant 1) for PromQL joins and legend enrichment of engine identity; standalone display would duplicate configuration.",
-   "source": "api/prometheus/sockproxy_metrics.go:485",
+   "source": "api/prometheus/sockproxy_metrics.go:497",
    "release_scope": "release",
    "runtime_scope": "gateway-default",
    "implementation_status": "conditional-with-proven-writer",
@@ -1593,7 +1593,7 @@
      "symbol": "SetAiEngineInfo",
      "kind": "func",
      "file": "api/prometheus/sockproxy_metrics.go",
-     "def_line": 1525,
+     "def_line": 1608,
      "writes": "aiEngineInfo"
     },
     {
@@ -1609,8 +1609,8 @@
      "symbol": "AddLbRule",
      "kind": "method",
      "file": "pkg/loxinet/rules.go",
-     "def_line": 4205,
-     "call_line": 5864,
+     "def_line": 4222,
+     "call_line": 6003,
      "calls": "LlamacppAdmissionProbe",
      "receiver": "RuleH"
     },
@@ -1929,16 +1929,16 @@
      "symbol": "loxiNetInit",
      "kind": "func",
      "file": "pkg/loxinet/loxinet.go",
-     "def_line": 381,
-     "call_line": 813,
+     "def_line": 384,
+     "call_line": 816,
      "calls": "JWTAuthProfileInit"
     },
     {
      "symbol": "Main",
      "kind": "func",
      "file": "pkg/loxinet/loxinet.go",
-     "def_line": 1426,
-     "call_line": 1427,
+     "def_line": 1429,
+     "call_line": 1430,
      "calls": "loxiNetInit",
      "entry_point": "main"
     }
@@ -1995,16 +1995,16 @@
      "symbol": "loxiNetInit",
      "kind": "func",
      "file": "pkg/loxinet/loxinet.go",
-     "def_line": 381,
-     "call_line": 813,
+     "def_line": 384,
+     "call_line": 816,
      "calls": "JWTAuthProfileInit"
     },
     {
      "symbol": "Main",
      "kind": "func",
      "file": "pkg/loxinet/loxinet.go",
-     "def_line": 1426,
-     "call_line": 1427,
+     "def_line": 1429,
+     "call_line": 1430,
      "calls": "loxiNetInit",
      "entry_point": "main"
     }
@@ -2053,16 +2053,16 @@
      "symbol": "loxiNetInit",
      "kind": "func",
      "file": "pkg/loxinet/loxinet.go",
-     "def_line": 381,
-     "call_line": 813,
+     "def_line": 384,
+     "call_line": 816,
      "calls": "JWTAuthProfileInit"
     },
     {
      "symbol": "Main",
      "kind": "func",
      "file": "pkg/loxinet/loxinet.go",
-     "def_line": 1426,
-     "call_line": 1427,
+     "def_line": 1429,
+     "call_line": 1430,
      "calls": "loxiNetInit",
      "entry_point": "main"
     }
@@ -2120,16 +2120,16 @@
      "symbol": "loxiNetInit",
      "kind": "func",
      "file": "pkg/loxinet/loxinet.go",
-     "def_line": 381,
-     "call_line": 813,
+     "def_line": 384,
+     "call_line": 816,
      "calls": "JWTAuthProfileInit"
     },
     {
      "symbol": "Main",
      "kind": "func",
      "file": "pkg/loxinet/loxinet.go",
-     "def_line": 1426,
-     "call_line": 1427,
+     "def_line": 1429,
+     "call_line": 1430,
      "calls": "loxiNetInit",
      "entry_point": "main"
     }
@@ -2479,8 +2479,8 @@
      "symbol": "loxiNetInit",
      "kind": "func",
      "file": "pkg/loxinet/loxinet.go",
-     "def_line": 381,
-     "call_line": 859,
+     "def_line": 384,
+     "call_line": 862,
      "calls": "PrometheusInit",
      "note": "guarded by opts.Opts.Prometheus"
     },
@@ -2488,8 +2488,8 @@
      "symbol": "Main",
      "kind": "func",
      "file": "pkg/loxinet/loxinet.go",
-     "def_line": 1426,
-     "call_line": 1427,
+     "def_line": 1429,
+     "call_line": 1430,
      "calls": "loxiNetInit",
      "entry_point": "main"
     }
@@ -2514,7 +2514,7 @@
     "loxilb-alerts.yml"
    ],
    "waiver": "",
-   "source": "api/prometheus/sockproxy_metrics.go:1851",
+   "source": "api/prometheus/sockproxy_metrics.go:1951",
    "release_scope": "release",
    "runtime_scope": "gateway-default",
    "implementation_status": "conditional-with-proven-writer",
@@ -2524,15 +2524,15 @@
      "symbol": "IncKvAttestEcho",
      "kind": "func",
      "file": "api/prometheus/sockproxy_metrics.go",
-     "def_line": 1917,
+     "def_line": 2017,
      "writes": "kvAttestEchoTotal"
     },
     {
      "symbol": "runLadder",
      "kind": "method",
      "file": "pkg/loxinet/ai_kv_attest.go",
-     "def_line": 587,
-     "call_line": 685,
+     "def_line": 596,
+     "call_line": 694,
      "calls": "kvAttestEchoFn",
      "receiver": "kvAttestController",
      "via": {
@@ -2547,8 +2547,8 @@
      "kind": "method",
      "receiver": "kvAttestController",
      "file": "pkg/loxinet/ai_kv_attest.go",
-     "def_line": 725,
-     "call_line": 754,
+     "def_line": 740,
+     "call_line": 769,
      "calls": "runLadder"
     },
     {
@@ -2573,16 +2573,16 @@
      "symbol": "kvAttestActivate",
      "kind": "func",
      "file": "pkg/loxinet/ai_kv_attest.go",
-     "def_line": 955,
-     "call_line": 962,
+     "def_line": 970,
+     "call_line": 977,
      "calls": "KvAttestStart"
     },
     {
      "symbol": "kvDataplaneContractInstallAsync",
      "kind": "func",
      "file": "pkg/loxinet/ai_kv_dataplane.go",
-     "def_line": 383,
-     "call_line": 387,
+     "def_line": 541,
+     "call_line": 545,
      "calls": "kvAttestActivate",
      "note": "the controller starts only after a full dataplane contract install ACK, which is the only path to eligible=1"
     },
@@ -2591,8 +2591,8 @@
      "kind": "method",
      "receiver": "RuleH",
      "file": "pkg/loxinet/rules.go",
-     "def_line": 4205,
-     "call_line": 5391,
+     "def_line": 4222,
+     "call_line": 5526,
      "calls": "kvDataplaneContractInstallAsync"
     },
     {
@@ -2627,7 +2627,7 @@
     "loxilb-alerts.yml"
    ],
    "waiver": "",
-   "source": "api/prometheus/sockproxy_metrics.go:1843",
+   "source": "api/prometheus/sockproxy_metrics.go:1943",
    "release_scope": "release",
    "runtime_scope": "gateway-default",
    "implementation_status": "conditional-with-proven-writer",
@@ -2637,15 +2637,15 @@
      "symbol": "IncKvAttestProbeFail",
      "kind": "func",
      "file": "api/prometheus/sockproxy_metrics.go",
-     "def_line": 1912,
+     "def_line": 2012,
      "writes": "kvAttestProbeFailTotal"
     },
     {
      "symbol": "runLadder",
      "kind": "method",
      "file": "pkg/loxinet/ai_kv_attest.go",
-     "def_line": 587,
-     "call_line": 648,
+     "def_line": 596,
+     "call_line": 657,
      "calls": "kvAttestProbeFailFn",
      "receiver": "kvAttestController",
      "via": {
@@ -2660,8 +2660,8 @@
      "kind": "method",
      "receiver": "kvAttestController",
      "file": "pkg/loxinet/ai_kv_attest.go",
-     "def_line": 725,
-     "call_line": 754,
+     "def_line": 740,
+     "call_line": 769,
      "calls": "runLadder"
     },
     {
@@ -2686,16 +2686,16 @@
      "symbol": "kvAttestActivate",
      "kind": "func",
      "file": "pkg/loxinet/ai_kv_attest.go",
-     "def_line": 955,
-     "call_line": 962,
+     "def_line": 970,
+     "call_line": 977,
      "calls": "KvAttestStart"
     },
     {
      "symbol": "kvDataplaneContractInstallAsync",
      "kind": "func",
      "file": "pkg/loxinet/ai_kv_dataplane.go",
-     "def_line": 383,
-     "call_line": 387,
+     "def_line": 541,
+     "call_line": 545,
      "calls": "kvAttestActivate",
      "note": "the controller starts only after a full dataplane contract install ACK, which is the only path to eligible=1"
     },
@@ -2704,8 +2704,8 @@
      "kind": "method",
      "receiver": "RuleH",
      "file": "pkg/loxinet/rules.go",
-     "def_line": 4205,
-     "call_line": 5391,
+     "def_line": 4222,
+     "call_line": 5526,
      "calls": "kvDataplaneContractInstallAsync"
     },
     {
@@ -2741,7 +2741,7 @@
     "loxilb-alerts.yml"
    ],
    "waiver": "",
-   "source": "api/prometheus/sockproxy_metrics.go:1824",
+   "source": "api/prometheus/sockproxy_metrics.go:1924",
    "release_scope": "release",
    "runtime_scope": "gateway-default",
    "implementation_status": "conditional-with-proven-writer",
@@ -2751,7 +2751,7 @@
      "symbol": "SetKvAttestState",
      "kind": "func",
      "file": "api/prometheus/sockproxy_metrics.go",
-     "def_line": 1887,
+     "def_line": 1987,
      "writes": "kvAttestState",
      "note": "publishes the ladder position; the empty state at :1576 is the teardown clear, not a value"
     },
@@ -2774,8 +2774,8 @@
      "symbol": "runLadder",
      "kind": "method",
      "file": "pkg/loxinet/ai_kv_attest.go",
-     "def_line": 587,
-     "call_line": 593,
+     "def_line": 596,
+     "call_line": 602,
      "calls": "publish",
      "receiver": "kvAttestController"
     },
@@ -2784,8 +2784,8 @@
      "kind": "method",
      "receiver": "kvAttestController",
      "file": "pkg/loxinet/ai_kv_attest.go",
-     "def_line": 725,
-     "call_line": 754,
+     "def_line": 740,
+     "call_line": 769,
      "calls": "runLadder"
     },
     {
@@ -2810,16 +2810,16 @@
      "symbol": "kvAttestActivate",
      "kind": "func",
      "file": "pkg/loxinet/ai_kv_attest.go",
-     "def_line": 955,
-     "call_line": 962,
+     "def_line": 970,
+     "call_line": 977,
      "calls": "KvAttestStart"
     },
     {
      "symbol": "kvDataplaneContractInstallAsync",
      "kind": "func",
      "file": "pkg/loxinet/ai_kv_dataplane.go",
-     "def_line": 383,
-     "call_line": 387,
+     "def_line": 541,
+     "call_line": 545,
      "calls": "kvAttestActivate",
      "note": "the controller starts only after a full dataplane contract install ACK, which is the only path to eligible=1"
     },
@@ -2828,8 +2828,8 @@
      "kind": "method",
      "receiver": "RuleH",
      "file": "pkg/loxinet/rules.go",
-     "def_line": 4205,
-     "call_line": 5391,
+     "def_line": 4222,
+     "call_line": 5526,
      "calls": "kvDataplaneContractInstallAsync"
     },
     {
@@ -2864,7 +2864,7 @@
     "loxilb-alerts.yml"
    ],
    "waiver": "",
-   "source": "api/prometheus/sockproxy_metrics.go:1835",
+   "source": "api/prometheus/sockproxy_metrics.go:1935",
    "release_scope": "release",
    "runtime_scope": "gateway-default",
    "implementation_status": "conditional-with-proven-writer",
@@ -2874,7 +2874,7 @@
      "symbol": "SetKvAttestEnforcementFault",
      "kind": "func",
      "file": "api/prometheus/sockproxy_metrics.go",
-     "def_line": 1903,
+     "def_line": 2003,
      "writes": "kvAttestEnforcementFault"
     },
     {
@@ -2896,8 +2896,8 @@
      "symbol": "runLadder",
      "kind": "method",
      "file": "pkg/loxinet/ai_kv_attest.go",
-     "def_line": 587,
-     "call_line": 593,
+     "def_line": 596,
+     "call_line": 602,
      "calls": "publish",
      "receiver": "kvAttestController"
     },
@@ -2906,8 +2906,8 @@
      "kind": "method",
      "receiver": "kvAttestController",
      "file": "pkg/loxinet/ai_kv_attest.go",
-     "def_line": 725,
-     "call_line": 754,
+     "def_line": 740,
+     "call_line": 769,
      "calls": "runLadder"
     },
     {
@@ -2932,16 +2932,16 @@
      "symbol": "kvAttestActivate",
      "kind": "func",
      "file": "pkg/loxinet/ai_kv_attest.go",
-     "def_line": 955,
-     "call_line": 962,
+     "def_line": 970,
+     "call_line": 977,
      "calls": "KvAttestStart"
     },
     {
      "symbol": "kvDataplaneContractInstallAsync",
      "kind": "func",
      "file": "pkg/loxinet/ai_kv_dataplane.go",
-     "def_line": 383,
-     "call_line": 387,
+     "def_line": 541,
+     "call_line": 545,
      "calls": "kvAttestActivate",
      "note": "the controller starts only after a full dataplane contract install ACK, which is the only path to eligible=1"
     },
@@ -2950,8 +2950,8 @@
      "kind": "method",
      "receiver": "RuleH",
      "file": "pkg/loxinet/rules.go",
-     "def_line": 4205,
-     "call_line": 5391,
+     "def_line": 4222,
+     "call_line": 5526,
      "calls": "kvDataplaneContractInstallAsync"
     },
     {
@@ -2986,7 +2986,7 @@
     "loxilb-ai.json"
    ],
    "waiver": "",
-   "source": "api/prometheus/sockproxy_metrics.go:1863",
+   "source": "api/prometheus/sockproxy_metrics.go:1963",
    "release_scope": "release",
    "runtime_scope": "gateway-default",
    "implementation_status": "conditional-with-proven-writer",
@@ -2996,7 +2996,7 @@
      "symbol": "IncKvTrtllmDrainOwnershipFault",
      "kind": "func",
      "file": "api/prometheus/sockproxy_metrics.go",
-     "def_line": 1923,
+     "def_line": 2023,
      "writes": "kvTrtllmDrainOwnFaultTotal"
     },
     {
@@ -3045,8 +3045,8 @@
      "kind": "method",
      "receiver": "RuleH",
      "file": "pkg/loxinet/rules.go",
-     "def_line": 4205,
-     "call_line": 5821,
+     "def_line": 4222,
+     "call_line": 5960,
      "calls": "KvSubscriberStartRank"
     },
     {
@@ -3078,7 +3078,7 @@
     "loxilb-ai.json"
    ],
    "waiver": "",
-   "source": "api/prometheus/sockproxy_metrics.go:1871",
+   "source": "api/prometheus/sockproxy_metrics.go:1971",
    "release_scope": "release",
    "runtime_scope": "gateway-default",
    "implementation_status": "conditional-with-proven-writer",
@@ -3088,7 +3088,7 @@
      "symbol": "IncKvTrtllmDrainOwnershipHeal",
      "kind": "func",
      "file": "api/prometheus/sockproxy_metrics.go",
-     "def_line": 1928,
+     "def_line": 2028,
      "writes": "kvTrtllmDrainOwnHealTotal"
     },
     {
@@ -3136,8 +3136,8 @@
      "kind": "method",
      "receiver": "RuleH",
      "file": "pkg/loxinet/rules.go",
-     "def_line": 4205,
-     "call_line": 5821,
+     "def_line": 4222,
+     "call_line": 5960,
      "calls": "KvSubscriberStartRank"
     },
     {
@@ -3172,7 +3172,7 @@
     "loxilb-ai.json"
    ],
    "waiver": "",
-   "source": "api/prometheus/sockproxy_metrics.go:497",
+   "source": "api/prometheus/sockproxy_metrics.go:509",
    "release_scope": "release",
    "runtime_scope": "gateway-default",
    "implementation_status": "conditional-with-proven-writer",
@@ -3182,7 +3182,7 @@
      "symbol": "IncLlamacppProbeWarning",
      "kind": "func",
      "file": "api/prometheus/sockproxy_metrics.go",
-     "def_line": 1531,
+     "def_line": 1614,
      "writes": "llamacppProbeWarnTotal"
     },
     {
@@ -3198,8 +3198,8 @@
      "symbol": "AddLbRule",
      "kind": "method",
      "file": "pkg/loxinet/rules.go",
-     "def_line": 4205,
-     "call_line": 5864,
+     "def_line": 4222,
+     "call_line": 6003,
      "calls": "LlamacppAdmissionProbe",
      "receiver": "RuleH"
     },
@@ -3848,7 +3848,7 @@
    "privacy": "none",
    "consumers": [],
    "waiver": "",
-   "source": "api/prometheus/sockproxy_metrics.go:861",
+   "source": "api/prometheus/sockproxy_metrics.go:908",
    "release_scope": "release",
    "runtime_scope": "gateway-default",
    "implementation_status": "conditional-with-proven-writer",
@@ -3858,7 +3858,7 @@
      "symbol": "RunSockproxyMetrics",
      "kind": "func",
      "file": "api/prometheus/sockproxy_metrics.go",
-     "def_line": 1207,
+     "def_line": 1270,
      "writes": "pdTerminatorSynthesizedTotal",
      "note": "delta of the C snapshot's pd_terminator_synthesized, which the sweep in loxilb-ebpf common/sockproxy_health.c increments once per terminator it writes"
     },
@@ -3889,8 +3889,8 @@
      "symbol": "loxiNetInit",
      "kind": "func",
      "file": "pkg/loxinet/loxinet.go",
-     "def_line": 381,
-     "call_line": 859,
+     "def_line": 384,
+     "call_line": 862,
      "calls": "PrometheusInit",
      "note": "guarded by opts.Opts.Prometheus"
     },
@@ -3898,8 +3898,8 @@
      "symbol": "Main",
      "kind": "func",
      "file": "pkg/loxinet/loxinet.go",
-     "def_line": 1426,
-     "call_line": 1427,
+     "def_line": 1429,
+     "call_line": 1430,
      "calls": "loxiNetInit",
      "entry_point": "main"
     }
@@ -3992,6 +3992,141 @@
    "verification_evidence": "source re-verification 2026-09-10 (plan Part E, WP-0 burn-down): three increment sites, all on store-unavailable branches. Scenario M03 owns the runtime proof."
   },
   {
+   "name": "loxilb_ai_prefix_affinity_decisions_total",
+   "owner": "loxilb",
+   "class": "default",
+   "packaged": true,
+   "type": "counter",
+   "definition_mechanism": "desc",
+   "labels": [
+    "service",
+    "pool",
+    "reason"
+   ],
+   "activation": "DP+C",
+   "priority": "diagnostic",
+   "privacy": "none",
+   "consumers": [],
+   "waiver": "",
+   "source": "api/prometheus/radix_metrics.go:99",
+   "release_scope": "release",
+   "runtime_scope": "gateway-default",
+   "implementation_status": "verified-static",
+   "activation_precondition": "a full-proxy AI rule with prefix_affinity_mode radix; one series per reason for each pool whose radix is on, the eighteen reasons (off is never counted), emitted at zero. A pool switched off stops its series and returns with its counts when switched on again; a re-created rule counts from zero.",
+   "writer_sources": [
+    {
+     "symbol": "Collect",
+     "kind": "method",
+     "receiver": "radixCollector",
+     "file": "api/prometheus/radix_metrics.go",
+     "def_line": 127,
+     "writes": "radixDecisionsDesc",
+     "note": "read from the Go-side store the 10s collection cycle refreshes from proxy_get_radix_stats; each Desc is named at its own MustNewConstMetric call so the extractor resolves the runtime type"
+    },
+    {
+     "symbol": "init",
+     "kind": "func",
+     "file": "api/prometheus/radix_metrics.go",
+     "def_line": 149,
+     "call_line": 150,
+     "calls": "radixCollector",
+     "entry_point": "registry-collector",
+     "note": "registry-mediated dispatch: the link is the receiver type handed to prometheus.MustRegister, not a direct call to Collect"
+    }
+   ],
+   "verification_evidence": "api/prometheus/radix_metrics_test.go TestRadixCollectorEmitsLabelledSeries compares all 38 series of one pool against the store, TestRadixLabelsMatchDatapath reads the label values from the datapath's enums and name tables, TestProxyRadixStatLockstep compares the twin and the stub with sockproxy_metrics.h, TestRadixCollectorEmptyStore and TestRadixSeriesBound pin no series without a radix pool and 256 x 38 at most, TestSortAndDedupeRadixSamples pins first-wins. Runtime: the METRICS leg of cicd/radix-h1 and cicd/radix-h2 compares the scrape with the [RADIX_STATS] line per pool."
+  },
+  {
+   "name": "loxilb_ai_prefix_affinity_learn_total",
+   "owner": "loxilb",
+   "class": "default",
+   "packaged": true,
+   "type": "counter",
+   "definition_mechanism": "desc",
+   "labels": [
+    "service",
+    "pool",
+    "outcome"
+   ],
+   "activation": "DP+C",
+   "priority": "diagnostic",
+   "privacy": "none",
+   "consumers": [],
+   "waiver": "",
+   "source": "api/prometheus/radix_metrics.go:104",
+   "release_scope": "release",
+   "runtime_scope": "gateway-default",
+   "implementation_status": "verified-static",
+   "activation_precondition": "a full-proxy AI rule with prefix_affinity_mode radix; one series per outcome for each pool whose radix is on, the seven outcomes (interim stays 0: an interim status is never taken), emitted at zero. A pool switched off stops its series and returns with its counts when switched on again; a re-created rule counts from zero.",
+   "writer_sources": [
+    {
+     "symbol": "Collect",
+     "kind": "method",
+     "receiver": "radixCollector",
+     "file": "api/prometheus/radix_metrics.go",
+     "def_line": 127,
+     "writes": "radixLearnDesc",
+     "note": "read from the Go-side store the 10s collection cycle refreshes from proxy_get_radix_stats; each Desc is named at its own MustNewConstMetric call so the extractor resolves the runtime type"
+    },
+    {
+     "symbol": "init",
+     "kind": "func",
+     "file": "api/prometheus/radix_metrics.go",
+     "def_line": 149,
+     "call_line": 150,
+     "calls": "radixCollector",
+     "entry_point": "registry-collector",
+     "note": "registry-mediated dispatch: the link is the receiver type handed to prometheus.MustRegister, not a direct call to Collect"
+    }
+   ],
+   "verification_evidence": "api/prometheus/radix_metrics_test.go TestRadixCollectorEmitsLabelledSeries compares all 38 series of one pool against the store, TestRadixLabelsMatchDatapath reads the label values from the datapath's enums and name tables, TestProxyRadixStatLockstep compares the twin and the stub with sockproxy_metrics.h, TestRadixCollectorEmptyStore and TestRadixSeriesBound pin no series without a radix pool and 256 x 38 at most, TestSortAndDedupeRadixSamples pins first-wins. Runtime: the METRICS leg of cicd/radix-h1 and cicd/radix-h2 compares the scrape with the [RADIX_STATS] line per pool."
+  },
+  {
+   "name": "loxilb_ai_prefix_affinity_scan_skip_total",
+   "owner": "loxilb",
+   "class": "default",
+   "packaged": true,
+   "type": "counter",
+   "definition_mechanism": "desc",
+   "labels": [
+    "service",
+    "pool",
+    "cause"
+   ],
+   "activation": "DP+C",
+   "priority": "diagnostic",
+   "privacy": "none",
+   "consumers": [],
+   "waiver": "",
+   "source": "api/prometheus/radix_metrics.go:109",
+   "release_scope": "release",
+   "runtime_scope": "gateway-default",
+   "implementation_status": "verified-static",
+   "activation_precondition": "a full-proxy AI rule with prefix_affinity_mode radix; one series per cause for each pool whose radix is on, the thirteen causes (ok is not a skip), emitted at zero. A pool switched off stops its series and returns with its counts when switched on again; a re-created rule counts from zero.",
+   "writer_sources": [
+    {
+     "symbol": "Collect",
+     "kind": "method",
+     "receiver": "radixCollector",
+     "file": "api/prometheus/radix_metrics.go",
+     "def_line": 127,
+     "writes": "radixScanSkipDesc",
+     "note": "read from the Go-side store the 10s collection cycle refreshes from proxy_get_radix_stats; each Desc is named at its own MustNewConstMetric call so the extractor resolves the runtime type"
+    },
+    {
+     "symbol": "init",
+     "kind": "func",
+     "file": "api/prometheus/radix_metrics.go",
+     "def_line": 149,
+     "call_line": 150,
+     "calls": "radixCollector",
+     "entry_point": "registry-collector",
+     "note": "registry-mediated dispatch: the link is the receiver type handed to prometheus.MustRegister, not a direct call to Collect"
+    }
+   ],
+   "verification_evidence": "api/prometheus/radix_metrics_test.go TestRadixCollectorEmitsLabelledSeries compares all 38 series of one pool against the store, TestRadixLabelsMatchDatapath reads the label values from the datapath's enums and name tables, TestProxyRadixStatLockstep compares the twin and the stub with sockproxy_metrics.h, TestRadixCollectorEmptyStore and TestRadixSeriesBound pin no series without a radix pool and 256 x 38 at most, TestSortAndDedupeRadixSamples pins first-wins. Runtime: the METRICS leg of cicd/radix-h1 and cicd/radix-h2 compares the scrape with the [RADIX_STATS] line per pool."
+  },
+  {
    "name": "loxilb_ai_rate_limit_hits_total",
    "owner": "loxilb",
    "class": "default",
@@ -4049,7 +4184,7 @@
    "privacy": "none",
    "consumers": [],
    "waiver": "",
-   "source": "api/prometheus/sockproxy_metrics.go:869",
+   "source": "api/prometheus/sockproxy_metrics.go:916",
    "release_scope": "release",
    "runtime_scope": "gateway-default",
    "implementation_status": "conditional-with-proven-writer",
@@ -4059,7 +4194,7 @@
      "symbol": "RunSockproxyMetrics",
      "kind": "func",
      "file": "api/prometheus/sockproxy_metrics.go",
-     "def_line": 1207,
+     "def_line": 1270,
      "writes": "reapFallbackTotal",
      "note": "delta of the C snapshot's reap_fallback, which pd_reap_respond in loxilb-ebpf common/sockproxy_health.c increments on its health-thread fallback"
     },
@@ -4090,8 +4225,8 @@
      "symbol": "loxiNetInit",
      "kind": "func",
      "file": "pkg/loxinet/loxinet.go",
-     "def_line": 381,
-     "call_line": 859,
+     "def_line": 384,
+     "call_line": 862,
      "calls": "PrometheusInit",
      "note": "guarded by opts.Opts.Prometheus"
     },
@@ -4099,8 +4234,8 @@
      "symbol": "Main",
      "kind": "func",
      "file": "pkg/loxinet/loxinet.go",
-     "def_line": 1426,
-     "call_line": 1427,
+     "def_line": 1429,
+     "call_line": 1430,
      "calls": "loxiNetInit",
      "entry_point": "main"
     }
@@ -4263,7 +4398,7 @@
    "privacy": "none",
    "consumers": [],
    "waiver": "",
-   "source": "api/prometheus/sockproxy_metrics.go:877",
+   "source": "api/prometheus/sockproxy_metrics.go:924",
    "release_scope": "release",
    "runtime_scope": "gateway-default",
    "implementation_status": "conditional-with-proven-writer",
@@ -4273,7 +4408,7 @@
      "symbol": "RunSockproxyMetrics",
      "kind": "func",
      "file": "api/prometheus/sockproxy_metrics.go",
-     "def_line": 1207,
+     "def_line": 1270,
      "writes": "routeHostMissingTotal",
      "note": "delta of the C snapshot's route_host_missing, which proxy_setup_ep__ in loxilb-ebpf common/sockproxy_ep.c increments on a model-routed listener only"
     },
@@ -4304,8 +4439,8 @@
      "symbol": "loxiNetInit",
      "kind": "func",
      "file": "pkg/loxinet/loxinet.go",
-     "def_line": 381,
-     "call_line": 859,
+     "def_line": 384,
+     "call_line": 862,
      "calls": "PrometheusInit",
      "note": "guarded by opts.Opts.Prometheus"
     },
@@ -4313,8 +4448,8 @@
      "symbol": "Main",
      "kind": "func",
      "file": "pkg/loxinet/loxinet.go",
-     "def_line": 1426,
-     "call_line": 1427,
+     "def_line": 1429,
+     "call_line": 1430,
      "calls": "loxiNetInit",
      "entry_point": "main"
     }
@@ -5377,10 +5512,10 @@
      "kind": "method",
      "receiver": "RuleH",
      "file": "pkg/loxinet/rules.go",
-     "def_line": 4205,
-     "call_line": 5869,
+     "def_line": 4222,
+     "call_line": 6008,
      "calls": "syncVllmScraper",
-     "note": "on create; the replace path calls it too (rules.go:5383), so a replace that turns adaptation on or off, or moves the endpoints, reaches the scraper"
+     "note": "on create; the replace path calls it too (rules.go:5409), so a replace that turns adaptation on or off, or moves the endpoints, reaches the scraper"
     },
     {
      "symbol": "NetLbRuleAdd",
@@ -6512,16 +6647,16 @@
      "symbol": "autoPersistFire",
      "kind": "func",
      "file": "api/restapi/handler/snapshot.go",
-     "def_line": 680,
-     "call_line": 698,
+     "def_line": 681,
+     "call_line": 705,
      "calls": "RecordAutoPersistFailure"
     },
     {
      "symbol": "InitAutoPersist",
      "kind": "func",
      "file": "api/restapi/handler/snapshot.go",
-     "def_line": 659,
-     "call_line": 664,
+     "def_line": 660,
+     "call_line": 665,
      "calls": "autoPersistFire",
      "note": "registration, not a call: autoPersistFire is handed to NewAutoPersister as the debouncer callback. Returns early when --config-auto-persist=off, which is the one configuration that stops this writer entirely"
     },
@@ -6613,8 +6748,8 @@
      "symbol": "loxiNetInit",
      "kind": "func",
      "file": "pkg/loxinet/loxinet.go",
-     "def_line": 381,
-     "call_line": 859,
+     "def_line": 384,
+     "call_line": 862,
      "calls": "PrometheusInit",
      "note": "guarded by opts.Opts.Prometheus"
     },
@@ -6622,8 +6757,8 @@
      "symbol": "Main",
      "kind": "func",
      "file": "pkg/loxinet/loxinet.go",
-     "def_line": 1426,
-     "call_line": 1427,
+     "def_line": 1429,
+     "call_line": 1430,
      "calls": "loxiNetInit",
      "entry_point": "main"
     }
@@ -6713,8 +6848,8 @@
      "symbol": "loxiNetInit",
      "kind": "func",
      "file": "pkg/loxinet/loxinet.go",
-     "def_line": 381,
-     "call_line": 859,
+     "def_line": 384,
+     "call_line": 862,
      "calls": "PrometheusInit",
      "note": "guarded by opts.Opts.Prometheus"
     },
@@ -6722,8 +6857,8 @@
      "symbol": "Main",
      "kind": "func",
      "file": "pkg/loxinet/loxinet.go",
-     "def_line": 1426,
-     "call_line": 1427,
+     "def_line": 1429,
+     "call_line": 1430,
      "calls": "loxiNetInit",
      "entry_point": "main"
     }
@@ -6796,8 +6931,8 @@
      "symbol": "loxiNetInit",
      "kind": "func",
      "file": "pkg/loxinet/loxinet.go",
-     "def_line": 381,
-     "call_line": 859,
+     "def_line": 384,
+     "call_line": 862,
      "calls": "PrometheusInit",
      "note": "guarded by opts.Opts.Prometheus"
     },
@@ -6805,8 +6940,8 @@
      "symbol": "Main",
      "kind": "func",
      "file": "pkg/loxinet/loxinet.go",
-     "def_line": 1426,
-     "call_line": 1427,
+     "def_line": 1429,
+     "call_line": 1430,
      "calls": "loxiNetInit",
      "entry_point": "main"
     }
@@ -6852,8 +6987,8 @@
      "symbol": "ConfigPostBGPGlobal",
      "kind": "func",
      "file": "api/restapi/handler/gobgp.go",
-     "def_line": 98,
-     "call_line": 122,
+     "def_line": 100,
+     "call_line": 124,
      "calls": "ChangeBGPIntent",
      "entry_point": "http-handler"
     }
@@ -6916,16 +7051,16 @@
      "symbol": "loxiNetInit",
      "kind": "func",
      "file": "pkg/loxinet/loxinet.go",
-     "def_line": 381,
-     "call_line": 752,
+     "def_line": 384,
+     "call_line": 755,
      "calls": "GoBgpInit"
     },
     {
      "symbol": "Main",
      "kind": "func",
      "file": "pkg/loxinet/loxinet.go",
-     "def_line": 1426,
-     "call_line": 1427,
+     "def_line": 1429,
+     "call_line": 1430,
      "calls": "loxiNetInit",
      "entry_point": "main"
     }
@@ -6963,24 +7098,24 @@
      "symbol": "applySnapshotBoot",
      "kind": "func",
      "file": "api/loxinlp/nlp.go",
-     "def_line": 1847,
-     "call_line": 1881,
+     "def_line": 1941,
+     "call_line": 1975,
      "calls": "PreparePendingBGP"
     },
     {
      "symbol": "LbSessionGet",
      "kind": "func",
      "file": "api/loxinlp/nlp.go",
-     "def_line": 2067,
-     "call_line": 2124,
+     "def_line": 2161,
+     "call_line": 2218,
      "calls": "applySnapshotBoot"
     },
     {
      "symbol": "NlpInit",
      "kind": "func",
      "file": "api/loxinlp/nlp.go",
-     "def_line": 2237,
-     "call_line": 2307,
+     "def_line": 2331,
+     "call_line": 2401,
      "calls": "LbSessionGet",
      "note": "launched as a goroutine; LbSessionGet(done) runs the boot config replay"
     },
@@ -6988,8 +7123,8 @@
      "symbol": "loxiNetInit",
      "kind": "func",
      "file": "pkg/loxinet/loxinet.go",
-     "def_line": 381,
-     "call_line": 849,
+     "def_line": 384,
+     "call_line": 852,
      "calls": "NlpInit",
      "note": "guarded by !opts.Opts.NoNlp"
     },
@@ -6997,8 +7132,8 @@
      "symbol": "Main",
      "kind": "func",
      "file": "pkg/loxinet/loxinet.go",
-     "def_line": 1426,
-     "call_line": 1427,
+     "def_line": 1429,
+     "call_line": 1430,
      "calls": "loxiNetInit",
      "entry_point": "main"
     }
@@ -7037,8 +7172,8 @@
      "symbol": "LbSessionGet",
      "kind": "func",
      "file": "api/loxinlp/nlp.go",
-     "def_line": 2067,
-     "call_line": 2094,
+     "def_line": 2161,
+     "call_line": 2188,
      "calls": "BootConfigConflictInc",
      "note": "boot config replay; increments only when both snapshot.json and legacy *.txt artifacts exist and newest-wins arbitration ran"
     },
@@ -7046,8 +7181,8 @@
      "symbol": "NlpInit",
      "kind": "func",
      "file": "api/loxinlp/nlp.go",
-     "def_line": 2237,
-     "call_line": 2307,
+     "def_line": 2331,
+     "call_line": 2401,
      "calls": "LbSessionGet",
      "note": "launched as a goroutine; LbSessionGet(done) runs the boot config replay"
     },
@@ -7055,8 +7190,8 @@
      "symbol": "loxiNetInit",
      "kind": "func",
      "file": "pkg/loxinet/loxinet.go",
-     "def_line": 381,
-     "call_line": 849,
+     "def_line": 384,
+     "call_line": 852,
      "calls": "NlpInit",
      "note": "guarded by !opts.Opts.NoNlp"
     },
@@ -7064,8 +7199,8 @@
      "symbol": "Main",
      "kind": "func",
      "file": "pkg/loxinet/loxinet.go",
-     "def_line": 1426,
-     "call_line": 1427,
+     "def_line": 1429,
+     "call_line": 1430,
      "calls": "loxiNetInit",
      "entry_point": "main"
     }
@@ -7102,8 +7237,8 @@
      "symbol": "LbSessionGet",
      "kind": "func",
      "file": "api/loxinlp/nlp.go",
-     "def_line": 2067,
-     "call_line": 2147,
+     "def_line": 2161,
+     "call_line": 2241,
      "calls": "RecordBootLegacyFallback",
      "note": "boot replay fell back to the legacy *.txt artifacts because no usable snapshot.json was present"
     },
@@ -7111,8 +7246,8 @@
      "symbol": "NlpInit",
      "kind": "func",
      "file": "api/loxinlp/nlp.go",
-     "def_line": 2237,
-     "call_line": 2307,
+     "def_line": 2331,
+     "call_line": 2401,
      "calls": "LbSessionGet",
      "note": "launched as a goroutine; LbSessionGet(done) runs the boot config replay"
     },
@@ -7120,8 +7255,8 @@
      "symbol": "loxiNetInit",
      "kind": "func",
      "file": "pkg/loxinet/loxinet.go",
-     "def_line": 381,
-     "call_line": 849,
+     "def_line": 384,
+     "call_line": 852,
      "calls": "NlpInit",
      "note": "guarded by !opts.Opts.NoNlp"
     },
@@ -7129,8 +7264,8 @@
      "symbol": "Main",
      "kind": "func",
      "file": "pkg/loxinet/loxinet.go",
-     "def_line": 1426,
-     "call_line": 1427,
+     "def_line": 1429,
+     "call_line": 1430,
      "calls": "loxiNetInit",
      "entry_point": "main"
     }
@@ -7211,8 +7346,8 @@
      "symbol": "loxiNetInit",
      "kind": "func",
      "file": "pkg/loxinet/loxinet.go",
-     "def_line": 381,
-     "call_line": 859,
+     "def_line": 384,
+     "call_line": 862,
      "calls": "PrometheusInit",
      "note": "guarded by opts.Opts.Prometheus"
     },
@@ -7220,8 +7355,8 @@
      "symbol": "Main",
      "kind": "func",
      "file": "pkg/loxinet/loxinet.go",
-     "def_line": 1426,
-     "call_line": 1427,
+     "def_line": 1429,
+     "call_line": 1430,
      "calls": "loxiNetInit",
      "entry_point": "main"
     }
@@ -7298,8 +7433,8 @@
      "symbol": "loxiNetInit",
      "kind": "func",
      "file": "pkg/loxinet/loxinet.go",
-     "def_line": 381,
-     "call_line": 859,
+     "def_line": 384,
+     "call_line": 862,
      "calls": "PrometheusInit",
      "note": "guarded by opts.Opts.Prometheus"
     },
@@ -7307,8 +7442,8 @@
      "symbol": "Main",
      "kind": "func",
      "file": "pkg/loxinet/loxinet.go",
-     "def_line": 1426,
-     "call_line": 1427,
+     "def_line": 1429,
+     "call_line": 1430,
      "calls": "loxiNetInit",
      "entry_point": "main"
     }
@@ -7348,8 +7483,8 @@
      "symbol": "AutoPersistMiddleware",
      "kind": "func",
      "file": "api/restapi/handler/snapshot.go",
-     "def_line": 866,
-     "call_line": 880,
+     "def_line": 873,
+     "call_line": 887,
      "calls": "MarkConfigMutated",
      "entry_point": "http-handler",
      "note": "called on every 2xx eligible mutation, including when auto-persist is off -- there the gauge staying at 1 is the operational signal"
@@ -7400,16 +7535,16 @@
      "symbol": "loxiNetInit",
      "kind": "func",
      "file": "pkg/loxinet/loxinet.go",
-     "def_line": 381,
-     "call_line": 605,
+     "def_line": 384,
+     "call_line": 608,
      "calls": "DpEbpfInit"
     },
     {
      "symbol": "Main",
      "kind": "func",
      "file": "pkg/loxinet/loxinet.go",
-     "def_line": 1426,
-     "call_line": 1427,
+     "def_line": 1429,
+     "call_line": 1430,
      "calls": "loxiNetInit",
      "entry_point": "main"
     }
@@ -7489,8 +7624,8 @@
      "symbol": "loxiNetInit",
      "kind": "func",
      "file": "pkg/loxinet/loxinet.go",
-     "def_line": 381,
-     "call_line": 859,
+     "def_line": 384,
+     "call_line": 862,
      "calls": "PrometheusInit",
      "note": "guarded by opts.Opts.Prometheus"
     },
@@ -7498,8 +7633,8 @@
      "symbol": "Main",
      "kind": "func",
      "file": "pkg/loxinet/loxinet.go",
-     "def_line": 1426,
-     "call_line": 1427,
+     "def_line": 1429,
+     "call_line": 1430,
      "calls": "loxiNetInit",
      "entry_point": "main"
     }
@@ -7537,16 +7672,16 @@
      "symbol": "loxiNetInit",
      "kind": "func",
      "file": "pkg/loxinet/loxinet.go",
-     "def_line": 381,
-     "call_line": 834,
+     "def_line": 384,
+     "call_line": 837,
      "calls": "PrometheusRegister"
     },
     {
      "symbol": "Main",
      "kind": "func",
      "file": "pkg/loxinet/loxinet.go",
-     "def_line": 1426,
-     "call_line": 1427,
+     "def_line": 1429,
+     "call_line": 1430,
      "calls": "loxiNetInit",
      "entry_point": "main"
     }
@@ -7672,8 +7807,8 @@
      "symbol": "loxiNetInit",
      "kind": "func",
      "file": "pkg/loxinet/loxinet.go",
-     "def_line": 381,
-     "call_line": 859,
+     "def_line": 384,
+     "call_line": 862,
      "calls": "PrometheusInit",
      "note": "guarded by opts.Opts.Prometheus"
     },
@@ -7681,8 +7816,8 @@
      "symbol": "Main",
      "kind": "func",
      "file": "pkg/loxinet/loxinet.go",
-     "def_line": 1426,
-     "call_line": 1427,
+     "def_line": 1429,
+     "call_line": 1430,
      "calls": "loxiNetInit",
      "entry_point": "main"
     }
@@ -7767,8 +7902,8 @@
      "symbol": "loxiNetInit",
      "kind": "func",
      "file": "pkg/loxinet/loxinet.go",
-     "def_line": 381,
-     "call_line": 859,
+     "def_line": 384,
+     "call_line": 862,
      "calls": "PrometheusInit",
      "note": "guarded by opts.Opts.Prometheus"
     },
@@ -7776,8 +7911,8 @@
      "symbol": "Main",
      "kind": "func",
      "file": "pkg/loxinet/loxinet.go",
-     "def_line": 1426,
-     "call_line": 1427,
+     "def_line": 1429,
+     "call_line": 1430,
      "calls": "loxiNetInit",
      "entry_point": "main"
     }
@@ -7840,8 +7975,8 @@
      "symbol": "loxiNetInit",
      "kind": "func",
      "file": "pkg/loxinet/loxinet.go",
-     "def_line": 381,
-     "call_line": 859,
+     "def_line": 384,
+     "call_line": 862,
      "calls": "PrometheusInit",
      "note": "guarded by opts.Opts.Prometheus"
     },
@@ -7849,8 +7984,8 @@
      "symbol": "Main",
      "kind": "func",
      "file": "pkg/loxinet/loxinet.go",
-     "def_line": 1426,
-     "call_line": 1427,
+     "def_line": 1429,
+     "call_line": 1430,
      "calls": "loxiNetInit",
      "entry_point": "main"
     }
@@ -7915,8 +8050,8 @@
      "symbol": "loxiNetInit",
      "kind": "func",
      "file": "pkg/loxinet/loxinet.go",
-     "def_line": 381,
-     "call_line": 859,
+     "def_line": 384,
+     "call_line": 862,
      "calls": "PrometheusInit",
      "note": "guarded by opts.Opts.Prometheus"
     },
@@ -7924,8 +8059,8 @@
      "symbol": "Main",
      "kind": "func",
      "file": "pkg/loxinet/loxinet.go",
-     "def_line": 1426,
-     "call_line": 1427,
+     "def_line": 1429,
+     "call_line": 1430,
      "calls": "loxiNetInit",
      "entry_point": "main"
     }
@@ -7991,8 +8126,8 @@
      "symbol": "loxiNetInit",
      "kind": "func",
      "file": "pkg/loxinet/loxinet.go",
-     "def_line": 381,
-     "call_line": 859,
+     "def_line": 384,
+     "call_line": 862,
      "calls": "PrometheusInit",
      "note": "guarded by opts.Opts.Prometheus"
     },
@@ -8000,8 +8135,8 @@
      "symbol": "Main",
      "kind": "func",
      "file": "pkg/loxinet/loxinet.go",
-     "def_line": 1426,
-     "call_line": 1427,
+     "def_line": 1429,
+     "call_line": 1430,
      "calls": "loxiNetInit",
      "entry_point": "main"
     }
@@ -8034,9 +8169,9 @@
      "kind": "method",
      "receiver": "NetAPIStruct",
      "file": "pkg/loxinet/apiclient.go",
-     "def_line": 861,
+     "def_line": 862,
      "writes": "haElectionEvents",
-     "note": "The refusal writer uses external_role_refused. BFDSessionElectionNotify in cluster.go records role transitions using these fixed reasons: active_alone, active_without_bfd, peer_timeout, preferred_rank, peer_preferred, equal_rank, legacy_peer, peer_withdrawn, waiting_for_peer, ineligible, invalid_local_rank, shutdown_withdrawal, frontend_down, vip_withdrawal_failed."
+     "note": "The refusal writer uses external_role_refused. BFDSessionElectionNotify in cluster.go records role transitions using these fixed reasons: active_alone, active_without_bfd, peer_timeout, preferred_rank, peer_preferred, equal_rank, legacy_peer, peer_withdrawn, waiting_for_peer, ineligible, invalid_local_rank, shutdown_withdrawal, frontend_down, vip_withdrawal_failed. BFDSessionReclaimNotify in cluster.go uses vip_reclaim when a MASTER that kept its role announces its VIPs again after its peer yields."
     },
     {
      "symbol": "ConfigPostCIState",
@@ -8107,8 +8242,8 @@
      "symbol": "loxiNetInit",
      "kind": "func",
      "file": "pkg/loxinet/loxinet.go",
-     "def_line": 381,
-     "call_line": 859,
+     "def_line": 384,
+     "call_line": 862,
      "calls": "PrometheusInit",
      "note": "guarded by opts.Opts.Prometheus"
     },
@@ -8116,8 +8251,8 @@
      "symbol": "Main",
      "kind": "func",
      "file": "pkg/loxinet/loxinet.go",
-     "def_line": 1426,
-     "call_line": 1427,
+     "def_line": 1429,
+     "call_line": 1430,
      "calls": "loxiNetInit",
      "entry_point": "main"
     }
@@ -8178,8 +8313,8 @@
      "symbol": "loxiNetInit",
      "kind": "func",
      "file": "pkg/loxinet/loxinet.go",
-     "def_line": 381,
-     "call_line": 859,
+     "def_line": 384,
+     "call_line": 862,
      "calls": "PrometheusInit",
      "note": "guarded by opts.Opts.Prometheus"
     },
@@ -8187,8 +8322,8 @@
      "symbol": "Main",
      "kind": "func",
      "file": "pkg/loxinet/loxinet.go",
-     "def_line": 1426,
-     "call_line": 1427,
+     "def_line": 1429,
+     "call_line": 1430,
      "calls": "loxiNetInit",
      "entry_point": "main"
     }
@@ -8252,8 +8387,8 @@
      "symbol": "loxiNetInit",
      "kind": "func",
      "file": "pkg/loxinet/loxinet.go",
-     "def_line": 381,
-     "call_line": 859,
+     "def_line": 384,
+     "call_line": 862,
      "calls": "PrometheusInit",
      "note": "guarded by opts.Opts.Prometheus"
     },
@@ -8261,8 +8396,8 @@
      "symbol": "Main",
      "kind": "func",
      "file": "pkg/loxinet/loxinet.go",
-     "def_line": 1426,
-     "call_line": 1427,
+     "def_line": 1429,
+     "call_line": 1430,
      "calls": "loxiNetInit",
      "entry_point": "main"
     }
@@ -8329,8 +8464,8 @@
      "symbol": "loxiNetInit",
      "kind": "func",
      "file": "pkg/loxinet/loxinet.go",
-     "def_line": 381,
-     "call_line": 859,
+     "def_line": 384,
+     "call_line": 862,
      "calls": "PrometheusInit",
      "note": "guarded by opts.Opts.Prometheus"
     },
@@ -8338,8 +8473,8 @@
      "symbol": "Main",
      "kind": "func",
      "file": "pkg/loxinet/loxinet.go",
-     "def_line": 1426,
-     "call_line": 1427,
+     "def_line": 1429,
+     "call_line": 1430,
      "calls": "loxiNetInit",
      "entry_point": "main"
     }
@@ -8403,8 +8538,8 @@
      "symbol": "loxiNetInit",
      "kind": "func",
      "file": "pkg/loxinet/loxinet.go",
-     "def_line": 381,
-     "call_line": 859,
+     "def_line": 384,
+     "call_line": 862,
      "calls": "PrometheusInit",
      "note": "guarded by opts.Opts.Prometheus"
     },
@@ -8412,8 +8547,8 @@
      "symbol": "Main",
      "kind": "func",
      "file": "pkg/loxinet/loxinet.go",
-     "def_line": 1426,
-     "call_line": 1427,
+     "def_line": 1429,
+     "call_line": 1430,
      "calls": "loxiNetInit",
      "entry_point": "main"
     }
@@ -8477,8 +8612,8 @@
      "symbol": "loxiNetInit",
      "kind": "func",
      "file": "pkg/loxinet/loxinet.go",
-     "def_line": 381,
-     "call_line": 859,
+     "def_line": 384,
+     "call_line": 862,
      "calls": "PrometheusInit",
      "note": "guarded by opts.Opts.Prometheus"
     },
@@ -8486,8 +8621,8 @@
      "symbol": "Main",
      "kind": "func",
      "file": "pkg/loxinet/loxinet.go",
-     "def_line": 1426,
-     "call_line": 1427,
+     "def_line": 1429,
+     "call_line": 1430,
      "calls": "loxiNetInit",
      "entry_point": "main"
     }
@@ -8553,8 +8688,8 @@
      "symbol": "loxiNetInit",
      "kind": "func",
      "file": "pkg/loxinet/loxinet.go",
-     "def_line": 381,
-     "call_line": 859,
+     "def_line": 384,
+     "call_line": 862,
      "calls": "PrometheusInit",
      "note": "guarded by opts.Opts.Prometheus"
     },
@@ -8562,8 +8697,8 @@
      "symbol": "Main",
      "kind": "func",
      "file": "pkg/loxinet/loxinet.go",
-     "def_line": 1426,
-     "call_line": 1427,
+     "def_line": 1429,
+     "call_line": 1430,
      "calls": "loxiNetInit",
      "entry_point": "main"
     }
@@ -8752,7 +8887,7 @@
     "loxilb-ai.json"
    ],
    "waiver": "",
-   "source": "api/prometheus/sockproxy_metrics.go:624",
+   "source": "api/prometheus/sockproxy_metrics.go:636",
    "release_scope": "release",
    "runtime_scope": "gateway-default",
    "implementation_status": "conditional-with-proven-writer",
@@ -8762,7 +8897,7 @@
      "symbol": "IncKvInventoryCapHit",
      "kind": "func",
      "file": "api/prometheus/sockproxy_metrics.go",
-     "def_line": 1769,
+     "def_line": 1869,
      "writes": "kvInvCapEvictionsTotal"
     },
     {
@@ -8797,8 +8932,8 @@
      "kind": "method",
      "receiver": "RuleH",
      "file": "pkg/loxinet/rules.go",
-     "def_line": 4205,
-     "call_line": 5821,
+     "def_line": 4222,
+     "call_line": 5960,
      "calls": "KvSubscriberStartRank"
     },
     {
@@ -8833,7 +8968,7 @@
     "loxilb-ai.json"
    ],
    "waiver": "",
-   "source": "api/prometheus/sockproxy_metrics.go:582",
+   "source": "api/prometheus/sockproxy_metrics.go:594",
    "release_scope": "release",
    "runtime_scope": "gateway-default",
    "implementation_status": "conditional-with-proven-writer",
@@ -8843,7 +8978,7 @@
      "symbol": "SetKvInventoryFresh",
      "kind": "func",
      "file": "api/prometheus/sockproxy_metrics.go",
-     "def_line": 1741,
+     "def_line": 1841,
      "writes": "kvInventoryFresh"
     },
     {
@@ -8877,8 +9012,8 @@
      "kind": "method",
      "receiver": "RuleH",
      "file": "pkg/loxinet/rules.go",
-     "def_line": 4205,
-     "call_line": 5821,
+     "def_line": 4222,
+     "call_line": 5960,
      "calls": "KvSubscriberStartRank"
     },
     {
@@ -8915,7 +9050,7 @@
     "loxilb-recording.yml"
    ],
    "waiver": "",
-   "source": "api/prometheus/sockproxy_metrics.go:541",
+   "source": "api/prometheus/sockproxy_metrics.go:553",
    "release_scope": "release",
    "runtime_scope": "gateway-default",
    "implementation_status": "conditional-with-proven-writer",
@@ -8925,7 +9060,7 @@
      "symbol": "SetKvSubscriberConnected",
      "kind": "func",
      "file": "api/prometheus/sockproxy_metrics.go",
-     "def_line": 1726,
+     "def_line": 1826,
      "writes": "kvSubscriberConnected"
     },
     {
@@ -8960,8 +9095,8 @@
      "kind": "method",
      "receiver": "RuleH",
      "file": "pkg/loxinet/rules.go",
-     "def_line": 4205,
-     "call_line": 5821,
+     "def_line": 4222,
+     "call_line": 5960,
      "calls": "KvSubscriberStartRank"
     },
     {
@@ -8996,7 +9131,7 @@
     "loxilb-ai.json"
    ],
    "waiver": "",
-   "source": "api/prometheus/sockproxy_metrics.go:567",
+   "source": "api/prometheus/sockproxy_metrics.go:579",
    "release_scope": "release",
    "runtime_scope": "gateway-default",
    "implementation_status": "conditional-with-proven-writer",
@@ -9006,7 +9141,7 @@
      "symbol": "SetKvSubscriberLastEvent",
      "kind": "func",
      "file": "api/prometheus/sockproxy_metrics.go",
-     "def_line": 1733,
+     "def_line": 1833,
      "writes": "kvSubscriberLastEventTs"
     },
     {
@@ -9039,8 +9174,8 @@
      "kind": "method",
      "receiver": "RuleH",
      "file": "pkg/loxinet/rules.go",
-     "def_line": 4205,
-     "call_line": 5821,
+     "def_line": 4222,
+     "call_line": 5960,
      "calls": "KvSubscriberStartRank"
     },
     {
@@ -9076,7 +9211,7 @@
     "loxilb-ai.json"
    ],
    "waiver": "",
-   "source": "api/prometheus/sockproxy_metrics.go:552",
+   "source": "api/prometheus/sockproxy_metrics.go:564",
    "release_scope": "release",
    "runtime_scope": "gateway-default",
    "implementation_status": "conditional-with-proven-writer",
@@ -9086,7 +9221,7 @@
      "symbol": "IncKvSubscriberReconnect",
      "kind": "func",
      "file": "api/prometheus/sockproxy_metrics.go",
-     "def_line": 1747,
+     "def_line": 1847,
      "writes": "kvSubscriberReconnectTotal"
     },
     {
@@ -9128,8 +9263,8 @@
      "kind": "method",
      "receiver": "RuleH",
      "file": "pkg/loxinet/rules.go",
-     "def_line": 4205,
-     "call_line": 5821,
+     "def_line": 4222,
+     "call_line": 5960,
      "calls": "KvSubscriberStartRank"
     },
     {
@@ -9164,7 +9299,7 @@
     "loxilb-ai.json"
    ],
    "waiver": "",
-   "source": "api/prometheus/sockproxy_metrics.go:593",
+   "source": "api/prometheus/sockproxy_metrics.go:605",
    "release_scope": "release",
    "runtime_scope": "gateway-default",
    "implementation_status": "conditional-with-proven-writer",
@@ -9174,7 +9309,7 @@
      "symbol": "IncKvSubscriberRecvError",
      "kind": "func",
      "file": "api/prometheus/sockproxy_metrics.go",
-     "def_line": 1753,
+     "def_line": 1853,
      "writes": "kvSubscriberRecvErrorTotal"
     },
     {
@@ -9207,8 +9342,8 @@
      "kind": "method",
      "receiver": "RuleH",
      "file": "pkg/loxinet/rules.go",
-     "def_line": 4205,
-     "call_line": 5821,
+     "def_line": 4222,
+     "call_line": 5960,
      "calls": "KvSubscriberStartRank"
     },
     {
@@ -9245,7 +9380,7 @@
     "loxilb-ai.json"
    ],
    "waiver": "",
-   "source": "api/prometheus/sockproxy_metrics.go:609",
+   "source": "api/prometheus/sockproxy_metrics.go:621",
    "release_scope": "release",
    "runtime_scope": "gateway-default",
    "implementation_status": "conditional-with-proven-writer",
@@ -9255,7 +9390,7 @@
      "symbol": "IncKvSubscriberWireReject",
      "kind": "func",
      "file": "api/prometheus/sockproxy_metrics.go",
-     "def_line": 1760,
+     "def_line": 1860,
      "writes": "kvSubscriberWireRejectTotal"
     },
     {
@@ -9289,8 +9424,8 @@
      "kind": "method",
      "receiver": "RuleH",
      "file": "pkg/loxinet/rules.go",
-     "def_line": 4205,
-     "call_line": 5821,
+     "def_line": 4222,
+     "call_line": 5960,
      "calls": "KvSubscriberStartRank"
     },
     {
@@ -9368,8 +9503,8 @@
      "symbol": "loxiNetInit",
      "kind": "func",
      "file": "pkg/loxinet/loxinet.go",
-     "def_line": 381,
-     "call_line": 859,
+     "def_line": 384,
+     "call_line": 862,
      "calls": "PrometheusInit",
      "note": "guarded by opts.Opts.Prometheus, so every family behind this tail needs the Prometheus subsystem enabled"
     },
@@ -9377,8 +9512,8 @@
      "symbol": "Main",
      "kind": "func",
      "file": "pkg/loxinet/loxinet.go",
-     "def_line": 1426,
-     "call_line": 1427,
+     "def_line": 1429,
+     "call_line": 1430,
      "calls": "loxiNetInit",
      "entry_point": "main"
     }
@@ -9427,8 +9562,8 @@
      "symbol": "ConfigPostRestore",
      "kind": "func",
      "file": "api/restapi/handler/snapshot.go",
-     "def_line": 293,
-     "call_line": 347,
+     "def_line": 294,
+     "call_line": 348,
      "calls": "Restore",
      "entry_point": "http-handler"
     }
@@ -9550,8 +9685,8 @@
      "symbol": "loxiNetInit",
      "kind": "func",
      "file": "pkg/loxinet/loxinet.go",
-     "def_line": 381,
-     "call_line": 859,
+     "def_line": 384,
+     "call_line": 862,
      "calls": "PrometheusInit",
      "note": "guarded by opts.Opts.Prometheus"
     },
@@ -9559,8 +9694,8 @@
      "symbol": "Main",
      "kind": "func",
      "file": "pkg/loxinet/loxinet.go",
-     "def_line": 1426,
-     "call_line": 1427,
+     "def_line": 1429,
+     "call_line": 1430,
      "calls": "loxiNetInit",
      "entry_point": "main"
     }
@@ -9640,8 +9775,8 @@
      "symbol": "loxiNetInit",
      "kind": "func",
      "file": "pkg/loxinet/loxinet.go",
-     "def_line": 381,
-     "call_line": 859,
+     "def_line": 384,
+     "call_line": 862,
      "calls": "PrometheusInit",
      "note": "guarded by opts.Opts.Prometheus"
     },
@@ -9649,8 +9784,8 @@
      "symbol": "Main",
      "kind": "func",
      "file": "pkg/loxinet/loxinet.go",
-     "def_line": 1426,
-     "call_line": 1427,
+     "def_line": 1429,
+     "call_line": 1430,
      "calls": "loxiNetInit",
      "entry_point": "main"
     }
@@ -9715,8 +9850,8 @@
      "symbol": "loxiNetInit",
      "kind": "func",
      "file": "pkg/loxinet/loxinet.go",
-     "def_line": 381,
-     "call_line": 859,
+     "def_line": 384,
+     "call_line": 862,
      "calls": "PrometheusInit",
      "note": "guarded by opts.Opts.Prometheus"
     },
@@ -9724,8 +9859,8 @@
      "symbol": "Main",
      "kind": "func",
      "file": "pkg/loxinet/loxinet.go",
-     "def_line": 1426,
-     "call_line": 1427,
+     "def_line": 1429,
+     "call_line": 1430,
      "calls": "loxiNetInit",
      "entry_point": "main"
     }
@@ -9747,7 +9882,7 @@
     "loxilb-ai.json"
    ],
    "waiver": "",
-   "source": "api/prometheus/sockproxy_metrics.go:805",
+   "source": "api/prometheus/sockproxy_metrics.go:852",
    "release_scope": "release",
    "runtime_scope": "gateway-default",
    "implementation_status": "writer-mapped",
@@ -9757,7 +9892,7 @@
      "symbol": "RunSockproxyMetrics",
      "kind": "func",
      "file": "api/prometheus/sockproxy_metrics.go",
-     "def_line": 1207,
+     "def_line": 1270,
      "writes": "lbSelectFailureShutdownTotal"
     },
     {
@@ -9787,8 +9922,8 @@
      "symbol": "loxiNetInit",
      "kind": "func",
      "file": "pkg/loxinet/loxinet.go",
-     "def_line": 381,
-     "call_line": 859,
+     "def_line": 384,
+     "call_line": 862,
      "calls": "PrometheusInit",
      "note": "guarded by opts.Opts.Prometheus"
     },
@@ -9796,8 +9931,8 @@
      "symbol": "Main",
      "kind": "func",
      "file": "pkg/loxinet/loxinet.go",
-     "def_line": 1426,
-     "call_line": 1427,
+     "def_line": 1429,
+     "call_line": 1430,
      "calls": "loxiNetInit",
      "entry_point": "main"
     }
@@ -9926,8 +10061,8 @@
      "symbol": "loxiNetInit",
      "kind": "func",
      "file": "pkg/loxinet/loxinet.go",
-     "def_line": 381,
-     "call_line": 859,
+     "def_line": 384,
+     "call_line": 862,
      "calls": "PrometheusInit",
      "note": "guarded by opts.Opts.Prometheus"
     },
@@ -9935,8 +10070,8 @@
      "symbol": "Main",
      "kind": "func",
      "file": "pkg/loxinet/loxinet.go",
-     "def_line": 1426,
-     "call_line": 1427,
+     "def_line": 1429,
+     "call_line": 1430,
      "calls": "loxiNetInit",
      "entry_point": "main"
     }
@@ -10476,7 +10611,7 @@
    "privacy": "none",
    "consumers": [],
    "waiver": "",
-   "source": "api/prometheus/sockproxy_metrics.go:712",
+   "source": "api/prometheus/sockproxy_metrics.go:724",
    "release_scope": "release",
    "runtime_scope": "gateway-default",
    "implementation_status": "verified-runtime",
@@ -10486,7 +10621,7 @@
      "symbol": "RunSockproxyMetrics",
      "kind": "func",
      "file": "api/prometheus/sockproxy_metrics.go",
-     "def_line": 1207,
+     "def_line": 1270,
      "writes": "pdAdmissionOverflowShedTotal",
      "note": "family added by the D-8 fix: the C counter pd_admission_overflow_shed_total (sockproxy_pd.c, overflow valve of the bounded-admission layer) existed and incremented before the fix but was read by NOTHING -- pd_admission_stats_get had no case for it, so it never reached the snapshot, the Go registry, or /metrics. With queueing enabled (LLB_PD_QUEUE_DEPTH_PER_EP > 0) the plain shed branch is unreachable and this valve is the ONLY shed that can fire, so before the fix every overload drop on a queueing deployment was invisible"
     },
@@ -10517,8 +10652,8 @@
      "symbol": "loxiNetInit",
      "kind": "func",
      "file": "pkg/loxinet/loxinet.go",
-     "def_line": 381,
-     "call_line": 859,
+     "def_line": 384,
+     "call_line": 862,
      "calls": "PrometheusInit",
      "note": "guarded by opts.Opts.Prometheus"
     },
@@ -10526,8 +10661,8 @@
      "symbol": "Main",
      "kind": "func",
      "file": "pkg/loxinet/loxinet.go",
-     "def_line": 1426,
-     "call_line": 1427,
+     "def_line": 1429,
+     "call_line": 1430,
      "calls": "loxiNetInit",
      "entry_point": "main"
     }
@@ -10549,7 +10684,7 @@
     "loxilb-ai.json"
    ],
    "waiver": "",
-   "source": "api/prometheus/sockproxy_metrics.go:700",
+   "source": "api/prometheus/sockproxy_metrics.go:712",
    "release_scope": "release",
    "runtime_scope": "gateway-default",
    "implementation_status": "verified-runtime",
@@ -10559,7 +10694,7 @@
      "symbol": "RunSockproxyMetrics",
      "kind": "func",
      "file": "api/prometheus/sockproxy_metrics.go",
-     "def_line": 1207,
+     "def_line": 1270,
      "writes": "pdAdmissionQueuedTotal"
     },
     {
@@ -10589,8 +10724,8 @@
      "symbol": "loxiNetInit",
      "kind": "func",
      "file": "pkg/loxinet/loxinet.go",
-     "def_line": 381,
-     "call_line": 859,
+     "def_line": 384,
+     "call_line": 862,
      "calls": "PrometheusInit",
      "note": "guarded by opts.Opts.Prometheus"
     },
@@ -10598,8 +10733,8 @@
      "symbol": "Main",
      "kind": "func",
      "file": "pkg/loxinet/loxinet.go",
-     "def_line": 1426,
-     "call_line": 1427,
+     "def_line": 1429,
+     "call_line": 1430,
      "calls": "loxiNetInit",
      "entry_point": "main"
     }
@@ -10621,7 +10756,7 @@
     "loxilb-ai.json"
    ],
    "waiver": "",
-   "source": "api/prometheus/sockproxy_metrics.go:692",
+   "source": "api/prometheus/sockproxy_metrics.go:704",
    "release_scope": "release",
    "runtime_scope": "gateway-default",
    "implementation_status": "verified-runtime",
@@ -10631,7 +10766,7 @@
      "symbol": "RunSockproxyMetrics",
      "kind": "func",
      "file": "api/prometheus/sockproxy_metrics.go",
-     "def_line": 1207,
+     "def_line": 1270,
      "writes": "pdAdmissionShedTotal"
     },
     {
@@ -10661,8 +10796,8 @@
      "symbol": "loxiNetInit",
      "kind": "func",
      "file": "pkg/loxinet/loxinet.go",
-     "def_line": 381,
-     "call_line": 859,
+     "def_line": 384,
+     "call_line": 862,
      "calls": "PrometheusInit",
      "note": "guarded by opts.Opts.Prometheus"
     },
@@ -10670,8 +10805,8 @@
      "symbol": "Main",
      "kind": "func",
      "file": "pkg/loxinet/loxinet.go",
-     "def_line": 1426,
-     "call_line": 1427,
+     "def_line": 1429,
+     "call_line": 1430,
      "calls": "loxiNetInit",
      "entry_point": "main"
     }
@@ -10693,7 +10828,7 @@
     "loxilb-ai.json"
    ],
    "waiver": "",
-   "source": "api/prometheus/sockproxy_metrics.go:427",
+   "source": "api/prometheus/sockproxy_metrics.go:439",
    "release_scope": "release",
    "runtime_scope": "gateway-default",
    "implementation_status": "verified-runtime",
@@ -10703,7 +10838,7 @@
      "symbol": "RunSockproxyMetrics",
      "kind": "func",
      "file": "api/prometheus/sockproxy_metrics.go",
-     "def_line": 1207,
+     "def_line": 1270,
      "writes": "pdCbFlipsTotal"
     },
     {
@@ -10733,8 +10868,8 @@
      "symbol": "loxiNetInit",
      "kind": "func",
      "file": "pkg/loxinet/loxinet.go",
-     "def_line": 381,
-     "call_line": 859,
+     "def_line": 384,
+     "call_line": 862,
      "calls": "PrometheusInit",
      "note": "guarded by opts.Opts.Prometheus"
     },
@@ -10742,8 +10877,8 @@
      "symbol": "Main",
      "kind": "func",
      "file": "pkg/loxinet/loxinet.go",
-     "def_line": 1426,
-     "call_line": 1427,
+     "def_line": 1429,
+     "call_line": 1430,
      "calls": "loxiNetInit",
      "entry_point": "main"
     }
@@ -10765,7 +10900,7 @@
     "loxilb-ai.json"
    ],
    "waiver": "",
-   "source": "api/prometheus/sockproxy_metrics.go:749",
+   "source": "api/prometheus/sockproxy_metrics.go:796",
    "release_scope": "release",
    "runtime_scope": "gateway-default",
    "implementation_status": "verified-runtime",
@@ -10775,7 +10910,7 @@
      "symbol": "RunSockproxyMetrics",
      "kind": "func",
      "file": "api/prometheus/sockproxy_metrics.go",
-     "def_line": 1207,
+     "def_line": 1270,
      "writes": "pdCbProactiveHealTotal"
     },
     {
@@ -10805,8 +10940,8 @@
      "symbol": "loxiNetInit",
      "kind": "func",
      "file": "pkg/loxinet/loxinet.go",
-     "def_line": 381,
-     "call_line": 859,
+     "def_line": 384,
+     "call_line": 862,
      "calls": "PrometheusInit",
      "note": "guarded by opts.Opts.Prometheus"
     },
@@ -10814,8 +10949,8 @@
      "symbol": "Main",
      "kind": "func",
      "file": "pkg/loxinet/loxinet.go",
-     "def_line": 1426,
-     "call_line": 1427,
+     "def_line": 1429,
+     "call_line": 1430,
      "calls": "loxiNetInit",
      "entry_point": "main"
     }
@@ -10837,7 +10972,7 @@
     "loxilb-ai.json"
    ],
    "waiver": "",
-   "source": "api/prometheus/sockproxy_metrics.go:781",
+   "source": "api/prometheus/sockproxy_metrics.go:828",
    "release_scope": "release",
    "runtime_scope": "gateway-default",
    "implementation_status": "verified-runtime",
@@ -10847,7 +10982,7 @@
      "symbol": "RunSockproxyMetrics",
      "kind": "func",
      "file": "api/prometheus/sockproxy_metrics.go",
-     "def_line": 1207,
+     "def_line": 1270,
      "writes": "pdConnectFailoverTotal"
     },
     {
@@ -10877,8 +11012,8 @@
      "symbol": "loxiNetInit",
      "kind": "func",
      "file": "pkg/loxinet/loxinet.go",
-     "def_line": 381,
-     "call_line": 859,
+     "def_line": 384,
+     "call_line": 862,
      "calls": "PrometheusInit",
      "note": "guarded by opts.Opts.Prometheus"
     },
@@ -10886,8 +11021,8 @@
      "symbol": "Main",
      "kind": "func",
      "file": "pkg/loxinet/loxinet.go",
-     "def_line": 1426,
-     "call_line": 1427,
+     "def_line": 1429,
+     "call_line": 1430,
      "calls": "loxiNetInit",
      "entry_point": "main"
     }
@@ -10910,7 +11045,7 @@
     "loxilb-ai.json"
    ],
    "waiver": "",
-   "source": "api/prometheus/sockproxy_metrics.go:797",
+   "source": "api/prometheus/sockproxy_metrics.go:844",
    "release_scope": "release",
    "runtime_scope": "gateway-default",
    "implementation_status": "verified-runtime",
@@ -10920,7 +11055,7 @@
      "symbol": "RunSockproxyMetrics",
      "kind": "func",
      "file": "api/prometheus/sockproxy_metrics.go",
-     "def_line": 1207,
+     "def_line": 1270,
      "writes": "pdConnectRetrySameEpOkTotal",
      "note": "the success half of the same-endpoint retry pair; retry_total minus this is the failed-retry residual. The gate (sockproxy_ep.c:1053-1070) has three terms and NONE of them reads an engine: ep_cfd < 0 (the initial connect failed), rt_budget > 0 (pd_connect_retry_budget() -- 1 for P/D disagg or KV-exact, 0 for plain LB, a per-rule CONFIG property) and the retry's own connect() >= 0. It is not on the pd_sg_ path at all. The reason it outlived every other pd_* family is narrower than 'hard to reach': no arm had ever produced a connect that FAILS and then SUCCEEDS on the same endpoint, because the retry is in-process and immediate, so the fault has to be count-based at the TCP handshake rather than time-based."
     },
@@ -10951,8 +11086,8 @@
      "symbol": "loxiNetInit",
      "kind": "func",
      "file": "pkg/loxinet/loxinet.go",
-     "def_line": 381,
-     "call_line": 859,
+     "def_line": 384,
+     "call_line": 862,
      "calls": "PrometheusInit",
      "note": "guarded by opts.Opts.Prometheus"
     },
@@ -10960,8 +11095,8 @@
      "symbol": "Main",
      "kind": "func",
      "file": "pkg/loxinet/loxinet.go",
-     "def_line": 1426,
-     "call_line": 1427,
+     "def_line": 1429,
+     "call_line": 1430,
      "calls": "loxiNetInit",
      "entry_point": "main"
     }
@@ -10984,7 +11119,7 @@
     "loxilb-ai.json"
    ],
    "waiver": "",
-   "source": "api/prometheus/sockproxy_metrics.go:791",
+   "source": "api/prometheus/sockproxy_metrics.go:838",
    "release_scope": "release",
    "runtime_scope": "gateway-default",
    "implementation_status": "verified-runtime",
@@ -10994,7 +11129,7 @@
      "symbol": "RunSockproxyMetrics",
      "kind": "func",
      "file": "api/prometheus/sockproxy_metrics.go",
-     "def_line": 1207,
+     "def_line": 1270,
      "writes": "pdConnectRetrySameEpTotal"
     },
     {
@@ -11024,8 +11159,8 @@
      "symbol": "loxiNetInit",
      "kind": "func",
      "file": "pkg/loxinet/loxinet.go",
-     "def_line": 381,
-     "call_line": 859,
+     "def_line": 384,
+     "call_line": 862,
      "calls": "PrometheusInit",
      "note": "guarded by opts.Opts.Prometheus"
     },
@@ -11033,8 +11168,8 @@
      "symbol": "Main",
      "kind": "func",
      "file": "pkg/loxinet/loxinet.go",
-     "def_line": 1426,
-     "call_line": 1427,
+     "def_line": 1429,
+     "call_line": 1430,
      "calls": "loxiNetInit",
      "entry_point": "main"
     }
@@ -11233,7 +11368,7 @@
     "loxilb-ai.json"
    ],
    "waiver": "",
-   "source": "api/prometheus/sockproxy_metrics.go:765",
+   "source": "api/prometheus/sockproxy_metrics.go:812",
    "release_scope": "release",
    "runtime_scope": "gateway-default",
    "implementation_status": "verified-runtime",
@@ -11243,7 +11378,7 @@
      "symbol": "RunSockproxyMetrics",
      "kind": "func",
      "file": "api/prometheus/sockproxy_metrics.go",
-     "def_line": 1207,
+     "def_line": 1270,
      "writes": "pdDecodeEpDiedTotal"
     },
     {
@@ -11273,8 +11408,8 @@
      "symbol": "loxiNetInit",
      "kind": "func",
      "file": "pkg/loxinet/loxinet.go",
-     "def_line": 381,
-     "call_line": 859,
+     "def_line": 384,
+     "call_line": 862,
      "calls": "PrometheusInit",
      "note": "guarded by opts.Opts.Prometheus"
     },
@@ -11282,8 +11417,8 @@
      "symbol": "Main",
      "kind": "func",
      "file": "pkg/loxinet/loxinet.go",
-     "def_line": 1426,
-     "call_line": 1427,
+     "def_line": 1429,
+     "call_line": 1430,
      "calls": "loxiNetInit",
      "entry_point": "main"
     }
@@ -11344,7 +11479,7 @@
     "loxilb-ai.json"
    ],
    "waiver": "",
-   "source": "api/prometheus/sockproxy_metrics.go:773",
+   "source": "api/prometheus/sockproxy_metrics.go:820",
    "release_scope": "release",
    "runtime_scope": "gateway-default",
    "implementation_status": "verified-runtime",
@@ -11354,7 +11489,7 @@
      "symbol": "RunSockproxyMetrics",
      "kind": "func",
      "file": "api/prometheus/sockproxy_metrics.go",
-     "def_line": 1207,
+     "def_line": 1270,
      "writes": "pdDecodeZeroByteEofTotal"
     },
     {
@@ -11384,8 +11519,8 @@
      "symbol": "loxiNetInit",
      "kind": "func",
      "file": "pkg/loxinet/loxinet.go",
-     "def_line": 381,
-     "call_line": 859,
+     "def_line": 384,
+     "call_line": 862,
      "calls": "PrometheusInit",
      "note": "guarded by opts.Opts.Prometheus"
     },
@@ -11393,8 +11528,8 @@
      "symbol": "Main",
      "kind": "func",
      "file": "pkg/loxinet/loxinet.go",
-     "def_line": 1426,
-     "call_line": 1427,
+     "def_line": 1429,
+     "call_line": 1430,
      "calls": "loxiNetInit",
      "entry_point": "main"
     }
@@ -11418,7 +11553,7 @@
    "privacy": "none",
    "consumers": [],
    "waiver": "Info metric (constant 1) mapping ep_idx to endpoint IP for PromQL joins; standalone display would duplicate configuration.",
-   "source": "api/prometheus/sockproxy_metrics.go:473",
+   "source": "api/prometheus/sockproxy_metrics.go:485",
    "release_scope": "release",
    "runtime_scope": "gateway-default",
    "implementation_status": "conditional-with-proven-writer",
@@ -11428,7 +11563,7 @@
      "symbol": "SetKvEpInfo",
      "kind": "func",
      "file": "api/prometheus/sockproxy_metrics.go",
-     "def_line": 1519,
+     "def_line": 1602,
      "writes": "pdEpInfo",
      "note": "ClearKvEpInfo (:1215) deletes the child on teardown, so a departed endpoint leaves no stale identity series"
     },
@@ -11444,8 +11579,8 @@
      "symbol": "AddLbRule",
      "kind": "method",
      "file": "pkg/loxinet/rules.go",
-     "def_line": 4205,
-     "call_line": 5821,
+     "def_line": 4222,
+     "call_line": 5960,
      "calls": "KvSubscriberStartRank",
      "receiver": "RuleH"
     },
@@ -11478,7 +11613,7 @@
     "loxilb-ai.json"
    ],
    "waiver": "",
-   "source": "api/prometheus/sockproxy_metrics.go:435",
+   "source": "api/prometheus/sockproxy_metrics.go:447",
    "release_scope": "release",
    "runtime_scope": "gateway-default",
    "implementation_status": "writer-mapped",
@@ -11488,7 +11623,7 @@
      "symbol": "RunSockproxyMetrics",
      "kind": "func",
      "file": "api/prometheus/sockproxy_metrics.go",
-     "def_line": 1207,
+     "def_line": 1270,
      "writes": "pdFallbackToNormalTotal"
     },
     {
@@ -11518,8 +11653,8 @@
      "symbol": "loxiNetInit",
      "kind": "func",
      "file": "pkg/loxinet/loxinet.go",
-     "def_line": 381,
-     "call_line": 859,
+     "def_line": 384,
+     "call_line": 862,
      "calls": "PrometheusInit",
      "note": "guarded by opts.Opts.Prometheus"
     },
@@ -11527,8 +11662,8 @@
      "symbol": "Main",
      "kind": "func",
      "file": "pkg/loxinet/loxinet.go",
-     "def_line": 1426,
-     "call_line": 1427,
+     "def_line": 1429,
+     "call_line": 1430,
      "calls": "loxiNetInit",
      "entry_point": "main"
     }
@@ -11553,7 +11688,7 @@
     "loxilb-ai.json"
    ],
    "waiver": "",
-   "source": "api/prometheus/sockproxy_metrics.go:445",
+   "source": "api/prometheus/sockproxy_metrics.go:457",
    "release_scope": "release",
    "runtime_scope": "gateway-default",
    "implementation_status": "conditional-with-proven-writer",
@@ -11563,7 +11698,7 @@
      "symbol": "SetKvBlocksGauge",
      "kind": "func",
      "file": "api/prometheus/sockproxy_metrics.go",
-     "def_line": 1489,
+     "def_line": 1572,
      "writes": "pdKvBlocks"
     },
     {
@@ -11607,8 +11742,8 @@
      "kind": "method",
      "receiver": "RuleH",
      "file": "pkg/loxinet/rules.go",
-     "def_line": 4205,
-     "call_line": 5821,
+     "def_line": 4222,
+     "call_line": 5960,
      "calls": "KvSubscriberStartRank"
     },
     {
@@ -11642,7 +11777,7 @@
     "loxilb-ai.json"
    ],
    "waiver": "",
-   "source": "api/prometheus/sockproxy_metrics.go:655",
+   "source": "api/prometheus/sockproxy_metrics.go:667",
    "release_scope": "release",
    "runtime_scope": "gateway-default",
    "implementation_status": "conditional-with-proven-writer",
@@ -11652,7 +11787,7 @@
      "symbol": "IncKvTier15ColdSeedCounter",
      "kind": "func",
      "file": "api/prometheus/sockproxy_metrics.go",
-     "def_line": 1511,
+     "def_line": 1594,
      "writes": "kvTier15ColdSeedsTotal"
     },
     {
@@ -11688,7 +11823,7 @@
     "loxilb-ai.json"
    ],
    "waiver": "",
-   "source": "api/prometheus/sockproxy_metrics.go:525",
+   "source": "api/prometheus/sockproxy_metrics.go:537",
    "release_scope": "release",
    "runtime_scope": "gateway-default",
    "implementation_status": "verified-runtime",
@@ -11698,7 +11833,7 @@
      "symbol": "RunSockproxyMetrics",
      "kind": "func",
      "file": "api/prometheus/sockproxy_metrics.go",
-     "def_line": 1207,
+     "def_line": 1270,
      "writes": "pdKvT15FallthroughTotal",
      "note": "the Tier-1.5 identity partner of pd_kv_tier15_hits_total: a KV-exact lookup that found no usable winner and fell through"
     },
@@ -11729,8 +11864,8 @@
      "symbol": "loxiNetInit",
      "kind": "func",
      "file": "pkg/loxinet/loxinet.go",
-     "def_line": 381,
-     "call_line": 859,
+     "def_line": 384,
+     "call_line": 862,
      "calls": "PrometheusInit",
      "note": "guarded by opts.Opts.Prometheus"
     },
@@ -11738,8 +11873,8 @@
      "symbol": "Main",
      "kind": "func",
      "file": "pkg/loxinet/loxinet.go",
-     "def_line": 1426,
-     "call_line": 1427,
+     "def_line": 1429,
+     "call_line": 1430,
      "calls": "loxiNetInit",
      "entry_point": "main"
     }
@@ -11763,7 +11898,7 @@
     "loxilb-ai.json"
    ],
    "waiver": "",
-   "source": "api/prometheus/sockproxy_metrics.go:457",
+   "source": "api/prometheus/sockproxy_metrics.go:469",
    "release_scope": "release",
    "runtime_scope": "gateway-default",
    "implementation_status": "conditional-with-proven-writer",
@@ -11773,7 +11908,7 @@
      "symbol": "IncKvTier15HitCounter",
      "kind": "func",
      "file": "api/prometheus/sockproxy_metrics.go",
-     "def_line": 1495,
+     "def_line": 1578,
      "writes": "pdKvTier15HitsTotal"
     },
     {
@@ -11805,7 +11940,7 @@
     "loxilb-ai.json"
    ],
    "waiver": "",
-   "source": "api/prometheus/sockproxy_metrics.go:514",
+   "source": "api/prometheus/sockproxy_metrics.go:526",
    "release_scope": "release",
    "runtime_scope": "gateway-default",
    "implementation_status": "conditional-with-proven-writer",
@@ -11815,7 +11950,7 @@
      "symbol": "RunSockproxyMetrics",
      "kind": "func",
      "file": "api/prometheus/sockproxy_metrics.go",
-     "def_line": 1207,
+     "def_line": 1270,
      "writes": "pdKvT15MissReasonTotal",
      "note": "the per-reason counts are lifted out of the C snapshot at :1072; package init at :760 pre-creates every reason child first, so the series exist at 0 before any increment"
     },
@@ -11846,8 +11981,8 @@
      "symbol": "loxiNetInit",
      "kind": "func",
      "file": "pkg/loxinet/loxinet.go",
-     "def_line": 381,
-     "call_line": 859,
+     "def_line": 384,
+     "call_line": 862,
      "calls": "PrometheusInit",
      "note": "guarded by opts.Opts.Prometheus"
     },
@@ -11855,8 +11990,8 @@
      "symbol": "Main",
      "kind": "func",
      "file": "pkg/loxinet/loxinet.go",
-     "def_line": 1426,
-     "call_line": 1427,
+     "def_line": 1429,
+     "call_line": 1430,
      "calls": "loxiNetInit",
      "entry_point": "main"
     }
@@ -11880,7 +12015,7 @@
     "loxilb-ai.json"
    ],
    "waiver": "",
-   "source": "api/prometheus/sockproxy_metrics.go:640",
+   "source": "api/prometheus/sockproxy_metrics.go:652",
    "release_scope": "release",
    "runtime_scope": "gateway-default",
    "implementation_status": "conditional-with-proven-writer",
@@ -11890,7 +12025,7 @@
      "symbol": "IncKvTier15SpillCounter",
      "kind": "func",
      "file": "api/prometheus/sockproxy_metrics.go",
-     "def_line": 1503,
+     "def_line": 1586,
      "writes": "kvTier15SpillsTotal"
     },
     {
@@ -11923,7 +12058,7 @@
     "loxilb-ai.json"
    ],
    "waiver": "",
-   "source": "api/prometheus/sockproxy_metrics.go:672",
+   "source": "api/prometheus/sockproxy_metrics.go:684",
    "release_scope": "release",
    "runtime_scope": "gateway-default",
    "implementation_status": "conditional-with-proven-writer",
@@ -11933,7 +12068,7 @@
      "symbol": "IncKvZeroHitWatchdog",
      "kind": "func",
      "file": "api/prometheus/sockproxy_metrics.go",
-     "def_line": 1797,
+     "def_line": 1897,
      "writes": "kvZeroHitWatchdogTotal"
     },
     {
@@ -12025,7 +12160,7 @@
     "loxilb-ai.json"
    ],
    "waiver": "",
-   "source": "api/prometheus/sockproxy_metrics.go:757",
+   "source": "api/prometheus/sockproxy_metrics.go:804",
    "release_scope": "release",
    "runtime_scope": "gateway-default",
    "implementation_status": "verified-runtime",
@@ -12035,7 +12170,7 @@
      "symbol": "RunSockproxyMetrics",
      "kind": "func",
      "file": "api/prometheus/sockproxy_metrics.go",
-     "def_line": 1207,
+     "def_line": 1270,
      "writes": "pdPrefillEpDiedTotal"
     },
     {
@@ -12065,8 +12200,8 @@
      "symbol": "loxiNetInit",
      "kind": "func",
      "file": "pkg/loxinet/loxinet.go",
-     "def_line": 381,
-     "call_line": 859,
+     "def_line": 384,
+     "call_line": 862,
      "calls": "PrometheusInit",
      "note": "guarded by opts.Opts.Prometheus"
     },
@@ -12074,8 +12209,8 @@
      "symbol": "Main",
      "kind": "func",
      "file": "pkg/loxinet/loxinet.go",
-     "def_line": 1426,
-     "call_line": 1427,
+     "def_line": 1429,
+     "call_line": 1430,
      "calls": "loxiNetInit",
      "entry_point": "main"
     }
@@ -12136,7 +12271,7 @@
     "loxilb-ai.json"
    ],
    "waiver": "",
-   "source": "api/prometheus/sockproxy_metrics.go:411",
+   "source": "api/prometheus/sockproxy_metrics.go:423",
    "release_scope": "release",
    "runtime_scope": "gateway-default",
    "implementation_status": "verified-runtime",
@@ -12146,7 +12281,7 @@
      "symbol": "RunSockproxyMetrics",
      "kind": "func",
      "file": "api/prometheus/sockproxy_metrics.go",
-     "def_line": 1207,
+     "def_line": 1270,
      "writes": "pdSessionsActive"
     },
     {
@@ -12176,8 +12311,8 @@
      "symbol": "loxiNetInit",
      "kind": "func",
      "file": "pkg/loxinet/loxinet.go",
-     "def_line": 381,
-     "call_line": 859,
+     "def_line": 384,
+     "call_line": 862,
      "calls": "PrometheusInit",
      "note": "guarded by opts.Opts.Prometheus"
     },
@@ -12185,8 +12320,8 @@
      "symbol": "Main",
      "kind": "func",
      "file": "pkg/loxinet/loxinet.go",
-     "def_line": 1426,
-     "call_line": 1427,
+     "def_line": 1429,
+     "call_line": 1430,
      "calls": "loxiNetInit",
      "entry_point": "main"
     }
@@ -12208,7 +12343,7 @@
     "loxilb-ai.json"
    ],
    "waiver": "",
-   "source": "api/prometheus/sockproxy_metrics.go:821",
+   "source": "api/prometheus/sockproxy_metrics.go:868",
    "release_scope": "release",
    "runtime_scope": "gateway-default",
    "implementation_status": "verified-runtime",
@@ -12218,7 +12353,7 @@
      "symbol": "RunSockproxyMetrics",
      "kind": "func",
      "file": "api/prometheus/sockproxy_metrics.go",
-     "def_line": 1207,
+     "def_line": 1270,
      "writes": "pdSgDecodeCloseDrainTotal",
      "note": "SGLang-specific in the sense that the C counter only moves on a rule whose kvEngineType is sglang with pd_disagg_mode -- per-rule API fields, NOT a property of the deployment. Proven driven on a CPU mock with no SGLang engine present; on any other dialect this stays 0 while still being exported. The single increment statement is sockproxy_pd_sglang.c:111, reached from THREE callers of pd_sg_close_drain(): sockproxy_http.c:4949 and :4996 pass count_close=1 and are both proven driven; sockproxy_http.c:4408 (pd_cleanup) passes 0 and is the arm's control."
     },
@@ -12249,8 +12384,8 @@
      "symbol": "loxiNetInit",
      "kind": "func",
      "file": "pkg/loxinet/loxinet.go",
-     "def_line": 381,
-     "call_line": 859,
+     "def_line": 384,
+     "call_line": 862,
      "calls": "PrometheusInit",
      "note": "guarded by opts.Opts.Prometheus"
     },
@@ -12258,8 +12393,8 @@
      "symbol": "Main",
      "kind": "func",
      "file": "pkg/loxinet/loxinet.go",
-     "def_line": 1426,
-     "call_line": 1427,
+     "def_line": 1429,
+     "call_line": 1430,
      "calls": "loxiNetInit",
      "entry_point": "main"
     }
@@ -12281,7 +12416,7 @@
     "loxilb-ai.json"
    ],
    "waiver": "",
-   "source": "api/prometheus/sockproxy_metrics.go:845",
+   "source": "api/prometheus/sockproxy_metrics.go:892",
    "release_scope": "release",
    "runtime_scope": "gateway-default",
    "implementation_status": "verified-runtime",
@@ -12291,7 +12426,7 @@
      "symbol": "RunSockproxyMetrics",
      "kind": "func",
      "file": "api/prometheus/sockproxy_metrics.go",
-     "def_line": 1207,
+     "def_line": 1270,
      "writes": "pdSgOversizeRejectTotal",
      "note": "SGLang-specific: the C counter only moves for an SGLang P/D deployment, so on any other engine this stays 0 while still being exported"
     },
@@ -12322,8 +12457,8 @@
      "symbol": "loxiNetInit",
      "kind": "func",
      "file": "pkg/loxinet/loxinet.go",
-     "def_line": 381,
-     "call_line": 859,
+     "def_line": 384,
+     "call_line": 862,
      "calls": "PrometheusInit",
      "note": "guarded by opts.Opts.Prometheus"
     },
@@ -12331,8 +12466,8 @@
      "symbol": "Main",
      "kind": "func",
      "file": "pkg/loxinet/loxinet.go",
-     "def_line": 1426,
-     "call_line": 1427,
+     "def_line": 1429,
+     "call_line": 1430,
      "calls": "loxiNetInit",
      "entry_point": "main"
     }
@@ -12354,7 +12489,7 @@
     "loxilb-ai.json"
    ],
    "waiver": "",
-   "source": "api/prometheus/sockproxy_metrics.go:813",
+   "source": "api/prometheus/sockproxy_metrics.go:860",
    "release_scope": "release",
    "runtime_scope": "gateway-default",
    "implementation_status": "verified-runtime",
@@ -12364,7 +12499,7 @@
      "symbol": "RunSockproxyMetrics",
      "kind": "func",
      "file": "api/prometheus/sockproxy_metrics.go",
-     "def_line": 1207,
+     "def_line": 1270,
      "writes": "pdSgPrefillAbortDecodeTotal",
      "note": "SGLang-specific in the sense that the C counter only moves on a rule whose kvEngineType is sglang with pd_disagg_mode -- per-rule API fields, NOT a property of the deployment. Proven driven on a CPU mock with no SGLang engine present. TWO increment statements, both proven: sockproxy_pd_sglang.c:144 inside pd_sg_abort_pair(), itself reached by three callers that each name themselves in the log line (:350 'prefill error status', sockproxy_http.c:4881 'drain leg death', :956 'pair retry failed'); and sockproxy_health.c:711, the reaper's rendezvous wedge, whose increment sits inside if(pd_sg_active) and whose else logs 'P/D decode first-byte timeout' without counting."
     },
@@ -12395,8 +12530,8 @@
      "symbol": "loxiNetInit",
      "kind": "func",
      "file": "pkg/loxinet/loxinet.go",
-     "def_line": 381,
-     "call_line": 859,
+     "def_line": 384,
+     "call_line": 862,
      "calls": "PrometheusInit",
      "note": "guarded by opts.Opts.Prometheus"
     },
@@ -12404,8 +12539,8 @@
      "symbol": "Main",
      "kind": "func",
      "file": "pkg/loxinet/loxinet.go",
-     "def_line": 1426,
-     "call_line": 1427,
+     "def_line": 1429,
+     "call_line": 1430,
      "calls": "loxiNetInit",
      "entry_point": "main"
     }
@@ -12427,7 +12562,7 @@
     "loxilb-ai.json"
    ],
    "waiver": "",
-   "source": "api/prometheus/sockproxy_metrics.go:837",
+   "source": "api/prometheus/sockproxy_metrics.go:884",
    "release_scope": "release",
    "runtime_scope": "gateway-default",
    "implementation_status": "verified-runtime",
@@ -12437,7 +12572,7 @@
      "symbol": "RunSockproxyMetrics",
      "kind": "func",
      "file": "api/prometheus/sockproxy_metrics.go",
-     "def_line": 1207,
+     "def_line": 1270,
      "writes": "pdSgPrefillRejectRelayTotal",
      "note": "SGLang-specific in the sense that the C counter only moves on a rule whose kvEngineType is sglang -- a per-rule API field, NOT a property of the deployment. Proven driven on a CPU mock with no SGLang engine present; on any other dialect this stays 0 while still being exported."
     },
@@ -12468,8 +12603,8 @@
      "symbol": "loxiNetInit",
      "kind": "func",
      "file": "pkg/loxinet/loxinet.go",
-     "def_line": 381,
-     "call_line": 859,
+     "def_line": 384,
+     "call_line": 862,
      "calls": "PrometheusInit",
      "note": "guarded by opts.Opts.Prometheus"
     },
@@ -12477,8 +12612,8 @@
      "symbol": "Main",
      "kind": "func",
      "file": "pkg/loxinet/loxinet.go",
-     "def_line": 1426,
-     "call_line": 1427,
+     "def_line": 1429,
+     "call_line": 1430,
      "calls": "loxiNetInit",
      "entry_point": "main"
     }
@@ -12500,7 +12635,7 @@
     "loxilb-ai.json"
    ],
    "waiver": "",
-   "source": "api/prometheus/sockproxy_metrics.go:829",
+   "source": "api/prometheus/sockproxy_metrics.go:876",
    "release_scope": "release",
    "runtime_scope": "gateway-default",
    "implementation_status": "verified-runtime",
@@ -12510,7 +12645,7 @@
      "symbol": "RunSockproxyMetrics",
      "kind": "func",
      "file": "api/prometheus/sockproxy_metrics.go",
-     "def_line": 1207,
+     "def_line": 1270,
      "writes": "pdSgRoomRetryTotal",
      "note": "SGLang-specific in the sense that the C counter only moves on a rule whose kvEngineType is sglang -- a per-rule API field, NOT a property of the deployment. Proven driven on a CPU mock with no SGLang engine present; on any other dialect this stays 0 while still being exported."
     },
@@ -12541,8 +12676,8 @@
      "symbol": "loxiNetInit",
      "kind": "func",
      "file": "pkg/loxinet/loxinet.go",
-     "def_line": 381,
-     "call_line": 859,
+     "def_line": 384,
+     "call_line": 862,
      "calls": "PrometheusInit",
      "note": "guarded by opts.Opts.Prometheus"
     },
@@ -12550,8 +12685,8 @@
      "symbol": "Main",
      "kind": "func",
      "file": "pkg/loxinet/loxinet.go",
-     "def_line": 1426,
-     "call_line": 1427,
+     "def_line": 1429,
+     "call_line": 1430,
      "calls": "loxiNetInit",
      "entry_point": "main"
     }
@@ -12573,7 +12708,7 @@
     "loxilb-ai.json"
    ],
    "waiver": "",
-   "source": "api/prometheus/sockproxy_metrics.go:419",
+   "source": "api/prometheus/sockproxy_metrics.go:431",
    "release_scope": "release",
    "runtime_scope": "gateway-default",
    "implementation_status": "verified-runtime",
@@ -12583,7 +12718,7 @@
      "symbol": "RunSockproxyMetrics",
      "kind": "func",
      "file": "api/prometheus/sockproxy_metrics.go",
-     "def_line": 1207,
+     "def_line": 1270,
      "writes": "pdTrieNodes",
      "note": "size of the Tier-1 prefix trie; 0 means the trie is empty, which is a real state and not an absent feature"
     },
@@ -12614,8 +12749,8 @@
      "symbol": "loxiNetInit",
      "kind": "func",
      "file": "pkg/loxinet/loxinet.go",
-     "def_line": 381,
-     "call_line": 859,
+     "def_line": 384,
+     "call_line": 862,
      "calls": "PrometheusInit",
      "note": "guarded by opts.Opts.Prometheus"
     },
@@ -12623,8 +12758,8 @@
      "symbol": "Main",
      "kind": "func",
      "file": "pkg/loxinet/loxinet.go",
-     "def_line": 1426,
-     "call_line": 1427,
+     "def_line": 1429,
+     "call_line": 1430,
      "calls": "loxiNetInit",
      "entry_point": "main"
     }
@@ -12646,7 +12781,7 @@
     "loxilb-ai.json"
    ],
    "waiver": "",
-   "source": "api/prometheus/sockproxy_metrics.go:853",
+   "source": "api/prometheus/sockproxy_metrics.go:900",
    "release_scope": "release",
    "runtime_scope": "gateway-default",
    "implementation_status": "verified-runtime",
@@ -12656,7 +12791,7 @@
      "symbol": "RunSockproxyMetrics",
      "kind": "func",
      "file": "api/prometheus/sockproxy_metrics.go",
-     "def_line": 1207,
+     "def_line": 1270,
      "writes": "pdTrtCtxEarlyExitTotal",
      "note": "single C writer, pd_trt_early_exit_relay in the TRT-LLM dialect module, reached from the sequential prefill-then-decode handler once the buffered context response is parsed. The earlier note on this row read 'SGLang-specific: the C counter only moves for an SGLang P/D deployment' \u2014 that was a copy of the pd_sg_* note onto a pd_trt_* row and was wrong twice over: this family is not on the SGLang path at all, and its gate reads no engine internals of any dialect. Driven runtime evidence below."
     },
@@ -12687,8 +12822,8 @@
      "symbol": "loxiNetInit",
      "kind": "func",
      "file": "pkg/loxinet/loxinet.go",
-     "def_line": 381,
-     "call_line": 859,
+     "def_line": 384,
+     "call_line": 862,
      "calls": "PrometheusInit",
      "note": "guarded by opts.Opts.Prometheus"
     },
@@ -12696,8 +12831,8 @@
      "symbol": "Main",
      "kind": "func",
      "file": "pkg/loxinet/loxinet.go",
-     "def_line": 1426,
-     "call_line": 1427,
+     "def_line": 1429,
+     "call_line": 1430,
      "calls": "loxiNetInit",
      "entry_point": "main"
     }
@@ -12746,15 +12881,15 @@
      "kind": "func",
      "file": "pkg/snapshot/persist.go",
      "def_line": 204,
-     "call_line": 212,
+     "call_line": 220,
      "calls": "Persist"
     },
     {
      "symbol": "writeThroughWithConfigWritesHeld",
      "kind": "func",
      "file": "api/restapi/handler/snapshot.go",
-     "def_line": 108,
-     "call_line": 111,
+     "def_line": 109,
+     "call_line": 112,
      "calls": "WriteThrough",
      "note": "holds configWrites exclusively around the write-through so mutating calls wait for the capture instead of racing it"
     },
@@ -12762,8 +12897,8 @@
      "symbol": "ConfigPostPersist",
      "kind": "func",
      "file": "api/restapi/handler/snapshot.go",
-     "def_line": 477,
-     "call_line": 483,
+     "def_line": 478,
+     "call_line": 484,
      "calls": "writeThroughWithConfigWritesHeld",
      "entry_point": "http-handler",
      "note": "also reached from the boot write-through (api/loxinlp/nlp.go:1941), from restore/import commits, and from the auto-persist debouncer (:615)"
@@ -12879,8 +13014,8 @@
      "symbol": "loxiNetInit",
      "kind": "func",
      "file": "pkg/loxinet/loxinet.go",
-     "def_line": 381,
-     "call_line": 859,
+     "def_line": 384,
+     "call_line": 862,
      "calls": "PrometheusInit",
      "note": "guarded by opts.Opts.Prometheus"
     },
@@ -12888,8 +13023,8 @@
      "symbol": "Main",
      "kind": "func",
      "file": "pkg/loxinet/loxinet.go",
-     "def_line": 1426,
-     "call_line": 1427,
+     "def_line": 1429,
+     "call_line": 1430,
      "calls": "loxiNetInit",
      "entry_point": "main"
     }
@@ -12958,8 +13093,8 @@
      "symbol": "loxiNetInit",
      "kind": "func",
      "file": "pkg/loxinet/loxinet.go",
-     "def_line": 381,
-     "call_line": 859,
+     "def_line": 384,
+     "call_line": 862,
      "calls": "PrometheusInit",
      "note": "guarded by opts.Opts.Prometheus"
     },
@@ -12967,8 +13102,8 @@
      "symbol": "Main",
      "kind": "func",
      "file": "pkg/loxinet/loxinet.go",
-     "def_line": 1426,
-     "call_line": 1427,
+     "def_line": 1429,
+     "call_line": 1430,
      "calls": "loxiNetInit",
      "entry_point": "main"
     }
@@ -13036,8 +13171,8 @@
      "symbol": "loxiNetInit",
      "kind": "func",
      "file": "pkg/loxinet/loxinet.go",
-     "def_line": 381,
-     "call_line": 859,
+     "def_line": 384,
+     "call_line": 862,
      "calls": "PrometheusInit",
      "note": "guarded by opts.Opts.Prometheus"
     },
@@ -13045,8 +13180,8 @@
      "symbol": "Main",
      "kind": "func",
      "file": "pkg/loxinet/loxinet.go",
-     "def_line": 1426,
-     "call_line": 1427,
+     "def_line": 1429,
+     "call_line": 1430,
      "calls": "loxiNetInit",
      "entry_point": "main"
     }
@@ -13116,8 +13251,8 @@
      "symbol": "loxiNetInit",
      "kind": "func",
      "file": "pkg/loxinet/loxinet.go",
-     "def_line": 381,
-     "call_line": 859,
+     "def_line": 384,
+     "call_line": 862,
      "calls": "PrometheusInit",
      "note": "guarded by opts.Opts.Prometheus"
     },
@@ -13125,8 +13260,8 @@
      "symbol": "Main",
      "kind": "func",
      "file": "pkg/loxinet/loxinet.go",
-     "def_line": 1426,
-     "call_line": 1427,
+     "def_line": 1429,
+     "call_line": 1430,
      "calls": "loxiNetInit",
      "entry_point": "main"
     }
@@ -13194,8 +13329,8 @@
      "symbol": "loxiNetInit",
      "kind": "func",
      "file": "pkg/loxinet/loxinet.go",
-     "def_line": 381,
-     "call_line": 859,
+     "def_line": 384,
+     "call_line": 862,
      "calls": "PrometheusInit",
      "note": "guarded by opts.Opts.Prometheus"
     },
@@ -13203,8 +13338,8 @@
      "symbol": "Main",
      "kind": "func",
      "file": "pkg/loxinet/loxinet.go",
-     "def_line": 1426,
-     "call_line": 1427,
+     "def_line": 1429,
+     "call_line": 1430,
      "calls": "loxiNetInit",
      "entry_point": "main"
     }
@@ -13274,8 +13409,8 @@
      "symbol": "loxiNetInit",
      "kind": "func",
      "file": "pkg/loxinet/loxinet.go",
-     "def_line": 381,
-     "call_line": 859,
+     "def_line": 384,
+     "call_line": 862,
      "calls": "PrometheusInit",
      "note": "guarded by opts.Opts.Prometheus"
     },
@@ -13283,8 +13418,8 @@
      "symbol": "Main",
      "kind": "func",
      "file": "pkg/loxinet/loxinet.go",
-     "def_line": 1426,
-     "call_line": 1427,
+     "def_line": 1429,
+     "call_line": 1430,
      "calls": "loxiNetInit",
      "entry_point": "main"
     }
@@ -13352,8 +13487,8 @@
      "symbol": "loxiNetInit",
      "kind": "func",
      "file": "pkg/loxinet/loxinet.go",
-     "def_line": 381,
-     "call_line": 859,
+     "def_line": 384,
+     "call_line": 862,
      "calls": "PrometheusInit",
      "note": "guarded by opts.Opts.Prometheus"
     },
@@ -13361,8 +13496,8 @@
      "symbol": "Main",
      "kind": "func",
      "file": "pkg/loxinet/loxinet.go",
-     "def_line": 1426,
-     "call_line": 1427,
+     "def_line": 1429,
+     "call_line": 1430,
      "calls": "loxiNetInit",
      "entry_point": "main"
     }
@@ -13432,8 +13567,8 @@
      "symbol": "loxiNetInit",
      "kind": "func",
      "file": "pkg/loxinet/loxinet.go",
-     "def_line": 381,
-     "call_line": 859,
+     "def_line": 384,
+     "call_line": 862,
      "calls": "PrometheusInit",
      "note": "guarded by opts.Opts.Prometheus"
     },
@@ -13441,8 +13576,8 @@
      "symbol": "Main",
      "kind": "func",
      "file": "pkg/loxinet/loxinet.go",
-     "def_line": 1426,
-     "call_line": 1427,
+     "def_line": 1429,
+     "call_line": 1430,
      "calls": "loxiNetInit",
      "entry_point": "main"
     }
@@ -13464,7 +13599,7 @@
     "loxilb-ai.json"
    ],
    "waiver": "",
-   "source": "api/prometheus/sockproxy_metrics.go:735",
+   "source": "api/prometheus/sockproxy_metrics.go:782",
    "release_scope": "release",
    "runtime_scope": "gateway-default",
    "implementation_status": "verified-runtime",
@@ -13474,7 +13609,7 @@
      "symbol": "RunSockproxyMetrics",
      "kind": "func",
      "file": "api/prometheus/sockproxy_metrics.go",
-     "def_line": 1207,
+     "def_line": 1270,
      "writes": "proxyAcceptBlockedTotal"
     },
     {
@@ -13504,8 +13639,8 @@
      "symbol": "loxiNetInit",
      "kind": "func",
      "file": "pkg/loxinet/loxinet.go",
-     "def_line": 381,
-     "call_line": 859,
+     "def_line": 384,
+     "call_line": 862,
      "calls": "PrometheusInit",
      "note": "guarded by opts.Opts.Prometheus"
     },
@@ -13513,8 +13648,8 @@
      "symbol": "Main",
      "kind": "func",
      "file": "pkg/loxinet/loxinet.go",
-     "def_line": 1426,
-     "call_line": 1427,
+     "def_line": 1429,
+     "call_line": 1430,
      "calls": "loxiNetInit",
      "entry_point": "main"
     }
@@ -13537,7 +13672,7 @@
     "loxilb-alerts.yml"
    ],
    "waiver": "",
-   "source": "api/prometheus/sockproxy_metrics.go:741",
+   "source": "api/prometheus/sockproxy_metrics.go:788",
    "release_scope": "release",
    "runtime_scope": "gateway-default",
    "implementation_status": "verified-runtime",
@@ -13547,7 +13682,7 @@
      "symbol": "RunSockproxyMetrics",
      "kind": "func",
      "file": "api/prometheus/sockproxy_metrics.go",
-     "def_line": 1207,
+     "def_line": 1270,
      "writes": "proxyAcceptBound"
     },
     {
@@ -13577,8 +13712,8 @@
      "symbol": "loxiNetInit",
      "kind": "func",
      "file": "pkg/loxinet/loxinet.go",
-     "def_line": 381,
-     "call_line": 859,
+     "def_line": 384,
+     "call_line": 862,
      "calls": "PrometheusInit",
      "note": "guarded by opts.Opts.Prometheus"
     },
@@ -13586,8 +13721,8 @@
      "symbol": "Main",
      "kind": "func",
      "file": "pkg/loxinet/loxinet.go",
-     "def_line": 1426,
-     "call_line": 1427,
+     "def_line": 1429,
+     "call_line": 1430,
      "calls": "loxiNetInit",
      "entry_point": "main"
     }
@@ -13610,7 +13745,7 @@
     "loxilb-overview.json"
    ],
    "waiver": "",
-   "source": "api/prometheus/sockproxy_metrics.go:295",
+   "source": "api/prometheus/sockproxy_metrics.go:307",
    "release_scope": "release",
    "runtime_scope": "gateway-default",
    "implementation_status": "writer-mapped",
@@ -13620,7 +13755,7 @@
      "symbol": "RunSockproxyMetrics",
      "kind": "func",
      "file": "api/prometheus/sockproxy_metrics.go",
-     "def_line": 1207,
+     "def_line": 1270,
      "writes": "proxyActiveConnections"
     },
     {
@@ -13650,8 +13785,8 @@
      "symbol": "loxiNetInit",
      "kind": "func",
      "file": "pkg/loxinet/loxinet.go",
-     "def_line": 381,
-     "call_line": 859,
+     "def_line": 384,
+     "call_line": 862,
      "calls": "PrometheusInit",
      "note": "guarded by opts.Opts.Prometheus"
     },
@@ -13659,8 +13794,8 @@
      "symbol": "Main",
      "kind": "func",
      "file": "pkg/loxinet/loxinet.go",
-     "def_line": 1426,
-     "call_line": 1427,
+     "def_line": 1429,
+     "call_line": 1430,
      "calls": "loxiNetInit",
      "entry_point": "main"
     }
@@ -13682,7 +13817,7 @@
     "loxilb-l7.json"
    ],
    "waiver": "",
-   "source": "api/prometheus/sockproxy_metrics.go:303",
+   "source": "api/prometheus/sockproxy_metrics.go:315",
    "release_scope": "release",
    "runtime_scope": "gateway-default",
    "implementation_status": "writer-mapped",
@@ -13692,7 +13827,7 @@
      "symbol": "RunSockproxyMetrics",
      "kind": "func",
      "file": "api/prometheus/sockproxy_metrics.go",
-     "def_line": 1207,
+     "def_line": 1270,
      "writes": "proxyActiveSslConnections"
     },
     {
@@ -13722,8 +13857,8 @@
      "symbol": "loxiNetInit",
      "kind": "func",
      "file": "pkg/loxinet/loxinet.go",
-     "def_line": 381,
-     "call_line": 859,
+     "def_line": 384,
+     "call_line": 862,
      "calls": "PrometheusInit",
      "note": "guarded by opts.Opts.Prometheus"
     },
@@ -13731,13 +13866,226 @@
      "symbol": "Main",
      "kind": "func",
      "file": "pkg/loxinet/loxinet.go",
-     "def_line": 1426,
-     "call_line": 1427,
+     "def_line": 1429,
+     "call_line": 1430,
      "calls": "loxiNetInit",
      "entry_point": "main"
     }
    ],
    "verification_evidence": "source re-verification 2026-09-10 (plan Part E, WP-0 burn-down): api/prometheus/sockproxy_metrics.go:933, inside the collector goroutine that copies the C proxy_get_metrics() snapshot each period. No test drives the collector and no bed run has checked this family's value; scenario M02 owns the runtime proof."
+  },
+  {
+   "name": "loxilb_proxy_backend_pool_idle_connections",
+   "owner": "loxilb",
+   "class": "default",
+   "packaged": true,
+   "type": "gauge",
+   "definition_mechanism": "promauto",
+   "labels": [],
+   "activation": "DP+E",
+   "priority": "diagnostic",
+   "privacy": "none",
+   "consumers": [],
+   "waiver": "",
+   "source": "api/prometheus/sockproxy_metrics.go:761",
+   "release_scope": "release",
+   "runtime_scope": "gateway-default",
+   "implementation_status": "conditional-with-proven-writer",
+   "activation_precondition": "Native datapath initialized (loxilb_datapath_metrics_available = 1). Present at 0 from the first collection; nonzero only when the gateway runs with the backend connection pool on (the default; LLB_BACKEND_POOL=0 turns it off) and a backend connection is parked.",
+   "writer_sources": [
+    {
+     "symbol": "RunSockproxyMetrics",
+     "kind": "func",
+     "file": "api/prometheus/sockproxy_metrics.go",
+     "def_line": 1270,
+     "writes": "proxyBackendPoolIdleConnections",
+     "note": "set from the C snapshot's bepool_idle, the sum of each worker's count of parked connections"
+    },
+    {
+     "symbol": "Init",
+     "kind": "func",
+     "file": "api/prometheus/prometheus.go",
+     "def_line": 795,
+     "call_line": 841,
+     "calls": "RunSockproxyMetrics",
+     "note": "Owned worker generation; Init passes this worker to startMetricWorkers. System/listen workers always run; native workers require datapathAvailable."
+    },
+    {
+     "symbol": "PrometheusInit",
+     "kind": "method",
+     "receiver": "loxiNetH",
+     "file": "pkg/loxinet/loxinet.go",
+     "def_line": 178,
+     "call_line": 179,
+     "calls": "prometheusInitFn",
+     "via": {
+      "var": "prometheusInitFn",
+      "file": "pkg/loxinet/loxinet.go",
+      "line": 175
+     }
+    },
+    {
+     "symbol": "loxiNetInit",
+     "kind": "func",
+     "file": "pkg/loxinet/loxinet.go",
+     "def_line": 384,
+     "call_line": 862,
+     "calls": "PrometheusInit",
+     "note": "guarded by opts.Opts.Prometheus"
+    },
+    {
+     "symbol": "Main",
+     "kind": "func",
+     "file": "pkg/loxinet/loxinet.go",
+     "def_line": 1429,
+     "call_line": 1430,
+     "calls": "loxiNetInit",
+     "entry_point": "main"
+    }
+   ],
+   "verification_evidence": "source verification 2026-12-17: api/prometheus/sockproxy_metrics.go, inside the collector goroutine that copies the C proxy_get_metrics() snapshot each period. Observed on a bed by cicd/backend-pool (2026-12-17, five runs, the pool on): leg METRIC-IDLE read 0 in a gateway that had served nothing, exactly 1 with one backend connection parked, 0 after the backend closed it, and 0 with the pool off."
+  },
+  {
+   "name": "loxilb_proxy_backend_pool_reuse_total",
+   "owner": "loxilb",
+   "class": "default",
+   "packaged": true,
+   "type": "counter",
+   "definition_mechanism": "promauto",
+   "labels": [],
+   "activation": "DP+E",
+   "priority": "diagnostic",
+   "privacy": "none",
+   "consumers": [],
+   "waiver": "",
+   "source": "api/prometheus/sockproxy_metrics.go:755",
+   "release_scope": "release",
+   "runtime_scope": "gateway-default",
+   "implementation_status": "conditional-with-proven-writer",
+   "activation_precondition": "Native datapath initialized (loxilb_datapath_metrics_available = 1). Present at 0 from the first collection; nonzero only when the gateway runs with the backend connection pool on (the default; LLB_BACKEND_POOL=0 turns it off) and a request is sent on a connection taken from the pool.",
+   "writer_sources": [
+    {
+     "symbol": "RunSockproxyMetrics",
+     "kind": "func",
+     "file": "api/prometheus/sockproxy_metrics.go",
+     "def_line": 1270,
+     "writes": "proxyBackendPoolReuseTotal",
+     "note": "the delta of the C snapshot's bepool_reuse, counted where a take returns a parked connection"
+    },
+    {
+     "symbol": "Init",
+     "kind": "func",
+     "file": "api/prometheus/prometheus.go",
+     "def_line": 795,
+     "call_line": 841,
+     "calls": "RunSockproxyMetrics",
+     "note": "Owned worker generation; Init passes this worker to startMetricWorkers. System/listen workers always run; native workers require datapathAvailable."
+    },
+    {
+     "symbol": "PrometheusInit",
+     "kind": "method",
+     "receiver": "loxiNetH",
+     "file": "pkg/loxinet/loxinet.go",
+     "def_line": 178,
+     "call_line": 179,
+     "calls": "prometheusInitFn",
+     "via": {
+      "var": "prometheusInitFn",
+      "file": "pkg/loxinet/loxinet.go",
+      "line": 175
+     }
+    },
+    {
+     "symbol": "loxiNetInit",
+     "kind": "func",
+     "file": "pkg/loxinet/loxinet.go",
+     "def_line": 384,
+     "call_line": 862,
+     "calls": "PrometheusInit",
+     "note": "guarded by opts.Opts.Prometheus"
+    },
+    {
+     "symbol": "Main",
+     "kind": "func",
+     "file": "pkg/loxinet/loxinet.go",
+     "def_line": 1429,
+     "call_line": 1430,
+     "calls": "loxiNetInit",
+     "entry_point": "main"
+    }
+   ],
+   "verification_evidence": "source verification 2026-12-17: api/prometheus/sockproxy_metrics.go, inside the collector goroutine that copies the C proxy_get_metrics() snapshot each period. Observed on a bed by cicd/backend-pool (2026-12-17, five runs, the pool on): leg METRIC-REUSE read exactly 199 more after 200 requests in turn on one backend connection, and 0 with the pool off."
+  },
+  {
+   "name": "loxilb_proxy_backend_pool_unanswered_total",
+   "owner": "loxilb",
+   "class": "default",
+   "packaged": true,
+   "type": "counter",
+   "definition_mechanism": "promauto",
+   "labels": [],
+   "activation": "DP+E",
+   "priority": "diagnostic",
+   "privacy": "none",
+   "consumers": [],
+   "waiver": "",
+   "source": "api/prometheus/sockproxy_metrics.go:767",
+   "release_scope": "release",
+   "runtime_scope": "gateway-default",
+   "implementation_status": "conditional-with-proven-writer",
+   "activation_precondition": "Native datapath initialized (loxilb_datapath_metrics_available = 1). Present at 0 from the first collection; nonzero only when the gateway runs with the backend connection pool on (the default; LLB_BACKEND_POOL=0 turns it off) and a connection taken from the pool ends under a request before any byte of an answer.",
+   "writer_sources": [
+    {
+     "symbol": "RunSockproxyMetrics",
+     "kind": "func",
+     "file": "api/prometheus/sockproxy_metrics.go",
+     "def_line": 1270,
+     "writes": "proxyBackendPoolUnansweredTotal",
+     "note": "the delta of the C snapshot's bepool_unanswered, counted where the 502 for such a connection is sent"
+    },
+    {
+     "symbol": "Init",
+     "kind": "func",
+     "file": "api/prometheus/prometheus.go",
+     "def_line": 795,
+     "call_line": 841,
+     "calls": "RunSockproxyMetrics",
+     "note": "Owned worker generation; Init passes this worker to startMetricWorkers. System/listen workers always run; native workers require datapathAvailable."
+    },
+    {
+     "symbol": "PrometheusInit",
+     "kind": "method",
+     "receiver": "loxiNetH",
+     "file": "pkg/loxinet/loxinet.go",
+     "def_line": 178,
+     "call_line": 179,
+     "calls": "prometheusInitFn",
+     "via": {
+      "var": "prometheusInitFn",
+      "file": "pkg/loxinet/loxinet.go",
+      "line": 175
+     }
+    },
+    {
+     "symbol": "loxiNetInit",
+     "kind": "func",
+     "file": "pkg/loxinet/loxinet.go",
+     "def_line": 384,
+     "call_line": 862,
+     "calls": "PrometheusInit",
+     "note": "guarded by opts.Opts.Prometheus"
+    },
+    {
+     "symbol": "Main",
+     "kind": "func",
+     "file": "pkg/loxinet/loxinet.go",
+     "def_line": 1429,
+     "call_line": 1430,
+     "calls": "loxiNetInit",
+     "entry_point": "main"
+    }
+   ],
+   "verification_evidence": "source verification 2026-12-17: api/prometheus/sockproxy_metrics.go, inside the collector goroutine that copies the C proxy_get_metrics() snapshot each period. Observed on a bed by cicd/backend-pool (2026-12-17, five runs, the pool on): leg METRIC-UNANSWERED read exactly 1 more after each of three backend connections taken from the pool and cut under a request (one of them TLS), 0 more after a backend closed an idle connection, and 0 with the pool off."
   },
   {
    "name": "loxilb_proxy_cache_backpressure_ratio",
@@ -13754,7 +14102,7 @@
     "loxilb-l7.json"
    ],
    "waiver": "",
-   "source": "api/prometheus/sockproxy_metrics.go:233",
+   "source": "api/prometheus/sockproxy_metrics.go:245",
    "release_scope": "release",
    "runtime_scope": "gateway-default",
    "implementation_status": "writer-mapped",
@@ -13764,7 +14112,7 @@
      "symbol": "RunSockproxyMetrics",
      "kind": "func",
      "file": "api/prometheus/sockproxy_metrics.go",
-     "def_line": 1207,
+     "def_line": 1270,
      "writes": "proxyCacheBackpressureRatio",
      "note": "computed as cache_backpressure_active / active_connections, and 0 when there are no connections rather than NaN"
     },
@@ -13795,8 +14143,8 @@
      "symbol": "loxiNetInit",
      "kind": "func",
      "file": "pkg/loxinet/loxinet.go",
-     "def_line": 381,
-     "call_line": 859,
+     "def_line": 384,
+     "call_line": 862,
      "calls": "PrometheusInit",
      "note": "guarded by opts.Opts.Prometheus"
     },
@@ -13804,8 +14152,8 @@
      "symbol": "Main",
      "kind": "func",
      "file": "pkg/loxinet/loxinet.go",
-     "def_line": 1426,
-     "call_line": 1427,
+     "def_line": 1429,
+     "call_line": 1430,
      "calls": "loxiNetInit",
      "entry_point": "main"
     }
@@ -13827,7 +14175,7 @@
     "loxilb-ai.json"
    ],
    "waiver": "",
-   "source": "api/prometheus/sockproxy_metrics.go:271",
+   "source": "api/prometheus/sockproxy_metrics.go:283",
    "release_scope": "release",
    "runtime_scope": "gateway-default",
    "implementation_status": "writer-mapped",
@@ -13837,7 +14185,7 @@
      "symbol": "RunSockproxyMetrics",
      "kind": "func",
      "file": "api/prometheus/sockproxy_metrics.go",
-     "def_line": 1207,
+     "def_line": 1270,
      "writes": "proxyCacheBytes"
     },
     {
@@ -13867,8 +14215,8 @@
      "symbol": "loxiNetInit",
      "kind": "func",
      "file": "pkg/loxinet/loxinet.go",
-     "def_line": 381,
-     "call_line": 859,
+     "def_line": 384,
+     "call_line": 862,
      "calls": "PrometheusInit",
      "note": "guarded by opts.Opts.Prometheus"
     },
@@ -13876,8 +14224,8 @@
      "symbol": "Main",
      "kind": "func",
      "file": "pkg/loxinet/loxinet.go",
-     "def_line": 1426,
-     "call_line": 1427,
+     "def_line": 1429,
+     "call_line": 1430,
      "calls": "loxiNetInit",
      "entry_point": "main"
     }
@@ -13899,7 +14247,7 @@
     "loxilb-ai.json"
    ],
    "waiver": "",
-   "source": "api/prometheus/sockproxy_metrics.go:277",
+   "source": "api/prometheus/sockproxy_metrics.go:289",
    "release_scope": "release",
    "runtime_scope": "gateway-default",
    "implementation_status": "writer-mapped",
@@ -13909,7 +14257,7 @@
      "symbol": "RunSockproxyMetrics",
      "kind": "func",
      "file": "api/prometheus/sockproxy_metrics.go",
-     "def_line": 1207,
+     "def_line": 1270,
      "writes": "proxyCacheBytesMaxConn"
     },
     {
@@ -13939,8 +14287,8 @@
      "symbol": "loxiNetInit",
      "kind": "func",
      "file": "pkg/loxinet/loxinet.go",
-     "def_line": 381,
-     "call_line": 859,
+     "def_line": 384,
+     "call_line": 862,
      "calls": "PrometheusInit",
      "note": "guarded by opts.Opts.Prometheus"
     },
@@ -13948,8 +14296,8 @@
      "symbol": "Main",
      "kind": "func",
      "file": "pkg/loxinet/loxinet.go",
-     "def_line": 1426,
-     "call_line": 1427,
+     "def_line": 1429,
+     "call_line": 1430,
      "calls": "loxiNetInit",
      "entry_point": "main"
     }
@@ -13971,7 +14319,7 @@
     "loxilb-ai.json"
    ],
    "waiver": "",
-   "source": "api/prometheus/sockproxy_metrics.go:283",
+   "source": "api/prometheus/sockproxy_metrics.go:295",
    "release_scope": "release",
    "runtime_scope": "gateway-default",
    "implementation_status": "writer-mapped",
@@ -13981,7 +14329,7 @@
      "symbol": "RunSockproxyMetrics",
      "kind": "func",
      "file": "api/prometheus/sockproxy_metrics.go",
-     "def_line": 1207,
+     "def_line": 1270,
      "writes": "proxyCacheConnsQueued"
     },
     {
@@ -14011,8 +14359,8 @@
      "symbol": "loxiNetInit",
      "kind": "func",
      "file": "pkg/loxinet/loxinet.go",
-     "def_line": 381,
-     "call_line": 859,
+     "def_line": 384,
+     "call_line": 862,
      "calls": "PrometheusInit",
      "note": "guarded by opts.Opts.Prometheus"
     },
@@ -14020,8 +14368,8 @@
      "symbol": "Main",
      "kind": "func",
      "file": "pkg/loxinet/loxinet.go",
-     "def_line": 1426,
-     "call_line": 1427,
+     "def_line": 1429,
+     "call_line": 1430,
      "calls": "loxiNetInit",
      "entry_point": "main"
     }
@@ -14043,7 +14391,7 @@
     "loxilb-l7.json"
    ],
    "waiver": "",
-   "source": "api/prometheus/sockproxy_metrics.go:343",
+   "source": "api/prometheus/sockproxy_metrics.go:355",
    "release_scope": "release",
    "runtime_scope": "gateway-default",
    "implementation_status": "writer-mapped",
@@ -14053,7 +14401,7 @@
      "symbol": "RunSockproxyMetrics",
      "kind": "func",
      "file": "api/prometheus/sockproxy_metrics.go",
-     "def_line": 1207,
+     "def_line": 1270,
      "writes": "proxyCacheDrainPartialTotal"
     },
     {
@@ -14083,8 +14431,8 @@
      "symbol": "loxiNetInit",
      "kind": "func",
      "file": "pkg/loxinet/loxinet.go",
-     "def_line": 381,
-     "call_line": 859,
+     "def_line": 384,
+     "call_line": 862,
      "calls": "PrometheusInit",
      "note": "guarded by opts.Opts.Prometheus"
     },
@@ -14092,8 +14440,8 @@
      "symbol": "Main",
      "kind": "func",
      "file": "pkg/loxinet/loxinet.go",
-     "def_line": 1426,
-     "call_line": 1427,
+     "def_line": 1429,
+     "call_line": 1430,
      "calls": "loxiNetInit",
      "entry_point": "main"
     }
@@ -14115,7 +14463,7 @@
     "loxilb-l7.json"
    ],
    "waiver": "",
-   "source": "api/prometheus/sockproxy_metrics.go:259",
+   "source": "api/prometheus/sockproxy_metrics.go:271",
    "release_scope": "release",
    "runtime_scope": "gateway-default",
    "implementation_status": "writer-mapped",
@@ -14125,7 +14473,7 @@
      "symbol": "RunSockproxyMetrics",
      "kind": "func",
      "file": "api/prometheus/sockproxy_metrics.go",
-     "def_line": 1207,
+     "def_line": 1270,
      "writes": "proxyCacheHighWaterEventsTotal"
     },
     {
@@ -14155,8 +14503,8 @@
      "symbol": "loxiNetInit",
      "kind": "func",
      "file": "pkg/loxinet/loxinet.go",
-     "def_line": 381,
-     "call_line": 859,
+     "def_line": 384,
+     "call_line": 862,
      "calls": "PrometheusInit",
      "note": "guarded by opts.Opts.Prometheus"
     },
@@ -14164,8 +14512,8 @@
      "symbol": "Main",
      "kind": "func",
      "file": "pkg/loxinet/loxinet.go",
-     "def_line": 1426,
-     "call_line": 1427,
+     "def_line": 1429,
+     "call_line": 1430,
      "calls": "loxiNetInit",
      "entry_point": "main"
     }
@@ -14187,7 +14535,7 @@
     "loxilb-l7.json"
    ],
    "waiver": "",
-   "source": "api/prometheus/sockproxy_metrics.go:319",
+   "source": "api/prometheus/sockproxy_metrics.go:331",
    "release_scope": "release",
    "runtime_scope": "gateway-default",
    "implementation_status": "writer-mapped",
@@ -14197,7 +14545,7 @@
      "symbol": "RunSockproxyMetrics",
      "kind": "func",
      "file": "api/prometheus/sockproxy_metrics.go",
-     "def_line": 1207,
+     "def_line": 1270,
      "writes": "proxyChunkedResponsesTotal"
     },
     {
@@ -14227,8 +14575,8 @@
      "symbol": "loxiNetInit",
      "kind": "func",
      "file": "pkg/loxinet/loxinet.go",
-     "def_line": 381,
-     "call_line": 859,
+     "def_line": 384,
+     "call_line": 862,
      "calls": "PrometheusInit",
      "note": "guarded by opts.Opts.Prometheus"
     },
@@ -14236,8 +14584,8 @@
      "symbol": "Main",
      "kind": "func",
      "file": "pkg/loxinet/loxinet.go",
-     "def_line": 1426,
-     "call_line": 1427,
+     "def_line": 1429,
+     "call_line": 1430,
      "calls": "loxiNetInit",
      "entry_point": "main"
     }
@@ -14299,7 +14647,7 @@
     "loxilb-alerts.yml"
    ],
    "waiver": "",
-   "source": "api/prometheus/sockproxy_metrics.go:729",
+   "source": "api/prometheus/sockproxy_metrics.go:776",
    "release_scope": "release",
    "runtime_scope": "gateway-default",
    "implementation_status": "verified-runtime",
@@ -14309,7 +14657,7 @@
      "symbol": "RunSockproxyMetrics",
      "kind": "func",
      "file": "api/prometheus/sockproxy_metrics.go",
-     "def_line": 1207,
+     "def_line": 1270,
      "writes": "proxyContextInflight"
     },
     {
@@ -14339,8 +14687,8 @@
      "symbol": "loxiNetInit",
      "kind": "func",
      "file": "pkg/loxinet/loxinet.go",
-     "def_line": 381,
-     "call_line": 859,
+     "def_line": 384,
+     "call_line": 862,
      "calls": "PrometheusInit",
      "note": "guarded by opts.Opts.Prometheus"
     },
@@ -14348,8 +14696,8 @@
      "symbol": "Main",
      "kind": "func",
      "file": "pkg/loxinet/loxinet.go",
-     "def_line": 1426,
-     "call_line": 1427,
+     "def_line": 1429,
+     "call_line": 1430,
      "calls": "loxiNetInit",
      "entry_point": "main"
     }
@@ -14371,7 +14719,7 @@
     "loxilb-l7.json"
    ],
    "waiver": "",
-   "source": "api/prometheus/sockproxy_metrics.go:245",
+   "source": "api/prometheus/sockproxy_metrics.go:257",
    "release_scope": "release",
    "runtime_scope": "gateway-default",
    "implementation_status": "writer-mapped",
@@ -14381,7 +14729,7 @@
      "symbol": "RunSockproxyMetrics",
      "kind": "func",
      "file": "api/prometheus/sockproxy_metrics.go",
-     "def_line": 1207,
+     "def_line": 1270,
      "writes": "proxyConversationHitsTotal",
      "note": "counter advanced by the per-period delta of the C-side cumulative value, so a datapath restart cannot replay history as one burst"
     },
@@ -14412,8 +14760,8 @@
      "symbol": "loxiNetInit",
      "kind": "func",
      "file": "pkg/loxinet/loxinet.go",
-     "def_line": 381,
-     "call_line": 859,
+     "def_line": 384,
+     "call_line": 862,
      "calls": "PrometheusInit",
      "note": "guarded by opts.Opts.Prometheus"
     },
@@ -14421,8 +14769,8 @@
      "symbol": "Main",
      "kind": "func",
      "file": "pkg/loxinet/loxinet.go",
-     "def_line": 1426,
-     "call_line": 1427,
+     "def_line": 1429,
+     "call_line": 1430,
      "calls": "loxiNetInit",
      "entry_point": "main"
     }
@@ -14444,7 +14792,7 @@
     "loxilb-l7.json"
    ],
    "waiver": "",
-   "source": "api/prometheus/sockproxy_metrics.go:251",
+   "source": "api/prometheus/sockproxy_metrics.go:263",
    "release_scope": "release",
    "runtime_scope": "gateway-default",
    "implementation_status": "writer-mapped",
@@ -14454,7 +14802,7 @@
      "symbol": "RunSockproxyMetrics",
      "kind": "func",
      "file": "api/prometheus/sockproxy_metrics.go",
-     "def_line": 1207,
+     "def_line": 1270,
      "writes": "proxyConversationMissesTotal"
     },
     {
@@ -14484,8 +14832,8 @@
      "symbol": "loxiNetInit",
      "kind": "func",
      "file": "pkg/loxinet/loxinet.go",
-     "def_line": 381,
-     "call_line": 859,
+     "def_line": 384,
+     "call_line": 862,
      "calls": "PrometheusInit",
      "note": "guarded by opts.Opts.Prometheus"
     },
@@ -14493,8 +14841,8 @@
      "symbol": "Main",
      "kind": "func",
      "file": "pkg/loxinet/loxinet.go",
-     "def_line": 1426,
-     "call_line": 1427,
+     "def_line": 1429,
+     "call_line": 1430,
      "calls": "loxiNetInit",
      "entry_point": "main"
     }
@@ -14516,7 +14864,7 @@
     "loxilb-l7.json"
    ],
    "waiver": "",
-   "source": "api/prometheus/sockproxy_metrics.go:311",
+   "source": "api/prometheus/sockproxy_metrics.go:323",
    "release_scope": "release",
    "runtime_scope": "gateway-default",
    "implementation_status": "writer-mapped",
@@ -14526,7 +14874,7 @@
      "symbol": "RunSockproxyMetrics",
      "kind": "func",
      "file": "api/prometheus/sockproxy_metrics.go",
-     "def_line": 1207,
+     "def_line": 1270,
      "writes": "proxyConversationSessions"
     },
     {
@@ -14556,8 +14904,8 @@
      "symbol": "loxiNetInit",
      "kind": "func",
      "file": "pkg/loxinet/loxinet.go",
-     "def_line": 381,
-     "call_line": 859,
+     "def_line": 384,
+     "call_line": 862,
      "calls": "PrometheusInit",
      "note": "guarded by opts.Opts.Prometheus"
     },
@@ -14565,8 +14913,8 @@
      "symbol": "Main",
      "kind": "func",
      "file": "pkg/loxinet/loxinet.go",
-     "def_line": 1426,
-     "call_line": 1427,
+     "def_line": 1429,
+     "call_line": 1430,
      "calls": "loxiNetInit",
      "entry_point": "main"
     }
@@ -14588,7 +14936,7 @@
     "loxilb-l7.json"
    ],
    "waiver": "",
-   "source": "api/prometheus/sockproxy_metrics.go:359",
+   "source": "api/prometheus/sockproxy_metrics.go:371",
    "release_scope": "release",
    "runtime_scope": "gateway-default",
    "implementation_status": "writer-mapped",
@@ -14598,7 +14946,7 @@
      "symbol": "RunSockproxyMetrics",
      "kind": "func",
      "file": "api/prometheus/sockproxy_metrics.go",
-     "def_line": 1207,
+     "def_line": 1270,
      "writes": "proxyConversationTtlExpiredTotal"
     },
     {
@@ -14628,8 +14976,8 @@
      "symbol": "loxiNetInit",
      "kind": "func",
      "file": "pkg/loxinet/loxinet.go",
-     "def_line": 381,
-     "call_line": 859,
+     "def_line": 384,
+     "call_line": 862,
      "calls": "PrometheusInit",
      "note": "guarded by opts.Opts.Prometheus"
     },
@@ -14637,8 +14985,8 @@
      "symbol": "Main",
      "kind": "func",
      "file": "pkg/loxinet/loxinet.go",
-     "def_line": 1426,
-     "call_line": 1427,
+     "def_line": 1429,
+     "call_line": 1430,
      "calls": "loxiNetInit",
      "entry_point": "main"
     }
@@ -14660,7 +15008,7 @@
     "loxilb-l7.json"
    ],
    "waiver": "",
-   "source": "api/prometheus/sockproxy_metrics.go:351",
+   "source": "api/prometheus/sockproxy_metrics.go:363",
    "release_scope": "release",
    "runtime_scope": "gateway-default",
    "implementation_status": "writer-mapped",
@@ -14670,7 +15018,7 @@
      "symbol": "RunSockproxyMetrics",
      "kind": "func",
      "file": "api/prometheus/sockproxy_metrics.go",
-     "def_line": 1207,
+     "def_line": 1270,
      "writes": "proxyGracefulCloseTotal"
     },
     {
@@ -14700,8 +15048,8 @@
      "symbol": "loxiNetInit",
      "kind": "func",
      "file": "pkg/loxinet/loxinet.go",
-     "def_line": 381,
-     "call_line": 859,
+     "def_line": 384,
+     "call_line": 862,
      "calls": "PrometheusInit",
      "note": "guarded by opts.Opts.Prometheus"
     },
@@ -14709,8 +15057,8 @@
      "symbol": "Main",
      "kind": "func",
      "file": "pkg/loxinet/loxinet.go",
-     "def_line": 1426,
-     "call_line": 1427,
+     "def_line": 1429,
+     "call_line": 1430,
      "calls": "loxiNetInit",
      "entry_point": "main"
     }
@@ -15404,7 +15752,7 @@
    "privacy": "none",
    "consumers": [],
    "waiver": "",
-   "source": "api/prometheus/sockproxy_metrics.go:720",
+   "source": "api/prometheus/sockproxy_metrics.go:732",
    "release_scope": "release",
    "runtime_scope": "gateway-default",
    "implementation_status": "verified-runtime",
@@ -15414,7 +15762,7 @@
      "symbol": "RunSockproxyMetrics",
      "kind": "func",
      "file": "api/prometheus/sockproxy_metrics.go",
-     "def_line": 1207,
+     "def_line": 1270,
      "writes": "proxyHeaderDeadlineDropsTotal"
     },
     {
@@ -15444,8 +15792,8 @@
      "symbol": "loxiNetInit",
      "kind": "func",
      "file": "pkg/loxinet/loxinet.go",
-     "def_line": 381,
-     "call_line": 859,
+     "def_line": 384,
+     "call_line": 862,
      "calls": "PrometheusInit",
      "note": "guarded by opts.Opts.Prometheus"
     },
@@ -15453,8 +15801,8 @@
      "symbol": "Main",
      "kind": "func",
      "file": "pkg/loxinet/loxinet.go",
-     "def_line": 1426,
-     "call_line": 1427,
+     "def_line": 1429,
+     "call_line": 1430,
      "calls": "loxiNetInit",
      "entry_point": "main"
     }
@@ -15476,7 +15824,7 @@
     "loxilb-l7.json"
    ],
    "waiver": "",
-   "source": "api/prometheus/sockproxy_metrics.go:331",
+   "source": "api/prometheus/sockproxy_metrics.go:343",
    "release_scope": "release",
    "runtime_scope": "gateway-default",
    "implementation_status": "writer-mapped",
@@ -15486,7 +15834,7 @@
      "symbol": "RunSockproxyMetrics",
      "kind": "func",
      "file": "api/prometheus/sockproxy_metrics.go",
-     "def_line": 1207,
+     "def_line": 1270,
      "writes": "proxyHttp2SessionsTotal"
     },
     {
@@ -15516,8 +15864,8 @@
      "symbol": "loxiNetInit",
      "kind": "func",
      "file": "pkg/loxinet/loxinet.go",
-     "def_line": 381,
-     "call_line": 859,
+     "def_line": 384,
+     "call_line": 862,
      "calls": "PrometheusInit",
      "note": "guarded by opts.Opts.Prometheus"
     },
@@ -15525,8 +15873,8 @@
      "symbol": "Main",
      "kind": "func",
      "file": "pkg/loxinet/loxinet.go",
-     "def_line": 1426,
-     "call_line": 1427,
+     "def_line": 1429,
+     "call_line": 1430,
      "calls": "loxiNetInit",
      "entry_point": "main"
     }
@@ -15553,7 +15901,7 @@
     "loxilb-recording.yml"
    ],
    "waiver": "",
-   "source": "api/prometheus/sockproxy_metrics.go:379",
+   "source": "api/prometheus/sockproxy_metrics.go:391",
    "release_scope": "release",
    "runtime_scope": "gateway-default",
    "implementation_status": "conditional-with-proven-writer",
@@ -15563,7 +15911,7 @@
      "symbol": "RunSockproxyMetrics",
      "kind": "func",
      "file": "api/prometheus/sockproxy_metrics.go",
-     "def_line": 1207,
+     "def_line": 1270,
      "writes": "proxyHttpResponsesByStatus",
      "note": "one child per status class at :989, with the delta applied at :993"
     },
@@ -15594,8 +15942,8 @@
      "symbol": "loxiNetInit",
      "kind": "func",
      "file": "pkg/loxinet/loxinet.go",
-     "def_line": 381,
-     "call_line": 859,
+     "def_line": 384,
+     "call_line": 862,
      "calls": "PrometheusInit",
      "note": "guarded by opts.Opts.Prometheus"
     },
@@ -15603,8 +15951,8 @@
      "symbol": "Main",
      "kind": "func",
      "file": "pkg/loxinet/loxinet.go",
-     "def_line": 1426,
-     "call_line": 1427,
+     "def_line": 1429,
+     "call_line": 1430,
      "calls": "loxiNetInit",
      "entry_point": "main"
     }
@@ -15627,7 +15975,7 @@
     "loxilb-overview.json"
    ],
    "waiver": "",
-   "source": "api/prometheus/sockproxy_metrics.go:371",
+   "source": "api/prometheus/sockproxy_metrics.go:383",
    "release_scope": "release",
    "runtime_scope": "gateway-default",
    "implementation_status": "writer-mapped",
@@ -15637,7 +15985,7 @@
      "symbol": "RunSockproxyMetrics",
      "kind": "func",
      "file": "api/prometheus/sockproxy_metrics.go",
-     "def_line": 1207,
+     "def_line": 1270,
      "writes": "proxyHttpResponsesTotal"
     },
     {
@@ -15667,8 +16015,8 @@
      "symbol": "loxiNetInit",
      "kind": "func",
      "file": "pkg/loxinet/loxinet.go",
-     "def_line": 381,
-     "call_line": 859,
+     "def_line": 384,
+     "call_line": 862,
      "calls": "PrometheusInit",
      "note": "guarded by opts.Opts.Prometheus"
     },
@@ -15676,8 +16024,8 @@
      "symbol": "Main",
      "kind": "func",
      "file": "pkg/loxinet/loxinet.go",
-     "def_line": 1426,
-     "call_line": 1427,
+     "def_line": 1429,
+     "call_line": 1430,
      "calls": "loxiNetInit",
      "entry_point": "main"
     }
@@ -15700,7 +16048,7 @@
     "loxilb-l7.json"
    ],
    "waiver": "",
-   "source": "api/prometheus/sockproxy_metrics.go:1010",
+   "source": "api/prometheus/sockproxy_metrics.go:1073",
    "release_scope": "release",
    "runtime_scope": "gateway-default",
    "implementation_status": "conditional-with-proven-writer",
@@ -15710,7 +16058,7 @@
      "symbol": "Collect",
      "kind": "method",
      "file": "api/prometheus/sockproxy_metrics.go",
-     "def_line": 1027,
+     "def_line": 1090,
      "writes": "ttfbDesc",
      "receiver": "ttfbCollector",
      "note": "emits a ConstHistogram built from the C-side cumulative buckets rather than observing into a Go histogram, so the exporter cannot double-count what the datapath already counted"
@@ -15719,8 +16067,8 @@
      "symbol": "init",
      "kind": "func",
      "file": "api/prometheus/sockproxy_metrics.go",
-     "def_line": 1041,
-     "call_line": 1042,
+     "def_line": 1104,
+     "call_line": 1105,
      "calls": "ttfbCollector",
      "entry_point": "registry-collector",
      "note": "registered once with the default registry, the same one the promauto families in this file use"
@@ -15790,8 +16138,8 @@
      "symbol": "loxiNetInit",
      "kind": "func",
      "file": "pkg/loxinet/loxinet.go",
-     "def_line": 381,
-     "call_line": 859,
+     "def_line": 384,
+     "call_line": 862,
      "calls": "PrometheusInit",
      "note": "guarded by opts.Opts.Prometheus"
     },
@@ -15799,8 +16147,8 @@
      "symbol": "Main",
      "kind": "func",
      "file": "pkg/loxinet/loxinet.go",
-     "def_line": 1426,
-     "call_line": 1427,
+     "def_line": 1429,
+     "call_line": 1430,
      "calls": "loxiNetInit",
      "entry_point": "main"
     }
@@ -15869,8 +16217,8 @@
      "symbol": "loxiNetInit",
      "kind": "func",
      "file": "pkg/loxinet/loxinet.go",
-     "def_line": 381,
-     "call_line": 859,
+     "def_line": 384,
+     "call_line": 862,
      "calls": "PrometheusInit",
      "note": "guarded by opts.Opts.Prometheus"
     },
@@ -15878,8 +16226,8 @@
      "symbol": "Main",
      "kind": "func",
      "file": "pkg/loxinet/loxinet.go",
-     "def_line": 1426,
-     "call_line": 1427,
+     "def_line": 1429,
+     "call_line": 1430,
      "calls": "loxiNetInit",
      "entry_point": "main"
     }
@@ -15901,7 +16249,7 @@
     "loxilb-ai.json"
    ],
    "waiver": "",
-   "source": "api/prometheus/sockproxy_metrics.go:399",
+   "source": "api/prometheus/sockproxy_metrics.go:411",
    "release_scope": "release",
    "runtime_scope": "gateway-default",
    "implementation_status": "writer-mapped",
@@ -15911,7 +16259,7 @@
      "symbol": "RunSockproxyMetrics",
      "kind": "func",
      "file": "api/prometheus/sockproxy_metrics.go",
-     "def_line": 1207,
+     "def_line": 1270,
      "writes": "proxyPdKvParamsOverflowTotal"
     },
     {
@@ -15941,8 +16289,8 @@
      "symbol": "loxiNetInit",
      "kind": "func",
      "file": "pkg/loxinet/loxinet.go",
-     "def_line": 381,
-     "call_line": 859,
+     "def_line": 384,
+     "call_line": 862,
      "calls": "PrometheusInit",
      "note": "guarded by opts.Opts.Prometheus"
     },
@@ -15950,8 +16298,8 @@
      "symbol": "Main",
      "kind": "func",
      "file": "pkg/loxinet/loxinet.go",
-     "def_line": 1426,
-     "call_line": 1427,
+     "def_line": 1429,
+     "call_line": 1430,
      "calls": "loxiNetInit",
      "entry_point": "main"
     }
@@ -16609,6 +16957,150 @@
    "verification_evidence": "source verification 2026-10-11: api/prometheus/stream_abandon_metrics.go Collect emits this family from streamAbandonStore on every scrape, every series present from the start at zero; the store is merged once per collection cycle by RunSockproxyMetrics from the C proxy_get_metrics() snapshot (streamAbandonFromC). stream_abandon_metrics_test.go drives the merge and the collector. A stalled-client drill on a GPU bed read /metrics around one aborted stream on 2026-10-11 (reason stall_abort +1, the window gauge at its configured 20) and around one client that left (client_gone +1); that run is not recorded as this family's runtime qualification here."
   },
   {
+   "name": "loxilb_proxy_tls_handshake_drops_total",
+   "owner": "loxilb",
+   "class": "default",
+   "packaged": true,
+   "type": "counter",
+   "definition_mechanism": "promauto",
+   "labels": [
+    "reason"
+   ],
+   "activation": "DP+P",
+   "priority": "diagnostic",
+   "privacy": "none",
+   "consumers": [],
+   "waiver": "",
+   "source": "api/prometheus/sockproxy_metrics.go:740",
+   "release_scope": "release",
+   "runtime_scope": "gateway-default",
+   "implementation_status": "conditional-with-proven-writer",
+   "activation_precondition": "Native datapath initialized (loxilb_datapath_metrics_available = 1). The reason children (deadline, error, peer_closed, evicted) are pre-created at package init, so the series exist at 0 from the first scrape; a child moves only on a TLS listener whose client did not complete its handshake, and evicted only once LLB_TLS_HS_MAX_PENDING handshakes wait at once.",
+   "writer_sources": [
+    {
+     "symbol": "RunSockproxyMetrics",
+     "kind": "func",
+     "file": "api/prometheus/sockproxy_metrics.go",
+     "def_line": 1270,
+     "writes": "proxyTLSHandshakeDropsTotal",
+     "note": "the per-reason counts are lifted out of the C snapshot's tls_hs_drops array at :1439 and tls_hs_evicted at :1444; package init at :918 pre-creates every reason child first"
+    },
+    {
+     "symbol": "Init",
+     "kind": "func",
+     "file": "api/prometheus/prometheus.go",
+     "def_line": 795,
+     "call_line": 841,
+     "calls": "RunSockproxyMetrics",
+     "note": "Owned worker generation; Init passes this worker to startMetricWorkers. System/listen workers always run; native workers require datapathAvailable."
+    },
+    {
+     "symbol": "PrometheusInit",
+     "kind": "method",
+     "receiver": "loxiNetH",
+     "file": "pkg/loxinet/loxinet.go",
+     "def_line": 178,
+     "call_line": 179,
+     "calls": "prometheusInitFn",
+     "via": {
+      "var": "prometheusInitFn",
+      "file": "pkg/loxinet/loxinet.go",
+      "line": 175
+     }
+    },
+    {
+     "symbol": "loxiNetInit",
+     "kind": "func",
+     "file": "pkg/loxinet/loxinet.go",
+     "def_line": 384,
+     "call_line": 862,
+     "calls": "PrometheusInit",
+     "note": "guarded by opts.Opts.Prometheus"
+    },
+    {
+     "symbol": "Main",
+     "kind": "func",
+     "file": "pkg/loxinet/loxinet.go",
+     "def_line": 1429,
+     "call_line": 1430,
+     "calls": "loxiNetInit",
+     "entry_point": "main"
+    }
+   ],
+   "verification_evidence": "source verification 2026-12-01: api/prometheus/sockproxy_metrics.go:1439 adds the delta of each tls_hs_drops entry of the C proxy_get_metrics() snapshot to its reason child, and :1444 the delta of tls_hs_evicted to the evicted child; the C side counts in proxy_tls_hs_note (loxilb-ebpf common/sockproxy_http.c), called for every frontend handshake that did not complete: by the handshake's worker, the health pass at the deadline, the listener shard on eviction. pkg/loxinet TestTLSHandshakeBudget and TestTLSHandshakeCompletes drive deadline, error and peer_closed on a live datapath and read the C counts through prometheus.TLSHandshakeDrops; they do not read the exported family. Eviction was driven once with LLB_TLS_HS_MAX_PENDING=8 (twenty silent clients: twelve evicted, the oldest twelve closed), not in CI. Not yet observed on a bed."
+  },
+  {
+   "name": "loxilb_proxy_tls_handshakes_pending",
+   "owner": "loxilb",
+   "class": "default",
+   "packaged": true,
+   "type": "gauge",
+   "definition_mechanism": "promauto",
+   "labels": [],
+   "activation": "DP+E",
+   "priority": "diagnostic",
+   "privacy": "none",
+   "consumers": [],
+   "waiver": "",
+   "source": "api/prometheus/sockproxy_metrics.go:747",
+   "release_scope": "release",
+   "runtime_scope": "gateway-default",
+   "implementation_status": "conditional-with-proven-writer",
+   "activation_precondition": "Native datapath initialized (loxilb_datapath_metrics_available = 1). Present at 0 from the first collection; nonzero only while a TLS listener has clients whose handshake is in progress.",
+   "writer_sources": [
+    {
+     "symbol": "RunSockproxyMetrics",
+     "kind": "func",
+     "file": "api/prometheus/sockproxy_metrics.go",
+     "def_line": 1270,
+     "writes": "proxyTLSHandshakesPending",
+     "note": "set at :1263 from the C snapshot's tls_hs_pending, the length of the datapath's pending-handshake queue"
+    },
+    {
+     "symbol": "Init",
+     "kind": "func",
+     "file": "api/prometheus/prometheus.go",
+     "def_line": 795,
+     "call_line": 841,
+     "calls": "RunSockproxyMetrics",
+     "note": "Owned worker generation; Init passes this worker to startMetricWorkers. System/listen workers always run; native workers require datapathAvailable."
+    },
+    {
+     "symbol": "PrometheusInit",
+     "kind": "method",
+     "receiver": "loxiNetH",
+     "file": "pkg/loxinet/loxinet.go",
+     "def_line": 178,
+     "call_line": 179,
+     "calls": "prometheusInitFn",
+     "via": {
+      "var": "prometheusInitFn",
+      "file": "pkg/loxinet/loxinet.go",
+      "line": 175
+     }
+    },
+    {
+     "symbol": "loxiNetInit",
+     "kind": "func",
+     "file": "pkg/loxinet/loxinet.go",
+     "def_line": 384,
+     "call_line": 862,
+     "calls": "PrometheusInit",
+     "note": "guarded by opts.Opts.Prometheus"
+    },
+    {
+     "symbol": "Main",
+     "kind": "func",
+     "file": "pkg/loxinet/loxinet.go",
+     "def_line": 1429,
+     "call_line": 1430,
+     "calls": "loxiNetInit",
+     "entry_point": "main"
+    }
+   ],
+   "verification_evidence": "source verification 2026-12-01: api/prometheus/sockproxy_metrics.go:1263 sets the gauge from tls_hs_pending of the C proxy_get_metrics() snapshot, which proxy_tls_hs_pending (loxilb-ebpf common/sockproxy_http.c) reads as the pending queue's length under its lock. pkg/loxinet TestTLSHandshakeAcceptNotBlocked reads the C value through prometheus.TLSHandshakesPending with ten silent clients waiting, and every TLS handshake test waits for it to return to its starting value; they do not read the exported family. Not yet observed on a bed."
+  },
+  {
    "name": "loxilb_requests_total",
    "owner": "loxilb",
    "class": "default",
@@ -16688,8 +17180,8 @@
      "symbol": "loxiNetInit",
      "kind": "func",
      "file": "pkg/loxinet/loxinet.go",
-     "def_line": 381,
-     "call_line": 859,
+     "def_line": 384,
+     "call_line": 862,
      "calls": "PrometheusInit",
      "note": "guarded by opts.Opts.Prometheus"
     },
@@ -16697,8 +17189,8 @@
      "symbol": "Main",
      "kind": "func",
      "file": "pkg/loxinet/loxinet.go",
-     "def_line": 1426,
-     "call_line": 1427,
+     "def_line": 1429,
+     "call_line": 1430,
      "calls": "loxiNetInit",
      "entry_point": "main"
     }
@@ -16746,8 +17238,8 @@
      "symbol": "ConfigPostRestore",
      "kind": "func",
      "file": "api/restapi/handler/snapshot.go",
-     "def_line": 293,
-     "call_line": 347,
+     "def_line": 294,
+     "call_line": 348,
      "calls": "Restore",
      "entry_point": "http-handler"
     }
@@ -16801,8 +17293,8 @@
      "symbol": "ConfigPostRestore",
      "kind": "func",
      "file": "api/restapi/handler/snapshot.go",
-     "def_line": 293,
-     "call_line": 347,
+     "def_line": 294,
+     "call_line": 348,
      "calls": "Restore",
      "entry_point": "http-handler",
      "note": "boot replay reaches the same writer through applySnapshotBoot (api/loxinlp/nlp.go:1821)"
@@ -16864,8 +17356,8 @@
      "symbol": "loxiNetInit",
      "kind": "func",
      "file": "pkg/loxinet/loxinet.go",
-     "def_line": 381,
-     "call_line": 859,
+     "def_line": 384,
+     "call_line": 862,
      "calls": "PrometheusInit",
      "note": "guarded by opts.Opts.Prometheus"
     },
@@ -16873,8 +17365,8 @@
      "symbol": "Main",
      "kind": "func",
      "file": "pkg/loxinet/loxinet.go",
-     "def_line": 1426,
-     "call_line": 1427,
+     "def_line": 1429,
+     "call_line": 1430,
      "calls": "loxiNetInit",
      "entry_point": "main"
     }
@@ -16935,8 +17427,8 @@
      "symbol": "loxiNetInit",
      "kind": "func",
      "file": "pkg/loxinet/loxinet.go",
-     "def_line": 381,
-     "call_line": 859,
+     "def_line": 384,
+     "call_line": 862,
      "calls": "PrometheusInit",
      "note": "guarded by opts.Opts.Prometheus"
     },
@@ -16944,8 +17436,8 @@
      "symbol": "Main",
      "kind": "func",
      "file": "pkg/loxinet/loxinet.go",
-     "def_line": 1426,
-     "call_line": 1427,
+     "def_line": 1429,
+     "call_line": 1430,
      "calls": "loxiNetInit",
      "entry_point": "main"
     }
@@ -17006,8 +17498,8 @@
      "symbol": "loxiNetInit",
      "kind": "func",
      "file": "pkg/loxinet/loxinet.go",
-     "def_line": 381,
-     "call_line": 859,
+     "def_line": 384,
+     "call_line": 862,
      "calls": "PrometheusInit",
      "note": "guarded by opts.Opts.Prometheus"
     },
@@ -17015,8 +17507,8 @@
      "symbol": "Main",
      "kind": "func",
      "file": "pkg/loxinet/loxinet.go",
-     "def_line": 1426,
-     "call_line": 1427,
+     "def_line": 1429,
+     "call_line": 1430,
      "calls": "loxiNetInit",
      "entry_point": "main"
     }
@@ -17078,8 +17570,8 @@
      "symbol": "loxiNetInit",
      "kind": "func",
      "file": "pkg/loxinet/loxinet.go",
-     "def_line": 381,
-     "call_line": 859,
+     "def_line": 384,
+     "call_line": 862,
      "calls": "PrometheusInit",
      "note": "guarded by opts.Opts.Prometheus"
     },
@@ -17087,8 +17579,8 @@
      "symbol": "Main",
      "kind": "func",
      "file": "pkg/loxinet/loxinet.go",
-     "def_line": 1426,
-     "call_line": 1427,
+     "def_line": 1429,
+     "call_line": 1430,
      "calls": "loxiNetInit",
      "entry_point": "main"
     }
@@ -17150,8 +17642,8 @@
      "symbol": "loxiNetInit",
      "kind": "func",
      "file": "pkg/loxinet/loxinet.go",
-     "def_line": 381,
-     "call_line": 859,
+     "def_line": 384,
+     "call_line": 862,
      "calls": "PrometheusInit",
      "note": "guarded by opts.Opts.Prometheus"
     },
@@ -17159,8 +17651,8 @@
      "symbol": "Main",
      "kind": "func",
      "file": "pkg/loxinet/loxinet.go",
-     "def_line": 1426,
-     "call_line": 1427,
+     "def_line": 1429,
+     "call_line": 1430,
      "calls": "loxiNetInit",
      "entry_point": "main"
     }
@@ -17224,8 +17716,8 @@
      "symbol": "loxiNetInit",
      "kind": "func",
      "file": "pkg/loxinet/loxinet.go",
-     "def_line": 381,
-     "call_line": 859,
+     "def_line": 384,
+     "call_line": 862,
      "calls": "PrometheusInit",
      "note": "guarded by opts.Opts.Prometheus"
     },
@@ -17233,8 +17725,8 @@
      "symbol": "Main",
      "kind": "func",
      "file": "pkg/loxinet/loxinet.go",
-     "def_line": 1426,
-     "call_line": 1427,
+     "def_line": 1429,
+     "call_line": 1430,
      "calls": "loxiNetInit",
      "entry_point": "main"
     }
@@ -17296,8 +17788,8 @@
      "symbol": "loxiNetInit",
      "kind": "func",
      "file": "pkg/loxinet/loxinet.go",
-     "def_line": 381,
-     "call_line": 859,
+     "def_line": 384,
+     "call_line": 862,
      "calls": "PrometheusInit",
      "note": "guarded by opts.Opts.Prometheus"
     },
@@ -17305,8 +17797,8 @@
      "symbol": "Main",
      "kind": "func",
      "file": "pkg/loxinet/loxinet.go",
-     "def_line": 1426,
-     "call_line": 1427,
+     "def_line": 1429,
+     "call_line": 1430,
      "calls": "loxiNetInit",
      "entry_point": "main"
     }
@@ -17368,8 +17860,8 @@
      "symbol": "loxiNetInit",
      "kind": "func",
      "file": "pkg/loxinet/loxinet.go",
-     "def_line": 381,
-     "call_line": 859,
+     "def_line": 384,
+     "call_line": 862,
      "calls": "PrometheusInit",
      "note": "guarded by opts.Opts.Prometheus"
     },
@@ -17377,8 +17869,8 @@
      "symbol": "Main",
      "kind": "func",
      "file": "pkg/loxinet/loxinet.go",
-     "def_line": 1426,
-     "call_line": 1427,
+     "def_line": 1429,
+     "call_line": 1430,
      "calls": "loxiNetInit",
      "entry_point": "main"
     }
@@ -17439,8 +17931,8 @@
      "symbol": "loxiNetInit",
      "kind": "func",
      "file": "pkg/loxinet/loxinet.go",
-     "def_line": 381,
-     "call_line": 859,
+     "def_line": 384,
+     "call_line": 862,
      "calls": "PrometheusInit",
      "note": "guarded by opts.Opts.Prometheus"
     },
@@ -17448,8 +17940,8 @@
      "symbol": "Main",
      "kind": "func",
      "file": "pkg/loxinet/loxinet.go",
-     "def_line": 1426,
-     "call_line": 1427,
+     "def_line": 1429,
+     "call_line": 1430,
      "calls": "loxiNetInit",
      "entry_point": "main"
     }
@@ -17512,8 +18004,8 @@
      "symbol": "loxiNetInit",
      "kind": "func",
      "file": "pkg/loxinet/loxinet.go",
-     "def_line": 381,
-     "call_line": 859,
+     "def_line": 384,
+     "call_line": 862,
      "calls": "PrometheusInit",
      "note": "guarded by opts.Opts.Prometheus"
     },
@@ -17521,8 +18013,8 @@
      "symbol": "Main",
      "kind": "func",
      "file": "pkg/loxinet/loxinet.go",
-     "def_line": 1426,
-     "call_line": 1427,
+     "def_line": 1429,
+     "call_line": 1430,
      "calls": "loxiNetInit",
      "entry_point": "main"
     }
@@ -17584,8 +18076,8 @@
      "symbol": "loxiNetInit",
      "kind": "func",
      "file": "pkg/loxinet/loxinet.go",
-     "def_line": 381,
-     "call_line": 859,
+     "def_line": 384,
+     "call_line": 862,
      "calls": "PrometheusInit",
      "note": "guarded by opts.Opts.Prometheus"
     },
@@ -17593,8 +18085,8 @@
      "symbol": "Main",
      "kind": "func",
      "file": "pkg/loxinet/loxinet.go",
-     "def_line": 1426,
-     "call_line": 1427,
+     "def_line": 1429,
+     "call_line": 1430,
      "calls": "loxiNetInit",
      "entry_point": "main"
     }
@@ -17654,8 +18146,8 @@
      "symbol": "loxiNetInit",
      "kind": "func",
      "file": "pkg/loxinet/loxinet.go",
-     "def_line": 381,
-     "call_line": 859,
+     "def_line": 384,
+     "call_line": 862,
      "calls": "PrometheusInit",
      "note": "guarded by opts.Opts.Prometheus"
     },
@@ -17663,8 +18155,8 @@
      "symbol": "Main",
      "kind": "func",
      "file": "pkg/loxinet/loxinet.go",
-     "def_line": 1426,
-     "call_line": 1427,
+     "def_line": 1429,
+     "call_line": 1430,
      "calls": "loxiNetInit",
      "entry_point": "main"
     }
@@ -17726,8 +18218,8 @@
      "symbol": "loxiNetInit",
      "kind": "func",
      "file": "pkg/loxinet/loxinet.go",
-     "def_line": 381,
-     "call_line": 859,
+     "def_line": 384,
+     "call_line": 862,
      "calls": "PrometheusInit",
      "note": "guarded by opts.Opts.Prometheus"
     },
@@ -17735,8 +18227,8 @@
      "symbol": "Main",
      "kind": "func",
      "file": "pkg/loxinet/loxinet.go",
-     "def_line": 1426,
-     "call_line": 1427,
+     "def_line": 1429,
+     "call_line": 1430,
      "calls": "loxiNetInit",
      "entry_point": "main"
     }
@@ -17799,8 +18291,8 @@
      "symbol": "loxiNetInit",
      "kind": "func",
      "file": "pkg/loxinet/loxinet.go",
-     "def_line": 381,
-     "call_line": 859,
+     "def_line": 384,
+     "call_line": 862,
      "calls": "PrometheusInit",
      "note": "guarded by opts.Opts.Prometheus"
     },
@@ -17808,8 +18300,8 @@
      "symbol": "Main",
      "kind": "func",
      "file": "pkg/loxinet/loxinet.go",
-     "def_line": 1426,
-     "call_line": 1427,
+     "def_line": 1429,
+     "call_line": 1430,
      "calls": "loxiNetInit",
      "entry_point": "main"
     }
@@ -17870,8 +18362,8 @@
      "symbol": "loxiNetInit",
      "kind": "func",
      "file": "pkg/loxinet/loxinet.go",
-     "def_line": 381,
-     "call_line": 859,
+     "def_line": 384,
+     "call_line": 862,
      "calls": "PrometheusInit",
      "note": "guarded by opts.Opts.Prometheus"
     },
@@ -17879,8 +18371,8 @@
      "symbol": "Main",
      "kind": "func",
      "file": "pkg/loxinet/loxinet.go",
-     "def_line": 1426,
-     "call_line": 1427,
+     "def_line": 1429,
+     "call_line": 1430,
      "calls": "loxiNetInit",
      "entry_point": "main"
     }
@@ -17968,8 +18460,8 @@
      "symbol": "loxiNetInit",
      "kind": "func",
      "file": "pkg/loxinet/loxinet.go",
-     "def_line": 381,
-     "call_line": 859,
+     "def_line": 384,
+     "call_line": 862,
      "calls": "PrometheusInit",
      "note": "guarded by opts.Opts.Prometheus"
     },
@@ -17977,8 +18469,8 @@
      "symbol": "Main",
      "kind": "func",
      "file": "pkg/loxinet/loxinet.go",
-     "def_line": 1426,
-     "call_line": 1427,
+     "def_line": 1429,
+     "call_line": 1430,
      "calls": "loxiNetInit",
      "entry_point": "main"
     }
@@ -18066,8 +18558,8 @@
      "symbol": "loxiNetInit",
      "kind": "func",
      "file": "pkg/loxinet/loxinet.go",
-     "def_line": 381,
-     "call_line": 859,
+     "def_line": 384,
+     "call_line": 862,
      "calls": "PrometheusInit",
      "note": "guarded by opts.Opts.Prometheus"
     },
@@ -18075,8 +18567,8 @@
      "symbol": "Main",
      "kind": "func",
      "file": "pkg/loxinet/loxinet.go",
-     "def_line": 1426,
-     "call_line": 1427,
+     "def_line": 1429,
+     "call_line": 1430,
      "calls": "loxiNetInit",
      "entry_point": "main"
     }
@@ -18148,8 +18640,8 @@
      "symbol": "loxiNetInit",
      "kind": "func",
      "file": "pkg/loxinet/loxinet.go",
-     "def_line": 381,
-     "call_line": 859,
+     "def_line": 384,
+     "call_line": 862,
      "calls": "PrometheusInit",
      "note": "guarded by opts.Opts.Prometheus"
     },
@@ -18157,8 +18649,8 @@
      "symbol": "Main",
      "kind": "func",
      "file": "pkg/loxinet/loxinet.go",
-     "def_line": 1426,
-     "call_line": 1427,
+     "def_line": 1429,
+     "call_line": 1430,
      "calls": "loxiNetInit",
      "entry_point": "main"
     }
@@ -18228,8 +18720,8 @@
      "symbol": "loxiNetInit",
      "kind": "func",
      "file": "pkg/loxinet/loxinet.go",
-     "def_line": 381,
-     "call_line": 859,
+     "def_line": 384,
+     "call_line": 862,
      "calls": "PrometheusInit",
      "note": "guarded by opts.Opts.Prometheus"
     },
@@ -18237,8 +18729,8 @@
      "symbol": "Main",
      "kind": "func",
      "file": "pkg/loxinet/loxinet.go",
-     "def_line": 1426,
-     "call_line": 1427,
+     "def_line": 1429,
+     "call_line": 1430,
      "calls": "loxiNetInit",
      "entry_point": "main"
     }
@@ -18268,23 +18760,23 @@
      "symbol": "QuarantinePersisted",
      "kind": "func",
      "file": "pkg/snapshot/persist.go",
-     "def_line": 232,
+     "def_line": 240,
      "writes": "snapshotQuarantineTotal"
     },
     {
      "symbol": "quarantineBootSnapshot",
      "kind": "func",
      "file": "api/loxinlp/nlp.go",
-     "def_line": 1976,
-     "call_line": 1977,
+     "def_line": 2070,
+     "call_line": 2071,
      "calls": "QuarantinePersisted"
     },
     {
      "symbol": "applySnapshotBoot",
      "kind": "func",
      "file": "api/loxinlp/nlp.go",
-     "def_line": 1847,
-     "call_line": 1855,
+     "def_line": 1941,
+     "call_line": 1949,
      "calls": "quarantineBootSnapshot",
      "note": "one of three quarantine sites: unreadable snapshot (:1805), restore-engine construction failure (:1826), and a restore that reported errors (:1854)"
     },
@@ -18292,16 +18784,16 @@
      "symbol": "LbSessionGet",
      "kind": "func",
      "file": "api/loxinlp/nlp.go",
-     "def_line": 2067,
-     "call_line": 2124,
+     "def_line": 2161,
+     "call_line": 2218,
      "calls": "applySnapshotBoot"
     },
     {
      "symbol": "NlpInit",
      "kind": "func",
      "file": "api/loxinlp/nlp.go",
-     "def_line": 2237,
-     "call_line": 2307,
+     "def_line": 2331,
+     "call_line": 2401,
      "calls": "LbSessionGet",
      "note": "launched as a goroutine; LbSessionGet(done) runs the boot config replay"
     },
@@ -18309,8 +18801,8 @@
      "symbol": "loxiNetInit",
      "kind": "func",
      "file": "pkg/loxinet/loxinet.go",
-     "def_line": 381,
-     "call_line": 849,
+     "def_line": 384,
+     "call_line": 852,
      "calls": "NlpInit",
      "note": "guarded by !opts.Opts.NoNlp"
     },
@@ -18318,8 +18810,8 @@
      "symbol": "Main",
      "kind": "func",
      "file": "pkg/loxinet/loxinet.go",
-     "def_line": 1426,
-     "call_line": 1427,
+     "def_line": 1429,
+     "call_line": 1430,
      "calls": "loxiNetInit",
      "entry_point": "main"
     }
@@ -18361,8 +18853,8 @@
      "symbol": "ConfigGetSnapshot",
      "kind": "func",
      "file": "api/restapi/handler/snapshot.go",
-     "def_line": 228,
-     "call_line": 244,
+     "def_line": 229,
+     "call_line": 245,
      "calls": "Capture",
      "entry_point": "http-handler",
      "note": "also reached from ConfigGetExport (api/restapi/handler/backup.go:100) and from WriteThrough (pkg/snapshot/persist.go:189) on the persist path"
@@ -18547,8 +19039,8 @@
      "symbol": "loxiNetInit",
      "kind": "func",
      "file": "pkg/loxinet/loxinet.go",
-     "def_line": 381,
-     "call_line": 726,
+     "def_line": 384,
+     "call_line": 729,
      "calls": "Start",
      "note": "the coordinator is constructed unconditionally by NewSockproxySync in loxiNetInit; peersFn returns nil on a single-node Gateway, so drainLoop runs but no per-peer consumer ever spawns"
     },
@@ -18556,8 +19048,8 @@
      "symbol": "Main",
      "kind": "func",
      "file": "pkg/loxinet/loxinet.go",
-     "def_line": 1426,
-     "call_line": 1427,
+     "def_line": 1429,
+     "call_line": 1430,
      "calls": "loxiNetInit",
      "entry_point": "main"
     }
@@ -18697,8 +19189,8 @@
      "symbol": "loxiNetInit",
      "kind": "func",
      "file": "pkg/loxinet/loxinet.go",
-     "def_line": 381,
-     "call_line": 726,
+     "def_line": 384,
+     "call_line": 729,
      "calls": "Start",
      "note": "the coordinator is constructed unconditionally by NewSockproxySync in loxiNetInit; peersFn returns nil on a single-node Gateway, so drainLoop runs but no per-peer consumer ever spawns"
     },
@@ -18706,8 +19198,8 @@
      "symbol": "Main",
      "kind": "func",
      "file": "pkg/loxinet/loxinet.go",
-     "def_line": 1426,
-     "call_line": 1427,
+     "def_line": 1429,
+     "call_line": 1430,
      "calls": "loxiNetInit",
      "entry_point": "main"
     }
@@ -18776,8 +19268,8 @@
      "symbol": "loxiNetInit",
      "kind": "func",
      "file": "pkg/loxinet/loxinet.go",
-     "def_line": 381,
-     "call_line": 726,
+     "def_line": 384,
+     "call_line": 729,
      "calls": "Start",
      "note": "the coordinator is constructed unconditionally by NewSockproxySync in loxiNetInit; peersFn returns nil on a single-node Gateway, so drainLoop runs but no per-peer consumer ever spawns"
     },
@@ -18785,8 +19277,8 @@
      "symbol": "Main",
      "kind": "func",
      "file": "pkg/loxinet/loxinet.go",
-     "def_line": 1426,
-     "call_line": 1427,
+     "def_line": 1429,
+     "call_line": 1430,
      "calls": "loxiNetInit",
      "entry_point": "main"
     }
@@ -18864,8 +19356,8 @@
      "symbol": "loxiNetInit",
      "kind": "func",
      "file": "pkg/loxinet/loxinet.go",
-     "def_line": 381,
-     "call_line": 726,
+     "def_line": 384,
+     "call_line": 729,
      "calls": "Start",
      "note": "the coordinator is constructed unconditionally by NewSockproxySync in loxiNetInit; peersFn returns nil on a single-node Gateway, so drainLoop runs but no per-peer consumer ever spawns"
     },
@@ -18873,8 +19365,8 @@
      "symbol": "Main",
      "kind": "func",
      "file": "pkg/loxinet/loxinet.go",
-     "def_line": 1426,
-     "call_line": 1427,
+     "def_line": 1429,
+     "call_line": 1430,
      "calls": "loxiNetInit",
      "entry_point": "main"
     }
@@ -18914,8 +19406,8 @@
      "kind": "method",
      "receiver": "SockproxySync",
      "file": "pkg/loxinet/sockproxy_sync.go",
-     "def_line": 1521,
-     "call_line": 1567,
+     "def_line": 1532,
+     "call_line": 1578,
      "calls": "SockproxySyncPeerScopeVersionSet",
      "note": "three sites, one per outcome: :1437 a parsed sentinel, :1446 a sentinel this build cannot read (0), :1481 no sentinel at all (1). Written on EVERY batch rather than warn-once, so the series tracks a peer upgrade instead of only announcing it. The label is the peer HOST: peerKey arrives carrying the sender's ephemeral source port, which would mint a new child per reconnect and could never be joined with peer_up's bare-IP label"
     },
@@ -18996,8 +19488,8 @@
      "symbol": "loxiNetInit",
      "kind": "func",
      "file": "pkg/loxinet/loxinet.go",
-     "def_line": 381,
-     "call_line": 726,
+     "def_line": 384,
+     "call_line": 729,
      "calls": "Start",
      "note": "the coordinator is constructed unconditionally by NewSockproxySync in loxiNetInit; peersFn returns nil on a single-node Gateway, so drainLoop runs but no per-peer consumer ever spawns"
     },
@@ -19005,8 +19497,8 @@
      "symbol": "Main",
      "kind": "func",
      "file": "pkg/loxinet/loxinet.go",
-     "def_line": 1426,
-     "call_line": 1427,
+     "def_line": 1429,
+     "call_line": 1430,
      "calls": "loxiNetInit",
      "entry_point": "main"
     }
@@ -19094,8 +19586,8 @@
      "symbol": "loxiNetInit",
      "kind": "func",
      "file": "pkg/loxinet/loxinet.go",
-     "def_line": 381,
-     "call_line": 726,
+     "def_line": 384,
+     "call_line": 729,
      "calls": "Start",
      "note": "the coordinator is constructed unconditionally by NewSockproxySync in loxiNetInit; peersFn returns nil on a single-node Gateway, so drainLoop runs but no per-peer consumer ever spawns"
     },
@@ -19103,8 +19595,8 @@
      "symbol": "Main",
      "kind": "func",
      "file": "pkg/loxinet/loxinet.go",
-     "def_line": 1426,
-     "call_line": 1427,
+     "def_line": 1429,
+     "call_line": 1430,
      "calls": "loxiNetInit",
      "entry_point": "main"
     }
@@ -19168,8 +19660,8 @@
      "symbol": "loxiNetInit",
      "kind": "func",
      "file": "pkg/loxinet/loxinet.go",
-     "def_line": 381,
-     "call_line": 859,
+     "def_line": 384,
+     "call_line": 862,
      "calls": "PrometheusInit",
      "note": "guarded by opts.Opts.Prometheus"
     },
@@ -19177,8 +19669,8 @@
      "symbol": "Main",
      "kind": "func",
      "file": "pkg/loxinet/loxinet.go",
-     "def_line": 1426,
-     "call_line": 1427,
+     "def_line": 1429,
+     "call_line": 1430,
      "calls": "loxiNetInit",
      "entry_point": "main"
     }
@@ -19241,8 +19733,8 @@
      "symbol": "loxiNetInit",
      "kind": "func",
      "file": "pkg/loxinet/loxinet.go",
-     "def_line": 381,
-     "call_line": 859,
+     "def_line": 384,
+     "call_line": 862,
      "calls": "PrometheusInit",
      "note": "guarded by opts.Opts.Prometheus"
     },
@@ -19250,8 +19742,8 @@
      "symbol": "Main",
      "kind": "func",
      "file": "pkg/loxinet/loxinet.go",
-     "def_line": 1426,
-     "call_line": 1427,
+     "def_line": 1429,
+     "call_line": 1430,
      "calls": "loxiNetInit",
      "entry_point": "main"
     }
@@ -19314,8 +19806,8 @@
      "symbol": "loxiNetInit",
      "kind": "func",
      "file": "pkg/loxinet/loxinet.go",
-     "def_line": 381,
-     "call_line": 859,
+     "def_line": 384,
+     "call_line": 862,
      "calls": "PrometheusInit",
      "note": "guarded by opts.Opts.Prometheus"
     },
@@ -19323,8 +19815,8 @@
      "symbol": "Main",
      "kind": "func",
      "file": "pkg/loxinet/loxinet.go",
-     "def_line": 1426,
-     "call_line": 1427,
+     "def_line": 1429,
+     "call_line": 1430,
      "calls": "loxiNetInit",
      "entry_point": "main"
     }
@@ -19387,8 +19879,8 @@
      "symbol": "loxiNetInit",
      "kind": "func",
      "file": "pkg/loxinet/loxinet.go",
-     "def_line": 381,
-     "call_line": 859,
+     "def_line": 384,
+     "call_line": 862,
      "calls": "PrometheusInit",
      "note": "guarded by opts.Opts.Prometheus"
     },
@@ -19396,8 +19888,8 @@
      "symbol": "Main",
      "kind": "func",
      "file": "pkg/loxinet/loxinet.go",
-     "def_line": 1426,
-     "call_line": 1427,
+     "def_line": 1429,
+     "call_line": 1430,
      "calls": "loxiNetInit",
      "entry_point": "main"
     }

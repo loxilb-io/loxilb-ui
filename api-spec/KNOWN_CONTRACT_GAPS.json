@@ -4,8 +4,8 @@
     {
       "model": "general",
       "producer": "gateway",
-      "producerCommit": "b02763e3677e6c970278e734ab977cc63a07fd18",
-      "swaggerSha256": "208ac124ce146bc3394633642590375376557cf84eaa65e7851e2a0673c70060",
+      "producerCommit": "00c49706f55dd1ce1372eb3ecadea5b7c6d5f2ad",
+      "swaggerSha256": "5038ec2751f26c190cf7cd90ce66b99d5e7526f0cd6646d8d43081523bd68277",
       "surface": "LoadbalanceEntry.serviceArguments eppEndpoint, eppFailureMode, eppTimeoutMs, eppPlaintext (write)",
       "reason": "The rule detail view shows these read-only and a replace carries them as read. The create and edit forms do not offer them, because configuring a picker would be a new UI feature.",
       "status": "DECLARED"
@@ -13,8 +13,8 @@
     {
       "model": "general",
       "producer": "gateway",
-      "producerCommit": "b02763e3677e6c970278e734ab977cc63a07fd18",
-      "swaggerSha256": "208ac124ce146bc3394633642590375376557cf84eaa65e7851e2a0673c70060",
+      "producerCommit": "00c49706f55dd1ce1372eb3ecadea5b7c6d5f2ad",
+      "swaggerSha256": "5038ec2751f26c190cf7cd90ce66b99d5e7526f0cd6646d8d43081523bd68277",
       "surface": "x-loxilb-contract-relations LB-EPP-FULLPROXY, LB-EPP-PD-FAILOPEN",
       "reason": "The UI does not evaluate contract relations and cannot set the picker fields they constrain. A violation can only reach the gateway through a change to mode, or to pd_disagg_mode on a rule whose picker failure mode is not FailOpen, and the gateway refusal is shown through the existing error path.",
       "status": "DECLARED"
@@ -22,17 +22,17 @@
     {
       "model": "general",
       "producer": "gateway",
-      "producerCommit": "b02763e3677e6c970278e734ab977cc63a07fd18",
-      "swaggerSha256": "208ac124ce146bc3394633642590375376557cf84eaa65e7851e2a0673c70060",
-      "surface": "GET /version features (tokens \"epp\", \"no_endpoint_rule\", \"wildcard_host\")",
-      "reason": "The UI gates fields on the capability map generated from the vendored specs and does not read features. No view shows this list. The UI never sends the picker fields that \"epp\" guards.",
+      "producerCommit": "00c49706f55dd1ce1372eb3ecadea5b7c6d5f2ad",
+      "swaggerSha256": "5038ec2751f26c190cf7cd90ce66b99d5e7526f0cd6646d8d43081523bd68277",
+      "surface": "GET /version features (tokens \"epp\", \"no_endpoint_rule\", \"wildcard_host\", \"prefix_affinity\", \"forwarded_for\")",
+      "reason": "The UI gates fields on the capability map generated from the vendored specs and does not read features. No view shows this list. The UI never sends the picker fields that \"epp\" guards. It sends the fields that \"prefix_affinity\" and \"forwarded_for\" guard only on a replace of a rule that was read with them, to the gateway that returned them.",
       "status": "DECLARED"
     },
     {
       "model": "general",
       "producer": "gateway",
-      "producerCommit": "b02763e3677e6c970278e734ab977cc63a07fd18",
-      "swaggerSha256": "208ac124ce146bc3394633642590375376557cf84eaa65e7851e2a0673c70060",
+      "producerCommit": "00c49706f55dd1ce1372eb3ecadea5b7c6d5f2ad",
+      "swaggerSha256": "5038ec2751f26c190cf7cd90ce66b99d5e7526f0cd6646d8d43081523bd68277",
       "surface": "metric families loxilb_ai_epp_requests_total, loxilb_ai_epp_candidates_rejected_total, loxilb_ai_epp_duration_seconds, loxilb_ai_epp_inflight, loxilb_ai_epp_pending",
       "reason": "All five are diagnostic. UI observability stays compact and urgent-only, and deep inspection belongs to Grafana and Prometheus, so no panel reads them.",
       "status": "DECLARED"
@@ -40,8 +40,8 @@
     {
       "model": "general",
       "producer": "gateway",
-      "producerCommit": "b02763e3677e6c970278e734ab977cc63a07fd18",
-      "swaggerSha256": "208ac124ce146bc3394633642590375376557cf84eaa65e7851e2a0673c70060",
+      "producerCommit": "00c49706f55dd1ce1372eb3ecadea5b7c6d5f2ad",
+      "swaggerSha256": "5038ec2751f26c190cf7cd90ce66b99d5e7526f0cd6646d8d43081523bd68277",
       "surface": "LoadbalanceEntry.serviceArguments eppState, eppStateSince, eppLastError (posted back on replace)",
       "reason": "The spec describes the three fields as read-only and ignored on create or replace, but does not mark them readOnly, so READ_ONLY_SERVICE_ARGUMENTS does not list them and a replace of a rule with an Endpoint Picker sends them back as read. The gateway reads them only on GET. The write confirmation skips them. Closed when the gateway spec marks the three fields readOnly and, after a re-vendor, READ_ONLY_SERVICE_ARGUMENTS lists them, so a replace no longer sends them.",
       "status": "DECLARED"
@@ -49,8 +49,8 @@
     {
       "model": "general",
       "producer": "gateway",
-      "producerCommit": "b02763e3677e6c970278e734ab977cc63a07fd18",
-      "swaggerSha256": "208ac124ce146bc3394633642590375376557cf84eaa65e7851e2a0673c70060",
+      "producerCommit": "00c49706f55dd1ce1372eb3ecadea5b7c6d5f2ad",
+      "swaggerSha256": "5038ec2751f26c190cf7cd90ce66b99d5e7526f0cd6646d8d43081523bd68277",
       "surface": "LoadbalanceEntry.serviceArguments eppState, eppStateSince, eppLastError (display)",
       "reason": "No view shows the picker connection state. Closed when a rule view shows eppState, eppStateSince and eppLastError.",
       "status": "DECLARED"
@@ -58,8 +58,8 @@
     {
       "model": "general",
       "producer": "gateway",
-      "producerCommit": "b02763e3677e6c970278e734ab977cc63a07fd18",
-      "swaggerSha256": "208ac124ce146bc3394633642590375376557cf84eaa65e7851e2a0673c70060",
+      "producerCommit": "00c49706f55dd1ce1372eb3ecadea5b7c6d5f2ad",
+      "swaggerSha256": "5038ec2751f26c190cf7cd90ce66b99d5e7526f0cd6646d8d43081523bd68277",
       "surface": "metric families with activation \"DP+...\" whose activation_precondition only restates the native-datapath gate (69 families)",
       "reason": "The UI resolves DP from loxilb_datapath_metrics_available in the same scrape, so an absent DP family without a precondition is reported as a fault when the gate is 1. These 69 carry the precondition \"Native datapath initialized (loxilb_datapath_metrics_available = 1); metrics subsystem and existing child-series prerequisites enabled.\", which states only the gate. The UI checks a precondition before the activation code and does not interpret its text, so with the gate at 1 an absent one still reads as conditional instead of a fault. Closed when the gateway manifest no longer states the datapath gate as precondition text and the UI is re-vendored to that manifest.",
       "status": "DECLARED"
@@ -67,10 +67,91 @@
     {
       "model": "general",
       "producer": "gateway",
-      "producerCommit": "b02763e3677e6c970278e734ab977cc63a07fd18",
-      "swaggerSha256": "208ac124ce146bc3394633642590375376557cf84eaa65e7851e2a0673c70060",
+      "producerCommit": "00c49706f55dd1ce1372eb3ecadea5b7c6d5f2ad",
+      "swaggerSha256": "5038ec2751f26c190cf7cd90ce66b99d5e7526f0cd6646d8d43081523bd68277",
       "surface": "metric families loxilb_bgp_adoption_dropped_attributes, loxilb_bgp_daemon_config_pending, loxilb_boot_bgp_pending, loxilb_datapath_metrics_available, loxilb_ha_election_events_total, loxilb_lb_conn_count_corrections_total",
       "reason": "All six are diagnostic and no panel reads them. UI observability stays compact and urgent-only, and deep inspection belongs to Grafana and Prometheus. The UI reads loxilb_datapath_metrics_available to resolve the datapath gate; it is not shown as a panel.",
+      "status": "DECLARED"
+    },
+    {
+      "model": "general",
+      "producer": "gateway",
+      "producerCommit": "00c49706f55dd1ce1372eb3ecadea5b7c6d5f2ad",
+      "swaggerSha256": "5038ec2751f26c190cf7cd90ce66b99d5e7526f0cd6646d8d43081523bd68277",
+      "surface": "LoadbalanceEntry.serviceArguments forwarded_for, prefix_affinity_mode, prefix_affinity_match_pct, prefix_affinity_balance_abs, mtls_frontend.client_ca_cert_id (write)",
+      "reason": "The create and edit forms do not offer these five and no view shows them. A replace, and a create built from a form opened on such a rule, carry them as read, and the write confirmation compares them. Offering them would be a new UI feature.",
+      "status": "DECLARED"
+    },
+    {
+      "model": "general",
+      "producer": "gateway",
+      "producerCommit": "00c49706f55dd1ce1372eb3ecadea5b7c6d5f2ad",
+      "swaggerSha256": "5038ec2751f26c190cf7cd90ce66b99d5e7526f0cd6646d8d43081523bd68277",
+      "surface": "LoadbalanceEntry.serviceArguments.mtls_frontend with client_cert_mode \"disabled\": client_ca_cert_id, client_ca_path, client_ca_cert_data, client_cn_pattern, client_crl_path (dropped on an edit)",
+      "reason": "The form's mode select defaults to disabled, so the serializer leaves out a frontend mTLS object whose mode is empty or disabled, and a replace stores the object its body carries. A rule stored with mode disabled and any of these five members loses them when another field is edited. Under disabled the gateway verifies no client certificate and does not check the CA source, so no verification changes. The gateway does compare the stored object with the request's, so the first such edit counts as a change of a create-only value: the rule's endpoint pool is removed and created again, while the edit dialog does not count the dropped object and may plan the edit as applied in place, without a warning. The first member is new with this gateway commit; the other four were dropped before it. Closed when the serializer keeps a disabled object that was read with stored members.",
+      "status": "DECLARED"
+    },
+    {
+      "model": "general",
+      "producer": "gateway",
+      "producerCommit": "00c49706f55dd1ce1372eb3ecadea5b7c6d5f2ad",
+      "swaggerSha256": "5038ec2751f26c190cf7cd90ce66b99d5e7526f0cd6646d8d43081523bd68277",
+      "surface": "LoadbalanceEntry.serviceArguments frontend_tls_effective (display)",
+      "reason": "The field is marked readOnly, so it is never sent and the write confirmation skips it. No view shows the frontend TLS policy the listener has installed. Closed when a rule view shows it.",
+      "status": "DECLARED"
+    },
+    {
+      "model": "general",
+      "producer": "gateway",
+      "producerCommit": "00c49706f55dd1ce1372eb3ecadea5b7c6d5f2ad",
+      "swaggerSha256": "5038ec2751f26c190cf7cd90ce66b99d5e7526f0cd6646d8d43081523bd68277",
+      "surface": "x-loxilb-contract-relations LB-RADIX-FULLPROXY, LB-RADIX-NON-PD, LB-RADIX-EXACT-OFF, LB-RADIX-FC-DECLARED, LB-RADIX-SSE, LB-RADIX-NOT-STICKY, LB-RADIX-NO-EPP, LB-RADIX-NO-MCP",
+      "reason": "The UI does not evaluate contract relations and cannot set prefix_affinity_mode. A violation can only reach the gateway through an edit of pd_disagg_mode, kvExactMode, fc_mode, sse_mode, sel or mcp_protocol_version on a rule that was read with prefix affinity on, and the gateway refusal is shown through the existing error path.",
+      "status": "DECLARED"
+    },
+    {
+      "model": "general",
+      "producer": "gateway",
+      "producerCommit": "00c49706f55dd1ce1372eb3ecadea5b7c6d5f2ad",
+      "swaggerSha256": "5038ec2751f26c190cf7cd90ce66b99d5e7526f0cd6646d8d43081523bd68277",
+      "surface": "GET /status/capabilities name \"frontend_client_ca_cert_id\"",
+      "reason": "The UI does not read this capability, because it has no control for mtls_frontend.client_ca_cert_id and sends the member only as read.",
+      "status": "DECLARED"
+    },
+    {
+      "model": "general",
+      "producer": "gateway",
+      "producerCommit": "00c49706f55dd1ce1372eb3ecadea5b7c6d5f2ad",
+      "swaggerSha256": "5038ec2751f26c190cf7cd90ce66b99d5e7526f0cd6646d8d43081523bd68277",
+      "surface": "BfdEntry.interval maximum 4294967295",
+      "reason": "The BFD form checks the floor of 100000 for a new session and no upper bound, so a larger interval reaches the gateway and its 400 is shown through the existing error path. Closed when the form refuses a value above the maximum with a field error.",
+      "status": "DECLARED"
+    },
+    {
+      "model": "general",
+      "producer": "gateway",
+      "producerCommit": "00c49706f55dd1ce1372eb3ecadea5b7c6d5f2ad",
+      "swaggerSha256": "5038ec2751f26c190cf7cd90ce66b99d5e7526f0cd6646d8d43081523bd68277",
+      "surface": "metric families loxilb_ai_prefix_affinity_decisions_total, loxilb_ai_prefix_affinity_learn_total, loxilb_ai_prefix_affinity_scan_skip_total, loxilb_proxy_backend_pool_idle_connections, loxilb_proxy_backend_pool_reuse_total, loxilb_proxy_backend_pool_unanswered_total, loxilb_proxy_tls_handshake_drops_total, loxilb_proxy_tls_handshakes_pending",
+      "reason": "All eight are diagnostic. UI observability stays compact and urgent-only, and deep inspection belongs to Grafana and Prometheus, so no panel reads them.",
+      "status": "DECLARED"
+    },
+    {
+      "model": "general",
+      "producer": "gateway",
+      "producerCommit": "00c49706f55dd1ce1372eb3ecadea5b7c6d5f2ad",
+      "swaggerSha256": "5038ec2751f26c190cf7cd90ce66b99d5e7526f0cd6646d8d43081523bd68277",
+      "surface": "metric families loxilb_proxy_backend_pool_idle_connections, loxilb_proxy_backend_pool_reuse_total, loxilb_proxy_backend_pool_unanswered_total, loxilb_proxy_tls_handshake_drops_total, loxilb_proxy_tls_handshakes_pending (activation_precondition on a family that is present from the first collection)",
+      "reason": "The manifest gives these five an eager or pre-created activation behind the datapath gate and a precondition that begins with that gate and then says the family is present at 0 from the first collection. The UI checks a precondition before the activation code and does not interpret its text, so with the gate at 1 an absent one reads as conditional instead of a fault. Closed when the gateway manifest states no precondition for a family that is present whenever the gate is 1 and the UI is re-vendored to that manifest.",
+      "status": "DECLARED"
+    },
+    {
+      "model": "general",
+      "producer": "gateway",
+      "producerCommit": "00c49706f55dd1ce1372eb3ecadea5b7c6d5f2ad",
+      "swaggerSha256": "5038ec2751f26c190cf7cd90ce66b99d5e7526f0cd6646d8d43081523bd68277",
+      "surface": "a replace of a full-proxy LoadbalanceEntry whose selector is CHWBL or WRR_HASH (the endpoint pool is removed and created again when a create-only value changes)",
+      "reason": "At this gateway commit a consistent-hash pool is refreshed in place only when endpoints, the values the refresh applies, the values the gateway applies alone or the in-place values change; a change of any other value removes the pool and creates it again, as for any other selector. The edit dialog still plans every change of such a rule as applied in place and shows no warning. The request is the same either way. Closed when the plan of an edit follows the gateway's classes for a consistent-hash rule.",
       "status": "DECLARED"
     },
     {
