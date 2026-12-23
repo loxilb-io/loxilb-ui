@@ -362,17 +362,40 @@ describe('arguments the form has no control for, on an edit of another field', (
 		expect(replaced(read(verifying)).mtls_frontend).toEqual(verifying);
 	});
 
-	// What the code does today, not a wish. The form's mode select defaults to
-	// `disabled`, so the serializer leaves out a frontend mTLS object in that
-	// mode, and a replace stores what its body carries. Under `disabled` the
-	// gateway verifies no client certificate, so no verification is lost; the
-	// stored members are. The replace then differs from the stored object,
-	// which the gateway takes as a change that creates the rule's endpoint
-	// pool again, and the dialog gives no warning of it (recorded in
-	// api-spec/KNOWN_CONTRACT_GAPS.json).
-	it('does not send a disabled frontend mTLS object, its client CA certificate ID with it', () => {
-		const off = {client_cert_mode: 'disabled', client_ca_cert_id: 'client-ca', require_client_cn: false};
-		expect(replaced(read(off))).not.toHaveProperty('mtls_frontend');
+	// The gateway compares the stored frontend mTLS object with the request's
+	// and takes any difference as a change that creates the rule's endpoint
+	// pool again (rules.go:4988), also under `disabled`, where it verifies no
+	// client certificate. So an object the rule was read with travels as read.
+	// The gateway returns it with both of its switches spelled out.
+	describe('a disabled frontend mTLS object', () => {
+		const asRead = (rule: IServiceConfiguration) => buildLBCreateBody(rule, 'inference-gateway', {keepFrontendMtls: true}).serviceArguments as unknown as Record<string, unknown>;
+		const off = {client_cert_mode: 'disabled', require_client_cn: false};
+
+		it('is kept on a replace of a rule that was read with it', () => {
+			expect(asRead(buildFullproxyReplaceBody(read(off), {argumentsPatch: {max_stream_duration_sec: 900} as any})).mtls_frontend).toEqual(off);
+		});
+
+		it('keeps its client CA certificate ID with it', () => {
+			const withCa = {...off, client_ca_cert_id: 'client-ca'};
+			expect(asRead(buildFullproxyReplaceBody(read(withCa), {argumentsPatch: {max_stream_duration_sec: 900} as any})).mtls_frontend).toEqual(withCa);
+		});
+
+		it('is kept on a create from a form seeded with such a rule', () => {
+			expect(asRead(read(off)).mtls_frontend).toEqual(off);
+		});
+
+		// A rule stored without a mode reads back with an empty one, which the
+		// gateway does not take in a request.
+		it('travels without an empty client_cert_mode', () => {
+			const noMode = {client_cert_mode: '', client_ca_path: '/opt/loxilb/cert/ca.crt', require_client_cn: false};
+			expect(asRead(read(noMode)).mtls_frontend).toEqual({client_ca_path: '/opt/loxilb/cert/ca.crt', require_client_cn: false});
+		});
+
+		// The form's mode select fills in `disabled` on a rule that has no
+		// such object; that one is the form's own and is not sent.
+		it('is left out for a rule that was not read with one', () => {
+			expect(wire(read(off))).not.toHaveProperty('mtls_frontend');
+		});
 	});
 
 	// An edit that changes the rule's key is sent as a create built from the

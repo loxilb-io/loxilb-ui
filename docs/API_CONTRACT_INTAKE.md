@@ -68,14 +68,13 @@ No `fc_*` field was added, so the flow-control check has nothing to review.
 
 Tests pin that an edit of another field keeps the five writable values: the
 replace body and the create body built from a form opened on such a rule, the
-form's change set, and a change of one frontend mTLS member. One case is not
-kept: a frontend mTLS object whose mode is `disabled` is not sent, so a rule
-stored that way loses its members on an edit. No verification changes, because
-the gateway verifies no client certificate under that mode. The edit is not
-without effect, though: the gateway compares the stored object with the
-request's, takes the difference as a change of a create-only value and creates
-the rule's endpoint pool again, and the edit dialog gives no warning of it. The
-case is pinned by a test and recorded in `api-spec/KNOWN_CONTRACT_GAPS.json`.
+form's change set, and a change of one frontend mTLS member. A frontend mTLS
+object whose mode is `disabled` is kept as well when the rule was read with
+it: the gateway compares the stored object with the request's and takes a
+difference as a change of a create-only value, which creates the rule's
+endpoint pool again. Only the object the form's mode select fills in on a rule
+that has none is left out. A rule stored without a mode reads back with an
+empty one; the request leaves that member out.
 
 A second difference found in this intake is closed: since this gateway
 revision a replace of a `CHWBL` or `WRR_HASH` rule that changes a create-only

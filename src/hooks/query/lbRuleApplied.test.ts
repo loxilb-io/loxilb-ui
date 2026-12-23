@@ -471,6 +471,25 @@ describe('forwarded_for, prefix affinity and the frontend client CA certificate 
 		expect(lbRuleApplied(sent({mtls_frontend: mtls}))([served({mtls_frontend: {...mtls, client_ca_cert_id: 'other-ca'}})])).toBe(false);
 	});
 
+	// A disabled frontend mTLS object travels when the rule was read with
+	// one. The gateway returns it with both of its switches spelled out.
+	it('holds a disabled frontend mTLS object that was sent as read to what was sent', () => {
+		const off = {client_cert_mode: 'disabled', client_ca_cert_id: 'client-ca', require_client_cn: false};
+		const body = buildLBCreateBody(sent({mtls_frontend: off}) as IServiceConfiguration, 'inference-gateway', {keepFrontendMtls: true});
+		expect((body.serviceArguments as unknown as Record<string, unknown>).mtls_frontend).toEqual(off);
+		expect(lbRuleApplied(body)([served({mtls_frontend: off})])).toBe(true);
+		expect(lbRuleApplied(body)([served({mtls_frontend: {...off, client_ca_cert_id: 'other-ca'}})])).toBe(false);
+	});
+
+	// A rule stored without a mode reads back with an empty one; the request
+	// leaves the empty mode out, and the read still returns it empty.
+	it('confirms an object sent without its empty mode against a read that returns the mode empty', () => {
+		const noMode = {client_cert_mode: '', client_ca_path: '/opt/loxilb/cert/ca.crt', require_client_cn: false};
+		const body = buildLBCreateBody(sent({mtls_frontend: noMode}) as IServiceConfiguration, 'inference-gateway', {keepFrontendMtls: true});
+		expect((body.serviceArguments as unknown as Record<string, unknown>).mtls_frontend).toEqual({client_ca_path: '/opt/loxilb/cert/ca.crt', require_client_cn: false});
+		expect(lbRuleApplied(body)([served({mtls_frontend: noMode})])).toBe(true);
+	});
+
 	it('never holds the gateway to frontend_tls_effective', () => {
 		expect(lbRuleApplied(sent({frontend_tls_effective: {status: 'applied'}}))([servedRule])).toBe(true);
 	});

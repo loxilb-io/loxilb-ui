@@ -85,8 +85,19 @@ export function withoutBackendKey(rule: IServiceConfiguration): IServiceConfigur
 	return {...rule, serviceArguments: {...rule.serviceArguments, mtls_backend: kept} as IServiceConfiguration['serviceArguments']};
 }
 
+/** What a caller knows of the rule a create body is built for. */
+export interface LBCreateBodyOptions {
+	/**
+	 * The rule was read from the gateway with a frontend mTLS object. The
+	 * gateway compares the stored object with the request's and takes any
+	 * difference as a change that creates the rule's endpoint pool again
+	 * (rules.go:4988), so the object then travels as the form holds it.
+	 */
+	keepFrontendMtls?: boolean;
+}
+
 /** The last step before the wire: a projected rule as the POST body. */
-function serializeLBCreateBody(projected: any): any {
+function serializeLBCreateBody(projected: any, options: LBCreateBodyOptions = {}): any {
 	let cleanedData = cleanNegativeNumbers(serializeAIConfiguration(projected));
 
 	// Clean up probe values according to serviceArguments.monitor value
@@ -104,9 +115,20 @@ function serializeLBCreateBody(projected: any): any {
 	// so without this every rule — including non-TLS/dnat rules the gateway
 	// rejects mtls_frontend on — would carry an inert mtls_frontend. 'disabled'
 	// is the gateway's own default (no verification), so stripping it is a no-op
-	// semantically and keeps the payload clean.
+	// semantically and keeps the payload clean. A rule that was read with the
+	// object keeps it: there the object is the rule's, not the form's. A rule
+	// stored without a mode reads back with an empty one, which is not a value
+	// a request may carry, so only that member is left out.
 	const mf = cleanedData.serviceArguments?.mtls_frontend;
-	if (mf && (!mf.client_cert_mode || mf.client_cert_mode === 'disabled')) {
+	if (mf && options.keepFrontendMtls) {
+		if (!mf.client_cert_mode) {
+			const {client_cert_mode, ...members} = mf;
+			cleanedData = {
+				...cleanedData,
+				serviceArguments: {...cleanedData.serviceArguments, mtls_frontend: members}
+			};
+		}
+	} else if (mf && (!mf.client_cert_mode || mf.client_cert_mode === 'disabled')) {
 		const {mtls_frontend, ...serviceArgs} = cleanedData.serviceArguments;
 		cleanedData = {
 			...cleanedData,
@@ -126,8 +148,8 @@ function serializeLBCreateBody(projected: any): any {
  * compare against this, or it would hold the gateway to fields it was never
  * sent.
  */
-export function buildLBCreateBody(data: IServiceConfiguration, flavor: InstanceFlavor): IServiceConfiguration {
-	return serializeLBCreateBody(projectOntoFlavor(data, flavor));
+export function buildLBCreateBody(data: IServiceConfiguration, flavor: InstanceFlavor, options?: LBCreateBodyOptions): IServiceConfiguration {
+	return serializeLBCreateBody(projectOntoFlavor(data, flavor), options);
 }
 
 //---------------------------------------------------------
@@ -153,7 +175,7 @@ export async function query_get_load_balancer_config_by_id(instance: IInstance, 
 	return withoutBackendKey(data as IServiceConfiguration);
 }
 
-export async function request_create_load_balancer_config(instance: IInstance, data: IServiceConfiguration, flavor: InstanceFlavor): Promise<OpResult> {
+export async function request_create_load_balancer_config(instance: IInstance, data: IServiceConfiguration, flavor: InstanceFlavor, options?: LBCreateBodyOptions): Promise<OpResult> {
 	// Project FIRST. Gateway-only form state is outside the OSS contract, so it
 	// must neither reach loxilb nor make an otherwise valid OSS create fail
 	// IGW-specific validation. Serialization stays after validation: it
@@ -176,7 +198,7 @@ export async function request_create_load_balancer_config(instance: IInstance, d
 			rawDetail: aiIssues.map(issue => issue.message).join(' '),
 		};
 	}
-	const cleanedData = serializeLBCreateBody(projectedData);
+	const cleanedData = serializeLBCreateBody(projectedData, options);
 
 	try {
 		return fromSimpleResponse(await POST_INST(instance, `/config/loadbalancer`, cleanedData), 'lb.create');
