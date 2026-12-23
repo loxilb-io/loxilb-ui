@@ -228,10 +228,9 @@ export async function request_patch_load_balancer_config(
 }
 
 /**
- * Delete by rule name. This is the RELIABLE delete path: the tuple-based
- * endpoints below return 404 "no-rule error" for fullproxy/L7 (mode 4)
- * rules — the gateway keys those differently — while name-delete works for
- * every mode. Prefer this whenever the rule has a name.
+ * Delete by rule name. The server removes every rule that has the name and
+ * answers success also when none has it, so the caller uses this only for a
+ * name that one listed rule holds.
  */
 export async function request_delete_lb_by_name(instance: IInstance, name: string): Promise<OpResult> {
 	if (unsendableInPath(name)) return pathRefusal('lb.delete');
@@ -242,7 +241,7 @@ export async function request_delete_lb_by_name(instance: IInstance, name: strin
 	}
 }
 
-/** Delete a nameless rule by the complete key returned by the Gateway. */
+/** Delete one rule by the complete key the server returned for it. */
 export async function request_delete_lb_by_full_key(
 	instance: IInstance,
 	configuration: IServiceConfiguration,

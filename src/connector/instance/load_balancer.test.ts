@@ -193,6 +193,17 @@ describe('load-balancer full-key delete boundary', () => {
 			'/config/loadbalancer/hosturl/api.example.test/externalipaddress/192.0.2.10/port/8000/portmax/8010/protocol/tcp?path_prefix=%2Fv1%2Fchat&path_match_mode=prefix&model_name=llama-3',
 		);
 	});
+
+	it('deletes a host-less rule with a path prefix by the any-host route with its path members', async () => {
+		const data = baseConfiguration();
+		Object.assign(data.serviceArguments, {name: '', path_prefix: '/v1/chat', path_match_mode: 'prefix'});
+
+		await request_delete_lb_by_full_key(instance, data);
+		expect(del).toHaveBeenCalledWith(
+			instance,
+			'/config/loadbalancer/hosturl/any/externalipaddress/192.0.2.10/port/8000/protocol/tcp?path_prefix=%2Fv1%2Fchat&path_match_mode=prefix',
+		);
+	});
 });
 
 // A gateway may return an inline backend private key on every rule read. The

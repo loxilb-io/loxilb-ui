@@ -54,6 +54,60 @@ describe('full-key LB delete path', () => {
 		);
 	});
 
+	// The routes without a host read no path member and take the match mode
+	// as "disabled"; a rule with no host is reached with its path members only
+	// as hosturl/any.
+	it('reaches a host-less rule with a path prefix through the any-host route', () => {
+		expect(buildLBDeletePath(buildLBDeleteKey(rule({path_prefix: '/v1/chat', path_match_mode: 'prefix', model_name: 'm'})))).toBe(
+			'/config/loadbalancer/hosturl/any/externalipaddress/192.0.2.10/port/8000/protocol/tcp?path_prefix=%2Fv1%2Fchat&path_match_mode=prefix&model_name=m',
+		);
+		expect(buildLBDeletePath(buildLBDeleteKey(rule({path_prefix: '/v1'})))).toBe(
+			'/config/loadbalancer/hosturl/any/externalipaddress/192.0.2.10/port/8000/protocol/tcp?path_prefix=%2Fv1',
+		);
+	});
+
+	it('reaches a host-less rule with a path match mode and no prefix through the any-host route', () => {
+		expect(buildLBDeletePath(buildLBDeleteKey(rule({path_match_mode: 'exact'})))).toBe(
+			'/config/loadbalancer/hosturl/any/externalipaddress/192.0.2.10/port/8000/protocol/tcp?path_match_mode=exact',
+		);
+		expect(buildLBDeletePath(buildLBDeleteKey(rule({path_match_mode: 'prefix'})))).toBe(
+			'/config/loadbalancer/hosturl/any/externalipaddress/192.0.2.10/port/8000/protocol/tcp?path_match_mode=prefix',
+		);
+	});
+
+	it('reaches a host-less rule with a path prefix and a port range through the any-host range route', () => {
+		expect(buildLBDeletePath(buildLBDeleteKey(rule({path_prefix: '/v1', portMax: 8010})))).toBe(
+			'/config/loadbalancer/hosturl/any/externalipaddress/192.0.2.10/port/8000/portmax/8010/protocol/tcp?path_prefix=%2Fv1',
+		);
+	});
+
+	it('pin: keeps the route without a host for a rule with no host, no path member and no block', () => {
+		for (const plain of [rule(), rule({block: 0}), rule({path_match_mode: 'disabled'})]) {
+			expect(buildLBDeletePath(buildLBDeleteKey(plain))).toBe(
+				'/config/loadbalancer/externalipaddress/192.0.2.10/port/8000/protocol/tcp',
+			);
+		}
+		expect(buildLBDeletePath(buildLBDeleteKey(rule({portMax: 8010})))).toBe(
+			'/config/loadbalancer/externalipaddress/192.0.2.10/port/8000/portmax/8010/protocol/tcp',
+		);
+	});
+
+	// The block number is part of the key a rule is filed under.
+	it('sends block for a rule that has one, on every route', () => {
+		expect(buildLBDeletePath(buildLBDeleteKey(rule({block: 3})))).toBe(
+			'/config/loadbalancer/externalipaddress/192.0.2.10/port/8000/protocol/tcp?block=3',
+		);
+		expect(buildLBDeletePath(buildLBDeleteKey(rule({block: 3, portMax: 8010, model_name: 'm'})))).toBe(
+			'/config/loadbalancer/externalipaddress/192.0.2.10/port/8000/portmax/8010/protocol/tcp?model_name=m&block=3',
+		);
+		expect(buildLBDeletePath(buildLBDeleteKey(rule({block: 3, host: 'api.example.test', path_prefix: '/v1'})))).toBe(
+			'/config/loadbalancer/hosturl/api.example.test/externalipaddress/192.0.2.10/port/8000/protocol/tcp?path_prefix=%2Fv1&block=3',
+		);
+		expect(buildLBDeletePath(buildLBDeleteKey(rule({block: 3, path_prefix: '/v1', portMax: 8010})))).toBe(
+			'/config/loadbalancer/hosturl/any/externalipaddress/192.0.2.10/port/8000/portmax/8010/protocol/tcp?path_prefix=%2Fv1&block=3',
+		);
+	});
+
 	it('encodes bracketed IPv6 without losing its brackets or colons after decoding', () => {
 		const path = buildLBDeletePath(buildLBDeleteKey(rule({externalIP: '[2001:db8::10]', model_name: 'm'})));
 		expect(path).toContain('/externalipaddress/%5B2001%3Adb8%3A%3A10%5D/');

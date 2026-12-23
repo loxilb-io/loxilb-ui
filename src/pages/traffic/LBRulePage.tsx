@@ -181,6 +181,18 @@ async function listedKeyRefusal(inst: IInstance, flavor: InstanceFlavor, rule: I
 	});
 }
 
+/**
+ * Deletes the given rule and no other. The server's delete by name removes
+ * every rule that has the name, so it is used only for a name no other
+ * listed rule has; any other rule is deleted by its full key. `listed` is the
+ * rule list as just read.
+ */
+function deleteRule(inst: IInstance, rule: IServiceConfiguration, listed: IServiceConfiguration[]) {
+	const name = rule.serviceArguments.name;
+	const nameIsShared = listed.some(row => lbRuleRowId(row) !== lbRuleRowId(rule) && row.serviceArguments.name === name);
+	return name && !nameIsShared ? request_delete_lb_by_name(inst, name) : request_delete_lb_by_full_key(inst, rule);
+}
+
 export function lbServiceArgumentsPatch(edited: Record<string, any>, readBack: Record<string, any>): Record<string, any> {
 	const patch: Record<string, any> = {};
 	Object.entries(edited).forEach(([k, v]) => {
@@ -269,18 +281,18 @@ export default function LBRulePage() {
 	const handleDelete = useCallback(async () => {
 		if (!inst || selectedItems.length === 0) return;
 
+		// Which route names exactly the selected rule depends on the names the
+		// other rules have now, so the list is read first.
+		let listed: IServiceConfiguration[];
+		try {
+			listed = await query_get_load_balancer_config_all(inst);
+		} catch {
+			showDeleteError('load balancer rule(s)', t('The rule list could not be read, so nothing was sent. Try again.'));
+			return;
+		}
+
 		// Delete multiple selected load balancers
-		const deletePromises = selectedItems.map(async (selectedLB) => {
-			// Name-delete works for every mode; the tuple endpoints 404 on
-			// fullproxy/L7 rules (gateway keys those differently).
-			if (selectedLB.serviceArguments.name) {
-				return request_delete_lb_by_name(inst, selectedLB.serviceArguments.name);
-			}
-
-			return request_delete_lb_by_full_key(inst, selectedLB);
-		});
-
-		const results = await Promise.all(deletePromises);
+		const results = await Promise.all(selectedItems.map(selectedLB => deleteRule(inst, selectedLB, listed)));
 		invalidateCapabilities();
 		// {result:"fail"} envelopes now map to failed — a dataplane-rejected
 		// delete can no longer be counted as succeeded.
@@ -725,9 +737,7 @@ export default function LBRulePage() {
 							allowedSources: (allowedChanged ? serviceConfig.allowedSources : base.allowedSources) ?? [],
 						};
 						if (Object.keys(saPatch).length > 0 || secondaryChanged || allowedChanged) {
-							const del = osa.name
-								? await request_delete_lb_by_name(inst, osa.name)
-								: await request_delete_lb_by_full_key(inst, selectedLB);
+							const del = await deleteRule(inst, selectedLB, freshAll);
 							if (del.status !== 'confirmed') {
 								invalidateCapabilities();
 								// A delete removes the rule or leaves it; it does not
