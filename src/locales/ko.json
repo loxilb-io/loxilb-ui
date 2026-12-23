@@ -1419,7 +1419,7 @@
 	"This gateway reports it is not ready and gave no reason.": "이 게이트웨이가 준비되지 않았다고 보고하며 사유는 제공하지 않았습니다.",
 	"({{n}} more in the gateway diagnostics)": "(게이트웨이 진단 정보에 {{n}}건 더 있음)",
 	"This gateway is in maintenance. It refuses configuration changes until an operator ends the maintenance.": "이 게이트웨이는 유지보수 상태입니다. 운영자가 유지보수를 종료할 때까지 구성 변경을 거부합니다.",
-	"A separate rule was created under the new identity. The rule that was selected is unchanged.": "새 식별 정보로 별도의 규칙이 생성되었습니다. 선택했던 규칙은 변경되지 않았습니다.",
+	"An edit cannot change the address, port, protocol, host, path or model of a rule; these identify the rule. Nothing was sent. To move the rule, add a rule with the new values and delete this one.": "편집으로는 규칙의 주소, 포트, 프로토콜, 호스트, 경로, 모델을 변경할 수 없습니다. 이 값들이 규칙을 식별합니다. 아무것도 전송하지 않았습니다. 규칙을 옮기려면 새 값으로 규칙을 추가한 뒤 이 규칙을 삭제하세요.",
 	"Back to the form": "양식으로 돌아가기",
 	"Changed fields: {{fields}}.": "변경된 필드: {{fields}}.",
 	"If the gateway does not accept the change, the rule is read back and what is found is reported.": "게이트웨이가 변경을 받아들이지 않으면 규칙을 다시 읽어 확인된 상태를 보고합니다.",

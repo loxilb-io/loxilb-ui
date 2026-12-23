@@ -302,6 +302,7 @@ afterEach(cleanup);
 // protocol, host (ASCII case folded), path prefix, match mode and model.
 const SAME_KEY = (name: string) => `A rule with the same address, port, protocol, host, path and model already exists (${name}). Nothing was sent. Edit that rule instead.`;
 const LIST_UNREAD = 'The rule list could not be read, so nothing was sent. Try again.';
+const IDENTITY_FIXED = 'An edit cannot change the address, port, protocol, host, path or model of a rule; these identify the rule. Nothing was sent. To move the rule, add a rule with the new values and delete this one.';
 const CREATE_TYPED = {'Rule Name': 'typed-rule', 'External IP': '192.0.2.20', 'Port Min': '8080', 'Inactive Timeout': '45'};
 
 describe('LB rule create', () => {
@@ -747,31 +748,39 @@ describe('LB rule update on the gateway, fullproxy replace', () => {
 		});
 	});
 
-	it('a changed host creates a separate rule; a refused create keeps the form', async () => {
+	// A different host, path or model names a different rule, and the gateway
+	// refuses a create that carries the id of the rule that was read. The edit
+	// is refused in the dialog: no list is read and nothing is sent.
+	it('a changed host is refused before anything is sent and keeps the form', async () => {
 		const user = userEvent.setup();
 		mount();
 		await openUpdate(user, '');
 		await fill(user, 'Host', 'other.example');
-		create.mockResolvedValueOnce(invalid);
-		await clickUpdate(user);
-		await expectFormKept(user, 'Update', {Host: 'other.example'});
-	});
-
-	// table-select selects every row of the list, so the other rule is only
-	// in the list read before the write.
-	it('refuses an edit that moves the host onto the key of another listed rule; nothing is sent', async () => {
-		const user = userEvent.setup();
-		mount();
-		await openUpdate(user, '');
-		await fill(user, 'Host', 'other.example');
-		readAll.mockResolvedValueOnce([fullproxy(), fullproxy({name: 'fp2', host: 'other.example'})]);
 		create.mockResolvedValue(confirmed);
+		const reads = readAll.mock.calls.length;
 
 		await clickUpdate(user);
 		await waitFor(() => expect(errorDialog()).not.toBeNull());
-		expect(within(errorDialog()!).getByText(SAME_KEY('fp2'))).toBeTruthy();
+		expect(within(errorDialog()!).getByText(IDENTITY_FIXED)).toBeTruthy();
 		await expectFormKept(user, 'Update', {Host: 'other.example'});
 		expect(create).not.toHaveBeenCalled();
+		expect(readAll.mock.calls.length).toBe(reads);
+	});
+
+	it('a changed path prefix is refused before anything is sent and keeps the form', async () => {
+		const user = userEvent.setup();
+		mount();
+		await openUpdate(user, '');
+		await fill(user, 'Path Prefix', '/v1');
+		create.mockResolvedValue(confirmed);
+		const reads = readAll.mock.calls.length;
+
+		await clickUpdate(user);
+		await waitFor(() => expect(errorDialog()).not.toBeNull());
+		expect(within(errorDialog()!).getByText(IDENTITY_FIXED)).toBeTruthy();
+		await expectFormKept(user, 'Update', {'Path Prefix': '/v1'});
+		expect(create).not.toHaveBeenCalled();
+		expect(readAll.mock.calls.length).toBe(reads);
 	});
 
 	// The gateway folds the host's ASCII capitals before it keys the rule, so

@@ -507,8 +507,16 @@ export default function LBRulePage() {
 				// Plain loxilb: the write sends the rule again in place (or
 				// deletes and re-creates it), and only identity can be read.
 				let inPlaceIdentityOnly = false;
-				let successText = t('Load balancer rule updated successfully.');
+				const successText = t('Load balancer rule updated successfully.');
 				if (editStrategy === 'create') {
+					// A different address, port, protocol, host, path or model
+					// names a different rule, and the server refuses a create
+					// that carries the id of the rule that was read. An edit
+					// cannot move a rule: nothing is read and nothing is sent.
+					if (keyChanged) {
+						showUpdateError('load balancer rule', t('An edit cannot change the address, port, protocol, host, path or model of a rule; these identify the rule. Nothing was sent. To move the rule, add a rule with the new values and delete this one.'));
+						return 'keep-open';
+					}
 					// The write below adds a rule; it removes nothing, once no
 					// other listed rule holds the key it is sent under.
 					const created = withNoEndpointStatusForShape(serviceConfig);
@@ -517,9 +525,8 @@ export default function LBRulePage() {
 						showUpdateError('load balancer rule', refusal);
 						return 'keep-open';
 					}
-					if (keyChanged) successText = t('A separate rule was created under the new identity. The rule that was selected is unchanged.');
-					// The VIP/port/proto composite key is immutable under PATCH —
-					// changing it means a different rule, so fall back to re-POST.
+					// The rule was read without an address, port or protocol,
+					// so no write in place can name it: it is sent as a create.
 					// The form was seeded with the selected rule, so a frontend
 					// mTLS object that rule was read with is the rule's own.
 					const asRead: LBCreateBodyOptions = {keepFrontendMtls: selectedLB.serviceArguments.mtls_frontend !== undefined};
@@ -757,8 +764,8 @@ export default function LBRulePage() {
 						inPlaceIdentityOnly = true;
 					}
 				}
-				// A key-changed edit creates a rule and the upsert deletes and
-				// re-creates one: both move the slot budget.
+				// A create adds a rule and the upsert deletes and re-creates
+				// one: both move the slot budget.
 				invalidateCapabilities();
 				if (res.status === 'confirmed') {
 					// The delete+re-create strategy can move the rule's key, so
