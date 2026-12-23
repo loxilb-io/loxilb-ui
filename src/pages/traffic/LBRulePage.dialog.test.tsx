@@ -633,7 +633,12 @@ describe('LB rule update on the gateway, fullproxy replace', () => {
 		expect(create).not.toHaveBeenCalled();
 	});
 
+	// An endpoint change keeps the pool of a consistent-hash rule and builds
+	// the pool of any other rule again, so it is sent with no confirmation.
 	describe('applied in place (consistent-hash rule)', () => {
+		const reweighted = () => [{...fullproxy({sel: 8}), endpoints: [{endpointIP: '10.0.0.1', targetPort: 9000, weight: 5}]} as unknown as IServiceConfiguration];
+		const changeWeight = (user: ReturnType<typeof userEvent.setup>) => user.click(within(formDialog()!).getByRole('button', {name: 'stub-change-endpoint-weight'}));
+
 		beforeEach(() => {
 			env.rows = [fullproxy({sel: 8})];
 		});
@@ -641,18 +646,21 @@ describe('LB rule update on the gateway, fullproxy replace', () => {
 		it('a refused replace keeps the form while the rule reads back as selected', async () => {
 			const user = userEvent.setup();
 			mount();
-			await openUpdate(user);
+			await openUpdate(user, '');
+			await changeWeight(user);
 			create.mockResolvedValueOnce(serverError);
 			await clickUpdate(user);
-			await expectFormKept(user, 'Update', {'Inactive Timeout': '45'});
+			await expectFormKept(user, 'Update', {});
+			expect(create).toHaveBeenCalledTimes(1);
 		});
 
 		it('a refused replace that changed the rule closes the form', async () => {
 			const user = userEvent.setup();
 			mount();
-			await openUpdate(user);
+			await openUpdate(user, '');
+			await changeWeight(user);
 			create.mockResolvedValueOnce(serverError);
-			env.rowsAfter = () => [fullproxy({sel: 8, inactiveTimeOut: 45})];
+			env.rowsAfter = reweighted;
 			await clickUpdate(user);
 			await expectClosed(/reads back with the submitted values even though the gateway reported a failure/);
 		});
@@ -660,12 +668,27 @@ describe('LB rule update on the gateway, fullproxy replace', () => {
 		it('a 409 on a rule that already holds the values is a success', async () => {
 			const user = userEvent.setup();
 			mount();
-			await openUpdate(user);
+			await openUpdate(user, '');
+			await changeWeight(user);
 			create.mockResolvedValueOnce(result('invalid', 'lb.create.conflict', 409, 'The request conflicts with an existing item.'));
-			env.rowsAfter = () => [fullproxy({sel: 8, inactiveTimeOut: 45})];
+			env.rowsAfter = reweighted;
 			await clickUpdate(user);
 			await screen.findByText('The gateway reported no change, and the rule already reads back with these values.');
 		});
+	});
+
+	// The gateway builds the pool of a consistent-hash rule again for a value
+	// it sets only when it creates the pool (rules.go:4979).
+	it('asks for the rebuild when Inactive Timeout changes on a consistent-hash rule; nothing is sent before it', async () => {
+		env.rows = [fullproxy({sel: 8})];
+		const user = userEvent.setup();
+		mount();
+		await openUpdate(user);
+		create.mockResolvedValue(confirmed);
+
+		await clickUpdate(user);
+		await screen.findByRole('button', {name: 'Rebuild endpoint pool'});
+		expect(create).not.toHaveBeenCalled();
 	});
 
 	// The plan is judged on the rule read before the write, not on the rule
@@ -858,6 +881,8 @@ describe('LB rule with no endpoints, on a gateway that describes the answer', ()
 		await openUpdate(user, '');
 		create.mockResolvedValueOnce(confirmed);
 		await clickUpdate(user);
+		// A selector that moves to a consistent-hash one builds the pool again.
+		await user.click(await screen.findByRole('button', {name: 'Rebuild endpoint pool'}));
 		await waitFor(() => expect(create).toHaveBeenCalledTimes(1));
 		expect(sentBody().serviceArguments.sel).toBe(8);
 		expect(sentBody().serviceArguments).not.toHaveProperty('no_endpoint_status');

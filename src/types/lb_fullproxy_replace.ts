@@ -47,6 +47,41 @@ export const FULLPROXY_IN_PLACE_FIELDS: ReadonlySet<string> = new Set([
 ]);
 
 /**
+ * Applied by the data plane's refresh of an existing CHWBL or WRR_HASH pool
+ * (gateway rules.go:4932-4940): the sockmap mode, the prefill timeout and
+ * the ring parameters. The selector is of this group only when it moves
+ * between the two; see `planFullproxyReplace`.
+ */
+export const FULLPROXY_REFRESH_FIELDS: ReadonlySet<string> = new Set([
+	'sockMapMode',
+	'pd_prefill_timeout_sec',
+	'chwbl_prefix_hash_level',
+	'chwbl_prefix_hash_flags',
+	'chwbl_mean_load_factor',
+	'chwbl_replication',
+	'chwbl_enable_cache_salt',
+]);
+
+/**
+ * Applied by the gateway alone; no endpoint pool of a fullproxy rule holds
+ * them (gateway rules.go:4918-4926): the probe settings, the monitor, the
+ * trace type, the Endpoint Picker transport and the name. The allowed
+ * sources are of this group too (rules.go:4993-4996).
+ */
+export const FULLPROXY_GATEWAY_ONLY_FIELDS: ReadonlySet<string> = new Set([
+	'probetype',
+	'probeport',
+	'probereq',
+	'proberesp',
+	'probeTimeout',
+	'probeRetries',
+	'monitor',
+	'trace_type',
+	'eppPlaintext',
+	'name',
+]);
+
+/**
  * The members that say WHICH fullproxy rule this is. Changing one addresses a
  * different rule, so the write creates that rule and leaves this one alone.
  */
@@ -133,9 +168,20 @@ export function planFullproxyReplace(change: FullproxyChangeSet): FullproxyRepla
 	const zeroEndpointEdge =
 		change.endpointsChanged && change.zeroEndpointEdge === true && !change.allowedChanged
 		&& change.changedArguments.every(field => FULLPROXY_IN_PLACE_FIELDS.has(field) && !BACKEND_TLS_FIELDS.has(field));
-	// A consistent-hash rule is reconciled without building its pool again.
-	const consistentHash = change.selectors.some(selector => isChwblSelector(selector as IServiceArguments['sel']));
-	return inPlaceOnly || zeroEndpointEdge || consistentHash ? {kind: 'apply', fields} : {kind: 'recreate', fields};
+	// A CHWBL or WRR_HASH pool is refreshed, not built again, while only
+	// endpoints, allowed sources and fields of the three groups change
+	// (gateway rules_replace_class.go:49-64). The selector itself is refreshed
+	// only between those two. Any other field builds the pool again, as for
+	// every other selector; a field in no group is counted with those.
+	const hashed = change.selectors.map(selector => isChwblSelector(selector as IServiceArguments['sel']));
+	const refreshedHash =
+		hashed.some(Boolean)
+		&& change.changedArguments.every(field =>
+			field === 'sel'
+				? hashed.every(Boolean)
+				: FULLPROXY_IN_PLACE_FIELDS.has(field) || FULLPROXY_REFRESH_FIELDS.has(field) || FULLPROXY_GATEWAY_ONLY_FIELDS.has(field),
+		);
+	return inPlaceOnly || zeroEndpointEdge || refreshedHash ? {kind: 'apply', fields} : {kind: 'recreate', fields};
 }
 
 // Admission members whose "not declared" the gateway spells `inherit`.

@@ -147,15 +147,6 @@
     },
     {
       "model": "general",
-      "producer": "gateway",
-      "producerCommit": "00c49706f55dd1ce1372eb3ecadea5b7c6d5f2ad",
-      "swaggerSha256": "5038ec2751f26c190cf7cd90ce66b99d5e7526f0cd6646d8d43081523bd68277",
-      "surface": "a replace of a full-proxy LoadbalanceEntry whose selector is CHWBL or WRR_HASH (the endpoint pool is removed and created again when a create-only value changes)",
-      "reason": "At this gateway commit a consistent-hash pool is refreshed in place only when endpoints, the values the refresh applies, the values the gateway applies alone or the in-place values change; a change of any other value removes the pool and creates it again, as for any other selector. The edit dialog still plans every change of such a rule as applied in place and shows no warning. The request is the same either way. Closed when the plan of an edit follows the gateway's classes for a consistent-hash rule.",
-      "status": "DECLARED"
-    },
-    {
-      "model": "general",
       "producer": "oam",
       "swaggerSha256": "ad68f32609369147239029695223c2642aec72a4ecfa27509cb9cb137a6cc889",
       "surface": "POST /oam/alerts/{id}/acknowledge (user_id must match the caller; 401 and 403 added)",

@@ -77,10 +77,12 @@ request's, takes the difference as a change of a create-only value and creates
 the rule's endpoint pool again, and the edit dialog gives no warning of it. The
 case is pinned by a test and recorded in `api-spec/KNOWN_CONTRACT_GAPS.json`.
 
-The same record names a second difference found in this intake: since this
-gateway revision a replace of a `CHWBL` or `WRR_HASH` rule that changes a
-create-only value removes the endpoint pool and creates it again, while the
-edit dialog still plans every change of such a rule as applied in place.
+A second difference found in this intake is closed: since this gateway
+revision a replace of a `CHWBL` or `WRR_HASH` rule that changes a create-only
+value removes the endpoint pool and creates it again. The edit dialog now
+plans such a rule by the gateway's groups: endpoints, allowed sources, the
+values the refresh applies, the values the gateway applies alone and the
+in-place values keep the pool; any other value is announced as a rebuild.
 
 ### Metric families
 
