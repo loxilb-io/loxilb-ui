@@ -54,6 +54,10 @@ describe('LB confirm predicates', () => {
 		expect(lbRulesGone([modelPeer])([plainPeer, modelPeer])).toBe(false);
 	});
 
+	it('a deleted rule is gone while a rule that differs only in block is still listed', () => {
+		expect(lbRulesGone([lb({name: 'r', block: 1})])([lb({name: 'r', block: 2})])).toBe(true);
+	});
+
 	it('a created rule is not confirmed by a peer that merely shares VIP/port/protocol', () => {
 		// Nothing was created; only the pre-existing model-less peer is listed.
 		expect(lbRuleAppeared(modelPeer)([plainPeer])).toBe(false);

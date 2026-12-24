@@ -87,15 +87,6 @@
       "producer": "gateway",
       "producerCommit": "00c49706f55dd1ce1372eb3ecadea5b7c6d5f2ad",
       "swaggerSha256": "5038ec2751f26c190cf7cd90ce66b99d5e7526f0cd6646d8d43081523bd68277",
-      "surface": "POST /config/loadbalancer for an edit that changes a rule's identity (the request carries the id of the rule that was read)",
-      "reason": "An edit that changes the address, port, protocol, host, path or model of a rule is sent as a create of a separate rule, built from the form that was opened on the selected rule, so it carries that rule's id. The gateway refuses an id that belongs to a rule with another identity, so the edit dialog offers a change the gateway answers with 400. That refusal is also what keeps two rules from holding one name today: the create would carry the selected rule's name, the dialog deletes a named rule by its name, and the gateway's delete by name removes every rule of that name. Closed when the create no longer carries the id and the delete of a rule that shares its name with another is made by its full identity.",
-      "status": "DECLARED"
-    },
-    {
-      "model": "general",
-      "producer": "gateway",
-      "producerCommit": "00c49706f55dd1ce1372eb3ecadea5b7c6d5f2ad",
-      "swaggerSha256": "5038ec2751f26c190cf7cd90ce66b99d5e7526f0cd6646d8d43081523bd68277",
       "surface": "LoadbalanceEntry.serviceArguments frontend_tls_effective (display)",
       "reason": "The field is marked readOnly, so it is never sent and the write confirmation skips it. No view shows the frontend TLS policy the listener has installed. Closed when a rule view shows it.",
       "status": "DECLARED"

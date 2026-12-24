@@ -181,6 +181,40 @@ async function listedKeyRefusal(inst: IInstance, flavor: InstanceFlavor, rule: I
 	});
 }
 
+const isListed = (rule: IServiceConfiguration, listed: IServiceConfiguration[]) => listed.some(row => lbRuleRowId(row) === lbRuleRowId(rule));
+
+/** The rule has a name that no other listed rule has. */
+function deletesByName(rule: IServiceConfiguration, listed: IServiceConfiguration[]): boolean {
+	const name = rule.serviceArguments.name;
+	return Boolean(name) && !listed.some(row => lbRuleRowId(row) !== lbRuleRowId(rule) && row.serviceArguments.name === name);
+}
+
+/**
+ * Why the given rule gets no delete request, or null. A rule the list just
+ * read does not hold may have been removed and another made on its key, so
+ * nothing is sent for it. The delete routes by address read the host "any" as
+ * no host, so a rule with that host is deleted by name or not at all.
+ */
+function deleteRefusal(rule: IServiceConfiguration, listed: IServiceConfiguration[]): string | null {
+	if (!isListed(rule, listed)) {
+		return t('This rule is no longer on the gateway as it was selected: it was removed or its identity changed. Nothing was sent for it. The list is being read again.');
+	}
+	if (rule.serviceArguments.host === 'any' && !deletesByName(rule, listed)) {
+		return t('The host of this rule is the word "any", which the server reads as no host in a delete by address, so the request could remove another rule. Nothing was sent. This rule can be deleted only by its name, when no other rule has that name.');
+	}
+	return null;
+}
+
+/**
+ * Deletes the given rule and no other. The server's delete by name removes
+ * every rule that has the name, so it is used only for a name no other
+ * listed rule has; any other rule is deleted by its full key. `listed` is the
+ * rule list as just read.
+ */
+function deleteRule(inst: IInstance, rule: IServiceConfiguration, listed: IServiceConfiguration[]) {
+	return deletesByName(rule, listed) ? request_delete_lb_by_name(inst, rule.serviceArguments.name) : request_delete_lb_by_full_key(inst, rule);
+}
+
 export function lbServiceArgumentsPatch(edited: Record<string, any>, readBack: Record<string, any>): Record<string, any> {
 	const patch: Record<string, any> = {};
 	Object.entries(edited).forEach(([k, v]) => {
@@ -269,22 +303,27 @@ export default function LBRulePage() {
 	const handleDelete = useCallback(async () => {
 		if (!inst || selectedItems.length === 0) return;
 
-		// Delete multiple selected load balancers
-		const deletePromises = selectedItems.map(async (selectedLB) => {
-			// Name-delete works for every mode; the tuple endpoints 404 on
-			// fullproxy/L7 rules (gateway keys those differently).
-			if (selectedLB.serviceArguments.name) {
-				return request_delete_lb_by_name(inst, selectedLB.serviceArguments.name);
-			}
+		// Which route names exactly the selected rule depends on the names the
+		// other rules have now, so the list is read first.
+		let listed: IServiceConfiguration[];
+		try {
+			listed = await query_get_load_balancer_config_all(inst);
+		} catch {
+			showDeleteError('load balancer rule(s)', t('The rule list could not be read, so nothing was sent. Try again.'));
+			return;
+		}
 
-			return request_delete_lb_by_full_key(inst, selectedLB);
-		});
-
-		const results = await Promise.all(deletePromises);
+		// Delete multiple selected load balancers. A rule with a refusal gets
+		// no request and counts as failed with the refusal as its error.
+		const refusals = selectedItems.map(selectedLB => deleteRefusal(selectedLB, listed));
+		const results = await Promise.all(selectedItems.map((selectedLB, i) => (refusals[i] === null ? deleteRule(inst, selectedLB, listed) : null)));
 		invalidateCapabilities();
+		// The table shows a row the gateway no longer has: read the list again.
+		if (selectedItems.some(selectedLB => !isListed(selectedLB, listed))) void refetch();
 		// {result:"fail"} envelopes now map to failed — a dataplane-rejected
 		// delete can no longer be counted as succeeded.
-		const failures = results.filter(res => res.status !== 'confirmed');
+		const errors = results.map((res, i) => (res === null ? refusals[i] : res.status === 'confirmed' ? null : opErrorText(res)));
+		const failures = errors.filter((error): error is string => error !== null);
 
 		if (failures.length === 0) {
 			set_selected_rows([]);
@@ -296,12 +335,12 @@ export default function LBRulePage() {
 			// Partial success: the error popup already carries the outcome, so
 			// reconcile silently — but only against the rules that actually
 			// went (Promise.all preserves order, so results[i] is selectedItems[i]).
-			showDeleteError('load balancer rule(s)', t('{{succeeded}} succeeded, {{failed}} failed. {{error}}', {succeeded: results.length - failures.length, failed: failures.length, error: opErrorText(failures[0])}));
-			const deleted = selectedItems.filter((_, i) => results[i].status === 'confirmed');
+			showDeleteError('load balancer rule(s)', t('{{succeeded}} succeeded, {{failed}} failed. {{error}}', {succeeded: results.length - failures.length, failed: failures.length, error: failures[0]}));
+			const deleted = selectedItems.filter((_, i) => errors[i] === null);
 			await reconcile({refetch: fromQueryRefetch(refetch), confirm: lbRulesGone(deleted)});
 		} else {
 			// All failed
-			showDeleteError('load balancer rule(s)', opErrorText(failures[0]));
+			showDeleteError('load balancer rule(s)', failures[0]);
 		}
 	}, [inst, selectedItems, showDeleteError, refetch, report, reconcile, invalidateCapabilities]);
 
@@ -495,8 +534,16 @@ export default function LBRulePage() {
 				// Plain loxilb: the write sends the rule again in place (or
 				// deletes and re-creates it), and only identity can be read.
 				let inPlaceIdentityOnly = false;
-				let successText = t('Load balancer rule updated successfully.');
+				const successText = t('Load balancer rule updated successfully.');
 				if (editStrategy === 'create') {
+					// A different address, port, protocol, host, path or model
+					// names a different rule, and the server refuses a create
+					// that carries the id of the rule that was read. An edit
+					// cannot move a rule: nothing is read and nothing is sent.
+					if (keyChanged) {
+						showUpdateError('load balancer rule', t('An edit cannot change the address, port, protocol, host, path or model of a rule; these identify the rule. Nothing was sent. To move the rule, add a rule with the new values and delete this one; when only the path match mode changes, delete this one first.'));
+						return 'keep-open';
+					}
 					// The write below adds a rule; it removes nothing, once no
 					// other listed rule holds the key it is sent under.
 					const created = withNoEndpointStatusForShape(serviceConfig);
@@ -505,9 +552,8 @@ export default function LBRulePage() {
 						showUpdateError('load balancer rule', refusal);
 						return 'keep-open';
 					}
-					if (keyChanged) successText = t('A separate rule was created under the new identity. The rule that was selected is unchanged.');
-					// The VIP/port/proto composite key is immutable under PATCH —
-					// changing it means a different rule, so fall back to re-POST.
+					// The rule was read without an address, port or protocol,
+					// so no write in place can name it: it is sent as a create.
 					// The form was seeded with the selected rule, so a frontend
 					// mTLS object that rule was read with is the rule's own.
 					const asRead: LBCreateBodyOptions = {keepFrontendMtls: selectedLB.serviceArguments.mtls_frontend !== undefined};
@@ -713,10 +759,14 @@ export default function LBRulePage() {
 							showUpdateError('load balancer rule', t('The rule could not be read from the gateway before the change, so nothing was sent. Try again.'));
 							return 'keep-open';
 						}
-						const fresh = freshAll.find(
-							lb => lb.serviceArguments?.externalIP === osa.externalIP && lb.serviceArguments?.port === osa.port && lb.serviceArguments?.protocol === osa.protocol,
-						);
-						const base = fresh ?? selectedLB;
+						// Found by its full identity, never by address, port and
+						// protocol, which a sibling host or block rule shares.
+						const base = freshAll.find(lb => lbRuleRowId(lb) === lbRuleRowId(selectedLB));
+						if (!base) {
+							showUpdateError('load balancer rule', t('This rule is no longer on the gateway as it was selected: it was removed or its identity changed. Nothing was sent. Refresh the list and start the edit again.'));
+							void refetch();
+							return;
+						}
 						const stripReadFields = (eps: any[]) => (eps ?? []).map(({state, counter, ...ep}: any) => ep);
 						const upsert: IServiceConfiguration = {
 							serviceArguments: {...base.serviceArguments, ...saPatch} as any,
@@ -725,9 +775,12 @@ export default function LBRulePage() {
 							allowedSources: (allowedChanged ? serviceConfig.allowedSources : base.allowedSources) ?? [],
 						};
 						if (Object.keys(saPatch).length > 0 || secondaryChanged || allowedChanged) {
-							const del = osa.name
-								? await request_delete_lb_by_name(inst, osa.name)
-								: await request_delete_lb_by_full_key(inst, selectedLB);
+							const refusal = deleteRefusal(selectedLB, freshAll);
+							if (refusal !== null) {
+								showUpdateError('load balancer rule', refusal);
+								return 'keep-open';
+							}
+							const del = await deleteRule(inst, selectedLB, freshAll);
 							if (del.status !== 'confirmed') {
 								invalidateCapabilities();
 								// A delete removes the rule or leaves it; it does not
@@ -747,8 +800,8 @@ export default function LBRulePage() {
 						inPlaceIdentityOnly = true;
 					}
 				}
-				// A key-changed edit creates a rule and the upsert deletes and
-				// re-creates one: both move the slot budget.
+				// A create adds a rule and the upsert deletes and re-creates
+				// one: both move the slot budget.
 				invalidateCapabilities();
 				if (res.status === 'confirmed') {
 					// The delete+re-create strategy can move the rule's key, so

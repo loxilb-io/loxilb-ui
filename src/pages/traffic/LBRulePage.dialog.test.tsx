@@ -192,6 +192,7 @@ vi.mock('components/input/IPListInputForm', () => ({
 const create = vi.mocked(lb.request_create_load_balancer_config);
 const patch = vi.mocked(lb.request_patch_load_balancer_config);
 const deleteByName = vi.mocked(lb.request_delete_lb_by_name);
+const deleteByKey = vi.mocked(lb.request_delete_lb_by_full_key);
 const readAll = vi.mocked(lb.query_get_load_balancer_config_all);
 const readProfile = vi.mocked(profiles.query_get_model_profile);
 
@@ -286,6 +287,7 @@ beforeEach(async () => {
 	create.mockReset();
 	patch.mockReset();
 	deleteByName.mockReset();
+	deleteByKey.mockReset();
 	readAll.mockReset();
 	readProfile.mockReset();
 });
@@ -300,6 +302,10 @@ afterEach(cleanup);
 // protocol, host (ASCII case folded), path prefix, match mode and model.
 const SAME_KEY = (name: string) => `A rule with the same address, port, protocol, host, path and model already exists (${name}). Nothing was sent. Edit that rule instead.`;
 const LIST_UNREAD = 'The rule list could not be read, so nothing was sent. Try again.';
+const IDENTITY_FIXED = 'An edit cannot change the address, port, protocol, host, path or model of a rule; these identify the rule. Nothing was sent. To move the rule, add a rule with the new values and delete this one; when only the path match mode changes, delete this one first.';
+// The error dialog shows a message in two parts, split at its first ": ".
+const NOT_LISTED = ['This rule is no longer on the gateway as it was selected', 'it was removed or its identity changed. Nothing was sent for it. The list is being read again.'];
+const HOST_ANY = 'The host of this rule is the word "any", which the server reads as no host in a delete by address, so the request could remove another rule. Nothing was sent. This rule can be deleted only by its name, when no other rule has that name.';
 const CREATE_TYPED = {'Rule Name': 'typed-rule', 'External IP': '192.0.2.20', 'Port Min': '8080', 'Inactive Timeout': '45'};
 
 describe('LB rule create', () => {
@@ -442,6 +448,19 @@ describe('LB rule create', () => {
 	it('pin: sends a create beside a listed rule on the same address, port and host with a model', async () => {
 		env.rows = [rule(), rule({name: 'serving', externalIP: '192.0.2.20', port: 8080, mode: 4, host: 'api.example', model_name: 'llama'})];
 		env.aiSeed = {mode: 4, host: 'api.example'};
+		const user = userEvent.setup();
+		mount();
+		await openCreate(user);
+		create.mockResolvedValueOnce(confirmed);
+
+		await user.click(within(formDialog()!).getByRole('button', {name: 'Create'}));
+		await screen.findByText('Added successfully.');
+		expect(create).toHaveBeenCalledTimes(1);
+	});
+
+	// The block is a member of the rule key, and the form sends block 0.
+	it('sends a create beside a listed rule on the same key with another block', async () => {
+		env.rows = [rule(), rule({name: 'serving', externalIP: '192.0.2.20', port: 8080, block: 7})];
 		const user = userEvent.setup();
 		mount();
 		await openCreate(user);
@@ -745,30 +764,56 @@ describe('LB rule update on the gateway, fullproxy replace', () => {
 		});
 	});
 
-	it('a changed host creates a separate rule; a refused create keeps the form', async () => {
+	// A different host, path or model names a different rule, and the gateway
+	// refuses a create that carries the id of the rule that was read. The edit
+	// is refused in the dialog: no list is read and nothing is sent.
+	it('a changed host is refused before anything is sent and keeps the form', async () => {
 		const user = userEvent.setup();
 		mount();
 		await openUpdate(user, '');
 		await fill(user, 'Host', 'other.example');
-		create.mockResolvedValueOnce(invalid);
+		create.mockResolvedValue(confirmed);
+		const reads = readAll.mock.calls.length;
+
 		await clickUpdate(user);
+		await waitFor(() => expect(errorDialog()).not.toBeNull());
+		expect(within(errorDialog()!).getByText(IDENTITY_FIXED)).toBeTruthy();
 		await expectFormKept(user, 'Update', {Host: 'other.example'});
+		expect(create).not.toHaveBeenCalled();
+		expect(readAll.mock.calls.length).toBe(reads);
 	});
 
-	// table-select selects every row of the list, so the other rule is only
-	// in the list read before the write.
-	it('refuses an edit that moves the host onto the key of another listed rule; nothing is sent', async () => {
+	it('a changed path prefix is refused before anything is sent and keeps the form', async () => {
 		const user = userEvent.setup();
 		mount();
 		await openUpdate(user, '');
-		await fill(user, 'Host', 'other.example');
-		readAll.mockResolvedValueOnce([fullproxy(), fullproxy({name: 'fp2', host: 'other.example'})]);
+		await fill(user, 'Path Prefix', '/v1');
+		create.mockResolvedValue(confirmed);
+		const reads = readAll.mock.calls.length;
+
+		await clickUpdate(user);
+		await waitFor(() => expect(errorDialog()).not.toBeNull());
+		expect(within(errorDialog()!).getByText(IDENTITY_FIXED)).toBeTruthy();
+		await expectFormKept(user, 'Update', {'Path Prefix': '/v1'});
+		expect(create).not.toHaveBeenCalled();
+		expect(readAll.mock.calls.length).toBe(reads);
+	});
+
+	// A create that repeats the host, path prefix and model of a listed rule
+	// with another match mode is refused by the gateway, so the sentence says
+	// to delete the rule first.
+	it('a changed path match mode alone is refused with the sentence that says to delete this rule first', async () => {
+		env.rows = [fullproxy({path_prefix: '/v1', path_match_mode: 'prefix'})];
+		env.aiSeed = {path_match_mode: 'exact'};
+		const user = userEvent.setup();
+		mount();
+		await openUpdate(user, '');
 		create.mockResolvedValue(confirmed);
 
 		await clickUpdate(user);
 		await waitFor(() => expect(errorDialog()).not.toBeNull());
-		expect(within(errorDialog()!).getByText(SAME_KEY('fp2'))).toBeTruthy();
-		await expectFormKept(user, 'Update', {Host: 'other.example'});
+		expect(within(errorDialog()!).getByText(IDENTITY_FIXED)).toBeTruthy();
+		await expectFormKept(user, 'Update', {});
 		expect(create).not.toHaveBeenCalled();
 	});
 
@@ -1078,6 +1123,81 @@ describe('LB rule update on plain loxilb', () => {
 		await expectClosed(/no longer listed on the gateway/);
 	});
 
+	// The delete by name removes every rule that has the name. table-select
+	// selects every row of the list, so the other rule is only in the list
+	// read before the write.
+	it('an edit that deletes and re-creates a rule whose name another listed rule has deletes it by full key', async () => {
+		const user = userEvent.setup();
+		mount();
+		await openUpdate(user);
+		readAll.mockResolvedValueOnce([rule(), rule({externalIP: '192.0.2.11'})]);
+		deleteByName.mockResolvedValue(result('confirmed', 'lb.delete.ok', 200));
+		deleteByKey.mockResolvedValue(result('confirmed', 'lb.delete.ok', 200));
+		create.mockResolvedValue(confirmed);
+		await clickUpdate(user);
+
+		await waitFor(() => expect(create).toHaveBeenCalled());
+		expect(deleteByName).not.toHaveBeenCalled();
+		expect(deleteByKey).toHaveBeenCalledTimes(1);
+		expect(deleteByKey.mock.calls[0][1]).toEqual(rule());
+	});
+
+	// A rule on the same address, port and protocol with another host is
+	// another rule: the rule to create again is found by its full identity.
+	it('re-creates the rule from its own values, not from a sibling on the same address, port and protocol', async () => {
+		const user = userEvent.setup();
+		mount();
+		await openUpdate(user);
+		readAll.mockResolvedValueOnce([rule({name: 'sibling', host: 'other.example', inactiveTimeOut: 99}), rule()]);
+		deleteByName.mockResolvedValue(result('confirmed', 'lb.delete.ok', 200));
+		deleteByKey.mockResolvedValue(result('confirmed', 'lb.delete.ok', 200));
+		create.mockResolvedValue(confirmed);
+		await clickUpdate(user);
+
+		await waitFor(() => expect(create).toHaveBeenCalled());
+		expect(deleteByName.mock.calls.map(call => call[1])).toEqual(['r1']);
+		expect(deleteByKey).not.toHaveBeenCalled();
+		expect(create.mock.calls[0][1].serviceArguments).toMatchObject({name: 'r1', inactiveTimeOut: 45});
+		expect(create.mock.calls[0][1].serviceArguments.host).toBeUndefined();
+	});
+
+	it('a rule that is no longer listed before the delete and re-create gets no request and the form closes with the reason', async () => {
+		const user = userEvent.setup();
+		mount();
+		await openUpdate(user);
+		readAll.mockResolvedValueOnce([rule({name: 'sibling', host: 'other.example'})]);
+		deleteByName.mockResolvedValue(result('confirmed', 'lb.delete.ok', 200));
+		deleteByKey.mockResolvedValue(result('confirmed', 'lb.delete.ok', 200));
+		create.mockResolvedValue(confirmed);
+		await clickUpdate(user);
+
+		await expectClosed(/no longer on the gateway as it was selected/);
+		expect(deleteByName).not.toHaveBeenCalled();
+		expect(deleteByKey).not.toHaveBeenCalled();
+		expect(create).not.toHaveBeenCalled();
+	});
+
+	// The delete routes by address read the host "any" as no host, so such a
+	// rule is not deleted by its full key.
+	it('an edit that deletes and re-creates a rule whose host is the word any and whose name another listed rule has sends nothing and keeps the form', async () => {
+		env.rows = [rule({host: 'any'})];
+		const user = userEvent.setup();
+		mount();
+		await openUpdate(user);
+		readAll.mockResolvedValueOnce([rule({host: 'any'}), rule({externalIP: '192.0.2.11'})]);
+		deleteByName.mockResolvedValue(result('confirmed', 'lb.delete.ok', 200));
+		deleteByKey.mockResolvedValue(result('confirmed', 'lb.delete.ok', 200));
+		create.mockResolvedValue(confirmed);
+		await clickUpdate(user);
+
+		await waitFor(() => expect(errorDialog()).not.toBeNull());
+		expect(within(errorDialog()!).getByText(HOST_ANY)).toBeTruthy();
+		await expectFormKept(user, 'Update', {'Inactive Timeout': '45'});
+		expect(deleteByName).not.toHaveBeenCalled();
+		expect(deleteByKey).not.toHaveBeenCalled();
+		expect(create).not.toHaveBeenCalled();
+	});
+
 	// Identity is all plain loxilb can be compared by, and it cannot show an
 	// unchanged endpoint set, so the form closes; and nothing is claimed
 	// about the values of a rule that is still listed.
@@ -1117,6 +1237,10 @@ async function deleteSelected(user: ReturnType<typeof userEvent.setup>) {
 }
 
 describe('LB rule delete', () => {
+	beforeEach(() => {
+		readAll.mockImplementation(async () => env.rows);
+	});
+
 	it.each(DELETE_REFUSALS)('a delete refused with %s shows the mapped text and what the server added', async (_name, answer, added) => {
 		const user = userEvent.setup();
 		mount();
@@ -1151,6 +1275,140 @@ describe('LB rule delete', () => {
 		expect(text).toContain(deleteHeadline());
 		expect(text).toContain('The request was rejected as invalid.');
 		expect(text).not.toContain('internal server prose');
+	});
+});
+
+// The delete by name removes every rule that has the name, so the list is
+// read before a delete and a rule goes by name only when no other listed
+// rule has its name. table-select selects every row of the table, so a rule
+// that is only in the list read before the delete is not selected.
+describe('LB rule delete, exactly the selected rule', () => {
+	const deleted = result('confirmed', 'lb.delete.ok', 200, 'Operation completed successfully.');
+	const sameName = rule({externalIP: '192.0.2.11'});
+
+	beforeEach(() => {
+		readAll.mockImplementation(async () => env.rows);
+		deleteByName.mockResolvedValue(deleted);
+		deleteByKey.mockResolvedValue(deleted);
+	});
+
+	async function deleteAndWait(user: ReturnType<typeof userEvent.setup>, count: number) {
+		await user.click(screen.getByRole('button', {name: 'table-select'}));
+		await user.click(screen.getByRole('button', {name: 'table-delete'}));
+		await screen.findByText(`Deleted ${count} item(s) successfully.`);
+	}
+
+	it('pin: a rule whose name no other listed rule has is deleted by name', async () => {
+		env.rows = [rule({id: 'id-1'})];
+		readAll.mockResolvedValueOnce([rule({id: 'id-1', inactiveTimeOut: 60}), rule({id: 'id-2', name: 'r2', externalIP: '192.0.2.11'})]);
+		const user = userEvent.setup();
+		mount();
+
+		await deleteAndWait(user, 1);
+		expect(deleteByName).toHaveBeenCalledTimes(1);
+		expect(deleteByName.mock.calls[0][1]).toBe('r1');
+		expect(deleteByKey).not.toHaveBeenCalled();
+	});
+
+	it('a rule whose name another listed rule has is deleted by its full key', async () => {
+		readAll.mockResolvedValueOnce([rule(), sameName]);
+		const user = userEvent.setup();
+		mount();
+
+		await deleteAndWait(user, 1);
+		expect(deleteByName).not.toHaveBeenCalled();
+		expect(deleteByKey).toHaveBeenCalledTimes(1);
+		expect(deleteByKey.mock.calls[0][1]).toEqual(rule());
+	});
+
+	it('two selected rules of one name are each deleted by full key', async () => {
+		env.rows = [rule(), sameName];
+		const user = userEvent.setup();
+		mount();
+
+		await deleteAndWait(user, 2);
+		expect(deleteByName).not.toHaveBeenCalled();
+		expect(deleteByKey.mock.calls.map(call => call[1])).toEqual([rule(), sameName]);
+	});
+
+	// Another client may have deleted the selected rule and made one on the
+	// same key: a rule the list just read does not hold gets no request.
+	it('a rule that is no longer listed gets no request and the error says so', async () => {
+		readAll.mockResolvedValueOnce([sameName]);
+		const user = userEvent.setup();
+		mount();
+
+		const text = await deleteSelected(user);
+		expect(text).toContain(deleteHeadline());
+		for (const part of NOT_LISTED) expect(text).toContain(part);
+		expect(deleteByName).not.toHaveBeenCalled();
+		expect(deleteByKey).not.toHaveBeenCalled();
+		expect(env.refetch).toHaveBeenCalled();
+	});
+
+	it('of two selected rules the one no longer listed gets no request and the other is deleted', async () => {
+		const other = rule({id: 'id-9', name: 'r2', externalIP: '192.0.2.11'});
+		env.rows = [rule({id: 'id-1'}), other];
+		readAll.mockResolvedValueOnce([rule({id: 'id-2'}), other]);
+		const user = userEvent.setup();
+		mount();
+
+		const text = await deleteSelected(user);
+		expect(text).toContain(deleteHeadline());
+		expect(text).toContain('1 succeeded, 1 failed.');
+		for (const part of NOT_LISTED) expect(text).toContain(part);
+		expect(deleteByName.mock.calls.map(call => call[1])).toEqual(['r2']);
+		expect(deleteByKey).not.toHaveBeenCalled();
+		expect(env.refetch).toHaveBeenCalled();
+	});
+
+	// Rules read without an id that differ only in block are two rules.
+	it('of two rules of one name that differ only in block the selected one is deleted by its full key', async () => {
+		env.rows = [rule({block: 1})];
+		readAll.mockResolvedValueOnce([rule({block: 1}), rule({block: 2})]);
+		const user = userEvent.setup();
+		mount();
+
+		await deleteAndWait(user, 1);
+		expect(deleteByName).not.toHaveBeenCalled();
+		expect(deleteByKey).toHaveBeenCalledTimes(1);
+		expect(deleteByKey.mock.calls[0][1]).toEqual(rule({block: 1}));
+	});
+
+	// The delete routes by address read the host "any" as no host.
+	it('a rule whose host is the word any and whose name another listed rule has is refused before anything is sent', async () => {
+		env.rows = [rule({host: 'any'})];
+		readAll.mockResolvedValueOnce([rule({host: 'any'}), sameName]);
+		const user = userEvent.setup();
+		mount();
+
+		const text = await deleteSelected(user);
+		expect(text).toContain(deleteHeadline());
+		expect(text).toContain(HOST_ANY);
+		expect(deleteByName).not.toHaveBeenCalled();
+		expect(deleteByKey).not.toHaveBeenCalled();
+	});
+
+	it('pin: a rule whose host is the word any and whose name no other listed rule has is deleted by name', async () => {
+		env.rows = [rule({host: 'any'})];
+		const user = userEvent.setup();
+		mount();
+
+		await deleteAndWait(user, 1);
+		expect(deleteByName.mock.calls.map(call => call[1])).toEqual(['r1']);
+		expect(deleteByKey).not.toHaveBeenCalled();
+	});
+
+	it('a list that cannot be read before a delete sends nothing', async () => {
+		readAll.mockRejectedValueOnce(new Error('read failed'));
+		const user = userEvent.setup();
+		mount();
+
+		const text = await deleteSelected(user);
+		expect(text).toContain(deleteHeadline());
+		expect(text).toContain('The rule list could not be read, so nothing was sent. Try again.');
+		expect(deleteByName).not.toHaveBeenCalled();
+		expect(deleteByKey).not.toHaveBeenCalled();
 	});
 });
 
