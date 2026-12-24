@@ -30,6 +30,17 @@ describe('canonical LB rule identity', () => {
 			expect(lbRuleRowId(peer)).not.toBe(lbRuleRowId(base));
 		}
 	});
+
+	// The block is a member of the rule key on both servers.
+	it('gives rules that differ only in block different row ids', () => {
+		expect(canonicalLBRuleIdentity(rule({block: 1}))).not.toBe(canonicalLBRuleIdentity(rule({block: 2})));
+		expect(lbRuleRowId(rule({block: 1}))).not.toBe(lbRuleRowId(rule({block: 2})));
+	});
+
+	it('counts an absent block as block 0', () => {
+		expect(canonicalLBRuleIdentity(rule({block: 0}))).toBe(canonicalLBRuleIdentity(rule()));
+		expect(canonicalLBRuleIdentity(rule({block: 1}))).not.toBe(canonicalLBRuleIdentity(rule()));
+	});
 });
 
 describe('full-key LB delete path', () => {
@@ -191,6 +202,12 @@ describe('the gateway key of a rule', () => {
 
 	it('tells another path prefix apart', () => {
 		expect(sameLBRuleKey(routed({path_prefix: '/v1'}), routed({path_prefix: '/v2'}))).toBe(false);
+	});
+
+	it('tells another block apart, an absent block being block 0', () => {
+		expect(sameLBRuleKey(routed({block: 1}), routed({block: 2}))).toBe(false);
+		expect(sameLBRuleKey(routed({block: 1}), routed())).toBe(false);
+		expect(sameLBRuleKey(routed({block: 0}), routed())).toBe(true);
 	});
 
 	// Plain loxilb keys the host as it was sent.

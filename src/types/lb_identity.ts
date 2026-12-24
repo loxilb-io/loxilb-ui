@@ -4,7 +4,7 @@ import {IServiceArguments, IServiceConfiguration} from './load_balancer';
  * Canonical identity shared by LB tables, selection, edit and delete.
  *
  * The Gateway can legitimately return rules that share VIP/port/protocol and
- * differ only by host, path, range or model. Keeping the readable canonical
+ * differ only by host, path, range, model or block. Keeping the readable canonical
  * value separate from presentation makes the identity contract explicit.
  */
 export function canonicalLBRuleIdentity(configuration: IServiceConfiguration): string {
@@ -19,6 +19,8 @@ export function canonicalLBRuleIdentity(configuration: IServiceConfiguration): s
 		args.path_match_mode ?? '',
 		args.model_name ?? '',
 		args.name ?? '',
+		// An absent block is block 0.
+		args.block || 0,
 	]);
 }
 
@@ -35,7 +37,7 @@ export function foldHostCase(host: string): string {
 /**
  * Two rules on one key of the gateway (rules.go ruleKey): address, port and
  * range, protocol, host with its ASCII capitals folded, path prefix, match
- * mode and model. Name and id are not part of it, so a create on the key of
+ * mode, model and block. Name and id are not part of it, so a create on the key of
  * a listed rule replaces that rule. Plain loxilb keys the host as it was
  * sent (rules.go ruleTuples): compare there with `foldHost: false`.
  */
@@ -51,6 +53,8 @@ export function sameLBRuleKey(a: IServiceConfiguration, b: IServiceConfiguration
 		// "disabled" is stored as nothing.
 		args.path_match_mode === 'disabled' ? '' : args.path_match_mode ?? '',
 		args.model_name ?? '',
+		// An absent block is block 0.
+		args.block || 0,
 	]);
 	return key(a.serviceArguments) === key(b.serviceArguments);
 }
