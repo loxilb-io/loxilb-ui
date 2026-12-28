@@ -119,9 +119,9 @@ are present whenever the datapath gate is open. That last point is recorded in
 
 No form control, view or panel is added. The surfaces the UI now vendors and
 does not serve are recorded in `api-spec/KNOWN_CONTRACT_GAPS.json`, among them
-the eight `LB-RADIX-*` contract relations, the `frontend_client_ca_cert_id`
-capability and the `BfdEntry.interval` maximum of 4294967295, for which the
-BFD form has no check yet.
+the eight `LB-RADIX-*` contract relations and the `frontend_client_ca_cert_id`
+capability. The `BfdEntry.interval` maximum of 4294967295 was recorded there
+too; the BFD form now refuses a larger value.
 
 ## Intake of producer revision `901db0b645afc47b7ca09d4faf6b887df5c7760e`
 
@@ -137,9 +137,9 @@ texts, some of which state behavior more exactly.
 
 | Change | What the UI does |
 |---|---|
-| `POST /config/tunnel/vxlan` declares 404 for a missing endpoint interface. The gateway already answered so at the previous revision | The create fails with the general sentence and the dialog stays open as typed; it does not say that the interface is missing |
-| `BfdEntry`: the minimum interval also holds for an existing session, and every new session needs a `sourceIp` | The form checks neither; recorded in `api-spec/KNOWN_CONTRACT_GAPS.json` |
-| `sync` of an IPv4 or IPv6 address: the codes 0 to 5 are described | The table shows a number, and 5 (in progress) as an error; recorded in the same file |
+| `POST /config/tunnel/vxlan` declares 404 for a missing endpoint interface. The gateway already answered so at the previous revision | The error names the endpoint interface that does not exist, and the dialog stays open as typed |
+| `BfdEntry`: the minimum interval also holds for an existing session, and every new session needs a `sourceIp` | The form refuses both with a field error before anything is sent |
+| `sync` of an IPv4 or IPv6 address: the codes 0 to 5 are described | The table shows each code as text, and 5 (in progress) not as an error |
 | A create of a listed firewall rule, mirror or policer answers 409 and changes nothing (a firewall mark made by the gateway is the exception) | The pages stop a listed duplicate before sending |
 
 No service argument was added, so the confirmation rules are unchanged. The
@@ -175,8 +175,10 @@ events; with the datapath down it reads "Not available".
 ### Contract gaps
 
 Closed: the prerequisites that only restated the gate, and the picker
-connection state, which the rule detail view already showed. Widened: the BFD
-limits. Added: the `sync` codes of IP addresses.
+connection state, which the rule detail view already showed. Closed since: the
+BFD limits, which the form now checks, and the `sync` codes of IP addresses,
+which the table now shows as text. Added since: the `sync` codes of a mirror,
+which the spec does not state.
 
 ## Local browser regression versus integrated qualification
 

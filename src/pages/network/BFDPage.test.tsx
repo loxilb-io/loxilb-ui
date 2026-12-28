@@ -1,6 +1,6 @@
 //---------------------------------------------------------
-// BFD Add dialog: the gateway's limits for a new session are checked in the
-// form, per field, before anything is sent.
+// BFD Add dialog: the gateway's limits for a new and for an existing session
+// are checked in the form, per field, before anything is sent.
 //
 // The page is rendered with its table replaced by a probe; the dialog's
 // contents (the form element the page hands to the popup) are rendered by the
@@ -25,6 +25,7 @@ const state = vi.hoisted(() => ({
 const OK = {status: 'confirmed', code: 'ok', localeKey: 'ok', retryable: false};
 const LISTED_IP = '192.0.2.20';
 const NEW_IP = '192.0.2.10';
+const SOURCE_IP = '192.0.2.1';
 
 vi.mock('hooks/instanceHook', () => ({useInstanceFromURL: () => ({id: 1, name: 'gw'})}));
 vi.mock('hooks/popupHook', () => ({
@@ -84,8 +85,12 @@ const addEnabled = () => state.enableYes[state.enableYes.length - 1] === true;
 
 const INTERVAL = 'Interval (μs)';
 const RETRY = 'Retry Count';
+const SOURCE = 'Source IP';
 const INTERVAL_MSG = 'At least 100000 μs for a new session.';
 const RETRY_MSG = 'At least 1 for a new session.';
+const SOURCE_MSG = 'Required for a new session.';
+const MAX_MSG = 'At most 4294967295 μs.';
+const EXISTING_MSG = '0, or at least 100000 μs.';
 const KEEP_MSG = '0 keeps the current value.';
 
 describe('BFD Add dialog: a new session', () => {
@@ -94,6 +99,7 @@ describe('BFD Add dialog: a new session', () => {
 		type(INTERVAL, '100000');
 		type(RETRY, '1');
 		type('Remote IP', NEW_IP);
+		type(SOURCE, SOURCE_IP);
 		expect(addEnabled()).toBe(true);
 
 		type(INTERVAL, '99999');
@@ -114,6 +120,7 @@ describe('BFD Add dialog: a new session', () => {
 		type(INTERVAL, '100000');
 		type(RETRY, '0');
 		type('Remote IP', NEW_IP);
+		type(SOURCE, SOURCE_IP);
 
 		expect(input(RETRY).getAttribute('aria-invalid')).toBe('true');
 		expect(input(INTERVAL).getAttribute('aria-invalid')).toBe('false');
@@ -125,6 +132,39 @@ describe('BFD Add dialog: a new session', () => {
 		expect(input(RETRY).getAttribute('aria-invalid')).toBe('false');
 		expect(screen.queryByText(RETRY_MSG)).toBeNull();
 		expect(addEnabled()).toBe(true);
+	});
+
+	it('marks only the source IP field when it is empty, keeps Add disabled, and clears both on an address', () => {
+		openAdd();
+		type(INTERVAL, '100000');
+		type(RETRY, '1');
+		type('Remote IP', NEW_IP);
+
+		expect(input(SOURCE).getAttribute('aria-invalid')).toBe('true');
+		expect(input(INTERVAL).getAttribute('aria-invalid')).toBe('false');
+		expect(input(RETRY).getAttribute('aria-invalid')).toBe('false');
+		expect(screen.getByText(SOURCE_MSG)).toBeTruthy();
+		expect(addEnabled()).toBe(false);
+
+		type(SOURCE, SOURCE_IP);
+		expect(input(SOURCE).getAttribute('aria-invalid')).toBe('false');
+		expect(screen.queryByText(SOURCE_MSG)).toBeNull();
+		expect(addEnabled()).toBe(true);
+	});
+
+	it('marks the interval field for 4294967296 and keeps Add disabled', () => {
+		openAdd();
+		type('Remote IP', NEW_IP);
+		type(SOURCE, SOURCE_IP);
+		type(RETRY, '1');
+		type(INTERVAL, '4294967295');
+		expect(input(INTERVAL).getAttribute('aria-invalid')).toBe('false');
+		expect(addEnabled()).toBe(true);
+
+		type(INTERVAL, '4294967296');
+		expect(input(INTERVAL).getAttribute('aria-invalid')).toBe('true');
+		expect(screen.getByText(MAX_MSG)).toBeTruthy();
+		expect(addEnabled()).toBe(false);
 	});
 
 	it('shows no field message before the Remote IP is a valid address', () => {
@@ -139,6 +179,7 @@ describe('BFD Add dialog: a new session', () => {
 	it('sends the same request body as before for a valid new session', async () => {
 		openAdd();
 		type('Remote IP', NEW_IP);
+		type(SOURCE, SOURCE_IP);
 		type(INTERVAL, '100000');
 		type(RETRY, '1');
 
@@ -147,7 +188,7 @@ describe('BFD Add dialog: a new session', () => {
 		});
 		expect(state.createBfd).toHaveBeenCalledTimes(1);
 		const body = JSON.parse(JSON.stringify(state.createBfd.mock.calls[0][1]));
-		expect(body).toEqual({remoteIp: NEW_IP, interval: 100000, retryCount: 1});
+		expect(body).toEqual({remoteIp: NEW_IP, sourceIp: SOURCE_IP, interval: 100000, retryCount: 1});
 	});
 });
 
@@ -162,6 +203,19 @@ describe('BFD Add dialog: an existing session', () => {
 		expect(input(INTERVAL).getAttribute('aria-invalid')).toBe('false');
 		expect(input(RETRY).getAttribute('aria-invalid')).toBe('false');
 		expect(addEnabled()).toBe(true);
+	});
+
+	it('marks the interval field for 99999 and keeps Add disabled', () => {
+		openAdd();
+		type('Remote IP', LISTED_IP);
+		type(RETRY, '0');
+		type(INTERVAL, '99999');
+
+		expect(input(INTERVAL).getAttribute('aria-invalid')).toBe('true');
+		expect(screen.getByText(EXISTING_MSG)).toBeTruthy();
+		// An existing session keeps its source IP, so none is asked for.
+		expect(input(SOURCE).getAttribute('aria-invalid')).toBe('false');
+		expect(addEnabled()).toBe(false);
 	});
 });
 

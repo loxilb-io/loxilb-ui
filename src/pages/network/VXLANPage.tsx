@@ -178,8 +178,9 @@ export default function VxLANPage() {
 			async () => {
 				if (!instanceRef.current) return;
 
-				// The gateway answers a VXLAN ID it already has with a failure
-				// that names no reason. Such a create is not sent.
+				// Gateway v0.9.9.2 answers a VXLAN ID it already has with a
+				// failure that names no reason, gateway 901db0b6 with a 409.
+				// Such a create is not sent.
 				const vxlanID = Number(instanceRef.current.vxlanID);
 				const listed = listedRef.current.find(item => item.vxlanID === vxlanID);
 				if (listed) {
@@ -194,8 +195,11 @@ export default function VxLANPage() {
 					refetch();
 					return;
 				}
+				// The gateway's 404 means that the endpoint interface does not
+				// exist; a 404 of the management backend is about the instance.
+				const noInterface = res.httpStatus === 404 && res.origin !== 'oam';
 				// A save that does not go through keeps the form as typed.
-				showAddError('VXLAN', opErrorText(res));
+				showAddError('VXLAN', noInterface ? t('The endpoint interface {{name}} does not exist on this gateway.', {name: instanceRef.current.epIntf}) : opErrorText(res));
 				if (res.status === 'unknown') void refetch();
 				return 'keep-open';
 			},

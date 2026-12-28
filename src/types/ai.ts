@@ -134,10 +134,12 @@ export function validateTenantRateLimit(data: ITenantRateLimitMod): string[] {
 // `api-spec/gateway-swagger-extras.yml`. So this interface IS the UI's copy of
 // that contract; when the extras file moves, move this with it.
 //
-// ⭐⭐ THE FIELD SET IS EIGHT, not the three rate-limit fields the task brief
-// names: five, plus the three request-priority fields since gateway 9f5017e2. `allowed_models` and `enabled` are patchable on the same call and
-// share the same presence rules, which matters because they are written by a
-// SEPARATE, non-transactional statement (see below).
+// ⭐⭐ THE FIELD SET IS WIDER THAN THE RATE LIMITS: `allowed_models` and
+// `enabled` are patchable on the same call, and so are the request-priority
+// fields since gateway 9f5017e2. All share the same presence rules. Gateway
+// 901db0b6 writes every field a body names in one transaction; v0.9.9.2 writes
+// `allowed_models` and `enabled` by separate statements, so there a failed
+// call can leave the first of them stored.
 //
 // ⭐⭐ PRESENCE IS THE INTENT, AND IT INVERTS THE CREATE FORM'S CONVENTION.
 // On create (`apiKeyFormToRequest`) a rate field of 0 is expressed BY
@@ -154,7 +156,7 @@ export function validateTenantRateLimit(data: ITenantRateLimitMod): string[] {
 // create projection here would silently turn "set this key to unlimited" into
 // "change nothing", which is the one mistake that looks like success.
 //
-// ⚠️ At least one of the five must be present. A body naming none of them is
+// ⚠️ At least one of these fields must be present. A body naming none of them is
 // refused 400 BEFORE the key is looked up — so that 400 does not mean the key
 // exists. `apiKeyPatchIsEmpty` exists to keep that request off the wire
 // entirely; see the connector for why that narrowing is worth having.
@@ -171,7 +173,7 @@ export interface IApiKeyPatch {
 	allowed_objectives?: string[];
 }
 
-// The five patchable field names, in the contract's own order. Exported so the
+// The patchable field names, in the contract's own order. Exported so the
 // emptiness check and its tests cannot drift apart from the interface.
 export const API_KEY_PATCH_FIELDS = ['allowed_models', 'enabled', 'rate_limit_rps', 'burst_size', 'tokens_per_min', 'priority_class', 'default_objective', 'allowed_objectives'] as const;
 

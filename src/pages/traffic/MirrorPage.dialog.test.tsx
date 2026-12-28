@@ -8,10 +8,10 @@
 // so a second send, and a change made after a refusal, are checked on the
 // request body.
 //
-// The gateway answers a create for a listed name with other settings by
+// Gateway v0.9.9.2 answers a create for a listed name with other settings by
 // deleting the listed mirror first, and a later step can still fail and
-// leave it gone. A name that is already listed is therefore refused before
-// anything is sent.
+// leave it gone. Gateway 901db0b6 answers 409 and changes nothing. A name that
+// is already listed is refused before anything is sent.
 //
 // The page, the shared dialog and the mirror form are mounted for real; the
 // form's schema metadata is shaped as the gateway's /meta serves it. The

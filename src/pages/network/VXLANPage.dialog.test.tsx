@@ -6,8 +6,13 @@
 // with no answer keeps the form and reads the list again. The kept form
 // sends what it shows.
 //
-// The gateway answers a VXLAN ID it already has with a failure that names no
-// reason, so a listed ID is refused before anything is sent.
+// Gateway v0.9.9.2 answers a VXLAN ID it already has with a failure that names
+// no reason, gateway 901db0b6 with a 409. A listed ID is refused before
+// anything is sent.
+//
+// On a create the gateway's 404 means that the endpoint interface does not
+// exist, and the error says so. A 404 of the management backend, and one on a
+// peer add, keep the general text.
 //
 // The peer dialog is opened from the panel of the selected VXLAN. A list read
 // again can drop that VXLAN, and the panel with it, while the form stays
@@ -126,6 +131,9 @@ const REFUSALS: [string, OpResult][] = [
 	['unavailable (503)', result('unavailable', 'vxlan.unavailable', 503, 'The service is temporarily unavailable. Please try again later.')],
 	['a precondition refusal (412)', result('failed', 'vxlan.precondition_failed', 412, 'This gateway is not configured to accept this request. The request is valid; its deployment must change.', GATEWAY_SENTENCE)],
 ];
+const NOT_FOUND = result('failed', 'vxlan.failed', 404);
+const GENERAL_TEXT = 'The operation could not be completed.';
+const NO_INTERFACE_TEXT = 'The endpoint interface eth0 does not exist on this gateway.';
 const expectedText = (answer: OpResult) => (answer.rawDetail ? answer.rawDetail : i18n.t(answer.localeKey));
 
 const LISTED = {vxlanName: 'vxlan100', epIntf: 'eth0', vxlanID: 100, peerIP: ['192.0.2.50']};
@@ -237,6 +245,31 @@ describe('VXLAN add', () => {
 		expect(env.refetch).toHaveBeenCalled();
 	});
 
+	it('a 404 says that the endpoint interface does not exist, and keeps the form', async () => {
+		const user = userEvent.setup();
+		mount();
+		await openCreate(user);
+		create.mockResolvedValueOnce(NOT_FOUND);
+
+		await user.click(addButton());
+		await waitFor(() => expect(errorDialog()).not.toBeNull());
+		expect(within(errorDialog()!).getByText('Failed to add VXLAN.', {exact: false})).toBeTruthy();
+		expect(within(errorDialog()!).getByText(NO_INTERFACE_TEXT, {exact: false})).toBeTruthy();
+		await expectFormKept(user, TYPED_VXLAN);
+	});
+
+	it('a 404 of the management backend keeps the general text', async () => {
+		const user = userEvent.setup();
+		mount();
+		await openCreate(user);
+		create.mockResolvedValueOnce({...NOT_FOUND, origin: 'oam'});
+
+		await user.click(addButton());
+		await waitFor(() => expect(errorDialog()).not.toBeNull());
+		expect(within(errorDialog()!).getByText(GENERAL_TEXT, {exact: false})).toBeTruthy();
+		expect(within(errorDialog()!).queryByText(NO_INTERFACE_TEXT, {exact: false})).toBeNull();
+	});
+
 	it('a VXLAN ID that is already listed is refused before it is sent', async () => {
 		const user = userEvent.setup();
 		mount();
@@ -297,6 +330,18 @@ describe('VXLAN peer add', () => {
 		expect(within(errorDialog()!).getByText(UNKNOWN_TEXT, {exact: false})).toBeTruthy();
 		await expectFormKept(user, {'Peer IP': PEER});
 		expect(env.refetch).toHaveBeenCalled();
+	});
+
+	it('a 404 keeps the general text', async () => {
+		const user = userEvent.setup();
+		mount();
+		await openPeerAdd(user);
+		addPeer.mockResolvedValueOnce(NOT_FOUND);
+
+		await user.click(addButton());
+		await waitFor(() => expect(errorDialog()).not.toBeNull());
+		expect(within(errorDialog()!).getByText('Failed to add VXLAN peer.', {exact: false})).toBeTruthy();
+		expect(within(errorDialog()!).getByText(GENERAL_TEXT, {exact: false})).toBeTruthy();
 	});
 
 	it('a read again that drops the selected VXLAN keeps the form and its error', async () => {

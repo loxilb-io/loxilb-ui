@@ -127,9 +127,29 @@ export const StateCell = (params: any) => {
 	);
 };
 
+// The gateway's dataplane status codes. 5 is in transition, not a failure.
+function sync_text(code: any): string {
+	switch (code) {
+		case 0:
+			return t('OK');
+		case 1:
+			return t('Create failed');
+		case 2:
+			return t('Remove failed');
+		case 3:
+			return t('Change failed');
+		case 4:
+			return t('Unknown error');
+		case 5:
+			return t('In progress');
+		default:
+			return t('Error{{code}}', {code: `(${code})`});
+	}
+}
+
 export const SyncCell = (params: any) => {
-	const cur_color = params.value === 0 ? 'success' : 'error';
-	const state_msg = params.value === 0 ? t('OK') : t('Error{{code}}', {code: `(${params.value})`});
+	const cur_color = params.value === 0 ? 'success' : params.value === 5 ? 'warning' : 'error';
+	const state_msg = sync_text(params.value);
 
 	return (
 		<Box

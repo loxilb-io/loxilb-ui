@@ -65,7 +65,8 @@ export type ImplementationStatus =
 	| 'verified-static'
 	// Has a proven writer, and needs `activationPrecondition` to hold first.
 	// ⭐ The generator REFUSES this status without a precondition, so the text
-	// is always there for these (69/69 in the vendored manifest).
+	// is always there for these; metricManifest.test.ts checks it on the
+	// vendored manifest.
 	| 'conditional-with-proven-writer'
 	// A writer was located but never verified to fire.
 	| 'writer-mapped'
@@ -157,7 +158,7 @@ export interface IManifestFamily {
 	 * What must be true before this family emits anything, verbatim from the
 	 * manifest; `''` when unconditional.
 	 *
-	 * ⚠️⚠️ NOT implied by `activationKind`. 14 gateway-scrape families are
+	 * ⚠️⚠️ NOT implied by `activationKind`. Some gateway-scrape families are
 	 * EAGER and still carry a precondition — `loxilb_ai_jwks_*` is registered
 	 * at init but emits one series per configured JWT profile, so with no
 	 * profile the family is legitimately absent. Any reading of absence must
