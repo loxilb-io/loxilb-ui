@@ -128,8 +128,8 @@ import {
 // precondition that names that gate, and token_quota_cold_open_total's
 // precondition was reworded. The absence of a DP-gated family is judged
 // against loxilb_datapath_metrics_available in the same scrape (see
-// familyActivation.test.ts); the families whose new precondition only
-// restates that gate are recorded in api-spec/KNOWN_CONTRACT_GAPS.json.
+// familyActivation.test.ts); the new precondition of 69 families only
+// restated that gate, until the re-vendor to gateway 901db0b6 emptied it.
 //
 // 298 (was 293) since the re-vendor to gateway 55523449. The 5 added families
 // are the Endpoint Picker set (`loxilb_ai_epp_*`). Re-verified the same way:
@@ -172,6 +172,18 @@ import {
 //     reworded;
 //   - no registry entry references the new families and no panel surfaces
 //     them.
+//
+// Still 312 since the re-vendor to gateway 901db0b6: no family was added or
+// removed, and none changed type, labels, class, packaging, mechanism,
+// priority or implementation status. Re-verified the same way:
+//   - the precondition that only restated the datapath gate is empty for all
+//     69 families that carried it, so the gate decides 128 families (was 59)
+//     and an absent one reads as a fault or as not yet used when the gate is
+//     open (familyActivation.test.ts);
+//   - lb_conn_count_corrections_total is activation `E` (was `C`): its
+//     collector sends one unlabelled value on every scrape. Its type is
+//     unchanged;
+//   - the other changes are source line references, notes and evidence texts.
 
 describe('vendored envelope', () => {
 	it('carries UI-owned provenance the upstream artifact lacks', () => {

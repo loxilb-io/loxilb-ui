@@ -73,8 +73,12 @@ const DATAPATH_GATE = 'loxilb_datapath_metrics_available';
 // `DP+E` and `DP+C` with no precondition.
 const DP_EAGER = 'loxilb_pd_admission_shed_total';
 const DP_LAZY = 'loxilb_proxy_qos_bytes_passed_total';
-// `DP+E` whose precondition only restates the gate.
-const DP_GATE_ONLY_PRECONDITION = 'loxilb_active_conntrack_entries';
+// `DP+E` with a precondition that begins with the gate and then says the
+// family is present at 0 from the first collection.
+const DP_WITH_PRECONDITION = 'loxilb_proxy_tls_handshakes_pending';
+// `DP+E` whose precondition only restated the gate, with the text below, until
+// the re-vendor to gateway 901db0b6.
+const DP_FORMER_GATE_ONLY = 'loxilb_active_conntrack_entries';
 const GATE_ONLY_PRECONDITION = 'Native datapath initialized (loxilb_datapath_metrics_available = 1); metrics subsystem and existing child-series prerequisites enabled.';
 // Gates the UI cannot see: runtime DPU (`D`) and DOCA build (`BD`).
 const D_EAGER = 'doca_acl_entries_active';
@@ -97,8 +101,10 @@ describe('the datapath gate (DP) since gateway v0.9.9.2', () => {
 		expect(getManifestFamily(DP_EAGER)?.activationPrecondition).toBe('');
 		expect(getManifestFamily(DP_LAZY)?.activation).toBe('DP+C');
 		expect(getManifestFamily(DP_LAZY)?.activationPrecondition).toBe('');
-		expect(getManifestFamily(DP_GATE_ONLY_PRECONDITION)?.activation).toBe('DP+E');
-		expect(getManifestFamily(DP_GATE_ONLY_PRECONDITION)?.activationPrecondition).toBe(GATE_ONLY_PRECONDITION);
+		expect(getManifestFamily(DP_WITH_PRECONDITION)?.activation).toBe('DP+E');
+		expect(getManifestFamily(DP_WITH_PRECONDITION)?.activationPrecondition).toMatch(/^Native datapath initialized \(loxilb_datapath_metrics_available = 1\)\. Present at 0 from the first collection;/);
+		expect(getManifestFamily(DP_FORMER_GATE_ONLY)?.activation).toBe('DP+E');
+		expect(getManifestFamily(DP_FORMER_GATE_ONLY)?.activationPrecondition).toBe('');
 		expect(getManifestFamily(D_EAGER)?.activation).toBe('D+E');
 		expect(getManifestFamily(D_LAZY)?.activation).toBe('D+V');
 		expect(getManifestFamily(BD_PRECREATED)?.activation).toBe('BD+P');
@@ -107,19 +113,20 @@ describe('the datapath gate (DP) since gateway v0.9.9.2', () => {
 
 	it('pins how many families the gate decides', () => {
 		// 201 families carry `DP` (193 before the re-vendor to gateway 00c49706;
-		// the 8 added ones all have a precondition). The 59 without a
-		// precondition are the ones
-		// the gate decides: with it open, 47 read unexpected and 12 until-used.
-		// The 142 with a precondition read conditional whatever the gate says;
-		// 69 of them carry a precondition that only restates the gate.
+		// the 8 added ones all have a precondition). The 128 without a
+		// precondition are the ones the gate decides: with it open, 114 read
+		// unexpected and 14 until-used. They were 59 (47 and 12) before the
+		// re-vendor to gateway 901db0b6, which emptied the 69 preconditions
+		// that only restated the gate. The 73 with a precondition read
+		// conditional whatever the gate says.
 		const dp = allManifestFamilies().filter(f => f.activation.split('+').map(p => p.trim()).includes('DP'));
 		expect(dp.length).toBe(201);
 		const decided = dp.filter(f => f.activationPrecondition.trim() === '');
-		expect(decided.length).toBe(59);
+		expect(decided.length).toBe(128);
 		const open = decided.map(f => absenceReading(f.name, 'open').kind);
-		expect(open.filter(k => k === 'unexpected').length).toBe(47);
-		expect(open.filter(k => k === 'until-used').length).toBe(12);
-		expect(dp.filter(f => f.activationPrecondition === GATE_ONLY_PRECONDITION).length).toBe(69);
+		expect(open.filter(k => k === 'unexpected').length).toBe(114);
+		expect(open.filter(k => k === 'until-used').length).toBe(14);
+		expect(dp.filter(f => f.activationPrecondition === GATE_ONLY_PRECONDITION).length).toBe(0);
 	});
 
 	it('reads a datapath-gated family as gated when no scrape is given', () => {
@@ -151,12 +158,17 @@ describe('the datapath gate (DP) since gateway v0.9.9.2', () => {
 		}
 	});
 
-	it('reads a family whose precondition restates the gate as conditional even with the gate open', () => {
+	it('reads a family whose precondition begins with the gate as conditional even with the gate open', () => {
 		// Today's limit: the precondition is checked first and its text is not
-		// interpreted, so these families stay quiet until the manifest states
-		// the gate apart from the precondition.
-		const reading = familyAbsence(gateOpen, DP_GATE_ONLY_PRECONDITION);
-		expect(reading).toEqual({kind: 'conditional', precondition: GATE_ONLY_PRECONDITION});
+		// interpreted, so such a family stays quiet although it is present
+		// whenever the gate is open.
+		const reading = familyAbsence(gateOpen, DP_WITH_PRECONDITION);
+		expect(reading).toEqual({kind: 'conditional', precondition: getManifestFamily(DP_WITH_PRECONDITION)?.activationPrecondition});
+	});
+
+	it('lets the gate decide a family whose precondition only restated it before', () => {
+		expect(familyAbsence(gateOpen, DP_FORMER_GATE_ONLY)).toEqual({kind: 'unexpected'});
+		expect(familyAbsence(snapshotOf(`${DATAPATH_GATE} 0\nother 1`), DP_FORMER_GATE_ONLY)).toEqual({kind: 'gated'});
 	});
 
 	it('judges each snapshot by its own gate', () => {
