@@ -559,6 +559,21 @@ describe('SecurityPage — compact', () => {
 		expect(valueOf('Blacklist hits')).not.toBe('No blacklist rules');
 	});
 
+	// The gateway reports the state of its datapath in the same scrape. With
+	// it up, the blocked counters are always exported, so a missing one is a
+	// fault; L4 errors get a series only once one has happened.
+	it('says whether a metric behind the datapath is missing, not yet used or not available', () => {
+		state.history = [snapshotOf('loxilb_datapath_metrics_available 1', T0)];
+		renderPage(<SecurityPage />);
+		expect(valueOf('SYN blocked')).toBe('Missing');
+		expect(valueOf('L4 error events')).toBe('None since start');
+		cleanup();
+		state.history = [snapshotOf('loxilb_datapath_metrics_available 0', T0)];
+		renderPage(<SecurityPage />);
+		expect(valueOf('SYN blocked')).toBe('Not available');
+		expect(valueOf('L4 error events')).toBe('Not available');
+	});
+
 	// ⭐ gw pkg/opa/watcher.go: an open breaker stops the policy fetch; the
 	// OPA-managed rules stay as last synced. It never bypasses OPA.
 	it('warns on an open OPA breaker as a paused sync, never as a bypass', () => {

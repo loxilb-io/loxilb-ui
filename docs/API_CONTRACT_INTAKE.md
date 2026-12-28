@@ -123,6 +123,61 @@ the eight `LB-RADIX-*` contract relations, the `frontend_client_ca_cert_id`
 capability and the `BfdEntry.interval` maximum of 4294967295, for which the
 BFD form has no check yet.
 
+## Intake of producer revision `901db0b645afc47b7ca09d4faf6b887df5c7760e`
+
+The gateway API spec, its extras and the metric manifest were re-vendored
+together from gateway revision `901db0b645afc47b7ca09d4faf6b887df5c7760e`
+(previously `00c49706f55dd1ce1372eb3ecadea5b7c6d5f2ad`), with
+`scripts/sync-specs.sh` from a clean detached checkout. No operation,
+definition, property or enum was added or removed, and no type or schema
+limit changed. One response is new; the other changes to the two specs are
+texts, some of which state behavior more exactly.
+
+### API
+
+| Change | What the UI does |
+|---|---|
+| `POST /config/tunnel/vxlan` declares 404 for a missing endpoint interface. The gateway already answered so at the previous revision | The create fails with the general sentence and the dialog stays open as typed; it does not say that the interface is missing |
+| `BfdEntry`: the minimum interval also holds for an existing session, and every new session needs a `sourceIp` | The form checks neither; recorded in `api-spec/KNOWN_CONTRACT_GAPS.json` |
+| `sync` of an IPv4 or IPv6 address: the codes 0 to 5 are described | The table shows a number, and 5 (in progress) as an error; recorded in the same file |
+| A create of a listed firewall rule, mirror or policer answers 409 and changes nothing (a firewall mark made by the gateway is the exception) | The pages stop a listed duplicate before sending |
+
+No service argument was added, so the confirmation rules are unchanged. The
+other changed texts need no change in the UI.
+
+### Metric families
+
+No family was added or removed, and none changed its type, labels, class,
+packaging, mechanism, priority or implementation status. The counts of
+gateway-applicable (312) and custom-collector (106) families are unchanged.
+
+- 69 families had a prerequisite that only restated the datapath gate. It is
+  empty now, so the gate decides how an absent one reads.
+- `loxilb_lb_conn_count_corrections_total` is present from the start (`E`,
+  was `C`): its collector sends one unlabelled value on every scrape. No
+  panel shows it.
+
+Changed expected values:
+
+| Value | Before | After |
+|---|---|---|
+| Families behind the datapath gate | 201 | 201 |
+| Of those, without a prerequisite | 59 | 128 |
+| Of these, read as missing when absent with the gate open | 47 | 114 |
+| Of these, read as not yet used when absent with the gate open | 12 | 14 |
+| Of those, whose prerequisite only restates the gate | 69 | 0 |
+
+What an operator sees: on the Security page and in the proxy pools of the QoS
+page, an absent metric of these families read "None reported". With the
+datapath up it now reads "Missing", or "None since start" for L4 error
+events; with the datapath down it reads "Not available".
+
+### Contract gaps
+
+Closed: the prerequisites that only restated the gate, and the picker
+connection state, which the rule detail view already showed. Widened: the BFD
+limits. Added: the `sync` codes of IP addresses.
+
 ## Local browser regression versus integrated qualification
 
 Run `npm run test:browser-local` for the real Process page and DataGrid with

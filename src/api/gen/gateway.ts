@@ -3617,7 +3617,7 @@ export interface paths {
         put?: never;
         /**
          * Create a new Policy QoS config
-         * @description Configure a policer. Rule targets require an exact VIP:PORT:PROTO or [VIP]:PORT:PROTO key; egress port targets require enabled egress hooks. Targets may remain pending. Information changes can delete and recreate an existing policer; target-only changes conflict. Mode propagation, numeric narrowing, and effective burst/rate semantics have known implementation limitations; this is not an atomic general-purpose update.
+         * @description Configure a policer. Rule targets require an exact VIP:PORT:PROTO or [VIP]:PORT:PROTO key; egress port targets require enabled egress hooks. Targets may remain pending. A POST under a listed name answers 409 and changes nothing, whether the information or only the target differs; delete the policer and create it again to change it. Mode propagation, numeric narrowing, and effective burst/rate semantics have known implementation limitations; this is not an atomic general-purpose update.
          */
         post: {
             parameters: {
@@ -3898,7 +3898,7 @@ export interface paths {
         put?: never;
         /**
          * Create a new Mirror config
-         * @description Configure a mirror object. The inspected implementation provides a port-attached SPAN programming path; rule attachment and ERSPAN are not implemented end-to-end. RSPAN currently rejects nonzero VLAN IDs. Datapath failures can be ignored during creation, and changed information may delete and recreate an existing object while target-only changes conflict.
+         * @description Configure a mirror object. The inspected implementation provides a port-attached SPAN programming path; rule attachment and ERSPAN are not implemented end-to-end. RSPAN currently rejects nonzero VLAN IDs. Datapath failures can be ignored during creation. A POST under a listed name answers 409 and changes nothing, whether the information or only the target differs; delete the mirror and create it again to change it.
          */
         post: {
             parameters: {
@@ -4179,7 +4179,7 @@ export interface paths {
         put?: never;
         /**
          * Assign IPv4 addresses in the device
-         * @description Assign an address with prefix length to the named interface. Supply IPv4 CIDR notation; the shared mutation helper does not enforce this endpoint's address family. A missing Linux interface can fall back to an internal address object. Backend failure can return HTTP 200 with result set to fail; HTTP status alone does not establish success.
+         * @description Assign an address with prefix length to the named interface. Supply IPv4 CIDR notation; the shared mutation helper does not enforce this endpoint's address family. A missing Linux interface can fall back to an internal address object. An add that fails answers an error status (400, 404 or 500), not 200. An address that the Linux interface already holds answers 200.
          */
         post: {
             parameters: {
@@ -4464,7 +4464,7 @@ export interface paths {
         put?: never;
         /**
          * Assign IPv6 addresses in the device
-         * @description Assign an address with prefix length to the named interface. Supply IPv6 CIDR notation; the shared mutation helper does not enforce this endpoint's address family. A missing Linux interface can fall back to an internal address object. Backend failure can return HTTP 200 with result set to fail; HTTP status alone does not establish success.
+         * @description Assign an address with prefix length to the named interface. Supply IPv6 CIDR notation; the shared mutation helper does not enforce this endpoint's address family. A missing Linux interface can fall back to an internal address object. An add that fails answers an error status (400, 404 or 500), not 200. An address that the Linux interface already holds answers 200.
          */
         post: {
             parameters: {
@@ -5798,7 +5798,7 @@ export interface paths {
         put?: never;
         /**
          * Add a one of vxlan configuration
-         * @description Create interface vxlan<ID> using the first IPv4 address of epIntf, UDP port 8472, MTU 9000, and learning enabled. The endpoint interface must exist and have an IPv4 address. Numeric and peer-family validation are incomplete. Backend failure can return HTTP 200 with result set to fail.
+         * @description Create interface vxlan<ID> using the first IPv4 address of epIntf, UDP port 8472, MTU 9000, and learning enabled. The endpoint interface must exist and have an IPv4 address. Numeric and peer-family validation are incomplete. An add that fails answers an error status, not 200: 409 when vxlan<ID> exists, 404 when epIntf does not, 403 when epIntf has no IPv4 address, 500 otherwise.
          */
         post: {
             parameters: {
@@ -5833,6 +5833,15 @@ export interface paths {
                     };
                 };
                 403: components["responses"]["ManagementForbidden"];
+                /** @description The endpoint interface epIntf does not exist */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
                 /** @description Resource Conflict. VxLAN already exists OR dependency VRF/VNET not found */
                 409: {
                     headers: {
@@ -6736,7 +6745,7 @@ export interface paths {
         put?: never;
         /**
          * Create a new firewall config
-         * @description Add a firewall rule. Ports and preference are 0..65535; protocol is 0..255. Zero port pairs and protocol zero mean wildcard. Nonzero port pairs require minimum <= maximum; CIDR families must agree. Avoid conflicting terminal actions: precedence and independent doSnat side effects are not a safe one-action contract. Duplicate POST can change fwMark before returning conflict. Hardware expressibility admission does not establish hardware installation.
+         * @description Add a firewall rule. Ports and preference are 0..65535; protocol is 0..255. Zero port pairs and protocol zero mean wildcard. Nonzero port pairs require minimum <= maximum; CIDR families must agree. Avoid conflicting terminal actions: precedence and independent doSnat side effects are not a safe one-action contract. A POST of a listed rule answers 409 and changes nothing, whether its fwMark is the same or another; delete the rule and create it again to change its mark. One exception: a listed rule whose fwMark has 0x80000000 or 0x40000000 set, as the rules have that the gateway makes for a load-balancer rule, still takes the fwMark of the POST before the 409. Hardware expressibility admission does not establish hardware installation.
          */
         post: {
             parameters: {
@@ -6779,7 +6788,7 @@ export interface paths {
                         "application/json": components["schemas"]["Error"];
                     };
                 };
-                /** @description Capacity insufficient */
+                /** @description Not authorized for this operation, or refused by the gateway because it holds 6000 firewall rules, the most it installs, or runs in BGP-only mode. The result field gives the reason. */
                 403: {
                     headers: {
                         [name: string]: unknown;
@@ -7799,7 +7808,7 @@ export interface paths {
         };
         /**
          * Enter or leave operator maintenance
-         * @description Idempotently enters or leaves maintenance. Repeat enter preserves operation_id, entered_at and the original timeout; changing timeout requires leave then enter. Omitted or zero timeout declares no deadline, and expiry never exits maintenance automatically. The operator gate exempts restore, persist and this endpoint; GETs bypass mutation freezes. Legacy import is not exempt. Independent boot or restore freezes can still reject maintenance changes with 503. Leave reports the ended episode's operation_id.
+         * @description Idempotently enters or leaves maintenance. Repeat enter preserves operation_id, entered_at and the original timeout; changing timeout requires leave then enter. Omitted or zero timeout declares no deadline, and expiry never exits maintenance automatically. The operator gate exempts restore, persist and this endpoint; GETs bypass mutation freezes. Legacy import is not exempt. Independent boot or restore freezes can still reject maintenance changes with 503. Leave reports the ended episode's operation_id. A configuration write refused because of maintenance answers 503 without Retry-After, since only an operator ends maintenance; poll GET /maintenance. The result field of that 503 names operator maintenance. The 503 of a boot replay or a snapshot restore has Retry-After.
          */
         put: {
             parameters: {
@@ -12415,8 +12424,8 @@ export interface paths {
         get?: never;
         put?: never;
         /**
-         * Create vlan interface in the device
-         * @description Create or update a BFD session for an existing cluster instance. New sessions require a valid remote address, interval at least 100000 microseconds, and retryCount greater than zero; first setup also validates source IP. Existing-session zero interval/retryCount preserves that value, while unchanged submissions conflict and source-IP changes are not applied. Interval narrows from uint64 to uint32. First creation is asynchronous and can fail after HTTP success. BGP-only mode returns 400; an uninitialized BFD subsystem returns 503.
+         * Create or update a BFD session
+         * @description Create or update a BFD session for an existing cluster instance. The remote address must be an IPv4 address. An interval other than zero must be at least 100000 microseconds, for a new session and for an existing one. A new session needs a sourceIp, and an interval and a retryCount greater than zero. On an existing session a zero interval or retryCount keeps the stored value, an omitted sourceIp keeps the stored one, a different sourceIp is refused with 400, and a request that changes nothing succeeds. BGP-only mode returns 400; an uninitialized BFD subsystem returns 503.
          */
         post: {
             parameters: {
@@ -12425,7 +12434,7 @@ export interface paths {
                 path?: never;
                 cookie?: never;
             };
-            /** @description Attributes for Vlan Interface */
+            /** @description Attributes for the BFD session */
             requestBody: {
                 content: {
                     "application/json": components["schemas"]["BfdEntry"];
@@ -12477,7 +12486,7 @@ export interface paths {
                         "application/json": components["schemas"]["Error"];
                     };
                 };
-                /** @description Resource Conflict. BFD session not found */
+                /** @description Resource Conflict. A BFD session with this remoteIp exists for another instance */
                 409: {
                     headers: {
                         [name: string]: unknown;
@@ -15919,7 +15928,7 @@ export interface components {
                 /** @description gRPC address (host:port) of a Gateway API Inference Extension Endpoint Picker (EPP) that chooses the backend for every request of this fullproxy rule over the Envoy ext_proc protocol, for example pd-disaggregation-epp.llm-d-pd-disaggregation.svc:9002. Empty or omitted keeps the rule's own selection ladder (sel, kvExactMode, ...) and leaves the data path byte-identical to a rule without this field. A nonempty value requires mode=4 (fullproxy); the rule's own selection ladder remains the FailOpen fallback. With pd_disagg_mode=true the EPP's decision is served plainly (the picker orchestrates prefill/decode) and the rule's own prefill/decode ladder is that fallback, so eppFailureMode must be FailOpen. Candidates named by the EPP must still be endpoints of this rule and pass loxilb's local health, circuit-breaker and disabled checks. Accepts at most 255 UTF-8 bytes. PATCH does not support this field. */
                 eppEndpoint?: string;
                 /**
-                 * @description What a request does when the EPP cannot answer (submission refused, timeout, gRPC error, NOT_SERVING, or every candidate it named rejected locally). FailClose (default) answers 503 epp_unavailable or 503 epp_no_endpoint; FailOpen falls back to the rule's own selection ladder. Omitted or empty resolves to FailClose. Only meaningful with eppEndpoint; accepted but inert otherwise.
+                 * @description What a request does when the EPP cannot answer (submission refused, timeout, gRPC error, or every candidate it named rejected locally). FailClose (default) answers 503 epp_unavailable or 503 epp_no_endpoint; FailOpen falls back to the rule's own selection ladder. Omitted or empty resolves to FailClose. Only meaningful with eppEndpoint; accepted but inert otherwise.
                  * @default FailClose
                  * @enum {string}
                  */
@@ -15935,11 +15944,11 @@ export interface components {
                  * @default false
                  */
                 eppPlaintext?: boolean;
-                /** @description Read-only, reported on GET for rules with an eppEndpoint: the gateway's connection to the EPP. up = the gRPC connection is ready; connecting = dialing or idle, not yet proven; down = the dial fails and gRPC is backing off; unknown = no connection attempted yet. Sampled every 5 seconds whether or not requests flow, so an idle EPP that dies is reported within a few seconds. Ignored on create or replace. */
+                /** @description Read-only, reported on GET for rules with an eppEndpoint: the gateway's connection to the EPP. up = the gRPC connection is ready and the EPP passed the last liveness check, which does not read the serving status in the answer; connecting = dialing, idle, or connected and not yet checked; down = the connection cannot be made, or the last liveness check failed. Checked every 5 seconds whether or not requests flow, so an idle EPP that dies is reported within a few seconds. Ignored on create or replace. */
                 eppState?: string;
                 /** @description Read-only: RFC3339 time at which eppState last changed. Ignored on create or replace. */
                 eppStateSince?: string;
-                /** @description Read-only: the last request-phase error the gateway got from this EPP (connection refused, deadline, NOT_SERVING, ...); empty once the connection is up again. Ignored on create or replace. */
+                /** @description Read-only: the last error on the gateway's connection to this EPP, from a request (connection refused, deadline, ...) or from a liveness check (it then begins with "probe:"). Cleared when eppState changes to up; an error recorded while eppState is up stays until the next such change. Ignored on create or replace. */
                 eppLastError?: string;
                 /**
                  * @description Explicit stateless MCP transport mode. Omitted or empty on create preserves legacy behavior. Omitted replace preserves the existing value; changing it requires delete and recreate. Requires TCP FullProxy (mode=4), round-robin (sel=0) or weighted round-robin (sel=2), and sockMapMode=off. Session affinity, model routing, P/D disaggregation and KV routing are rejected. Configuration readback does not prove request validation or backend delivery.
@@ -16378,6 +16387,7 @@ export interface components {
             policyIdent: string;
             /** @description Read-only on GET: true only when the policer and every one of its attachment points are programmed in the datapath. False means an attachment is still pending re-drive (for example its rule does not exist yet) and the policer currently shapes nothing. */
             readonly attached?: boolean;
+            /** @description An absent type, committedInfoRate, peakInfoRate, committedBlkSize or excessBlkSize means 0, and a value of 0 is left out of a GET. */
             policyInfo?: {
                 /**
                  * @description Stored policy type, 0 for trTCM and 1 for srTCM. The current eBPF work item does not propagate this selection, so type 1 does not establish single-rate behavior.
@@ -16405,7 +16415,7 @@ export interface components {
                 polObjName: string;
             };
         };
-        /** @description Mirror configuration, not proof of active mirroring. Port-attached SPAN has an implementation path; rule attachment and ERSPAN are not implemented end-to-end. The attachment enum is not translated correctly for rule attachment, nonzero RSPAN VLAN is rejected, and tunnel IDs narrow without bounds checks. Information changes can delete and recreate an object; target-only changes conflict. */
+        /** @description Mirror configuration, not proof of active mirroring. Port-attached SPAN has an implementation path; rule attachment and ERSPAN are not implemented end-to-end. The attachment enum is not translated correctly for rule attachment, nonzero RSPAN VLAN is rejected, and tunnel IDs narrow without bounds checks. A POST under a listed name answers 409 and changes nothing, whether the information or only the target differs. */
         MirrorEntry: {
             /** @description Mirror name */
             mirrorIdent: string;
@@ -16489,7 +16499,7 @@ export interface components {
             /** @description True creates a tagged child <interface>.<ID>; false or omission attaches the named interface directly. */
             tagged?: boolean;
         };
-        /** @description IPv4 address configuration: supply an interface name and CIDR, not a bare address. The shared mutation helper does not enforce IPv4 family. Missing Linux interfaces may fall back to internal address objects; backend failures can return HTTP 200 with result set to fail. */
+        /** @description IPv4 address configuration: supply an interface name and CIDR, not a bare address. The shared mutation helper does not enforce IPv4 family. Missing Linux interfaces may fall back to internal address objects. */
         IPv4AddressEntry: {
             /** @description Name of the interface device to which you want to modify the IP address */
             dev: string;
@@ -16501,10 +16511,10 @@ export interface components {
             /** @description Name of the interface device to which you want to modify the IP address */
             dev?: string;
             ipAddress?: string[];
-            /** @description Sync - sync state */
+            /** @description Datapath synchronization status: 0 = no error, 1 = create failed, 2 = remove failed, 3 = change failed, 4 = unknown error, 5 = in progress. */
             sync: number;
         };
-        /** @description IPv6 address configuration: supply an interface name and CIDR, not a bare address. The shared mutation helper does not enforce IPv6 family and may use internal address objects for missing Linux interfaces. Internal self-route construction has an IPv6 prefix-length limitation. Backend failures can return HTTP 200 with result set to fail. */
+        /** @description IPv6 address configuration: supply an interface name and CIDR, not a bare address. The shared mutation helper does not enforce IPv6 family and may use internal address objects for missing Linux interfaces. Internal self-route construction has an IPv6 prefix-length limitation. */
         IPv6AddressEntry: {
             /** @description Name of the interface device to which you want to modify the IP address */
             dev: string;
@@ -16516,7 +16526,7 @@ export interface components {
             /** @description Name of the interface device to which you want to modify the IP address */
             dev?: string;
             ipAddress?: string[];
-            /** @description Sync - sync state */
+            /** @description Datapath synchronization status: 0 = no error, 1 = create failed, 2 = remove failed, 3 = change failed, 4 = unknown error, 5 = in progress. */
             sync: number;
         };
         /** @description Permanent neighbor input consisting of a literal IP, interface name, and parsed MAC address. The handler is not IPv4-only and local IP validation is incomplete. Interface-scoped deletion is not safely enforced when interface lookup fails. */
@@ -16716,7 +16726,7 @@ export interface components {
             record?: boolean;
             /** @description Target interface name for the redirect action. */
             redirectPortName?: string;
-            /** @description Packet mark, narrowed to uint32 without complete bounds or reserved-bit validation. Explicit mark must be zero for SNAT; duplicate POST can change this value before returning conflict. */
+            /** @description Packet mark, narrowed to uint32 without complete bounds or reserved-bit validation. Explicit mark must be zero for SNAT; a POST of a listed rule with another mark is refused with 409 and the stored mark stays, unless the stored mark has 0x80000000 or 0x40000000 set, as the rules have that the gateway makes for a load-balancer rule: then the mark of the POST is stored before the 409. */
             fwMark?: number;
             /** @description Do SNAT on matching rule */
             doSnat?: boolean;
@@ -16755,7 +16765,7 @@ export interface components {
              */
             hwOffload?: boolean;
         };
-        /** @description Firewall match tuple plus action options. POST is not a general replacement: a duplicate can update fwMark and still return conflict. DELETE identifies the exact normalized tuple, including preference. Validate action exclusivity and range ordering in clients while the implementation gaps remain open. */
+        /** @description Firewall match tuple plus action options. POST is not a replacement: a POST of a listed rule answers 409 and changes nothing, with the one exception described for fwMark. DELETE identifies the exact normalized tuple, including preference. Validate action exclusivity and range ordering in clients while the implementation gaps remain open. */
         FirewallEntry: {
             ruleArguments: components["schemas"]["FirewallRuleEntry"];
             opts: components["schemas"]["FirewallOptionEntry"];
@@ -17649,17 +17659,17 @@ export interface components {
             /** @description Gateway-only capabilities this build implements, as stable tokens a controller checks before it sends the matching rule fields; absent on builds that predate the field. "epp": loadbalancer rules accept the Endpoint Picker fields (eppEndpoint, eppFailureMode, eppTimeoutMs, eppPlaintext) and the data plane consults the picker. "api_key_auth": the serviceArguments api_key_auth credential-policy declaration is accepted and enforced. "jwt_auth_profile": the Bearer arm (api_key_auth "jwt" and "apikey-or-jwt") and the jwt_auth_profile reference are accepted and enforced. "no_endpoint_rule": a host|path fullproxy rule is accepted with no endpoints, created or replaced, and answers the requests it takes by serviceArguments.no_endpoint_status (503 no_healthy_backend or 500 no_backend) on HTTP/1.1 and HTTP/2; emptying or refilling it is applied in place, so its requests never reach another rule in between. "wildcard_host": a serviceArguments.host "*.<suffix>" routes the requests whose host has one or more labels in front of <suffix> (Gateway API hostname semantics), after the exact host and before the host-less rules, on HTTP/1.1 and HTTP/2; any other host holding "*" is refused 400, and hosts compare without case. "prefix_affinity": serviceArguments prefix_affinity_mode, prefix_affinity_match_pct and prefix_affinity_balance_abs are accepted, checked against the rule's other fields and applied in place on a replace POST. "forwarded_for": serviceArguments.forwarded_for is accepted, and the requests of a rule that sets it leave with X-Forwarded-For, X-Forwarded-Proto and X-Forwarded-Host written by the gateway, the client's removed, on HTTP/1.1 and HTTP/2. The REST layer ignores fields it does not know, so a build without a token would install a rule WITHOUT that policy and report success: a controller that does not find the token for a field it needs must not send the rule. */
             features?: string[];
         };
-        /** @description BFD session input for an existing cluster instance. New sessions require interval >= 100000 microseconds and retryCount > 0. An interval above 4294967295 is refused with 400. On an existing session, zero interval/retryCount preserves the current value, an omitted sourceIp keeps the stored one, a different sourceIp is refused with 400, and an unchanged request conflicts. Initial setup can return success before asynchronous creation fails. */
+        /** @description BFD session input for an existing cluster instance. An interval other than zero must be 100000 to 4294967295 microseconds, for a new session and for an existing one. A new session needs a sourceIp, and an interval and a retryCount greater than zero. On an existing session, zero interval/retryCount preserves the current value, an omitted sourceIp keeps the stored one, a different sourceIp is refused with 400, and a request that changes nothing succeeds. */
         BfdEntry: {
             /** @description Existing cluster instance name; omission does not select an implicit default instance. */
             instance?: string;
             /** @description Remote IPv4 address. BFD sessions run over IPv4 only; any other value is refused with 400. */
             remoteIp?: string;
-            /** @description Local IPv4 source address; any other value is refused with 400. The first session of an instance requires it. On an existing session, omission keeps the stored source and a different source is refused with 400. */
+            /** @description Local IPv4 source address; any other value is refused with 400. A new session requires it. On an existing session, omission keeps the stored source and a different source is refused with 400. */
             sourceIp?: string;
             /**
              * Format: uint64
-             * @description Transmit interval in microseconds. New sessions require at least 100000; existing-session zero preserves the current interval. At most 4294967295.
+             * @description Transmit interval in microseconds, 100000 to 4294967295. Zero is accepted for an existing session only and preserves its current interval.
              */
             interval?: number;
             /**
@@ -19194,7 +19204,7 @@ export interface components {
         AIObjectiveEntry: {
             /** @description Name of the objective, as a request's header names it */
             name: string;
-            /** @description Services the objective applies to, as "VIP:port" with an IPv4 VIP and a port 1..65535, stored in canonical form (no leading zeros); at most 256. Empty means all */
+            /** @description Services the objective applies to, as "VIP:port" with an IPv4 VIP and a port 1..65535, stored sorted and in canonical form (no leading zeros). At most 256 entries; entries that name the same service count towards that limit and are then merged into one. Empty means all */
             services?: string[];
             /**
              * Format: int32
@@ -19306,7 +19316,7 @@ export interface components {
             /** @description True when this answer is a retry's, converged on the row an earlier request with the same client_op_id created; the secret in raw_key is new and the one that answer carried no longer authenticates. */
             reused?: boolean;
         };
-        /** @description Metadata, not effective service-enforcement status. enabled=false is explicitly serialized; optional zero metadata can be absent. A list without nonempty tenant_id returns all keys; viewer authorization is not tenant scoped. DELETE permanently removes the key and returns 204, not reversible disabling. Positive per-key token quotas participate in the supported data-plane admission and usage-accounting path; readback alone does not establish effective enforcement for every service or protocol. */
+        /** @description Metadata, not effective service-enforcement status: it does not show whether a service checks keys. Where keys are checked, a key past its expires_at is refused with 401 invalid_api_key. enabled=false is explicitly serialized; optional zero metadata can be absent. A list without nonempty tenant_id returns all keys; viewer authorization is not tenant scoped. DELETE permanently removes the key and returns 204, not reversible disabling. Positive per-key token quotas participate in the supported data-plane admission and usage-accounting path; readback alone does not establish effective enforcement for every service or protocol. */
         ApiKeySummary: {
             /** @description Unique identifier of the API key */
             key_id?: string;

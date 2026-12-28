@@ -12,12 +12,12 @@
     "repository": "https://github.com/loxilb-io/loxilb-inference-gateway",
     "readMode": "immutable-git-blobs",
     "sha256": {
-      "gateway-swagger.yml": "5038ec2751f26c190cf7cd90ce66b99d5e7526f0cd6646d8d43081523bd68277",
-      "gateway-swagger-extras.yml": "ce71c78472c97eafcacacc097f1cd99f62ece70f78ec09a514a029dd53abac1c"
+      "gateway-swagger.yml": "3fa4a39c6353e68e0b9fd627a07341ecaeefccfe6a547748977e4f48b6820dac",
+      "gateway-swagger-extras.yml": "8ddc656806519e8aa56751b76b4fd67ccfb9fae2516007d95e01d9db6174fb35"
     },
     "repo": "loxilb-inference-gateway",
     "path": "api/swagger.yml + api/swagger-extras.yml",
-    "commit": "00c49706f55dd1ce1372eb3ecadea5b7c6d5f2ad",
+    "commit": "901db0b645afc47b7ca09d4faf6b887df5c7760e",
     "dirty": false,
     "note": "clean re-vendor via sync-specs.sh --only gateway from a detached checkout; byte-identical to the recorded commit"
   },
@@ -36,10 +36,10 @@
   "metricManifest": {
     "repo": "loxilb-inference-gateway",
     "path": "deploy/monitoring/manifest/metric-manifest.json",
-    "commit": "00c49706f55dd1ce1372eb3ecadea5b7c6d5f2ad",
+    "commit": "901db0b645afc47b7ca09d4faf6b887df5c7760e",
     "dirty": false,
-    "vendoredAt": "2026-12-23T00:43:02Z",
+    "vendoredAt": "2026-12-28T10:27:45Z",
     "note": "vendored verbatim (byte-for-byte upstream); the UI version envelope is generated into src/api/gen/metric-manifest.json by scripts/gen-metric-manifest.mjs (npm run gen:api)"
   },
-  "vendoredAt": "2026-12-23T00:43:01Z"
+  "vendoredAt": "2026-12-28T10:27:44Z"
 }
