@@ -8,11 +8,10 @@
 // afterEach sweep removes anything that did persist. MirrorTable is a
 // hideCheckbox table: single-select by row click, so no D-multi.
 //
-// The form offers only what the gateway implements (the spec: port-attached
-// SPAN has an implementation path; rule attachment and ERSPAN are not
-// implemented end to end; a nonzero VLAN is rejected for RSPAN). Rule and
-// ERSPAN are listed disabled with their reasons, the attachment defaults to
-// Port, and the VLAN field is locked for RSPAN.
+// The form creates a SPAN attached to a port, the only mirror the gateway
+// accepts. Plain loxilb also takes an RSPAN without a VLAN, and copies as for a
+// SPAN. RSPAN, ERSPAN and Rule are listed disabled with their reasons, the
+// attachment defaults to Port, and the VLAN field is locked.
 //---------------------------------------------------------
 import {Page} from '@playwright/test';
 import {expect, test} from '../../fixtures';
@@ -122,31 +121,17 @@ test.describe('Mirror page CRUD', () => {
 		await refreshUntilGone(page, 'e2e-mir-span');
 	});
 
-	test('V-rspan-vlan: RSPAN locks the VLAN field with its reason and stays submittable', async ({page}) => {
+	test('V-type-disabled: RSPAN and ERSPAN are listed disabled with the reason and cannot be chosen', async ({page}) => {
 		await openAddDialog(page);
-		await field(page, 'Mirror Identifier').fill('e2e-mir-rspan');
-		await selectOption(page, 'Type', 'RSPAN');
-		await setField(page, 'Port', destPort);
-		await attachSourcePort(page);
-
-		const vlan = field(page, 'VLAN');
-		await expect(vlan).toBeDisabled();
-		await expect(vlan).toHaveValue('');
-		await expect(dialog(page).getByText('Locked for RSPAN: the gateway rejects a nonzero VLAN for RSPAN.')).toBeVisible();
-		await expect(dialogButton(page, 'Add'), 'RSPAN with no VLAN is submittable').toBeEnabled();
-		await dialogButton(page, 'Cancel').click();
-	});
-
-	test('V-erspan-disabled: ERSPAN is listed disabled with its reason and cannot be chosen', async ({page}) => {
-		await openAddDialog(page);
-		await expect(dialog(page).getByText('ERSPAN: not supported by the gateway.')).toBeVisible();
+		await expect(dialog(page).getByText('RSPAN and ERSPAN: not supported. Use SPAN.')).toBeVisible();
 		const type = dialog(page).getByRole('combobox', {name: /^Type/});
 		await expect(type).toHaveText('SPAN');
 		await type.click();
 		await expect(page.getByRole('option', {name: 'ERSPAN', exact: true})).toHaveAttribute('aria-disabled', 'true');
-		await expect(page.getByRole('option', {name: 'RSPAN', exact: true})).not.toHaveAttribute('aria-disabled', 'true');
+		await expect(page.getByRole('option', {name: 'RSPAN', exact: true})).toHaveAttribute('aria-disabled', 'true');
 		await page.keyboard.press('Escape');
 		await expect(type).toHaveText('SPAN');
+		await expect(field(page, 'VLAN')).toBeDisabled();
 		await dialogButton(page, 'Cancel').click();
 	});
 

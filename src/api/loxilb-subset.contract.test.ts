@@ -4,7 +4,7 @@ import {describe, expect, it} from 'vitest';
 import YAML from 'yaml';
 
 // Backward-compat invariant between upstream loxilb and loxilb-inference-gateway:
-// the gateway evolves /netlox/v1 as a strict additive superset of loxilb, so the
+// the gateway evolves /netlox/v1 as an additive superset of loxilb, so the
 // same UI can drive both flavors. This test makes that relationship a CI gate —
 // it recursively asserts loxilb-spec ⊆ gateway-spec across paths, methods,
 // parameters, definitions, nested inline objects and enum value sets. A failure
@@ -12,7 +12,8 @@ import YAML from 'yaml';
 // surface (the exact class of break that let serviceArguments diverge silently),
 // and the flavor capability map generated from these specs can no longer be
 // trusted. Fix the backend spec (or consciously re-scope the shared surface)
-// before merging the spec bump.
+// before merging the spec bump. The values the gateway refuses on purpose are
+// listed in GATEWAY_NARROWINGS; everywhere else it is a superset.
 
 const root = path.resolve(__dirname, '../..');
 const model = process.env.PRODUCT_MODEL ?? 'general';
@@ -20,6 +21,16 @@ if (!['general','kcmvp'].includes(model)) throw new Error('unknown Product model
 const spec = (file:string) => model==='general' ? `api-spec/${file}` : `api-spec/models/${model}/${file}`;
 const loxilb = YAML.parse(fs.readFileSync(path.join(root, 'api-spec/loxilb-swagger.yml'), 'utf8'));
 const gateway = YAML.parse(fs.readFileSync(path.join(root, spec('gateway-swagger.yml')), 'utf8'));
+
+// The gateway creates only what works: a SPAN mirror attached to a port. By
+// schema path, the values loxilb lists and the gateway refuses. Any other
+// missing value is still a failure.
+const GATEWAY_NARROWINGS: Record<string, unknown[]> = {
+	'MirrorEntry.mirrorInfo.type': [1, 2],
+	'MirrorEntry.targetObject.attachment': [0],
+	'POST /config/mirror body.mirrorInfo.type': [1, 2],
+	'POST /config/mirror body.targetObject.attachment': [0],
+};
 
 function resolveRef(spec: any, node: any): any {
 	if (node && node.$ref) {
@@ -56,7 +67,7 @@ function assertSchemaSubset(lNode: any, gNode: any, ctx: string, problems: strin
 		if (!Array.isArray(g.enum)) {
 			// gateway widened an enum into a free-form field — additive, allowed
 		} else {
-			const missing = l.enum.filter((v: any) => !g.enum.includes(v));
+			const missing = l.enum.filter((v: any) => !g.enum.includes(v) && !GATEWAY_NARROWINGS[ctx]?.includes(v));
 			if (missing.length) {
 				problems.push(`${ctx}: enum values ${JSON.stringify(missing)} accepted by loxilb but not by gateway`);
 			}
@@ -147,5 +158,21 @@ describe('loxilb ⊆ gateway API subset contract', () => {
 		const lProbe = resolveRef(loxilb, loxilb.definitions.EndPoint).properties.probeType.enum;
 		const gProbe = resolveRef(gateway, gateway.definitions.EndPoint).properties.probeType.enum;
 		expect(gProbe).toEqual(expect.arrayContaining(lProbe));
+	});
+
+	// Both sides of GATEWAY_NARROWINGS, so an entry that is out of date is seen.
+	// The other product model has its own copy of the gateway spec.
+	it.runIf(model === 'general')('documents the mirror create as narrower on the gateway', () => {
+		const l = loxilb.definitions.MirrorEntry;
+		const g = gateway.definitions.MirrorEntry;
+		expect(l.properties.mirrorInfo.properties.type.enum).toEqual([0, 1, 2]);
+		expect(g.properties.mirrorInfo.properties.type.enum).toEqual([0]);
+		expect(l.properties.targetObject.properties.attachment.enum).toEqual([0, 1]);
+		expect(g.properties.targetObject.properties.attachment.enum).toEqual([1]);
+		expect(l.required).toEqual(['mirrorIdent', 'targetObject']);
+		expect(g.required).toEqual(['mirrorIdent', 'mirrorInfo', 'targetObject']);
+		expect(l.properties.mirrorInfo.required).toBeUndefined();
+		expect(g.properties.mirrorInfo.required).toEqual(['port']);
+		expect(g.properties.mirrorInfo.properties.port.minLength).toBe(1);
 	});
 });

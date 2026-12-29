@@ -7,9 +7,10 @@ import capabilityMap from './gen/loxilb-capability-map.json';
 // Instance flavor
 //---------------------------------------------------------
 // The same UI manages both upstream loxilb and loxilb-inference-gateway
-// instances on the shared /netlox/v1 surface. The gateway is a strict additive
-// superset (enforced by loxilb-subset.contract.test.ts); what each flavor may
-// see is derived from the generated capability map, never hand-maintained.
+// instances on the shared /netlox/v1 surface. The gateway is an additive superset
+// (enforced by loxilb-subset.contract.test.ts, which names the one exception, the
+// mirror create); what each flavor may see is derived from the generated
+// capability map, never hand-maintained.
 export type InstanceFlavor = 'loxilb' | 'inference-gateway';
 
 export const GATEWAY_PRODUCT = 'loxilb-inference-gateway';

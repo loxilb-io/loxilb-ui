@@ -5,6 +5,9 @@
 // The gateway reports a mirror's sync with the status type of an address,
 // where 0 is no error. The state cell reads a number the other way round, so
 // the column goes through the sync cell.
+//
+// The form creates a SPAN only. A mirror stored as RSPAN or ERSPAN can still be
+// listed, and keeps its name.
 //---------------------------------------------------------
 import 'locales/i18n';
 import {cleanup, render} from '@testing-library/react';
@@ -38,6 +41,14 @@ describe('Mirror list', () => {
 			const {columns, rows} = tables[tables.length - 1];
 			expect(rows[0].sync).toBe(sync);
 			expect(columns.find(c => c.data_key === 'sync')?.type).toBe('sync');
+			cleanup();
+		}
+	});
+
+	it('names a stored RSPAN and ERSPAN', () => {
+		for (const [type, name] of [[1, '1(RSPAN)'], [2, '2(ERSPAN)']] as const) {
+			render(<MirrorTable data={{mirrAttr: [{...mirror(0), mirrorInfo: {type, port: 'eth1'}}]}} selected_rows={[]} onChangeSelectedRows={() => undefined} />);
+			expect(tables[tables.length - 1].rows[0].type).toBe(name);
 			cleanup();
 		}
 	});
