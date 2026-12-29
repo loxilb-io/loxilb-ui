@@ -1811,6 +1811,7 @@
 	"At most 4294967295 μs.": "At most 4294967295 μs.",
 	"0, or at least 100000 μs.": "0, or at least 100000 μs.",
 	"Required for a new session.": "Required for a new session.",
+	"Enter an IPv4 address.": "Enter an IPv4 address.",
 	"Transmit interval between BFD control packets, in microseconds.": "Transmit interval between BFD control packets, in microseconds.",
 	"Add address": "Add address",
 	"Add an address to the selected row's device": "Add an address to the selected row's device",

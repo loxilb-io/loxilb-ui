@@ -1811,6 +1811,7 @@
 	"At most 4294967295 μs.": "4294967295 μs 이하여야 합니다.",
 	"0, or at least 100000 μs.": "0 또는 100000 μs 이상이어야 합니다.",
 	"Required for a new session.": "새 세션에는 필수입니다.",
+	"Enter an IPv4 address.": "IPv4 주소를 입력하세요.",
 	"Transmit interval between BFD control packets, in microseconds.": "BFD 제어 패킷 송신 간격(마이크로초).",
 	"Add address": "주소 추가",
 	"Add an address to the selected row's device": "선택한 행의 장치에 주소 추가",

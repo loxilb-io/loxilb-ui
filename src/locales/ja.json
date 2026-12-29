@@ -1811,6 +1811,7 @@
 	"At most 4294967295 μs.": "4294967295 μs 以下で指定してください。",
 	"0, or at least 100000 μs.": "0 または 100000 μs 以上が必要です。",
 	"Required for a new session.": "新しいセッションでは必須です。",
+	"Enter an IPv4 address.": "IPv4 アドレスを入力してください。",
 	"Transmit interval between BFD control packets, in microseconds.": "BFD 制御パケットの送信間隔（マイクロ秒）。",
 	"Add address": "アドレスを追加",
 	"Add an address to the selected row's device": "選択した行のデバイスにアドレスを追加",

@@ -11,8 +11,9 @@
 // anything is sent.
 //
 // On a create the gateway's 404 means that the endpoint interface does not
-// exist, and the error says so. A 404 of the management backend, and one on a
-// peer add, keep the general text.
+// exist, and the error names the interface that was sent. A 404 of the
+// management backend, one that names no origin, and one on a peer add keep the
+// general text.
 //
 // The peer dialog is opened from the panel of the selected VXLAN. A list read
 // again can drop that VXLAN, and the panel with it, while the form stays
@@ -25,7 +26,7 @@
 import 'locales/i18n';
 import i18n from 'i18next';
 import {getStableHash} from 'common';
-import {cleanup, fireEvent, render, screen, waitFor, within} from '@testing-library/react';
+import {act, cleanup, fireEvent, render, screen, waitFor, within} from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import {QueryClient, QueryClientProvider} from '@tanstack/react-query';
 import {MemoryRouter} from 'react-router-dom';
@@ -131,7 +132,7 @@ const REFUSALS: [string, OpResult][] = [
 	['unavailable (503)', result('unavailable', 'vxlan.unavailable', 503, 'The service is temporarily unavailable. Please try again later.')],
 	['a precondition refusal (412)', result('failed', 'vxlan.precondition_failed', 412, 'This gateway is not configured to accept this request. The request is valid; its deployment must change.', GATEWAY_SENTENCE)],
 ];
-const NOT_FOUND = result('failed', 'vxlan.failed', 404);
+const NOT_FOUND: OpResult = {...result('failed', 'vxlan.failed', 404), origin: 'gateway'};
 const GENERAL_TEXT = 'The operation could not be completed.';
 const NO_INTERFACE_TEXT = 'The endpoint interface eth0 does not exist on this gateway.';
 const expectedText = (answer: OpResult) => (answer.rawDetail ? answer.rawDetail : i18n.t(answer.localeKey));
@@ -268,6 +269,41 @@ describe('VXLAN add', () => {
 		await waitFor(() => expect(errorDialog()).not.toBeNull());
 		expect(within(errorDialog()!).getByText(GENERAL_TEXT, {exact: false})).toBeTruthy();
 		expect(within(errorDialog()!).queryByText(NO_INTERFACE_TEXT, {exact: false})).toBeNull();
+	});
+
+	it('a 404 that names no origin keeps the general text', async () => {
+		const user = userEvent.setup();
+		mount();
+		await openCreate(user);
+		create.mockResolvedValueOnce({...NOT_FOUND, origin: undefined});
+
+		await user.click(addButton());
+		await waitFor(() => expect(errorDialog()).not.toBeNull());
+		expect(within(errorDialog()!).getByText(GENERAL_TEXT, {exact: false})).toBeTruthy();
+		expect(within(errorDialog()!).queryByText(NO_INTERFACE_TEXT, {exact: false})).toBeNull();
+	});
+
+	it('a 404 names the interface that was sent, not one typed while the request ran', async () => {
+		const user = userEvent.setup();
+		mount();
+		await openCreate(user);
+		let answer!: (res: OpResult) => void;
+		create.mockImplementationOnce(
+			() =>
+				new Promise<OpResult>(resolve => {
+					answer = resolve;
+				}),
+		);
+
+		await user.click(addButton());
+		await waitFor(() => expect(create).toHaveBeenCalledTimes(1));
+		fireEvent.change(field('Endpoint Interface'), {target: {value: 'eth9'}});
+		await act(async () => answer(NOT_FOUND));
+
+		await waitFor(() => expect(errorDialog()).not.toBeNull());
+		expect(create.mock.calls[0][1]).toEqual({epIntf: 'eth0', vxlanID: 200});
+		expect(within(errorDialog()!).getByText(NO_INTERFACE_TEXT, {exact: false})).toBeTruthy();
+		await expectFormKept(user, {'Endpoint Interface': 'eth9', 'VXLAN ID': '200'});
 	});
 
 	it('a VXLAN ID that is already listed is refused before it is sent', async () => {
