@@ -176,26 +176,34 @@ export default function VxLANPage() {
 			t('Add'),
 			t('Cancel'),
 			async () => {
-				if (!instanceRef.current) return;
+				// The form can be edited while the request runs; the error names
+				// what was sent.
+				const sent = instanceRef.current;
+				if (!sent) return;
 
-				// The gateway answers a VXLAN ID it already has with a failure
-				// that names no reason. Such a create is not sent.
-				const vxlanID = Number(instanceRef.current.vxlanID);
+				// Gateway v0.9.9.2 answers a VXLAN ID it already has with a
+				// failure that names no reason, gateway 901db0b6 with a 409.
+				// Such a create is not sent.
+				const vxlanID = Number(sent.vxlanID);
 				const listed = listedRef.current.find(item => item.vxlanID === vxlanID);
 				if (listed) {
 					showAddError('VXLAN', t('{{name}} is already listed. Delete it first, then add it again.', {name: listed.vxlanName || String(vxlanID)}));
 					return 'keep-open';
 				}
 
-				const res = await request_create_vxlan(inst, instanceRef.current);
+				const res = await request_create_vxlan(inst, sent);
 				if (res.status === 'confirmed') {
 					openPopUp(t('Success'), t('Added successfully.'), t('OK'));
 					set_selected_rows([]);
 					refetch();
 					return;
 				}
+				// The gateway's 404 means that the endpoint interface does not
+				// exist; a 404 of the management backend is about the instance, and
+				// one that names no origin may be either.
+				const noInterface = res.httpStatus === 404 && res.origin === 'gateway';
 				// A save that does not go through keeps the form as typed.
-				showAddError('VXLAN', opErrorText(res));
+				showAddError('VXLAN', noInterface ? t('The endpoint interface {{name}} does not exist on this gateway.', {name: sent.epIntf}) : opErrorText(res));
 				if (res.status === 'unknown') void refetch();
 				return 'keep-open';
 			},

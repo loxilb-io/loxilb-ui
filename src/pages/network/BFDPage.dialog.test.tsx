@@ -96,7 +96,8 @@ const REFUSALS: [string, OpResult][] = [
 const expectedText = (answer: OpResult) => (answer.rawDetail ? answer.rawDetail : i18n.t(answer.localeKey));
 
 const NEW_IP = '192.0.2.10';
-const SENT = {remoteIp: NEW_IP, interval: 100000, retryCount: 1};
+const SOURCE_IP = '192.0.2.1';
+const SENT = {remoteIp: NEW_IP, sourceIp: SOURCE_IP, interval: 100000, retryCount: 1};
 
 //---------------------------------------------------------
 // Harness
@@ -127,6 +128,7 @@ async function openCreate(user: ReturnType<typeof userEvent.setup>) {
 	await user.click(screen.getByRole('button', {name: 'table-add'}));
 	await waitFor(() => expect(formDialog()).not.toBeNull());
 	fireEvent.change(field('Remote IP'), {target: {value: NEW_IP}});
+	fireEvent.change(field('Source IP'), {target: {value: SOURCE_IP}});
 	fireEvent.change(field('Interval (μs)'), {target: {value: '100000'}});
 	fireEvent.change(field('Retry Count'), {target: {value: '1'}});
 	await waitFor(() => expect(addButton()).toHaveProperty('disabled', false));
@@ -137,6 +139,7 @@ async function expectFormKept(user: ReturnType<typeof userEvent.setup>) {
 	await waitFor(() => expect(errorDialog()).not.toBeNull());
 	expect(formDialog()).not.toBeNull();
 	expect(field('Remote IP').value).toBe(NEW_IP);
+	expect(field('Source IP').value).toBe(SOURCE_IP);
 	expect(field('Interval (μs)').value).toBe('100000');
 	expect(field('Retry Count').value).toBe('1');
 

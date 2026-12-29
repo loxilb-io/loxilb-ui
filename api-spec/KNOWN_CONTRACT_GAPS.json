@@ -96,15 +96,6 @@
       "producer": "gateway",
       "producerCommit": "901db0b645afc47b7ca09d4faf6b887df5c7760e",
       "swaggerSha256": "3fa4a39c6353e68e0b9fd627a07341ecaeefccfe6a547748977e4f48b6820dac",
-      "surface": "BfdEntry.interval 100000 to 4294967295 (new and existing session), BfdEntry.sourceIp (required for a new session)",
-      "reason": "The BFD form checks only the floor of 100000, and only for a new session. It does not check the maximum, does not check a nonzero interval on an existing session, and does not require a sourceIp for a new session, so such a request reaches the gateway and its 400 is shown through the existing error path. Closed when the form refuses each of these with a field error.",
-      "status": "DECLARED"
-    },
-    {
-      "model": "general",
-      "producer": "gateway",
-      "producerCommit": "901db0b645afc47b7ca09d4faf6b887df5c7760e",
-      "swaggerSha256": "3fa4a39c6353e68e0b9fd627a07341ecaeefccfe6a547748977e4f48b6820dac",
       "surface": "metric families loxilb_ai_prefix_affinity_decisions_total, loxilb_ai_prefix_affinity_learn_total, loxilb_ai_prefix_affinity_scan_skip_total, loxilb_proxy_backend_pool_idle_connections, loxilb_proxy_backend_pool_reuse_total, loxilb_proxy_backend_pool_unanswered_total, loxilb_proxy_tls_handshake_drops_total, loxilb_proxy_tls_handshakes_pending",
       "reason": "All eight are diagnostic. UI observability stays compact and urgent-only, and deep inspection belongs to Grafana and Prometheus, so no panel reads them.",
       "status": "DECLARED"
@@ -123,8 +114,8 @@
       "producer": "gateway",
       "producerCommit": "901db0b645afc47b7ca09d4faf6b887df5c7760e",
       "swaggerSha256": "3fa4a39c6353e68e0b9fd627a07341ecaeefccfe6a547748977e4f48b6820dac",
-      "surface": "IPv4AddressGetEntry.sync, IPv6AddressGetEntry.sync (codes 0 to 5)",
-      "reason": "The IP address table shows 0 as OK and every other code as an error with its number. The meaning of codes 1 to 4 is not shown, and 5, which means in progress, looks like an error. Closed when the table shows the meaning of each code and does not show 5 as an error.",
+      "surface": "MirrorGetEntry.sync (codes)",
+      "reason": "The spec calls the field a synchronization status and states no codes. The Mirror table shows it with the texts of the IP address codes 0 to 5, because the gateway source uses one status type for both. Closed when the gateway spec states the codes of this field and the UI is re-vendored to that spec.",
       "status": "DECLARED"
     },
     {

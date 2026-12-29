@@ -92,9 +92,10 @@ export default function QoSPage() {
 			async () => {
 				if (!instanceRef.current) return;
 
-				// The gateway answers a listed name with other settings by deleting
-				// the listed policy first, and a later step can still fail and
-				// leave it gone. Such a create is not sent.
+				// Gateway v0.9.9.2 answers a listed name with other settings by
+				// deleting the listed policy first, and a later step can still
+				// fail and leave it gone. Gateway 901db0b6 answers 409 and
+				// changes nothing. Such a create is not sent.
 				const name = instanceRef.current.policyIdent;
 				if (listedRef.current.some(item => item.policyIdent === name)) {
 					showAddError('QoS policy', t('{{name}} is already listed. Delete it first, then add it again.', {name}));

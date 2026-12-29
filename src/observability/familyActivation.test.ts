@@ -35,9 +35,9 @@ const EAGER_WITH_PRECONDITION = 'loxilb_ai_jwks_keys';
 const LAZY_UNCONDITIONAL = 'loxilb_audit_records_lost_to_retention_total';
 // Eager and unconditional, but its writer has never been verified to fire.
 const WRITER_MAPPED_EAGER = 'loxilb_config_dirty';
-// ⭐ LAZY *and* carrying a precondition — 76 gateway-scrape families are this
-// shape, and they are what makes the precondition-first ordering load-bearing
-// for the majority rather than just for the 14 eager ones.
+// ⭐ LAZY *and* carrying a precondition — most gateway-scrape families with a
+// precondition are this shape, so the precondition-first ordering is
+// load-bearing for the majority rather than just for the eager ones.
 const LAZY_WITH_PRECONDITION = 'loxilb_ai_active_streams';
 
 describe('the families these tests stand on still have the shape they were picked for', () => {
