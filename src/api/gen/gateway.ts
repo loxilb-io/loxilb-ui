@@ -3827,7 +3827,7 @@ export interface paths {
         };
         /**
          * Get
-         * @description Return mirror configuration and mirror-object synchronization state. The reported state does not establish successful attachment or active traffic mirroring.
+         * @description Return the configured mirrors and their synchronization state. sync covers the mirror and its destination port. It does not cover the attachment to targetObject: a target port that does not exist is not shown.
          */
         get: {
             parameters: {
@@ -3898,7 +3898,7 @@ export interface paths {
         put?: never;
         /**
          * Create a new Mirror config
-         * @description Configure a mirror object. The inspected implementation provides a port-attached SPAN programming path; rule attachment and ERSPAN are not implemented end-to-end. RSPAN currently rejects nonzero VLAN IDs. Datapath failures can be ignored during creation. A POST under a listed name answers 409 and changes nothing, whether the information or only the target differs; delete the mirror and create it again to change it.
+         * @description Create a mirror. A mirror is a SPAN (type 0) attached to a port (attachment 1): packets of the port mirrObjName are copied to the port mirrorInfo.port, without a VLAN tag. RSPAN, ERSPAN, attachment to a load-balancer rule, a tagged copy and a tunnelled copy are not supported; a request for one is refused and nothing is stored. A body that the schema does not allow answers 422. A vlan or tunnelID other than 0 and a remoteIP or sourceIP that is not empty answer 400. Ports that do not exist yet are accepted, and the mirror is programmed when they appear. A POST under a listed name answers 409 and changes nothing, whether the information or only the target differs; delete the mirror and create it again to change it.
          */
         post: {
             parameters: {
@@ -3959,8 +3959,17 @@ export interface paths {
                         "application/json": components["schemas"]["Error"];
                     };
                 };
-                /** @description Resource Conflict. VLAN already exists OR dependency VRF/VNET not found */
+                /** @description Resource Conflict. A mirror with this name exists */
                 409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description The body does not match the schema: a required field is missing, port is empty, or type or attachment has a value that is not supported. Emitted by request validation before the handler runs; the body code field carries a validation code, not an HTTP status. */
+                422: {
                     headers: {
                         [name: string]: unknown;
                     };
@@ -4006,7 +4015,7 @@ export interface paths {
         post?: never;
         /**
          * Delete a Mirror service
-         * @description Delete the mirror object identified by ident. Successful control-plane deletion does not independently verify datapath cleanup.
+         * @description Delete the mirror named ident. An unknown name answers 404.
          */
         delete: {
             parameters: {
@@ -4058,15 +4067,6 @@ export interface paths {
                 };
                 /** @description Resource not found */
                 404: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description Resource Conflict. VLAN already exists OR dependency VRF/VNET not found */
-                409: {
                     headers: {
                         [name: string]: unknown;
                     };
@@ -16415,62 +16415,62 @@ export interface components {
                 polObjName: string;
             };
         };
-        /** @description Mirror configuration, not proof of active mirroring. Port-attached SPAN has an implementation path; rule attachment and ERSPAN are not implemented end-to-end. The attachment enum is not translated correctly for rule attachment, nonzero RSPAN VLAN is rejected, and tunnel IDs narrow without bounds checks. A POST under a listed name answers 409 and changes nothing, whether the information or only the target differs. */
+        /** @description A mirror to create: a SPAN attached to a port. RSPAN, ERSPAN, attachment to a load-balancer rule, a tagged copy and a tunnelled copy are not supported and are refused. A POST under a listed name answers 409 and changes nothing, whether the information or only the target differs. */
         MirrorEntry: {
             /** @description Mirror name */
             mirrorIdent: string;
-            mirrorInfo?: {
+            mirrorInfo: {
                 /**
-                 * @description Requested mirror type, 0 SPAN, 1 RSPAN, 2 ERSPAN. ERSPAN is not implemented end-to-end; RSPAN has inconsistent VLAN validation.
+                 * @description Mirror type, 0 SPAN. Omitted means 0. RSPAN and ERSPAN are not supported.
                  * @enum {integer}
                  */
-                type?: 0 | 1 | 2;
-                /** @description Port where mirrored traffic needs to be sent */
-                port?: string;
-                /** @description Requested mirror VLAN. Nonzero VLAN is currently rejected for RSPAN; do not interpret this defect as a supported tagging contract. */
+                type?: 0;
+                /** @description Port where mirrored traffic needs to be sent. It may not exist yet. */
+                port: string;
+                /** @description Not supported: leave it out or 0. Another value answers 400. */
                 vlan?: number;
-                /** @description Requested literal ERSPAN remote IP. ERSPAN datapath programming is not implemented and IP validation is incomplete. */
+                /** @description Not supported: leave it out or empty. Another value answers 400. */
                 remoteIP?: string;
-                /** @description Requested literal ERSPAN source IP. ERSPAN datapath programming is not implemented and IP validation is incomplete. */
+                /** @description Not supported: leave it out or empty. Another value answers 400. */
                 sourceIP?: string;
-                /** @description Requested ERSPAN tunnel identifier, narrowed to uint32 without bounds checking. ERSPAN is not implemented end-to-end. */
+                /** @description Not supported: leave it out or 0. Another value answers 400. */
                 tunnelID?: number;
             };
             targetObject: {
                 /**
-                 * @description Requested selector, 0 rule or 1 port. The handler does not translate rule 0 to the internal constant; only port attachment has an implemented consumer.
+                 * @description What the mirror is attached to, 1 port. Attachment to a load-balancer rule is not supported.
                  * @enum {integer}
                  */
-                attachment: 0 | 1;
-                /** @description Target Names */
+                attachment: 1;
+                /** @description Name of the port whose packets are copied. It may not exist yet. */
                 mirrObjName: string;
             };
         };
-        /** @description Stored mirror configuration and mirror-object sync status. This does not report attachment synchronization independently and can describe unsupported or incompletely programmed configurations; do not infer active mirroring from this object. */
+        /** @description A configured mirror and its synchronization status. A mirror restored from a configuration that an earlier release saved can carry remoteIP, sourceIP or tunnelID, or an empty port; these fields have no effect, and a mirror without a port copies nothing. */
         MirrorGetEntry: {
             /** @description Mirror name */
             mirrorIdent?: string;
             mirrorInfo?: {
-                /** @description One of MirrTypeSpan, MirrTypeRspan or MirrTypeErspan */
+                /** @description Mirror type, 0 SPAN */
                 type?: number;
                 /** @description Port where mirrored traffic needs to be sent */
                 port?: string;
-                /** @description For RSPAN we may need to send tagged mirror traffic */
+                /** @description Always 0. A tagged copy is not supported. */
                 vlan?: number;
-                /** @description For ERSPAN we may need to send tunnelled mirror traffic */
+                /** @description No effect. A tunnelled copy is not supported. */
                 remoteIP?: string;
-                /** @description For ERSPAN we may need to send tunnelled mirror traffic */
+                /** @description No effect. A tunnelled copy is not supported. */
                 sourceIP?: string;
-                /** @description mirror tunnel-id. For ERSPAN we may need to send tunnelled mirror traffic */
+                /** @description No effect. A tunnelled copy is not supported. */
                 tunnelID?: number;
             };
             targetObject?: {
-                /** @description Target Attachment */
+                /** @description What the mirror is attached to, 1 port */
                 attachment?: number;
-                /** @description Target Names */
+                /** @description Name of the port whose packets are copied */
                 mirrObjName?: string;
             };
-            /** @description Mirror-object synchronization status only; attachment synchronization and actual traffic mirroring are not established by this field. */
+            /** @description Datapath synchronization status of the mirror: 0 = no error, 1 = create failed, 2 = remove failed, 3 = change failed, 4 = unknown error, 5 = in progress. It is 1 while the destination port does not exist, and the create is tried again. It does not cover the attachment to targetObject. */
             sync: number;
         };
         /** @description Linux bridge identifier used to form vlan<ID>. The REST creation helper does not enforce all documented VLAN bounds; successful bridge creation does not establish completion of link setup. */

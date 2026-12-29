@@ -177,8 +177,48 @@ events; with the datapath down it reads "Not available".
 Closed: the prerequisites that only restated the gate, and the picker
 connection state, which the rule detail view already showed. Closed since: the
 BFD limits, which the form now checks, and the `sync` codes of IP addresses,
-which the table now shows as text. Added since: the `sync` codes of a mirror,
-which the spec does not state.
+which the table now shows as text. The `sync` codes of a mirror were added
+since, and closed by the next intake.
+
+## Intake of producer revision `416275b4cfc4c9e9731fd98a1da29b80a07b5cb1`
+
+The gateway API spec was re-vendored from gateway revision
+`416275b4cfc4c9e9731fd98a1da29b80a07b5cb1` (previously
+`901db0b645afc47b7ca09d4faf6b887df5c7760e`), with `scripts/sync-specs.sh` from
+a clean detached checkout. The extras and the metric manifest are the same at
+both revisions. Only the mirror paths and definitions changed: the gateway now
+creates a SPAN attached to a port and refuses every other mirror.
+
+### API
+
+| Change | What the UI does |
+|---|---|
+| `mirrorInfo.type` accepts 0 (SPAN) only; 1 (RSPAN) and 2 (ERSPAN) are refused | The form lists RSPAN and ERSPAN disabled with the reason |
+| `targetObject.attachment` accepts 1 (port) only | The form already offered the port only |
+| `mirrorInfo` and a `port` of at least one character are required | The form already sent both, and cannot be submitted without a port |
+| A VLAN, an address or a tunnel ID other than 0 or empty answers 400 | The form keeps these fields locked and never sends them |
+| `POST /config/mirror` declares 422, and the delete no longer declares 409 | A 422 is shown as an invalid request, and the dialog stays open as typed |
+| `MirrorGetEntry.sync` states the codes 0 to 5 | The table already shows these texts |
+
+RSPAN is withdrawn for plain loxilb too, whose spec still lists it. loxilb
+refuses an RSPAN with a VLAN and programs one without a VLAN like a SPAN, so
+nothing that worked is lost.
+
+A mirror that is already stored as RSPAN or ERSPAN keeps its name in the list
+and its detail view. A stored mirror without a destination port copies nothing;
+the page shows the empty port and does not flag it.
+
+### Subset contract
+
+The gateway spec is no longer a superset of the loxilb spec in the two enums
+above. `src/api/loxilb-subset.contract.test.ts` names these two exceptions by
+path and value and pins both sides; any other missing value still fails. The
+capability map lists only what the gateway adds, so it does not show them.
+
+### Contract gaps
+
+Closed: the `sync` codes of a mirror. The other gateway entries are unchanged
+and name the new revision.
 
 ## Local browser regression versus integrated qualification
 

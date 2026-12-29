@@ -19,9 +19,10 @@ export default function MirrorInfoInputForm(props: {value: IMirrorInfo; onChange
 	const {value, onChange, params} = props;
 
 	const inst = useInstanceFromURL();
-	// The spec: ERSPAN is not implemented end to end. It stays listed,
-	// disabled, with that reason.
-	const typeList: IEnumItem[] = useMemo(() => mirrortypes.map(item => (item.name === 'ERSPAN' ? {...item, disabled: true} : item)), []);
+	// The gateway creates a SPAN only. Plain loxilb also takes an RSPAN without a
+	// VLAN, and copies as for a SPAN. RSPAN and ERSPAN stay listed, disabled,
+	// with the reason.
+	const typeList: IEnumItem[] = useMemo(() => mirrortypes.map(item => (item.name === 'SPAN' ? item : {...item, disabled: true})), []);
 
 	// Synchronize type_index with value.type
 	const type_index = useMemo(() => {
@@ -68,8 +69,7 @@ export default function MirrorInfoInputForm(props: {value: IMirrorInfo; onChange
 
 	// Fields each type uses:
 	// SPAN: Port only.
-	// RSPAN: Port. The VLAN field is locked: the spec says a nonzero VLAN is
-	// rejected for RSPAN, and not to read that as a tagging contract.
+	// RSPAN (disabled): Port only; a nonzero VLAN is rejected.
 	// ERSPAN (disabled): Port, VLAN, Tunnel ID, Source IP, Remote IP.
 	const type_name = typeList[type_index]?.name || 'none';
 
@@ -160,7 +160,7 @@ export default function MirrorInfoInputForm(props: {value: IMirrorInfo; onChange
 	return (
 		<Stack spacing={2}>
 			<HorizontalStack>
-			   <ParamBox label={t('Type')} value={value?.type ?? ''} onChange={handleChangeType} param_desc={{...params?.type, enum: typeList}} helperText={t('ERSPAN: not supported by the gateway.')} />
+			   <ParamBox label={t('Type')} value={value?.type ?? ''} onChange={handleChangeType} param_desc={{...params?.type, enum: typeList}} helperText={t('RSPAN and ERSPAN: not supported. Use SPAN.')} />
 			   <ParamBox label={t('Port')} value={value?.port ?? ''} onChange={handleChange('port')} disabled={!isPortEnabled} param_desc={{...params?.port, enum: portList}} />
 			   <ParamBox
 				   label={t('VLAN')}
@@ -168,7 +168,6 @@ export default function MirrorInfoInputForm(props: {value: IMirrorInfo; onChange
 				   onChange={handleChange('vlan')}
 				   param_desc={params?.vlan}
 				   disabled={!isVlanEnabled}
-				   helperText={type_name === 'RSPAN' ? t('Locked for RSPAN: the gateway rejects a nonzero VLAN for RSPAN.') : undefined}
 			   />
 			   <ParamBox label={t('Tunnel ID')} value={value?.tunnelID ?? ''} onChange={handleChange('tunnelID')} param_desc={params?.tunnelID} disabled={!isTunnelEnabled} />
 			</HorizontalStack>

@@ -31,6 +31,21 @@ const MIRROR_PARAMS = {
 	},
 };
 
+// The same fields from a gateway that takes a SPAN on a port only: the port is
+// required, and each enum has one value.
+const SPAN_ONLY_PARAMS = {
+	...MIRROR_PARAMS,
+	mirrorInfo: {
+		...MIRROR_PARAMS.mirrorInfo,
+		port: {...MIRROR_PARAMS.mirrorInfo.port, required: true},
+		type: {...MIRROR_PARAMS.mirrorInfo.type, enum: [0]},
+	},
+	targetObject: {
+		...MIRROR_PARAMS.targetObject,
+		attachment: {...MIRROR_PARAMS.targetObject.attachment, enum: [1]},
+	},
+};
+
 // Stable identities, as React Query hands back: a fresh array per render
 // would re-fire every list-keyed effect and never settle.
 const NO_RULES: never[] = [];
@@ -89,10 +104,10 @@ describe('MirrorInputForm destination port', () => {
 //---------------------------------------------------------
 // Only what the gateway implements can be sent
 //---------------------------------------------------------
-// The spec: port-attached SPAN has an implementation path; rule attachment
-// and ERSPAN are not implemented end to end, and a nonzero VLAN is rejected
-// for RSPAN. Rule and ERSPAN stay listed, disabled, each with its reason, and
-// the VLAN field is locked for RSPAN.
+// The gateway creates a SPAN attached to a port and refuses everything else:
+// RSPAN, ERSPAN, attachment to a rule, a VLAN. Plain loxilb takes an RSPAN
+// without a VLAN and copies as for a SPAN. RSPAN, ERSPAN and Rule stay listed,
+// disabled, with the reason, and the VLAN field is locked.
 //
 // Four places used to default the attachment to Rule (0): the form hook's
 // metadata seed, the subform's own effect, ParamBox and the select. Whatever
@@ -101,13 +116,12 @@ describe('MirrorInputForm destination port', () => {
 const calls = (fn: ReturnType<typeof vi.fn>) => fn.mock.calls.map(call => call[0]);
 const combo = (name: RegExp) => screen.getByRole('combobox', {name});
 const RULE_REASON = 'Rule: not supported by the gateway. Attach the mirror to a port.';
-const ERSPAN_REASON = 'ERSPAN: not supported by the gateway.';
-const VLAN_REASON = 'Locked for RSPAN: the gateway rejects a nonzero VLAN for RSPAN.';
+const TYPE_REASON = 'RSPAN and ERSPAN: not supported. Use SPAN.';
 
 function expectNothingValidButPort(onChange: ReturnType<typeof vi.fn>) {
 	for (const data of calls(onChange).filter(data => data.isValid)) {
 		expect(data.targetObject.attachment).toBe(1);
-		expect(data.mirrorInfo.type).not.toBe(2);
+		expect(data.mirrorInfo.type).toBe(0);
 		expect(data.mirrorInfo.vlan).toBeUndefined();
 	}
 }
@@ -180,46 +194,51 @@ describe('MirrorInputForm attachment', () => {
 });
 
 describe('MirrorInputForm type', () => {
-	it('shows ERSPAN disabled with its reason; SPAN and RSPAN can be chosen', () => {
+	it('names RSPAN and ERSPAN as not supported', () => {
+		ports = PORT_LIST;
+		render(<MirrorInputForm onChange={vi.fn()} />);
+		const control = combo(/^Type/);
+		expect(control.textContent).toBe('SPAN');
+		expect(document.getElementById(control.getAttribute('aria-describedby') ?? '')?.textContent).toBe(TYPE_REASON);
+	});
+
+	it('lists RSPAN disabled and does not let it be chosen', async () => {
 		ports = PORT_LIST;
 		const onChange = vi.fn();
+		const user = userEvent.setup();
 		render(<MirrorInputForm onChange={onChange} />);
-		const control = combo(/^Type/);
-		expect(document.getElementById(control.getAttribute('aria-describedby') ?? '')?.textContent).toBe(ERSPAN_REASON);
+		fireEvent.change(screen.getByLabelText(/^Mirror Identifier/), {target: {value: 'm1'}});
 
-		fireEvent.mouseDown(control);
+		fireEvent.mouseDown(combo(/^Type/));
 		const listbox = within(screen.getByRole('listbox'));
-		expect(listbox.getByRole('option', {name: 'ERSPAN'}).getAttribute('aria-disabled')).toBe('true');
-		fireEvent.click(listbox.getByRole('option', {name: 'ERSPAN'}));
-		expect(lastCall(onChange).mirrorInfo.type).toBe(0);
-		// The menu ignores the click and stays open; its modal hides the control until it closes.
-		fireEvent.keyDown(screen.getByRole('listbox'), {key: 'Escape'});
+		expect(listbox.getByRole('option', {name: 'SPAN'}).getAttribute('aria-disabled')).toBeNull();
+		for (const name of ['RSPAN', 'ERSPAN']) {
+			const option = listbox.getByRole('option', {name});
+			expect(option.getAttribute('aria-disabled')).toBe('true');
+			fireEvent.click(option);
+			expect(lastCall(onChange).mirrorInfo.type).toBe(0);
+		}
 
-		fireEvent.mouseDown(combo(/^Type/));
-		fireEvent.click(within(screen.getByRole('listbox')).getByRole('option', {name: 'RSPAN'}));
-		expect(lastCall(onChange).mirrorInfo.type).toBe(1);
-		fireEvent.mouseDown(combo(/^Type/));
-		fireEvent.click(within(screen.getByRole('listbox')).getByRole('option', {name: 'SPAN'}));
+		// The menu ignores the click and stays open; its modal hides the control until it closes.
+		await user.keyboard('{Escape}');
+		await user.click(combo(/^Type/));
+		await user.keyboard('{ArrowDown}{Enter}');
 		expect(lastCall(onChange).mirrorInfo.type).toBe(0);
+		expect(lastCall(onChange).isValid).toBe(true);
 		expectNothingValidButPort(onChange);
 	});
 });
 
 describe('MirrorInputForm VLAN', () => {
-	it('is locked for RSPAN with its reason, and no VLAN is announced', () => {
+	it('is locked, and no VLAN is announced', () => {
 		ports = PORT_LIST;
 		const onChange = vi.fn();
 		render(<MirrorInputForm onChange={onChange} />);
 		fireEvent.change(screen.getByLabelText(/^Mirror Identifier/), {target: {value: 'm1'}});
-		expect((screen.getByLabelText(/^VLAN/) as HTMLInputElement).disabled).toBe(true);
-
-		fireEvent.mouseDown(combo(/^Type/));
-		fireEvent.click(within(screen.getByRole('listbox')).getByRole('option', {name: 'RSPAN'}));
 		const vlan = screen.getByLabelText(/^VLAN/) as HTMLInputElement;
 		expect(vlan.disabled).toBe(true);
 		expect(vlan.value).toBe('');
-		expect(document.getElementById(vlan.getAttribute('aria-describedby') ?? '')?.textContent).toBe(VLAN_REASON);
-		expect(lastCall(onChange).mirrorInfo.type).toBe(1);
+		expect(vlan.getAttribute('aria-describedby')).toBeNull();
 		expect(lastCall(onChange).mirrorInfo.vlan).toBeUndefined();
 		expect(lastCall(onChange).isValid).toBe(true);
 		expect(screen.queryByRole('alert')).toBeNull();
@@ -236,6 +255,21 @@ describe('MirrorInputForm body of a SPAN mirror on a port', () => {
 		// Picking Port by hand works on either side of the change.
 		fireEvent.mouseDown(combo(/^Attachment Type/));
 		fireEvent.click(within(screen.getByRole('listbox')).getByRole('option', {name: 'Port'}));
+		const {isValid, errors, ...body} = lastCall(onChange);
+		expect(isValid).toBe(true);
+		expect(JSON.parse(JSON.stringify(body))).toEqual({
+			mirrorIdent: 'm1',
+			mirrorInfo: {type: 0, port: 'vlan3807'},
+			targetObject: {attachment: 1, mirrObjName: 'vlan3807'},
+		});
+	});
+
+	it('is the same with the metadata of a gateway that takes a SPAN on a port only', () => {
+		metadata = {is_fetched: true, param_fields: SPAN_ONLY_PARAMS, get_param: () => SPAN_ONLY_PARAMS};
+		ports = PORT_LIST;
+		const onChange = vi.fn();
+		render(<MirrorInputForm onChange={onChange} />);
+		fireEvent.change(screen.getByLabelText(/^Mirror Identifier/), {target: {value: 'm1'}});
 		const {isValid, errors, ...body} = lastCall(onChange);
 		expect(isValid).toBe(true);
 		expect(JSON.parse(JSON.stringify(body))).toEqual({

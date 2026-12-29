@@ -3,8 +3,8 @@
 	"source": {
 		"repo": "loxilb-inference-gateway",
 		"path": "deploy/monitoring/manifest/metric-manifest.json",
-		"commit": "901db0b645afc47b7ca09d4faf6b887df5c7760e",
-		"vendoredAt": "2026-12-28T10:27:45Z"
+		"commit": "416275b4cfc4c9e9731fd98a1da29b80a07b5cb1",
+		"vendoredAt": "2026-12-29T13:44:19Z"
 	},
 	"manifest": {
 		"schema_version": 1,

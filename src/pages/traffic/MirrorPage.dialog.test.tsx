@@ -213,14 +213,12 @@ describe('mirror add', () => {
 		await user.click(addButton());
 		await expectFormKept(user);
 
-		await user.click(within(formDialog()!).getByRole('combobox', {name: /^Type/}));
-		await user.click(screen.getByRole('option', {name: 'RSPAN'}));
 		await user.click(within(formDialog()!).getByRole('combobox', {name: /^Port/}));
 		await user.click(screen.getByRole('option', {name: 'eth1'}));
 		create.mockResolvedValueOnce(confirmed);
 		await user.click(addButton());
 		await screen.findByText('Added successfully.');
-		expect(body(1)).toEqual({...SPAN_ON_ETH0, mirrorInfo: {type: 1, port: 'eth1'}});
+		expect(body(1)).toEqual({...SPAN_ON_ETH0, mirrorInfo: {type: 0, port: 'eth1'}});
 	});
 
 	it('a save with no answer keeps the form and reads the list again', async () => {
