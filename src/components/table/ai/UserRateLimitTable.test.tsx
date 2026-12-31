@@ -2,9 +2,9 @@
 // User rate-limit list: the per-model column says where the values are
 // (npx vitest run src/components/table/ai/UserRateLimitTable.test.tsx)
 //
-// The list read carries no per-model limits; a bare dash was read as
-// "none". The cell tells the operator to open the entry, and shows the
-// values when the read does carry them.
+// The list read of an older gateway carries no per-model limits; a bare dash
+// was read as "none". The cell tells the operator to open the entry, and shows
+// the values when the read does carry them.
 //---------------------------------------------------------
 import 'locales/i18n';
 import {cleanup, render} from '@testing-library/react';
@@ -45,8 +45,8 @@ describe('per-model limits in the user list', () => {
 		expect(rows[0].model_limits).toBe('m1: 500\nm2: 0');
 	});
 
-	it('says in the header tooltip that the list read does not carry them', () => {
+	it('says in the header tooltip that an older gateway leaves them out', () => {
 		const col = render_([]).columns.find(c => c.data_key === 'model_limits')!;
-		expect(col.tooltip).toBe('Model-specific token quotas. The list read does not carry them; open the entry to view and edit them.');
+		expect(col.tooltip).toBe('Model-specific token quotas. An older gateway leaves them out of this list; open the entry to view and edit them.');
 	});
 });

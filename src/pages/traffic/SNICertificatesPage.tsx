@@ -87,11 +87,19 @@ function GatedCertPemForm(props: Omit<ComponentProps<typeof CertPemForm>, 'usage
 	return <CertPemForm {...props} usageDeclared={get_param(['usage']) !== undefined} />;
 }
 
-/** The rules that name a certificate ID for their backend leg, by the name an operator knows them by. */
+/**
+ * The rules that use a certificate ID, for their backend leg or to verify
+ * clients, by the name an operator knows them by. A rule with client
+ * verification off keeps its CA ID without using it.
+ */
 export function rulesUsingCert(rules: readonly IServiceConfiguration[], certId: string): string[] {
 	if (certId === '') return [];
 	return rules
-		.filter(rule => rule.serviceArguments?.backend_ca_cert_id === certId || rule.serviceArguments?.backend_client_cert_id === certId)
+		.filter(({serviceArguments: args}) => {
+			const mode = args?.mtls_frontend?.client_cert_mode;
+			const verifiesClients = !!mode && mode !== 'disabled';
+			return args?.backend_ca_cert_id === certId || args?.backend_client_cert_id === certId || (verifiesClients && args?.mtls_frontend?.client_ca_cert_id === certId);
+		})
 		.map(rule => rule.serviceArguments.name || `${rule.serviceArguments.externalIP}:${rule.serviceArguments.port}/${rule.serviceArguments.protocol}`);
 }
 
@@ -125,9 +133,9 @@ function CertDeleteForm(props: {onChange: (certId: string) => void}) {
 				(lb_query.data === undefined || lb_query.isError ? (
 					<Alert severity="info">{t('The rule list could not be read, so it is not known whether a rule uses this ID. The gateway refuses to delete a certificate that a rule uses.')}</Alert>
 				) : users.length > 0 ? (
-					<Alert severity="warning">{t('Used for the backend leg of: {{rules}}. The gateway refuses to delete a certificate that a rule uses; remove it from the rule first.', {rules: users.join(', ')})}</Alert>
+					<Alert severity="warning">{t('Used by: {{rules}}. The gateway refuses to delete a certificate that a rule uses; remove it from the rule first.', {rules: users.join(', ')})}</Alert>
 				) : (
-					<Alert severity="info">{t('No loaded rule names this ID for its backend leg. The gateway checks again when the delete is sent.')}</Alert>
+					<Alert severity="info">{t('No loaded rule uses this ID for its backend leg or to verify clients. The gateway checks again when the delete is sent.')}</Alert>
 				))}
 		</Stack>
 	);

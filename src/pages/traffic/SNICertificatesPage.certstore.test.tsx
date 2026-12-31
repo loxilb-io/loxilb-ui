@@ -123,6 +123,11 @@ describe('rulesUsingCert', () => {
 		expect(rulesUsingCert(rules, 'ca-1')).toEqual(['a', '192.0.2.1:443/tcp']);
 	});
 
+	it('names a rule that verifies clients against the ID, and not one with verification off', () => {
+		const rules = ['optional', 'required', 'disabled', undefined].map(mode => rule({name: `mode ${mode}`, mtls_frontend: {client_cert_mode: mode, client_ca_cert_id: 'ca-1'}}));
+		expect(rulesUsingCert(rules, 'ca-1')).toEqual(['mode optional', 'mode required']);
+	});
+
 	it('names none for an empty ID, even beside rules that set no ID', () => {
 		expect(rulesUsingCert([rule({name: 'a'}), rule({name: 'b', backend_ca_cert_id: ''})], '')).toEqual([]);
 	});
@@ -333,7 +338,27 @@ describe('delete by ID', () => {
 		fireEvent.click(screen.getByRole('button', {name: 'Delete (certId)'}));
 		const form = render(<>{last().contents as never}</>);
 		fireEvent.change(within(form.container).getByRole('textbox'), {target: {value: 'backend-ca'}});
-		expect(form.container.textContent).toContain('Used for the backend leg of: chat.');
+		expect(form.container.textContent).toContain('Used by: chat.');
+	});
+
+	it('names the rule that verifies clients against the ID before the delete is sent', () => {
+		state.lb = {data: [{serviceArguments: {name: 'portal', externalIP: '192.0.2.1', port: 443, protocol: 'tcp', mtls_frontend: {client_cert_mode: 'required', client_ca_cert_id: 'client-ca'}}}], isError: false};
+		render(<SNICertificatesPage />);
+		fireEvent.click(screen.getByRole('button', {name: 'Delete (certId)'}));
+		const form = render(<>{last().contents as never}</>);
+		fireEvent.change(within(form.container).getByRole('textbox'), {target: {value: 'client-ca'}});
+		expect(form.container.textContent).toContain('Used by: portal.');
+	});
+
+	// Gateway v0.9.9.2 returns no client CA ID in mtls_frontend.
+	it('says that no loaded rule uses the ID when the rules carry no client CA ID', () => {
+		state.lb = {data: [{serviceArguments: {name: 'portal', externalIP: '192.0.2.1', port: 443, protocol: 'tcp', backend_ca_cert_id: 'backend-ca', mtls_frontend: {client_cert_mode: 'required', client_ca_path: '/etc/loxilb/client-ca.pem', require_client_cn: false}}}], isError: false};
+		render(<SNICertificatesPage />);
+		fireEvent.click(screen.getByRole('button', {name: 'Delete (certId)'}));
+		const form = render(<>{last().contents as never}</>);
+		fireEvent.change(within(form.container).getByRole('textbox'), {target: {value: 'client-ca'}});
+		expect(form.container.textContent).toContain('No loaded rule uses this ID for its backend leg or to verify clients.');
+		expect(form.container.textContent).not.toContain('Used by');
 	});
 
 	it.each([

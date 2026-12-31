@@ -220,6 +220,45 @@ capability map lists only what the gateway adds, so it does not show them.
 Closed: the `sync` codes of a mirror. The other gateway entries are unchanged
 and name the new revision.
 
+## Intake of producer revision `9ca91954020994e81faddda140498d609411139e`
+
+The gateway API spec was re-vendored from gateway revision
+`9ca91954020994e81faddda140498d609411139e` (previously
+`416275b4cfc4c9e9731fd98a1da29b80a07b5cb1`), with `scripts/sync-specs.sh` from
+a clean detached checkout. The extras and the metric manifest are the same at
+both revisions. Two descriptions changed; no path, field, type or limit did.
+
+### API
+
+| Change | What the UI does |
+|---|---|
+| `api_key_auth` `required` also accepts the key as the Authorization Bearer value when no usable `X-Api-Key` is sent | The help text of the policy says so for a newer gateway |
+| On the JWT modes and in the other cases the spec lists, one read with more than one HTTP/1.1 request answers 400 | Nothing; an answer to API clients |
+| A reservation larger than `tokens_per_min` can ever hold answers 429 `token_reservation_too_large`, without `Retry-After` | Nothing; an answer to API clients |
+
+### Behaviour changes since `v0.9.9.2` that the sections above do not name
+
+They arrived with earlier revisions, mostly as changed descriptions. The UI
+supports `v0.9.9.2` and newer, so its texts hold for both.
+
+| Change | What the UI does |
+|---|---|
+| Fullproxy rules on one listener must agree on `connectionLimit`, `timeoutTcpInspect`, `timeoutMemberConnect` and `timeoutMemberData` | Not compared before sending; recorded as a contract gap |
+| The same for the TLS versions and ciphers, HSTS and the client-certificate arguments | As above |
+| A rule that repeats host, path and model with another `path_match_mode` is refused | An edit tells the operator to delete the rule first; a create is sent and refused; recorded as a contract gap |
+| `sockMapMode` `both` and `request` are refused on a listener that routes each request | No control; recorded as a contract gap |
+| `timeoutTcpInspect` also bounds the TLS handshake, as a separate window | The help text says so for a newer gateway |
+| The per-user rate-limit list returns the model limits | The column shows them; its tooltip says that an older gateway leaves them out |
+| `port` and `portMax` outside 0 to 65535 are refused | The form already checks the port range |
+| A certificate that a rule uses to verify clients cannot be deleted | The delete form names the rule |
+| `DELETE /config/bgp/neigh/{ip}` accepts a missing `remoteAs` | The UI always sends it, as `v0.9.9.2` needs it |
+
+### Contract gaps
+
+New: the arguments that must agree between the rules of one listener. The other
+gateway entries name the new revision; one of them now mentions the certificate
+delete form.
+
 ## Local browser regression versus integrated qualification
 
 Run `npm run test:browser-local` for the real Process page and DataGrid with

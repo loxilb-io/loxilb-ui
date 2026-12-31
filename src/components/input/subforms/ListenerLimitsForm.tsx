@@ -11,7 +11,7 @@ export default function ListenerLimitsForm({value, onChange, params}: {value: IS
 	const labels = {connectionLimit: 'Concurrent Connection Limit', timeoutTcpInspect: 'Header Deadline (ms)'};
 	const help = {
 		connectionLimit: 'Blank or 0: unlimited TCP connections. HTTP/2 streams share a connection.',
-		timeoutTcpInspect: 'Blank or 0: 10000 ms to accumulate L7 headers.',
+		timeoutTcpInspect: 'Blank or 0: 10000 ms to accumulate L7 headers. A newer gateway also applies the deadline to the TLS handshake.',
 	};
 	return <HorizontalStack>{LISTENER_LIMIT_FIELDS.filter(field => params?.[field] !== undefined).map(field => {
 		const state = evaluateNumericField(raw[field], {required: false, min: 0, max: 4294967295});

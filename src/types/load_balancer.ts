@@ -11,6 +11,7 @@ export interface IMtlsFrontend {
 	client_cert_mode?: 'disabled' | 'optional' | 'required';
 	client_ca_path?: string;			// path to client CA bundle (PEM) on the gateway
 	client_ca_cert_data?: string;		// inline base64 PEM (alternative to path)
+	client_ca_cert_id?: string;			// ID of a stored CA bundle (alternative to path); absent on gateway v0.9.9.2
 	require_client_cn?: boolean;		// additionally require a CN pattern match
 	client_cn_pattern?: string;			// CN pattern, wildcard supported (require_client_cn)
 	client_crl_path?: string;			// optional static CRL (PEM) for leaf revocation
@@ -54,7 +55,7 @@ export interface IServiceArguments {
 	externalIP: string;
 	inactiveTimeOut: number;
 	connectionLimit?: number;		// concurrent TCP connections; 0 / absent = unlimited
-	timeoutTcpInspect?: number;		// L7 header accumulation deadline in ms; 0 = 10000 ms
+	timeoutTcpInspect?: number;		// L7 header accumulation deadline in ms, on a newer gateway also for the TLS handshake; 0 = 10000 ms
 	port: number;
 	protocol: string;
 	privateIP?: string;

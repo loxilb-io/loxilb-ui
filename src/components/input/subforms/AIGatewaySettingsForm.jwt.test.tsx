@@ -126,6 +126,14 @@ describe('credential policy modes', () => {
 		renderForm(args({api_key_auth: 'required'}), vi.fn(), true);
 		expect(screen.getByText(/it is not a way back to unmanaged/)).toBeTruthy();
 	});
+
+	it.each([
+		['create', false],
+		['edit', true],
+	] as const)('says on %s that a newer gateway takes the key as the Bearer value', (_operation, isEdit) => {
+		renderForm(args({api_key_auth: 'required'}), vi.fn(), isEdit);
+		expect(screen.getByText(/Required validates the key and strips it\. A newer gateway also accepts the key as the Authorization Bearer value when no X-Api-Key is sent\./)).toBeTruthy();
+	});
 });
 
 describe('the profile selector appears only where it is consulted', () => {
