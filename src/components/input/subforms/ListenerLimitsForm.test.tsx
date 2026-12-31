@@ -21,7 +21,7 @@ it('preserves zero and omission and rejects fractional or overflowing input', ()
 });
 it('says that a newer gateway applies the header deadline to the TLS handshake', () => {
  render(<ListenerLimitsForm value={value} params={params} onChange={vi.fn()} />);
- expect(screen.getByText('Blank or 0: 10000 ms to accumulate L7 headers. A newer gateway also applies the deadline to the TLS handshake.')).toBeTruthy();
+ expect(screen.getByText('Blank or 0: 10000 ms to accumulate L7 headers. A newer gateway also applies the same deadline to the TLS handshake, as a separate window.')).toBeTruthy();
 });
 it('offers only declared fields and locks them outside fullproxy', () => {
  render(<ListenerLimitsForm value={{...value, mode: 0}} params={{connectionLimit: {}}} onChange={vi.fn()} />);
