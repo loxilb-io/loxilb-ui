@@ -17,10 +17,11 @@ import {PageDataState} from 'components/state/pageState';
 // user in this tenant inherits", never "no user is limited", and the page
 // says so instead of leaving the usual "No rows" to imply the opposite.
 //
-// ⚠️ The list endpoint omits model limits; only the per-user read carries
-// them. The per-model column therefore reports what this read can know and
-// nothing more — it must never be used to build a save body, because the user
-// upsert REPLACES the model set and would delete every quota it cannot see.
+// ⚠️ The list endpoint of an older gateway omits model limits; only the
+// per-user read carries them on every gateway. The per-model column therefore
+// reports what this read can know and nothing more — it must never be used to
+// build a save body, because the user upsert REPLACES the model set and would
+// delete every quota it cannot see.
 
 export default function UserRateLimitTable(props: {
 	data: IUserRateLimitEntry[];
@@ -40,7 +41,7 @@ export default function UserRateLimitTable(props: {
 		{data_key: 'rps', header: 'RPS', align: 'right', type: 'mono', tooltip: 'Requests per second; 0 falls through to the configured default'},
 		{data_key: 'burst_size', header: 'Burst', align: 'right', type: 'mono', tooltip: 'Request burst size; 0 defaults to the requests-per-second value'},
 		{data_key: 'tokens_per_min', header: 'Tokens/min', align: 'right', type: 'mono', tooltip: 'LLM tokens per minute; 0 falls through to the configured default'},
-		{data_key: 'model_limits', header: 'Per-model tokens/min', width: 'super_wide', type: 'multi-line', tooltip: t('Model-specific token quotas. The list read does not carry them; open the entry to view and edit them.')},
+		{data_key: 'model_limits', header: 'Per-model tokens/min', width: 'super_wide', type: 'multi-line', tooltip: t('Model-specific token quotas. An older gateway leaves them out of this list; open the entry to view and edit them.')},
 		{data_key: 'updated_at', header: 'Updated', width: 'medium', type: 'mono', tooltip: 'Timestamp of the last update'},
 	];
 
@@ -54,8 +55,8 @@ export default function UserRateLimitTable(props: {
 		burst_size: item.burst_size ?? 0,
 		tokens_per_min: item.tokens_per_min ?? 0,
 		// ⚠️ Not "none", and not a bare dash (it was read as "none"). The list
-		// genuinely does not report model limits, so the cell says where they
-		// are instead of claiming there are none.
+		// of an older gateway does not report model limits, so an empty value
+		// may mean either; the cell says where to look instead.
 		model_limits: item.model_limits?.length
 			? item.model_limits.map(limit => `${limit.model ?? '(unnamed)'}: ${limit.tokens_per_min ?? 0}`).join('\n')
 			: t('Open the entry to view'),
