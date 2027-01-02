@@ -114,8 +114,8 @@
       "producer": "gateway",
       "producerCommit": "9ca91954020994e81faddda140498d609411139e",
       "swaggerSha256": "70774d443108d4fa97fdb62ed0e935e9731dc378a817c562ec738bc5e3123038",
-      "surface": "LoadbalanceEntry.serviceArguments timeoutMemberConnect, timeoutMemberData, tls_versions, tls_ciphers, hsts_max_age, hsts_include_subdomains, hsts_preload, sockMapMode (write)",
-      "reason": "The rule form has no control for these eight; a replace carries them as read. The gateway refuses with 400 a fullproxy rule whose values do not fit the other rules on its address, port and protocol. The rule page then shows the sentence of the gateway, which names the argument, but the operator cannot set it in the form. Offering them would be a new UI feature. Closed when the rule form offers them.",
+      "surface": "LoadbalanceEntry.serviceArguments timeoutMemberConnect, timeoutMemberData, tls_versions, tls_ciphers, hsts_max_age, hsts_include_subdomains, hsts_preload, sockMapMode, mtls_frontend.client_crl_path, mtls_frontend.client_ca_cert_data (write)",
+      "reason": "The rule form has no control for these ten; a replace carries them as read. mtls_frontend.client_ca_cert_id, also without a control, has its own entry; for the client CA the gateway compares where the bundle comes from: a certificate ID, a file or inline data. The gateway refuses with 400 a fullproxy rule whose values do not fit the other rules on its address, port and protocol. The rule page then shows the sentence of the gateway, which names the argument, but the operator cannot set it in the form. Offering them would be a new UI feature. Closed when the rule form offers them.",
       "status": "DECLARED"
     },
     {
