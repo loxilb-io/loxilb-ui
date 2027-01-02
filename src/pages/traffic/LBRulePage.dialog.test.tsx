@@ -21,6 +21,7 @@ import {MemoryRouter} from 'react-router-dom';
 import {afterEach, beforeEach, describe, expect, it, vi} from 'vitest';
 import PopUp from 'components/modal/PopUp';
 import {OpResult} from 'connector/fetcher/opResult';
+import {fromSimpleResponse} from 'connector/fetcher/opResultAdapter';
 import {IServiceConfiguration} from 'types/load_balancer';
 import {lbRuleRowId} from 'types/lb_identity';
 import * as lb from 'connector/instance/load_balancer';
@@ -1451,5 +1452,116 @@ describe('LB rule update on plain loxilb, a refused delete', () => {
 		expect(text).toContain('Failed to update load balancer rule.');
 		expect(text).toContain(added.replace(/[.\s]+$/, ''));
 		expect(create).not.toHaveBeenCalled();
+	});
+});
+
+//---------------------------------------------------------
+// A 400 of the gateway on a create or update
+//---------------------------------------------------------
+// The gateway names the argument it refuses and the mapped text cannot, so
+// its sentence stands under the mapped text, in the details of the error
+// dialog, as sent. Only for a 400 that the management backend marks as the
+// gateway's. The answers go through the real adapter, from the body and the
+// header on the wire.
+const REJECTED = 'The request was rejected as invalid.';
+const MALFORMED = 'Malformed arguments for API call';
+const LIMIT_CONFLICT = 'connectionLimit: the rule with host "b.example" is already on this address, port and protocol with a different value; rules that share a listener share its connection limit, header deadline and backend timeouts';
+// The sentence of v0.9.9.2, which compares fewer arguments.
+const SECURITY_CONFLICT_V0992 = 'security: the rule with host "b.example" is already on this address, port and protocol with a different value; rules that share a listener share its security mode and backend TLS policy';
+// The in-place update is answered with one sentence in both fields.
+const PATCH_REFUSAL = 'clearing all members via PATCH is not allowed; use DELETE to remove the rule';
+
+const answered = (op: string, code: number, data: unknown, origin?: 'gateway' | 'oam', message = 'Bad Request'): OpResult =>
+	fromSimpleResponse({code, data, message, headers: new Headers(origin ? {'X-Loxi-Error-Origin': origin} : {})}, op);
+const conflict = (sentence: string) => ({code: 400, message: MALFORMED, result: sentence});
+
+describe('LB rule refused by the gateway with 400', () => {
+	beforeEach(() => {
+		readAll.mockImplementation(async () => env.rows);
+	});
+
+	async function errorText() {
+		await waitFor(() => expect(errorDialog()).not.toBeNull());
+		return errorDialog()!.textContent ?? '';
+	}
+
+	async function refusedCreate(answer: OpResult) {
+		const user = userEvent.setup();
+		mount();
+		await openCreate(user);
+		create.mockResolvedValueOnce(answer);
+		await user.click(within(formDialog()!).getByRole('button', {name: 'Create'}));
+		return errorText();
+	}
+
+	it('a create shows the sentence of the gateway under the mapped text', async () => {
+		const text = await refusedCreate(answered('lb.create', 400, conflict(LIMIT_CONFLICT), 'gateway'));
+		expect(text).toContain(`${REJECTED}Details: ${MALFORMED}: ${LIMIT_CONFLICT}`);
+		expect(formDialog()).not.toBeNull();
+	});
+
+	it('an in-place update that keeps the form shows the sentence', async () => {
+		const user = userEvent.setup();
+		mount();
+		await openUpdate(user);
+		patch.mockResolvedValueOnce(answered('lb.patch', 400, {code: 400, message: PATCH_REFUSAL, result: PATCH_REFUSAL}, 'gateway'));
+		await clickUpdate(user);
+
+		expect(await errorText()).toContain(`${REJECTED}Details: ${PATCH_REFUSAL}`);
+		await expectFormKept(user, 'Update', {'Inactive Timeout': '45'});
+	});
+
+	it('an in-place update that closes the form shows the sentence and what was read back', async () => {
+		const user = userEvent.setup();
+		mount();
+		await openUpdate(user);
+		patch.mockResolvedValueOnce(answered('lb.patch', 400, {code: 400, message: PATCH_REFUSAL, result: PATCH_REFUSAL}, 'gateway'));
+		env.rowsAfter = () => [];
+		await clickUpdate(user);
+
+		expect(await errorText()).toContain(`${REJECTED} The rule is no longer listed on the gateway.Details: ${PATCH_REFUSAL}`);
+		await waitFor(() => expect(formDialog()).toBeNull());
+	});
+
+	it('a replace of a fullproxy rule shows the sentence and what was read back', async () => {
+		env.rows = [fullproxy({sel: 8})];
+		const user = userEvent.setup();
+		mount();
+		await openUpdate(user, '');
+		await user.click(within(formDialog()!).getByRole('button', {name: 'stub-change-endpoint-weight'}));
+		create.mockResolvedValueOnce(answered('lb.create', 400, conflict(LIMIT_CONFLICT), 'gateway'));
+		await clickUpdate(user);
+
+		expect(await errorText()).toContain(`${REJECTED} The rule is still listed and does not hold the submitted values.Details: ${MALFORMED}: ${LIMIT_CONFLICT}`);
+		await expectFormKept(user, 'Update', {});
+	});
+
+	it('a create refused by v0.9.9.2 for its security mode shows the sentence of that version', async () => {
+		const text = await refusedCreate(answered('lb.create', 400, conflict(SECURITY_CONFLICT_V0992), 'gateway'));
+		expect(text).toContain(`${REJECTED}Details: ${MALFORMED}: ${SECURITY_CONFLICT_V0992}`);
+	});
+
+	it.each([
+		['a 400 without a marker', answered('lb.create', 400, conflict(LIMIT_CONFLICT)), REJECTED],
+		['a 400 of the management backend', answered('lb.create', 400, {error: 'Failed to read request body'}, 'oam'), REJECTED],
+		['a 409 of the gateway', answered('lb.create', 409, {code: 409, message: 'Resource conflict', result: 'lbrule-exists error'}, 'gateway', 'Conflict'), 'The request conflicts with an existing item.'],
+		['a 400 of the gateway with no text in its body or status line', answered('lb.create', 400, null, 'gateway', ''), REJECTED],
+		['a refusal made before sending', {status: 'invalid', code: 'lb.create.client_invalid', localeKey: REJECTED, retryable: false, rawDetail: 'Enter an integer.'} as OpResult, REJECTED],
+	])('pin: a create shows the mapped text alone for %s', async (_name, answer, mapped) => {
+		const text = await refusedCreate(answer);
+		expect(text).toContain(mapped);
+		expect(text).not.toContain('Details');
+		if (answer.rawDetail) expect(text).not.toContain(answer.rawDetail);
+	});
+
+	it('pin: a delete refused with 400 by the gateway shows the mapped text alone', async () => {
+		const user = userEvent.setup();
+		mount();
+		deleteByName.mockResolvedValueOnce(answered('lb.delete', 400, conflict('malformed-service error'), 'gateway'));
+
+		const text = await deleteSelected(user);
+		expect(text).toContain(REJECTED);
+		expect(text).not.toContain('Details');
+		expect(text).not.toContain('malformed-service error');
 	});
 });

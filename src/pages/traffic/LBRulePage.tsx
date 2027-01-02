@@ -40,6 +40,7 @@ import {IMirrorConfiguration} from 'types/mirror';
 import {IInstance} from 'types/oam';
 import {buildQoSRuleTarget, IPolicyConfiguration} from 'types/qos';
 import {toPageState} from 'components/state/pageState';
+import {OpResult} from 'connector/fetcher/opResult';
 import {opErrorText} from 'connector/fetcher/opResultText';
 import {STATUS_LOCALE_KEYS} from 'connector/fetcher/opResultCodes';
 import {DialogActionResult} from 'types/global';
@@ -120,6 +121,15 @@ function observedRuleText(rows: IServiceConfiguration[] | undefined, listed: (ro
 	if (applied(rows)) return t('The rule reads back with the submitted values even though the gateway reported a failure.');
 	if (listed(rows)) return t('The rule is still listed and does not hold the submitted values.');
 	return t('The rule is no longer listed on the gateway.');
+}
+
+/**
+ * Error dialog data of a create or update that was not confirmed. A 400 marked
+ * as the gateway's carries the gateway's own text as the details, as sent: it
+ * can name the argument, the mapped text cannot (see opResultText.ts).
+ */
+function writeErrorData(res: OpResult, message: string = opErrorText(res)) {
+	return res.httpStatus === 400 && res.origin === 'gateway' && res.rawDetail ? {message, details: res.rawDetail} : message;
 }
 
 /**
@@ -414,9 +424,9 @@ export default function LBRulePage() {
 					await report({refetch: fromQueryRefetch(refetch), confirm: confirmRuleWritten(body)}, t('Added successfully.'));
 				} else {
 					// Localized mapped message; raw prose stays in diagnostics —
-					// except on a 412, where the gateway's sentence is the only
-					// half that names the setting to change (see opResultText.ts).
-					showAddError('load balancer rule', opErrorText(res));
+					// except on a 412 and on the gateway's 400, where only the
+					// gateway's sentence names what to change (see opResultText.ts).
+					showAddError('load balancer rule', writeErrorData(res));
 					// Every create that is not confirmed keeps the form: an
 					// invalid or conflicting one so the operator can correct it,
 					// a precondition refusal or an outage so six sections need
@@ -690,7 +700,7 @@ export default function LBRulePage() {
 								'load balancer rule',
 								sent.httpStatus === 409
 									? t('The gateway found nothing in this request that it acts on, and the rule does not hold the submitted values. Changed fields: {{fields}}.', {fields: plan.fields.join(', ')})
-									: `${opErrorText(sent).replace(/[.\s]+$/, '')}. ${observedRuleText(rows, lbRuleAppeared(upsert), applied)}`,
+									: writeErrorData(sent, `${opErrorText(sent).replace(/[.\s]+$/, '')}. ${observedRuleText(rows, lbRuleAppeared(upsert), applied)}`),
 							);
 							// The replace may have changed the rule before it
 							// failed; the read-back above decides.
@@ -810,15 +820,16 @@ export default function LBRulePage() {
 					await report({refetch: fromQueryRefetch(refetch), confirm}, successText);
 				} else {
 					// Localized mapped message; raw prose stays in diagnostics —
-					// except on a 412, as on create: a PATCH adding allowedSources
-					// to a rule past the source-check slot range is refused with
-					// one, and only the gateway's sentence says what to change.
+					// except on a 412 and on the gateway's 400, as on create: a
+					// PATCH adding allowedSources to a rule past the source-check
+					// slot range is refused with a 412, and only the gateway's
+					// sentence says what to change.
 					const rows = await readBack();
 					if (!inPlaceIdentityOnly && keepsBaseline(rows)) {
-						showUpdateError('load balancer rule', opErrorText(res));
+						showUpdateError('load balancer rule', writeErrorData(res));
 						return 'keep-open';
 					}
-					showUpdateError('load balancer rule', `${opErrorText(res).replace(/[.\s]+$/, '')}.${found(rows, written, confirm)}`);
+					showUpdateError('load balancer rule', writeErrorData(res, `${opErrorText(res).replace(/[.\s]+$/, '')}.${found(rows, written, confirm)}`));
 				}
 			}),
 			true,

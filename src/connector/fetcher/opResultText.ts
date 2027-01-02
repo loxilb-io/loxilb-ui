@@ -21,6 +21,14 @@ import {OpResult} from './opResult';
 // Scoped to this code ON PURPOSE. Widening it to every failure would put
 // internal prose behind errors whose mapped message already says the right
 // thing.
+//
+// One page makes a second exception, outside this function: the load balancer
+// rule page (writeErrorData in LBRulePage.tsx). For a create or an update
+// refused with 400 it also shows the gateway's sentence, in the details of the
+// error dialog. The sentence can name the argument that was refused and, on a
+// shared listener, the rule it differs from; the mapped text names neither.
+// It does so only when the management backend marks the answer as the
+// gateway's. Deletes and every other status keep the text built here.
 //---------------------------------------------------------
 
 /** True when the gateway refused on its own launch configuration, not on the request. */

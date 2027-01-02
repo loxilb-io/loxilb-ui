@@ -197,7 +197,7 @@ export default function ErrorPopUp({
 										</div>
 									)}
 									{additionalDetails && (
-										<div style={{ whiteSpace: 'pre-line' }}>
+										<div style={{ whiteSpace: 'pre-line', overflowWrap: 'anywhere' }}>
 											{t('Details')}: {additionalDetails}
 										</div>
 									)}

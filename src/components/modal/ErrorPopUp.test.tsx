@@ -32,3 +32,11 @@ describe('error code and details labels', () => {
 		expect(screen.getByText('세부 정보: name: a:b')).toBeTruthy();
 	});
 });
+
+describe('details line', () => {
+	it('breaks a word that has no break opportunity', () => {
+		const details = 'a'.repeat(255);
+		render(<ErrorPopUp isOpen onClose={() => {}} title="t" mainMessage="m" errorData={{...ERROR, details}} />);
+		expect(screen.getByText(`Details: ${details}`).style.overflowWrap).toBe('anywhere');
+	});
+});
