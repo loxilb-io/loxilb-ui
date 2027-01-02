@@ -243,10 +243,10 @@ supports `v0.9.9.2` and newer, so its texts hold for both.
 
 | Change | What the UI does |
 |---|---|
-| Fullproxy rules on one listener must agree on `connectionLimit`, `timeoutTcpInspect`, `timeoutMemberConnect` and `timeoutMemberData` | Not compared before sending; recorded as a contract gap |
-| The same for the TLS versions and ciphers, HSTS and the client-certificate arguments | As above |
-| A rule that repeats host, path and model with another `path_match_mode` is refused | An edit tells the operator to delete the rule first; a create is sent and refused; recorded as a contract gap |
-| `sockMapMode` `both` and `request` are refused on a listener that routes each request | No control; recorded as a contract gap |
+| Fullproxy rules on one listener must agree on `connectionLimit`, `timeoutTcpInspect`, `timeoutMemberConnect` and `timeoutMemberData` | Not compared before sending; the rule page shows the gateway's sentence, which names the argument. No control for the two member timeouts; recorded as a contract gap |
+| The same for the TLS versions and ciphers, HSTS and the client-certificate arguments | As above; no control for the TLS versions, the ciphers and HSTS |
+| A rule that repeats host, path and model with another `path_match_mode` is refused | An edit tells the operator to delete the rule first; a create is sent, and the gateway's sentence is shown |
+| `sockMapMode` `both` and `request` are refused on a listener that routes each request | No control; recorded as a contract gap. The gateway's sentence is shown |
 | `timeoutTcpInspect` also bounds the TLS handshake, as a separate window | The help text says so for a newer gateway |
 | The per-user rate-limit list returns the model limits | The column shows them; its tooltip says that an older gateway leaves them out |
 | `port` and `portMax` outside 0 to 65535 are refused | The form already checks the port range |
@@ -255,9 +255,9 @@ supports `v0.9.9.2` and newer, so its texts hold for both.
 
 ### Contract gaps
 
-New: the arguments that must agree between the rules of one listener. The other
-gateway entries name the new revision; one of them now mentions the certificate
-delete form.
+New: the arguments that must agree between the rules of one listener and have no
+control in the form. The other gateway entries name the new revision; one of
+them now mentions the certificate delete form.
 
 ## Local browser regression versus integrated qualification
 
